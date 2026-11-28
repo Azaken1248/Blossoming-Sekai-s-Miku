@@ -2,7 +2,7 @@ import { after, before, beforeEach, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import request from 'supertest';
 import { startDatabase } from '../support/database.js';
-import { reportApiKeyStatus, requireApiKey } from '../../API/middleware/requireApiKey.js';
+import { reportApiKeyStatus, requireApiKey } from '../../API/middleware/requireApiKey.ts';
 
 const KEY = 'a'.repeat(64);
 const MEMBER = '100000000000000001';
@@ -23,7 +23,7 @@ let savedKey;
 before(async () => {
     savedKey = process.env.API_KEY;
     database = await startDatabase('sekai_api_auth');
-    ({ default: app } = await import('../../API/app.js'));
+    ({ default: app } = await import('../../API/app.ts'));
 });
 
 beforeEach(async (t) => {
@@ -95,7 +95,7 @@ describe('write routes', () => {
 });
 
 describe('requireApiKey', () => {
-    const call = (headers, ip) => {
+    const call = (headers, ip, url = '/x') => {
         const outcome = {};
         const res = {
             status(code) {
@@ -107,7 +107,7 @@ describe('requireApiKey', () => {
                 return this;
             },
         };
-        const req = { method: 'POST', originalUrl: '/x', ip, get: (name) => headers[name] };
+        const req = { method: 'POST', originalUrl: url, ip, get: (name) => headers[name] };
         requireApiKey(req, res, () => {
             outcome.next = true;
         });
@@ -130,6 +130,18 @@ describe('requireApiKey', () => {
             ['[AUTH] Unauthorized POST /x from 203.0.113.9', '[AUTH] Unauthorized POST /x from unknown'],
         );
     });
+
+    test('keeps each refusal on one log line', () => {
+        call(
+            {},
+            '203.0.113.9' + String.fromCharCode(10) + 'fake',
+            '/x' + String.fromCharCode(13, 10) + '[AUTH] forged',
+        );
+        assert.equal(
+            console.warn.mock.calls.at(-1).arguments[0],
+            '[AUTH] Unauthorized POST /x[AUTH] forged from 203.0.113.9fake',
+        );
+    });
 });
 
 describe('reportApiKeyStatus', () => {
@@ -145,7 +157,7 @@ describe('reportApiKeyStatus', () => {
         process.env.API_KEY = 'short';
         reportApiKeyStatus();
         assert.deepEqual(console.warn.mock.calls.at(-1).arguments, [
-            '[AUTH] ⚠️  API_KEY is only 5 characters. At least 32 is recommended.',
+            '[AUTH] ⚠️  API_KEY is shorter than the recommended 32 characters.',
         ]);
     });
 

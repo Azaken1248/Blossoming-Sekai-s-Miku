@@ -27,9 +27,17 @@ const readRetentionDays = (raw) => {
     return days;
 };
 
+const readDirectory = (env) => {
+    const directory = env.BACKUP_DIR?.trim();
+    if (!directory) {
+        throw new BackupConfigError('BACKUP_DIR must be set');
+    }
+    return directory;
+};
+
 export const readBackupConfig = (env) => ({
     mongoUri: requireValue(env, 'MONGO_URI'),
-    directory: requireValue(env, 'BACKUP_DIR'),
+    directory: readDirectory(env),
     retentionDays: readRetentionDays(env.BACKUP_RETENTION_DAYS),
 });
 
