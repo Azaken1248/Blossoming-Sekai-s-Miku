@@ -1,3 +1,4 @@
+import { readVariable } from '../../Config/variables.ts';
 import { MINUTE } from '../../Utils/domain/durations.ts';
 import { isSnowflake } from '../../Utils/domain/ids.ts';
 
@@ -41,9 +42,9 @@ const emptyCache = <T>(): Cached<T> => ({ guildId: null, expiresAt: 0, value: ne
 const fresh = <T>(cache: Cached<T>, guildId: string, now: number) =>
     cache.guildId === guildId && cache.expiresAt > now && cache.value.size > 0;
 
-export const readDiscordAuth = (env: NodeJS.ProcessEnv = process.env): DiscordAuth => ({
-    botToken: env['BOT_TOKEN'] || env['DISCORD_TOKEN'],
-    guildId: env['GUILD_ID'] || env['DISCORD_GUILD_ID'] || env['SERVER_GUILD_ID'],
+export const readDiscordAuth = (env?: NodeJS.ProcessEnv): DiscordAuth => ({
+    botToken: readVariable('BOT_TOKEN', env),
+    guildId: readVariable('GUILD_ID', env),
 });
 
 export const avatarUrl = (discordId: string | undefined, hash: string | null | undefined): string | null => {

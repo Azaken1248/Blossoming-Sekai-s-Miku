@@ -1,5 +1,6 @@
 import type { Request, Response } from 'express';
 import sharp from 'sharp';
+import { readVariable } from '../../Config/variables.ts';
 import { drawIdCard } from '../cards/idCard.ts';
 import { loadImage } from '../cards/images.ts';
 import { drawProfileCard, type ProfileCardUser } from '../cards/profileCard.ts';
@@ -101,7 +102,7 @@ export const getRedirectPage = (req: Request, res: Response): void => {
     recordOf(discordIdParam(req)).then(
         (user) => {
             if (!user) return res.status(404).send('User not found');
-            const frontendUrl = process.env['FRONTEND_URL'] || DEFAULT_FRONTEND;
+            const frontendUrl = readVariable('FRONTEND_URL') ?? DEFAULT_FRONTEND;
             return res.send(redirectPage(user as ShareUser, frontendUrl));
         },
         (error: unknown) => {

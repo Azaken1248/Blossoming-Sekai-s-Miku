@@ -1,0 +1,45 @@
+import { isIP } from 'node:net';
+
+export const DEFAULT_PORT = 3000;
+export const DEFAULT_HOST = '127.0.0.1';
+export const DEFAULT_READS = 300;
+export const DEFAULT_WRITES = 30;
+export const DEFAULT_CARD_SERVICE_URL = 'https://sekaicard.azaken.com';
+
+const isBlank = (raw: string | undefined): raw is undefined | '' => raw === undefined || raw.trim() === '';
+
+export const readPort = (raw: string | undefined): number => {
+    if (isBlank(raw)) return DEFAULT_PORT;
+    const port = Number(raw);
+    if (!Number.isInteger(port) || port < 1 || port > 65535) {
+        throw new RangeError(`PORT must be a whole number from 1 to 65535, got "${raw}"`);
+    }
+    return port;
+};
+
+export const readHost = (raw: string | undefined): string => {
+    if (isBlank(raw)) return DEFAULT_HOST;
+    const host = raw.trim();
+    if (host !== 'localhost' && isIP(host) === 0) {
+        throw new RangeError(`HOST must be an IP address or localhost, got "${raw}"`);
+    }
+    return host;
+};
+
+export const readLimit = (raw: string | undefined, fallback: number, name: string): number => {
+    if (isBlank(raw)) return fallback;
+    const value = Number(raw);
+    if (!Number.isInteger(value) || value < 1)
+        throw new RangeError(`${name} must be a whole number above 0, got "${raw}"`);
+    return value;
+};
+
+export const readCardServiceUrl = (raw: string | undefined): string => {
+    const value = raw?.trim();
+    if (!value) return DEFAULT_CARD_SERVICE_URL;
+    const url = URL.parse(value);
+    if (url === null || !['http:', 'https:'].includes(url.protocol)) {
+        throw new RangeError(`CARD_SERVICE_URL must be an http or https address, got "${value}"`);
+    }
+    return value.endsWith('/') ? value.slice(0, -1) : value;
+};

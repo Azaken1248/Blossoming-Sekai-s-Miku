@@ -5,7 +5,7 @@ import type { RoleRules, Task } from '../Utils/domain/model.ts';
 
 interface Dependencies {
     readonly tasks: Pick<TaskRepository, 'findById' | 'completeAndForgive' | 'extend'>;
-    readonly rules: RoleRules;
+    readonly rules: () => RoleRules;
 }
 
 export interface ExtensionApproved {
@@ -23,7 +23,7 @@ export const createApprovalService = ({ tasks, rules }: Dependencies) => ({
     },
 
     approveExtension: async (task: Task): Promise<ExtensionApproved> => {
-        const extensionMs = resolveExtensionMs(task, { RULES: rules }) ?? Number.NaN;
+        const extensionMs = resolveExtensionMs(task, { RULES: rules() }) ?? Number.NaN;
         const updated = await tasks.extend(task.id, extensionMs);
         return { extensionMs, deadline: updated.deadline };
     },

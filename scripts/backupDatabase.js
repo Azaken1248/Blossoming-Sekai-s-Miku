@@ -1,6 +1,6 @@
-import dotenv from 'dotenv';
+import '../Config/loadEnv.ts';
+import { startOrExit } from '../Config/start.ts';
 import { runBackup, runCli } from '../Utils/Backup/backupJobs.js';
 
-dotenv.config({ quiet: true });
-
+startOrExit('backup');
 process.exitCode = await runCli(runBackup, process.env);

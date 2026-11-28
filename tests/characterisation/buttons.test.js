@@ -1,5 +1,5 @@
 import { describe, test } from 'node:test';
-import config from '../../config.js';
+import { config } from '../support/guild.js';
 import {
     DAY,
     HIATUS_CHANNEL_ID,

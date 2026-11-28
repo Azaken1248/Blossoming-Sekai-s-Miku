@@ -164,8 +164,16 @@ describe('command line scripts', () => {
     test('backup script exits 1 with a clear message when misconfigured', async () => {
         const cwd = await freshDir('cli-bad');
         await assert.rejects(
-            run(process.execPath, [script('backupDatabase.js')], { cwd, env: cleanEnv({}) }),
-            (error) => error.code === 1 && /BackupConfigError: MONGO_URI must be set/.test(error.stderr),
+            run(process.execPath, [script('backupDatabase.js')], {
+                cwd,
+                env: cleanEnv({ MONGO_URI: 'not-a-uri', BACKUP_DIR: '' }),
+            }),
+            (error) =>
+                error.code === 1 &&
+                /Config for the backup is invalid[^]*MONGO_URI: must be a mongodb[^]*BACKUP_DIR: must be set/.test(
+                    error.stderr,
+                ) &&
+                !error.stderr.includes('not-a-uri'),
         );
     });
 

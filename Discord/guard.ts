@@ -1,4 +1,4 @@
-import config from '../config.js';
+import { accessOf, guildSettings } from '../Config/guildSettings.ts';
 import { memberService } from '../Services/index.ts';
 import {
     APPROVAL_POLICY,
@@ -13,7 +13,7 @@ import {
 import type { Asker, MemberPort } from './ports.ts';
 import { commandDenial, notOnboarded, type Reply } from './views/permissions.ts';
 
-const permissions = createPermissions(config);
+const permissions = () => createPermissions(accessOf(guildSettings.current()));
 
 export const roleIdsOf = (member: MemberPort): string[] => [...member.roles.cache.keys()];
 
@@ -23,7 +23,7 @@ const actorOf = async ({ user, guild }: Asker): Promise<Actor> => {
 };
 
 const permits = async (asker: Asker, level: PermissionLevel, targetId: string): Promise<boolean> =>
-    permissions.hasPermission(await actorOf(asker), level, { actorId: asker.user.id, targetId });
+    permissions().hasPermission(await actorOf(asker), level, { actorId: asker.user.id, targetId });
 
 export const guardCommand = async (
     asker: Asker,
@@ -45,5 +45,6 @@ export const guardTaskPick = async (asker: Asker, targetId: string): Promise<Rep
 
 export const approvalAccess = async (asker: Asker): Promise<(action: ApprovalAction) => boolean> => {
     const actor = await actorOf(asker);
-    return (action) => permissions.hasPermission(actor, APPROVAL_POLICY[action].permission);
+    const granted = permissions();
+    return (action) => granted.hasPermission(actor, APPROVAL_POLICY[action].permission);
 };

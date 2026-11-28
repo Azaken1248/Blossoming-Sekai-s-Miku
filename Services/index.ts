@@ -1,4 +1,6 @@
-import config from '../config.js';
+import { guildSettings, rulesOf } from '../Config/guildSettings.ts';
+import { REMINDER_THRESHOLDS } from '../Config/roleTable.ts';
+import { readVariable } from '../Config/variables.ts';
 import * as analyticsRecords from '../Utils/DBUtils/analyticsRecords.ts';
 import * as apiRecords from '../Utils/DBUtils/apiRecords.ts';
 import { DEFAULT_DEBOARDED_MESSAGE, members, tasks } from '../Utils/DBUtils/index.ts';
@@ -7,7 +9,7 @@ import { createApprovalService } from './approvalService.ts';
 import { createProfileService, type ProfileService } from './profileService.ts';
 import { createRecordService } from './recordService.ts';
 import { createAssignmentService } from './assignmentService.ts';
-import { createCardService, readCardServiceUrl } from './cardService.ts';
+import { createCardService } from './cardService.ts';
 import { createExtensionService } from './extensionService.ts';
 import { createHiatusService } from './hiatusService.ts';
 import { createMemberService } from './memberService.ts';
@@ -15,7 +17,7 @@ import { createReminderService } from './reminderService.ts';
 import { createStrikeService } from './strikeService.ts';
 import { createSubmissionService } from './submissionService.ts';
 
-const rules = config.RULES;
+const rules = () => rulesOf(guildSettings.current());
 const clock = { now: () => new Date() };
 
 export const analyticsService = createAnalyticsService({ records: analyticsRecords });
@@ -24,13 +26,13 @@ export const assignmentService = createAssignmentService({ tasks, members, rules
 export const cardService = createCardService({
     members,
     fetch: (url) => globalThis.fetch(url),
-    baseUrl: readCardServiceUrl(process.env['CARD_SERVICE_URL']),
+    baseUrl: readVariable('CARD_SERVICE_URL'),
 });
 export const extensionService = createExtensionService({ tasks, members, rules });
 export const hiatusService = createHiatusService({ members, rules, clock });
 export const memberService = createMemberService({ members, defaultFarewell: DEFAULT_DEBOARDED_MESSAGE });
 export const recordService = createRecordService({ records: apiRecords, rules, clock });
-export const reminderService = createReminderService({ tasks, members, thresholds: config.REMINDER_THRESHOLDS });
+export const reminderService = createReminderService({ tasks, members, thresholds: REMINDER_THRESHOLDS });
 export const strikeService = createStrikeService({ members });
 export const submissionService = createSubmissionService({ tasks, members });
 

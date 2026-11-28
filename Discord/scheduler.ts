@@ -1,4 +1,5 @@
-import config from '../config.js';
+import { guildSettings } from '../Config/guildSettings.ts';
+import { SCHEDULER_INTERVAL_MINUTES } from '../Config/roleTable.ts';
 import { reminderService } from '../Services/index.ts';
 import type { OverdueSkip } from '../Services/reminderService.ts';
 import { taskTitle } from '../Utils/domain/assignments.ts';
@@ -48,15 +49,14 @@ const sendReminder = async (guild: GuildPort, task: Task, reminderType: Reminder
     console.log(
         `[REMINDER-CHECK]   ⏰ Time remaining: ${String(daysLeft)}d ${String(Math.ceil(timeUntilDeadline / HOUR))}h ${String(Math.ceil(timeUntilDeadline / MINUTE))}m`,
     );
-    const reminderChannel = channelOf(guild, config.REMINDER_CHANNEL_ID);
+    const reminderChannelId = guildSettings.current().channels.reminder;
+    const reminderChannel = channelOf(guild, reminderChannelId);
     if (reminderChannel) {
-        console.log(
-            `[REMINDER-CHECK]   📤 Sending ${reminderType} reminder to channel ${config.REMINDER_CHANNEL_ID}...`,
-        );
+        console.log(`[REMINDER-CHECK]   📤 Sending ${reminderType} reminder to channel ${reminderChannelId}...`);
         await reminderChannel.send(reminder(task, reminderType, daysLeft));
         console.log(`[REMINDER-CHECK]   ✅ Reminder sent successfully`);
     } else {
-        console.log(`[REMINDER-CHECK]   ❌ ERROR - Reminder channel not found (${config.REMINDER_CHANNEL_ID})`);
+        console.log(`[REMINDER-CHECK]   ❌ ERROR - Reminder channel not found (${reminderChannelId})`);
     }
 };
 
@@ -92,12 +92,13 @@ const OVERDUE_SKIPS: Record<OverdueSkip, (taskId: string) => void> = {
 const announceOverdue = async (guild: GuildPort, task: Task, strikes: number): Promise<void> => {
     console.log(`[OVERDUE-CHECK] Task: "${taskTitle(task)}" | User: ${task.discordUserId}`);
     console.log(`[OVERDUE-CHECK]   ⚡ Marked task as LATE. New total: ${formatStrikes(strikes)}`);
-    const logChannel = channelOf(guild, config.LOG_CHANNEL_ID);
+    const logChannelId = guildSettings.current().channels.log;
+    const logChannel = channelOf(guild, logChannelId);
     if (logChannel) {
         await logChannel.send(deadlineMissed(task, strikes));
         console.log(`[OVERDUE-CHECK]   ✅ Notification sent`);
     } else {
-        console.log(`[OVERDUE-CHECK]   ❌ ERROR - Log channel not found (${config.LOG_CHANNEL_ID})`);
+        console.log(`[OVERDUE-CHECK]   ❌ ERROR - Log channel not found (${logChannelId})`);
     }
     await checkDemotion(guild, task.discordUserId, strikes);
     console.log(`[OVERDUE-CHECK]   ✅ Demotion check complete\n`);
@@ -153,6 +154,6 @@ export const startScheduler = async (client: SchedulerClient): Promise<void> => 
         runScheduler(client).catch((err: unknown) => {
             console.error('[SCHEDULER] ❌ Run failed:', err);
         });
-    }, config.SCHEDULER_INTERVAL_MINUTES * MINUTE);
-    console.log(`[STARTUP] ✅ Scheduler will run every ${String(config.SCHEDULER_INTERVAL_MINUTES)} minutes\n`);
+    }, SCHEDULER_INTERVAL_MINUTES * MINUTE);
+    console.log(`[STARTUP] ✅ Scheduler will run every ${String(SCHEDULER_INTERVAL_MINUTES)} minutes\n`);
 };

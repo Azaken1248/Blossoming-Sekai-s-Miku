@@ -8,7 +8,7 @@ import type { RoleRules, Task } from '../Utils/domain/model.ts';
 interface Dependencies {
     readonly tasks: Pick<TaskRepository, 'setSubmissionChannel'>;
     readonly members: Pick<MemberRepository, 'findProfile'>;
-    readonly rules: RoleRules;
+    readonly rules: () => RoleRules;
 }
 
 export interface ExtensionRequest {
@@ -44,7 +44,7 @@ export const createExtensionService = ({ tasks, members, rules }: Dependencies) 
         if (reason.trim() === '') throw new DomainError('REASON_REQUIRED');
         const task = choose(pending, taskName);
         if (!canExtend(task)) throw new DomainError('ALREADY_EXTENDED');
-        const extensionMs = resolveExtensionMs(task, { RULES: rules });
+        const extensionMs = resolveExtensionMs(task, { RULES: rules() });
         if (channelId) await tasks.setSubmissionChannel(task.id, channelId);
         return { task, extensionMs };
     },

@@ -43,9 +43,13 @@ Key features include:
 
 ```
 blossoming-sekai's-miku/
-├── bot.js                  # Bot entry point (pm2 runs this); starts Discord/bot.ts
-├── config.js               # Development configuration
-├── configProd.js           # Production configuration
+├── bot.js                  # Bot entry point (pm2 runs this); checks the config, starts Discord/bot.ts
+├── .env.example            # Every setting, with the development server's ids
+├── Config/                 # The only code that reads the environment
+│   ├── variables.ts        # One zod schema per variable
+│   ├── guildSettings.ts    # Channels, access and roles: schema, env source, derived views
+│   ├── roleTable.ts        # Task types, deadlines and extensions per role
+│   └── check.ts            # What each process needs; stops start-up on a bad value
 ├── PERMISSIONS.md          # Who may run which command
 │
 ├── API/                    # Express API: no schemas or data layer, only Services
@@ -102,22 +106,15 @@ cd blossoming-sekai's-miku
 npm ci
 ```
 
-3. Create a `.env` file in the root directory:
+3. Copy `.env.example` to `.env` in the repository root and fill it in (see [Configuration](#configuration)). The bot, the API and the backup all read this one file, whatever folder they start in.
 
-```env
-BOT_TOKEN=your_discord_bot_token
-MONGO_URI=your_mongodb_connection_string
+4. Check it:
+
+```bash
+npm run check:config
 ```
 
-The API reads `API/.env` when started from `API/`. It also takes `API_KEY` (required for write endpoints), `PORT` (default `3000`), `HOST` (default `127.0.0.1`, so only the same machine, such as a Cloudflare Tunnel, can reach it; set `0.0.0.0` to listen on every interface), `CORS_ORIGINS`, `NODE_ENV`, and `RATE_LIMIT_READS` and `RATE_LIMIT_WRITES` (requests per client every 5 minutes; default 300 and 30). Each client is counted by its own address: the API trusts the forwarded address only from a proxy on the same machine, such as the Cloudflare Tunnel.
-
-4. Configure role IDs and channel IDs in `config.js`:
-   - Update `OWNER_ROLE_ID`
-   - Update `MANAGER_ROLE_IDS` array
-   - Update `ADMIN_USER_IDS` array
-   - Update channel IDs (LOG_CHANNEL_ID, REMINDER_CHANNEL_ID, APPROVAL_CHANNEL_ID)
-   - Configure crew role IDs in `CREW_ROLE_IDS`
-   - Set up task rules in `RULES` object
+It prints `ok` for the bot, the API and the backup, or lists each problem by variable name. Values are never printed.
 
 5. Start the bot:
 
@@ -223,24 +220,36 @@ pm2 start bot.js --name miku
 
 ## Configuration
 
-### Environment Variables
+Every setting comes from the root `.env` and is checked when a process starts. A missing or malformed value stops start-up with a list of every problem, by variable name; values are never printed. Each variable has one name.
 
-Required variables in `.env`:
+### Process settings
 
-- `BOT_TOKEN` - Discord bot token
-- `MONGO_URI` - MongoDB connection string
+| Variable                                | Used by          | Notes                                                                                                                               |
+| --------------------------------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `MONGO_URI`                             | bot, API, backup | Required. `mongodb://` or `mongodb+srv://`                                                                                          |
+| `NODE_ENV`                              | all              | `development` (default), `test` or `production`                                                                                     |
+| `BOT_TOKEN`                             | bot, API         | Required by the bot. The API uses it for names, avatars and roles                                                                   |
+| `GUILD_ID`                              | API              | The server whose members and roles the API shows. Without it, only avatars                                                          |
+| `API_KEY`                               | API              | Protects the write endpoints. Required when `NODE_ENV=production`; 32 characters or more recommended                                |
+| `PORT`, `HOST`                          | API              | Default `3000` and `127.0.0.1`, so only the same machine, such as a Cloudflare Tunnel, can reach it                                 |
+| `CORS_ORIGINS`                          | API              | Comma-separated. Default `https://sekai.azaken.com`                                                                                 |
+| `FRONTEND_URL`                          | API              | Where share links send people. Default `https://sekai.azaken.com`                                                                   |
+| `RATE_LIMIT_READS`, `RATE_LIMIT_WRITES` | API              | Requests per client every 5 minutes; default 300 and 30. The API trusts the forwarded address only from a proxy on the same machine |
+| `CARD_SERVICE_URL`                      | bot              | Default `https://sekaicard.azaken.com`                                                                                              |
+| `BACKUP_DIR`, `BACKUP_RETENTION_DAYS`   | backup           | See [Backups](#backups)                                                                                                             |
 
-### Config Files
+### Server settings
 
-- `config.js` - Development configuration with placeholder IDs
-- `configProd.js` - Production configuration with actual server IDs
+The ids that differ between Discord servers. `Config/guildSettings.ts` validates them with the same schema that an admin API will use later, and code reads them through a source, so they can later come from the database instead of `.env`.
 
-### Key Configuration Options
+| Variable                                                                                                                                                                                    | Notes                                                                                                                 |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `LOG_CHANNEL_ID`, `REMINDER_CHANNEL_ID`, `APPROVAL_CHANNEL_ID`                                                                                                                              | Required                                                                                                              |
+| `OWNER_ROLE_ID`                                                                                                                                                                             | Required                                                                                                              |
+| `MANAGER_ROLE_IDS`, `ADMIN_USER_IDS`                                                                                                                                                        | Required; comma-separated, may be empty                                                                               |
+| `ROLE_ID_VA`, `ROLE_ID_SVA`, `ROLE_ID_TRANSLYRICIST`, `ROLE_ID_LYRICIST`, `ROLE_ID_COMPOSER`, `ROLE_ID_EDITOR`, `ROLE_ID_MIXER`, `ROLE_ID_ARTIST`, `ROLE_ID_SKIT_WRITER`, `ROLE_ID_BOT_DEV` | At least one. A role with no id is off on that server. Every role except Bot Dev is a crew role, removed at 3 strikes |
 
-- `SCHEDULER_INTERVAL_MINUTES` - How often to check for reminders and overdue tasks
-- `REMINDER_THRESHOLDS` - Define when reminders are sent based on task duration
-- `CREW_ROLE_IDS` - Roles to be removed when user reaches 3 strikes
-- `RULES` - Task types and deadlines for each role category
+Task types, deadlines, extensions, reminder thresholds and the scheduler interval are the same on every server and live in `Config/roleTable.ts`.
 
 ## Backups
 

@@ -15,18 +15,15 @@ const scripted = (answers) => {
 };
 
 describe('readDiscordAuth', () => {
-    test('prefers BOT_TOKEN and GUILD_ID', () => {
-        const env = { BOT_TOKEN: 'a', DISCORD_TOKEN: 'b', GUILD_ID: '1', DISCORD_GUILD_ID: '2', SERVER_GUILD_ID: '3' };
-        assert.deepEqual(readDiscordAuth(env), { botToken: 'a', guildId: '1' });
-    });
-    test('falls back through the older names', () => {
-        assert.deepEqual(readDiscordAuth({ DISCORD_TOKEN: 'b', DISCORD_GUILD_ID: '2' }), {
-            botToken: 'b',
-            guildId: '2',
+    test('reads BOT_TOKEN and GUILD_ID only', () => {
+        assert.deepEqual(readDiscordAuth({ BOT_TOKEN: 'a', GUILD_ID: '100000000000000001' }), {
+            botToken: 'a',
+            guildId: '100000000000000001',
         });
-        assert.deepEqual(readDiscordAuth({ SERVER_GUILD_ID: '3' }), { botToken: undefined, guildId: '3' });
-    });
-    test('reads the process environment by default', () => {
+        assert.deepEqual(readDiscordAuth({ DISCORD_TOKEN: 'b', DISCORD_GUILD_ID: '100000000000000002' }), {
+            botToken: undefined,
+            guildId: undefined,
+        });
         assert.equal(typeof readDiscordAuth(), 'object');
     });
 });

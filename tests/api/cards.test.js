@@ -8,7 +8,6 @@ import { drawIdCard } from '../../API/cards/idCard.ts';
 import { drawProfileCard } from '../../API/cards/profileCard.ts';
 import { redirectPage, sharePage } from '../../API/cards/sharePages.ts';
 import { createStickerPicker } from '../../API/cards/stickers.ts';
-import { importOptionalDefault } from '../../API/optionalModule.ts';
 
 describe('text', () => {
     test('escapes every XML and HTML special character', () => {
@@ -172,17 +171,5 @@ describe('stickers', () => {
         const defaults = createStickerPicker(folder)();
         assert.ok(defaults.length <= 2 && defaults.every((uri) => uri.startsWith('data:image/png;base64,')));
         fs.rmSync(folder, { recursive: true });
-    });
-});
-
-describe('optional modules', () => {
-    test('passes on a thrown value that is not an error', async () => {
-        const url = new URL('file:///x/missing.js');
-        await assert.rejects(
-            importOptionalDefault(url, async () => {
-                throw null;
-            }),
-            (value) => value === null,
-        );
     });
 });
