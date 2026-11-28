@@ -151,7 +151,7 @@ describe('command line scripts', () => {
             cwd,
             env: cleanEnv({ MONGO_URI: uriFor('jobs_source'), BACKUP_DIR: directory }),
         });
-        assert.match(backup.stdout, /Backup written to/);
+        assert.match(backup.stdout, /Backup sekai-\S+ written to BACKUP_DIR/);
         const [name] = await readdir(directory);
         const restore = await run(
             process.execPath,

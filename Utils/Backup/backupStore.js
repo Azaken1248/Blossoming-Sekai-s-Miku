@@ -99,7 +99,8 @@ async function* readDocuments(file) {
 
 export const createBackup = async (db, { directory, now = new Date() }) => {
     await mkdir(directory, { recursive: true, mode: PRIVATE_DIRECTORY });
-    const finalPath = path.join(directory, backupName(now));
+    const name = backupName(now);
+    const finalPath = path.join(directory, name);
     const partialPath = `${finalPath}${PARTIAL_SUFFIX}`;
     await rm(partialPath, { recursive: true, force: true });
     await mkdir(partialPath, { mode: PRIVATE_DIRECTORY });
@@ -127,7 +128,7 @@ export const createBackup = async (db, { directory, now = new Date() }) => {
             mode: PRIVATE_FILE,
         });
         await rename(partialPath, finalPath);
-        return { path: finalPath, manifest };
+        return { path: finalPath, name, manifest };
     } catch (error) {
         await rm(partialPath, { recursive: true, force: true });
         throw error;
