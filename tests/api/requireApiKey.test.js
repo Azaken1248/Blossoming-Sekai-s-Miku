@@ -145,7 +145,7 @@ describe('reportApiKeyStatus', () => {
         process.env.API_KEY = 'short';
         reportApiKeyStatus();
         assert.deepEqual(console.warn.mock.calls.at(-1).arguments, [
-            '[AUTH] ⚠️  API_KEY is only 5 characters. At least 32 is recommended.',
+            '[AUTH] ⚠️  API_KEY is shorter than the recommended 32 characters.',
         ]);
     });
 

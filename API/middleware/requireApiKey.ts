@@ -5,21 +5,26 @@ const MIN_RECOMMENDED_KEY_LENGTH = 32;
 
 const getApiKey = () => process.env['API_KEY'] || '';
 
-const digest = (secret: string) => crypto.createHash('sha256').update(secret, 'utf8').digest();
+const COMPARE_KEY = crypto.randomBytes(32);
 
-const secretsMatch = (presented: string, expected: string) =>
-    crypto.timingSafeEqual(digest(presented), digest(expected));
+const mac = (secret: string) => crypto.createHmac('sha256', COMPARE_KEY).update(secret, 'utf8').digest();
+
+const secretsMatch = (presented: string, expected: string) => crypto.timingSafeEqual(mac(presented), mac(expected));
+
+const oneLine = (text: string) => text.replace(/[\r\n]+/g, ' ');
+
+const described = (req: Request) => `${oneLine(req.method)} ${oneLine(req.originalUrl)}`;
 
 export const requireApiKey = (req: Request, res: Response, next: NextFunction): void => {
     const expected = getApiKey();
     if (!expected) {
-        console.error(`[AUTH] Rejected ${req.method} ${req.originalUrl} - API_KEY is not configured on this server.`);
+        console.error(`[AUTH] Rejected ${described(req)} - API_KEY is not configured on this server.`);
         res.status(503).json({ error: 'Write operations are disabled: the server has no API_KEY configured.' });
         return;
     }
     const presented = req.get('x-api-key');
     if (!presented || !secretsMatch(presented, expected)) {
-        console.warn(`[AUTH] Unauthorized ${req.method} ${req.originalUrl} from ${req.ip ?? 'unknown'}`);
+        console.warn(`[AUTH] Unauthorized ${described(req)} from ${oneLine(req.ip ?? 'unknown')}`);
         res.status(401).json({ error: 'Unauthorized' });
         return;
     }
@@ -44,8 +49,7 @@ export const reportApiKeyStatus = (): void => {
     }
     if (key.length < MIN_RECOMMENDED_KEY_LENGTH) {
         console.warn(
-            `[AUTH] ⚠️  API_KEY is only ${String(key.length)} characters. ` +
-                `At least ${String(MIN_RECOMMENDED_KEY_LENGTH)} is recommended.`,
+            `[AUTH] ⚠️  API_KEY is shorter than the recommended ${String(MIN_RECOMMENDED_KEY_LENGTH)} characters.`,
         );
         return;
     }
