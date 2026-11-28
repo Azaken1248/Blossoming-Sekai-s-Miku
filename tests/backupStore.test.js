@@ -91,6 +91,7 @@ describe('backup and restore round trip', () => {
 
     test('writes a manifest with every real collection and its indexes', () => {
         assert.equal(path.basename(backup.path), 'sekai-20261122T030000Z');
+        assert.equal(backup.name, 'sekai-20261122T030000Z');
         assert.equal(backup.manifest.formatVersion, FORMAT_VERSION);
         assert.equal(backup.manifest.database, 'roundtrip_source');
         assert.equal(backup.manifest.createdAt, NOW.toISOString());
