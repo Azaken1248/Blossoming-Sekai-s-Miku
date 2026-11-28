@@ -86,17 +86,18 @@ Everyone (lowest)
 
 ## Configuration
 
-Role IDs are configured in `config.js`:
+Role and user IDs are set in the root `.env`:
 
-```javascript
-OWNER_ROLE_ID: 'PLACEHOLDER_OWNER_ROLE_ID'
-MANAGER_ROLE_IDS: ['PLACEHOLDER_MANAGER_ROLE_ID_1', 'PLACEHOLDER_MANAGER_ROLE_ID_2']
+```env
+OWNER_ROLE_ID=123456789012345678
+MANAGER_ROLE_IDS=123456789012345679,123456789012345680
+ADMIN_USER_IDS=123456789012345681
 ```
 
 **Important**:
 
-- Replace these placeholder values with your actual Discord role IDs before deployment.
-- `MANAGER_ROLE_IDS` is an array - you can add multiple manager role IDs to support different manager roles.
+- `MANAGER_ROLE_IDS` and `ADMIN_USER_IDS` are comma-separated, so several manager roles or admins are supported.
+- A malformed id stops the bot at start-up. Run `npm run check:config` to see every problem.
 
 ## Error Messages
 

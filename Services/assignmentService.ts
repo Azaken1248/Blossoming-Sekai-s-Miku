@@ -12,7 +12,7 @@ import type { RoleRules, Task } from '../Utils/domain/model.ts';
 interface Dependencies {
     readonly tasks: Pick<TaskRepository, 'create' | 'findByIdentifier' | 'remove' | 'listHistory'>;
     readonly members: Pick<MemberRepository, 'findOrCreate'>;
-    readonly rules: RoleRules;
+    readonly rules: () => RoleRules;
     readonly clock: Clock;
 }
 
@@ -33,7 +33,7 @@ const HISTORY_PAGE_SIZE = 5;
 
 export const createAssignmentService = ({ tasks, members, rules, clock }: Dependencies) => ({
     assign: async ({ target, taskName = '', description = '', ...request }: AssignRequest): Promise<Task> => {
-        const plan = planAssignment(request, rules, clock.now());
+        const plan = planAssignment(request, rules(), clock.now());
         const { member } = await members.findOrCreate(target.discordId, target.username);
         return tasks.create({
             memberId: member.id,

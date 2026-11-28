@@ -1,5 +1,5 @@
 import { after, before, beforeEach, mock, snapshot } from 'node:test';
-import config from '../../config.js';
+import { config } from '../support/guild.js';
 import { startDatabase } from '../support/database.js';
 import { DiscordWorld } from '../support/discord.js';
 import { loadBot } from '../support/bot.js';

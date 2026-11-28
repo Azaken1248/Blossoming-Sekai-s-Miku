@@ -10,7 +10,7 @@ import { at, RULES, fakes, task, member, refuses } from './fakes.js';
 describe('approvals', () => {
     const service = (answers) => {
         const tasks = fakes(answers);
-        return { calls: tasks.calls, ...createApprovalService({ tasks: tasks.port, rules: RULES }) };
+        return { calls: tasks.calls, ...createApprovalService({ tasks: tasks.port, rules: () => RULES }) };
     };
 
     test('finds the task a button points at', async () => {

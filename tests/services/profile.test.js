@@ -190,7 +190,7 @@ const recordWorld = (owner) => {
             },
         ]),
     );
-    return { calls, service: createRecordService({ records, rules: RULES, clock: { now: () => NOW } }) };
+    return { calls, service: createRecordService({ records, rules: () => RULES, clock: { now: () => NOW } }) };
 };
 
 const request = (changes = {}) => ({

@@ -1,0 +1,127 @@
+import { describe, test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+    rawValue,
+    readVariable,
+    RENAMED,
+    requiredVariable,
+    snowflake,
+    splitList,
+    VARIABLES,
+} from '../../Config/variables.ts';
+
+describe('readVariable', () => {
+    test('treats a blank value as unset and fills in the defaults', () => {
+        const blank = { NODE_ENV: ' ', PORT: '', HOST: '  ', RATE_LIMIT_READS: '', CARD_SERVICE_URL: ' ' };
+        assert.equal(readVariable('NODE_ENV', blank), 'development');
+        assert.equal(readVariable('PORT', blank), 3000);
+        assert.equal(readVariable('HOST', blank), '127.0.0.1');
+        assert.equal(readVariable('RATE_LIMIT_READS', blank), 300);
+        assert.equal(readVariable('RATE_LIMIT_WRITES', {}), 30);
+        assert.equal(readVariable('CARD_SERVICE_URL', blank), 'https://sekaicard.azaken.com');
+        assert.equal(readVariable('API_KEY', { API_KEY: '' }), undefined);
+    });
+
+    test('parses and trims set values', () => {
+        const env = {
+            NODE_ENV: 'production',
+            MONGO_URI: ' mongodb+srv://user:pass@cluster/sekai ',
+            BOT_TOKEN: ' token ',
+            GUILD_ID: '100000000000000001',
+            PORT: '2019',
+            HOST: '::1',
+            FRONTEND_URL: 'https://sekai.azaken.com',
+            RATE_LIMIT_WRITES: '5',
+            BACKUP_DIR: ' /backups ',
+        };
+        assert.equal(readVariable('NODE_ENV', env), 'production');
+        assert.equal(readVariable('MONGO_URI', env), 'mongodb+srv://user:pass@cluster/sekai');
+        assert.equal(readVariable('BOT_TOKEN', env), 'token');
+        assert.equal(readVariable('GUILD_ID', env), '100000000000000001');
+        assert.equal(readVariable('PORT', env), 2019);
+        assert.equal(readVariable('HOST', env), '::1');
+        assert.equal(readVariable('FRONTEND_URL', env), 'https://sekai.azaken.com');
+        assert.equal(
+            readVariable('FRONTEND_URL', { FRONTEND_URL: ' http://localhost:5173 ' }),
+            'http://localhost:5173',
+        );
+        assert.equal(readVariable('RATE_LIMIT_WRITES', env), 5);
+        assert.equal(readVariable('BACKUP_DIR', env), '/backups');
+    });
+
+    test('reads the process environment by default', () => {
+        assert.equal(typeof readVariable('NODE_ENV'), 'string');
+    });
+
+    test('refuses malformed values', () => {
+        const bad = {
+            NODE_ENV: 'staging',
+            MONGO_URI: 'postgres://db',
+            GUILD_ID: 'guild',
+            PORT: '70000',
+            HOST: 'example.com',
+            FRONTEND_URL: 'ftp://sekai',
+            RATE_LIMIT_READS: '0',
+            CARD_SERVICE_URL: 'nope',
+        };
+        for (const name of Object.keys(bad)) assert.throws(() => readVariable(name, bad), { name: 'ZodError' }, name);
+        assert.throws(() => readVariable('FRONTEND_URL', { FRONTEND_URL: 'not a url' }), { name: 'ZodError' });
+        assert.throws(() => readVariable('MONGO_URI', { MONGO_URI: 'mongodb://' }), { name: 'ZodError' });
+    });
+
+    test('keeps the message of the reader it wraps', () => {
+        const parsed = VARIABLES.PORT.safeParse('0');
+        assert.deepEqual(
+            parsed.error.issues.map((issue) => [issue.code, issue.message]),
+            [['custom', 'PORT must be a whole number from 1 to 65535, got "0"']],
+        );
+    });
+});
+
+describe('requiredVariable', () => {
+    test('returns a set value and names a missing one', () => {
+        assert.equal(requiredVariable('BOT_TOKEN', { BOT_TOKEN: 't' }), 't');
+        assert.throws(() => requiredVariable('MONGO_URI', { MONGO_URI: ' ' }), {
+            name: 'RangeError',
+            message: 'MONGO_URI must be set',
+        });
+        assert.throws(() => requiredVariable('BACKUP_DIR'), /BACKUP_DIR must be set/);
+    });
+});
+
+describe('helpers', () => {
+    test('rawValue drops blank values only', () => {
+        assert.equal(rawValue({ A: ' x ' }, 'A'), ' x ');
+        assert.equal(rawValue({ A: '   ' }, 'A'), undefined);
+        assert.equal(rawValue({}, 'A'), undefined);
+    });
+
+    test('splitList trims and drops empty entries', () => {
+        assert.deepEqual(splitList(' 1, 2 ,,3 '), ['1', '2', '3']);
+        assert.deepEqual(splitList(''), []);
+    });
+
+    test('snowflake explains a missing and a malformed id', () => {
+        assert.equal(snowflake.parse(' 100000000000000001 '), '100000000000000001');
+        assert.deepEqual(
+            snowflake.safeParse(undefined).error.issues.map((issue) => issue.message),
+            ['must be set'],
+        );
+        assert.deepEqual(
+            snowflake.safeParse(5).error.issues.map((issue) => issue.message),
+            ['Invalid input: expected string, received number'],
+        );
+        assert.deepEqual(
+            snowflake.safeParse('123').error.issues.map((issue) => issue.message),
+            ['must be a Discord id (17 to 20 digits)'],
+        );
+    });
+
+    test('names the variables that replaced the old ones', () => {
+        assert.deepEqual(RENAMED, {
+            DISCORD_TOKEN: 'BOT_TOKEN',
+            DISCORD_GUILD_ID: 'GUILD_ID',
+            SERVER_GUILD_ID: 'GUILD_ID',
+        });
+    });
+});

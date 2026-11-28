@@ -1,6 +1,6 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DEFAULT_CARD_SERVICE_URL, createCardService, readCardServiceUrl } from '../../Services/cardService.ts';
+import { createCardService } from '../../Services/cardService.ts';
 import { createExtensionService } from '../../Services/extensionService.ts';
 import { createHiatusService } from '../../Services/hiatusService.ts';
 import { createSubmissionService } from '../../Services/submissionService.ts';
@@ -64,7 +64,7 @@ describe('extensions', () => {
         const members = fakes({ findProfile: found });
         return {
             calls: tasks.calls,
-            ...createExtensionService({ tasks: tasks.port, members: members.port, rules: RULES }),
+            ...createExtensionService({ tasks: tasks.port, members: members.port, rules: () => RULES }),
         };
     };
     const ask = (found, extra = {}) => service(found).request({ discordId: '1', reason: 'busy', ...extra });
@@ -120,7 +120,7 @@ describe('extensions', () => {
 describe('hiatus', () => {
     const service = (answers) => {
         const { port, calls } = fakes(answers);
-        return { calls, ...createHiatusService({ members: port, rules: RULES, clock }) };
+        return { calls, ...createHiatusService({ members: port, rules: () => RULES, clock }) };
     };
 
     test('starts and reports how many tasks were paused', async () => {
@@ -180,18 +180,5 @@ describe('cards', () => {
 
     test('reports a card that does not exist', async () => {
         await refuses(service(null, new Response('', { status: 404 })).get('1'), 'CARD_NOT_FOUND');
-    });
-
-    test('reads its address from the environment, defaulting to the live one', () => {
-        assert.equal(DEFAULT_CARD_SERVICE_URL, 'https://sekaicard.azaken.com');
-        assert.deepEqual([undefined, '', '  '].map(readCardServiceUrl), Array(3).fill(DEFAULT_CARD_SERVICE_URL));
-        assert.equal(readCardServiceUrl(' http://localhost:3051/ '), 'http://localhost:3051');
-        assert.equal(readCardServiceUrl('https://cards.test/base'), 'https://cards.test/base');
-        for (const value of ['cards.test', 'ftp://cards.test', 'file:///etc/passwd']) {
-            assert.throws(() => readCardServiceUrl(value), {
-                name: 'RangeError',
-                message: `CARD_SERVICE_URL must be an http or https address, got "${value}"`,
-            });
-        }
     });
 });

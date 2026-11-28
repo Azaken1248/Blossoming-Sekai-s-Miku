@@ -1,9 +1,10 @@
 import crypto from 'node:crypto';
 import type { NextFunction, Request, Response } from 'express';
+import { readVariable } from '../../Config/variables.ts';
 
 const MIN_RECOMMENDED_KEY_LENGTH = 32;
 
-const getApiKey = () => process.env['API_KEY'] || '';
+const getApiKey = () => readVariable('API_KEY') ?? '';
 
 const secretsMatch = (presented: string, expected: string) => {
     const given = Buffer.from(presented, 'utf8');

@@ -10,6 +10,7 @@ const MONGOOSE = ['^mongoose$', 'Only the data layer talks to MongoDB.'];
 const DISCORD = ['^discord\\.js$', 'Only the Discord layer uses discord.js.'];
 const EXPRESS = ['^express$', 'Only the API uses Express.'];
 const DATA_LAYER = ['(^|/)DBUtils/', 'Discord and the API go through Services, not the data layer.'];
+const APP_LAYERS = ['(^|/)(API|Discord|Services|DB)/', 'The app layers read Config; Config reads none of them.'];
 
 const layer = (files, banned) => ({
     files,
@@ -18,7 +19,7 @@ const layer = (files, banned) => ({
 
 export default tseslint.config(
     {
-        ignores: ['node_modules/', 'dist/', 'coverage/', 'reports/', '.stryker-tmp/', 'config.js', 'configProd.js'],
+        ignores: ['node_modules/', 'dist/', 'coverage/', 'reports/', '.stryker-tmp/', 'configProd.js'],
     },
     js.configs.recommended,
     tseslint.configs.strict,
@@ -80,6 +81,16 @@ export default tseslint.config(
         files: ['tests/**'],
         rules: { 'max-lines-per-function': 'off' },
     },
+    {
+        files: ['**/*.{js,ts}'],
+        ignores: ['Config/**', 'scripts/**', 'tests/**', 'tools/**', 'eslint.config.js'],
+        rules: {
+            'no-restricted-properties': [
+                'error',
+                { object: 'process', property: 'env', message: 'Read settings through Config/, not process.env.' },
+            ],
+        },
+    },
     layer(['Services/**', 'Utils/domain/**', 'Utils/permissions.ts'], [SCHEMAS, MONGOOSE, DISCORD, EXPRESS]),
     layer(['bot.js', 'Discord/**'], [SCHEMAS, MONGOOSE, EXPRESS, DATA_LAYER]),
     {
@@ -95,6 +106,7 @@ export default tseslint.config(
         },
     },
     layer(['API/**'], [SCHEMAS, MONGOOSE, DISCORD, DATA_LAYER]),
+    layer(['Config/**'], [SCHEMAS, MONGOOSE, DISCORD, EXPRESS, DATA_LAYER, APP_LAYERS]),
     layer(['DB/**', 'Utils/DBUtils/**', 'Utils/Backup/**', 'scripts/**', 'tools/**'], [DISCORD, EXPRESS]),
     ...(process.env['LINT_EXEMPTIONS'] === 'ignore' ? [] : overrides(exemptions)),
 );

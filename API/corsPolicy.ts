@@ -1,4 +1,5 @@
 import type { CorsOptions } from 'cors';
+import { readVariable } from '../Config/variables.ts';
 
 export const DEFAULT_ALLOWED_ORIGINS: readonly string[] = ['https://sekai.azaken.com'];
 
@@ -30,8 +31,8 @@ export const isOriginAllowed = (
 };
 
 const withEnvironment = ({
-    configured = process.env['CORS_ORIGINS'],
-    isProduction = process.env['NODE_ENV'] === 'production',
+    configured = readVariable('CORS_ORIGINS'),
+    isProduction = readVariable('NODE_ENV') === 'production',
 }: CorsSettings) => ({ configured, isProduction });
 
 export const buildCorsOptions = (settings: CorsSettings = {}): CorsOptions => {

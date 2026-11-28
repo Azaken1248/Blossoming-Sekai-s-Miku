@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import config from '../config.js';
-import { COMMAND_DEFINITIONS } from '../Discord/definitions.ts';
+import { config } from './support/guild.js';
+import { commandDefinitions } from '../Discord/definitions.ts';
 import { refusalFor } from '../Discord/views/refusals.ts';
 import { DomainError } from '../Utils/domain/errors.ts';
 import { COMMANDS } from '../Discord/router.ts';
@@ -60,7 +60,9 @@ test('evaluates every permission level and denies unknown ones', () => {
 });
 
 test('every registered slash command has exactly one policy and one handler', () => {
-    const registered = COMMAND_DEFINITIONS.map((definition) => definition.name).sort();
+    const registered = commandDefinitions(config.RULES)
+        .map((definition) => definition.name)
+        .sort();
     assert.deepEqual(Object.keys(COMMAND_POLICY).sort(), registered);
     assert.deepEqual(Object.keys(COMMANDS).sort(), registered);
 });

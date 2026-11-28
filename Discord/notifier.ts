@@ -1,4 +1,4 @@
-import config from '../config.js';
+import { crewRoleIdsOf, guildSettings } from '../Config/guildSettings.ts';
 import { heldCrewRoles } from '../Utils/domain/roles.ts';
 import { shouldDemote } from '../Utils/domain/strikes.ts';
 import type { GuildPort, Payload, Sendable, UserPort } from './ports.ts';
@@ -8,17 +8,18 @@ export const channelOf = (guild: GuildPort, channelId: string): Sendable | undef
     guild.channels.cache.get(channelId);
 
 export const logAction = async (guild: GuildPort, content: string, executorUser: UserPort): Promise<void> => {
-    const channel = channelOf(guild, config.LOG_CHANNEL_ID);
+    const logChannelId = guildSettings.current().channels.log;
+    const channel = channelOf(guild, logChannelId);
     if (channel) {
         const timestamp = new Date().toLocaleTimeString();
         await channel.send(logLine(timestamp, executorUser.username, content)).catch(console.error);
     } else {
-        console.warn(`[LOG-ACTION] ⚠️ Log channel ${config.LOG_CHANNEL_ID} not found! Content: ${content}`);
+        console.warn(`[LOG-ACTION] ⚠️ Log channel ${logChannelId} not found! Content: ${content}`);
     }
 };
 
 export const postForApproval = async (guild: GuildPort, payload: Payload): Promise<void> => {
-    const channel = channelOf(guild, config.APPROVAL_CHANNEL_ID);
+    const channel = channelOf(guild, guildSettings.current().channels.approval);
     if (channel) await channel.send(payload);
 };
 
@@ -29,7 +30,7 @@ export const notify = (guild: GuildPort, channelId: string | null | undefined, c
 };
 
 export const notifyLog = (guild: GuildPort, content: string): void => {
-    notify(guild, config.LOG_CHANNEL_ID, content);
+    notify(guild, guildSettings.current().channels.log, content);
 };
 
 export const checkDemotion = async (guild: GuildPort, discordId: string, currentStrikes: number): Promise<void> => {
@@ -38,7 +39,7 @@ export const checkDemotion = async (guild: GuildPort, discordId: string, current
     const member = await guild.members.fetch(discordId).catch(() => null);
     if (!member) return;
 
-    const crewRoles = heldCrewRoles([...member.roles.cache.keys()], config.CREW_ROLE_IDS);
+    const crewRoles = heldCrewRoles([...member.roles.cache.keys()], crewRoleIdsOf(guildSettings.current()));
     if (crewRoles.length === 0) return;
 
     await member.roles.remove(crewRoles).catch(() => {});

@@ -1,4 +1,4 @@
-import config from '../../config.js';
+import { crewRoleIdsOf, guildSettings, rulesOf } from '../../Config/guildSettings.ts';
 import { cardService, memberService } from '../../Services/index.ts';
 import { crewRoleNames } from '../../Utils/domain/roles.ts';
 import { roleIdsOf } from '../guard.ts';
@@ -16,7 +16,9 @@ const targetOf = (interaction: CommandInteraction): AvatarUser =>
 const crewRolesOf = async (guild: GuildPort | null, discordId: string): Promise<string[]> => {
     if (!guild) return [];
     const member = await guild.members.fetch(discordId).catch(() => null);
-    return member ? crewRoleNames(roleIdsOf(member), config.CREW_ROLE_IDS, config.RULES) : [];
+    if (!member) return [];
+    const settings = guildSettings.current();
+    return crewRoleNames(roleIdsOf(member), crewRoleIdsOf(settings), rulesOf(settings));
 };
 
 const profile = async (target: AvatarUser, guild: GuildPort | null) => {

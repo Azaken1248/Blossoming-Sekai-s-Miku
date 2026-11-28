@@ -1,29 +1,22 @@
-import { SlashCommandBuilder } from 'discord.js';
-import config from '../config.js';
+import { SlashCommandBuilder, type SlashCommandOptionsOnlyBuilder } from 'discord.js';
+import type { RoleRules } from '../Utils/domain/model.ts';
 import { MAX_SEARCH_LENGTH } from '../Utils/domain/search.ts';
-
-interface ChoiceRule {
-    readonly name: string;
-    readonly tasks?: Readonly<Record<string, number>>;
-}
-
-const RULES: Readonly<Record<string, ChoiceRule>> = config.RULES;
 
 const formatChoice = (str: string): string => {
     return str.replace(/_/g, ' ').replace(/\b\w/g, (l: string) => l.toUpperCase());
 };
 
-const getRoleChoices = () => {
-    return Object.values(RULES).map((rule) => ({
+const getRoleChoices = (rules: RoleRules) => {
+    return Object.values(rules).map((rule) => ({
         name: formatChoice(rule.name === 'BOT DEV' ? 'Bot Dev' : rule.name),
         value: rule.name,
     }));
 };
 
-const getTaskChoices = () => {
+const getTaskChoices = (rules: RoleRules) => {
     const allTasks = new Set<string>();
-    Object.values(RULES).forEach((rule) => {
-        if (rule.tasks) Object.keys(rule.tasks).forEach((task) => allTasks.add(task));
+    Object.values(rules).forEach((rule) => {
+        Object.keys(rule.tasks).forEach((task) => allTasks.add(task));
     });
     allTasks.add('custom');
 
@@ -33,24 +26,21 @@ const getTaskChoices = () => {
     }));
 };
 
-export const COMMAND_DEFINITIONS = [
-    new SlashCommandBuilder()
-        .setName('assign')
-        .setDescription('Assign task')
-        .addUserOption((o) => o.setName('user').setDescription('User').setRequired(true))
+const withTaskOptions = (command: SlashCommandBuilder | SlashCommandOptionsOnlyBuilder, rules: RoleRules) =>
+    command
         .addStringOption((o) =>
             o
                 .setName('role')
                 .setDescription('Role')
                 .setRequired(true)
-                .addChoices(...getRoleChoices()),
+                .addChoices(...getRoleChoices(rules)),
         )
         .addStringOption((o) =>
             o
                 .setName('task')
                 .setDescription('Task type')
                 .setRequired(true)
-                .addChoices(...getTaskChoices()),
+                .addChoices(...getTaskChoices(rules)),
         )
         .addStringOption((o) => o.setName('name').setDescription('Task name').setRequired(false))
         .addStringOption((o) => o.setName('description').setDescription('Task description').setRequired(false))
@@ -67,40 +57,24 @@ export const COMMAND_DEFINITIONS = [
                 .setDescription('Extension days (ONLY for Custom tasks)')
                 .setRequired(false)
                 .setMinValue(1),
-        ),
-    new SlashCommandBuilder()
-        .setName('bulkassign')
-        .setDescription('Assign task to multiple users')
-        .addStringOption((o) =>
-            o
-                .setName('role')
-                .setDescription('Role')
-                .setRequired(true)
-                .addChoices(...getRoleChoices()),
-        )
-        .addStringOption((o) =>
-            o
-                .setName('task')
-                .setDescription('Task type')
-                .setRequired(true)
-                .addChoices(...getTaskChoices()),
-        )
-        .addStringOption((o) => o.setName('name').setDescription('Task name').setRequired(false))
-        .addStringOption((o) => o.setName('description').setDescription('Task description').setRequired(false))
-        .addIntegerOption((o) =>
-            o
-                .setName('duration_days')
-                .setDescription('Duration in days (ONLY for Custom tasks)')
-                .setRequired(false)
-                .setMinValue(1),
-        )
-        .addIntegerOption((o) =>
-            o
-                .setName('extension_days')
-                .setDescription('Extension days (ONLY for Custom tasks)')
-                .setRequired(false)
-                .setMinValue(1),
-        ),
+        );
+
+const assignCommand = (rules: RoleRules) =>
+    withTaskOptions(
+        new SlashCommandBuilder()
+            .setName('assign')
+            .setDescription('Assign task')
+            .addUserOption((o) => o.setName('user').setDescription('User').setRequired(true)),
+        rules,
+    );
+
+const bulkAssignCommand = (rules: RoleRules) =>
+    withTaskOptions(
+        new SlashCommandBuilder().setName('bulkassign').setDescription('Assign task to multiple users'),
+        rules,
+    );
+
+const OTHER_COMMANDS = [
     new SlashCommandBuilder()
         .setName('submit')
         .setDescription('Complete task')
@@ -201,4 +175,7 @@ export const COMMAND_DEFINITIONS = [
     new SlashCommandBuilder().setName('help').setDescription('Show all available commands'),
     new SlashCommandBuilder().setName('ping').setDescription('Check bot response time'),
     new SlashCommandBuilder().setName('uptime').setDescription('Check how long the bot has been running'),
-].map((c) => c.toJSON());
+];
+
+export const commandDefinitions = (rules: RoleRules) =>
+    [assignCommand(rules), bulkAssignCommand(rules), ...OTHER_COMMANDS].map((c) => c.toJSON());

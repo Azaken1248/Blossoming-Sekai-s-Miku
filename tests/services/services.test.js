@@ -138,7 +138,7 @@ describe('assignments', () => {
         return {
             tasks: tasks.calls,
             members: members.calls,
-            ...createAssignmentService({ tasks: tasks.port, members: members.port, rules: RULES, clock }),
+            ...createAssignmentService({ tasks: tasks.port, members: members.port, rules: () => RULES, clock }),
         };
     };
     const request = { target: { discordId: '1', username: 'one' }, taskType: 'skit', roleName: 'VA', roleIds: ['va'] };

@@ -31,14 +31,15 @@ export interface StoredAssignment {
 
 interface Dependencies {
     readonly records: StoredRecords;
-    readonly rules: RoleRules;
+    readonly rules: () => RoleRules;
     readonly clock: Clock;
 }
 
 const assignWith =
     ({ records, rules, clock }: Dependencies) =>
     async ({ discordId, roleName, taskName, description, ...request }: StoredAssignment) => {
-        const deadline = plannedDeadline(request, rules, clock.now());
+        const table = rules();
+        const deadline = plannedDeadline(request, table, clock.now());
         const owner = await records.taskOwner(discordId);
         if (!owner) throw new DomainError('MEMBER_NOT_FOUND');
         if (owner.isDeboarded) throw new DomainError('MEMBER_DEBOARDED');
@@ -46,7 +47,7 @@ const assignWith =
             memberId: owner.memberId,
             discordUserId: owner.discordId,
             roleCategoryId: request.roleCategoryId,
-            roleName: roleName || (rules[request.roleCategoryId] as RoleRule).name,
+            roleName: roleName || (table[request.roleCategoryId] as RoleRule).name,
             taskType: request.taskType,
             taskName,
             description,

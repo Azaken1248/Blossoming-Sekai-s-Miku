@@ -1,5 +1,5 @@
 import { describe, test } from 'node:test';
-import config from '../../config.js';
+import { config } from '../support/guild.js';
 import { DAY, NOW, ROLE, recording, run, seedTask, setUser, useCharacterisation } from './harness.js';
 
 const state = useCharacterisation('members');

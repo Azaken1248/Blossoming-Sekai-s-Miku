@@ -1,12 +1,10 @@
-import dotenv from 'dotenv';
 import { Client, GatewayIntentBits, Partials } from 'discord.js';
+import { requiredVariable } from '../Config/variables.ts';
 import connectDB from '../DB/db.js';
 
 import { registerCommands } from './registration.ts';
 import { type IncomingInteraction, routeInteraction } from './router.ts';
 import { type SchedulerClient, startScheduler } from './scheduler.ts';
-
-dotenv.config({ quiet: true });
 
 const BANNER = '═══════════════════════════════════════════';
 
@@ -34,7 +32,7 @@ client.once('clientReady', async (ready) => {
 client.on('interactionCreate', (interaction) => routeInteraction(interaction as unknown as IncomingInteraction));
 
 console.log('[STARTUP] Logging in to Discord...');
-client.login(process.env['BOT_TOKEN']).catch((err: unknown) => {
+client.login(requiredVariable('BOT_TOKEN')).catch((err: unknown) => {
     console.error('[STARTUP] ❌ Failed to login to Discord:', err);
     process.exit(1);
 });

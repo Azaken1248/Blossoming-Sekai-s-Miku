@@ -51,6 +51,8 @@ export const loadBot = async (world, { silent = true, login = (token) => Promise
         mock.method(console, 'error', (...args) => consoleErrors.push(args));
     }
 
+    process.env.MONGO_URI ??= 'mongodb://127.0.0.1:27017/sekai_bot_test';
+    process.env.BOT_TOKEN ??= 'test-bot-token';
     await import('../../bot.js');
 
     return {
