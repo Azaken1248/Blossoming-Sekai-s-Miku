@@ -95,7 +95,7 @@ describe('write routes', () => {
 });
 
 describe('requireApiKey', () => {
-    const call = (headers, ip) => {
+    const call = (headers, ip, url = '/x') => {
         const outcome = {};
         const res = {
             status(code) {
@@ -107,7 +107,7 @@ describe('requireApiKey', () => {
                 return this;
             },
         };
-        const req = { method: 'POST', originalUrl: '/x', ip, get: (name) => headers[name] };
+        const req = { method: 'POST', originalUrl: url, ip, get: (name) => headers[name] };
         requireApiKey(req, res, () => {
             outcome.next = true;
         });
@@ -128,6 +128,18 @@ describe('requireApiKey', () => {
         assert.deepEqual(
             console.warn.mock.calls.map((entry) => entry.arguments[0]),
             ['[AUTH] Unauthorized POST /x from 203.0.113.9', '[AUTH] Unauthorized POST /x from unknown'],
+        );
+    });
+
+    test('keeps each refusal on one log line', () => {
+        call(
+            {},
+            '203.0.113.9' + String.fromCharCode(10) + 'fake',
+            '/x' + String.fromCharCode(13, 10) + '[AUTH] forged',
+        );
+        assert.equal(
+            console.warn.mock.calls.at(-1).arguments[0],
+            '[AUTH] Unauthorized POST /x[AUTH] forged from 203.0.113.9fake',
         );
     });
 });
