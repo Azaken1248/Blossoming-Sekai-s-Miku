@@ -1,9 +1,8 @@
-import type { Request, Response } from 'express';
+import type { Response } from 'express';
 import { SearchTooLongError } from '../../Services/index.ts';
 import { profileService } from '../services.ts';
 import { handle } from './handle.ts';
-
-const discordIdOf = (req: Request) => String(req.params['discordId']);
+import { discordIdParam } from './params.ts';
 
 const refuseLongSearch = (error: unknown, res: Response) => {
     if (!(error instanceof SearchTooLongError)) return false;
@@ -23,7 +22,8 @@ export const listUsers = handle(
 );
 
 export const getUser = handle({ label: 'getUser', failure: 'Failed to fetch user' }, async (req, res) => {
-    const user = await profileService.record(discordIdOf(req));
+    const discordId = discordIdParam(req);
+    const user = discordId ? await profileService.record(discordId) : null;
     if (!user) {
         res.status(404).json({ error: 'User not found' });
         return;
@@ -34,7 +34,8 @@ export const getUser = handle({ label: 'getUser', failure: 'Failed to fetch user
 export const getUserSummary = handle(
     { label: 'getUserSummary', failure: 'Failed to build user summary' },
     async (req, res) => {
-        const summary = await profileService.summary(discordIdOf(req));
+        const discordId = discordIdParam(req);
+        const summary = discordId ? await profileService.summary(discordId) : null;
         if (!summary) {
             res.status(404).json({ error: 'User not found' });
             return;

@@ -2,9 +2,9 @@ import type { Request, Response } from 'express';
 import { recordService } from '../../Services/index.ts';
 import { HOUR } from '../../Utils/domain/durations.ts';
 import { DomainError, type DomainErrorCode, type DomainErrorDetails } from '../../Utils/domain/errors.ts';
+import { isSnowflake } from '../../Utils/domain/ids.ts';
 import { handle } from './handle.ts';
 
-const SNOWFLAKE = /^\d{17,20}$/;
 const MAX_HOURS = 24 * 365;
 const REQUIRED = ['discordId', 'roleCategoryId', 'taskType'] as const;
 
@@ -33,7 +33,7 @@ type Checked = { readonly refusal: string } | { readonly duration: number | null
 const check = (body: NewAssignmentBody): Checked => {
     const missing = REQUIRED.filter((field) => !body[field]);
     if (missing.length) return { refusal: `Missing required field(s): ${missing.join(', ')}` };
-    if (!SNOWFLAKE.test(String(body.discordId))) {
+    if (!isSnowflake(String(body.discordId))) {
         return { refusal: 'discordId must be a Discord snowflake (17-20 digits)' };
     }
     if (!isGiven(body.deadlineHours)) return { duration: null };

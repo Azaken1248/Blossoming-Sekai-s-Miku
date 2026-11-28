@@ -6,12 +6,11 @@ import { drawProfileCard, type ProfileCardUser } from '../cards/profileCard.ts';
 import { redirectPage, sharePage, type ShareUser } from '../cards/sharePages.ts';
 import { pickStickers } from '../cards/stickers.ts';
 import { profileService } from '../services.ts';
+import { discordIdParam } from './params.ts';
 
 const DEFAULT_PICTURE = 'https://sekai.azaken.com/assets/PNG%201.png';
 const CARD_DECORATION = 'https://sekai.azaken.com/assets/PNG%202.png';
 const DEFAULT_FRONTEND = 'https://sekai.azaken.com';
-
-const discordIdOf = (req: Request) => String(req.params['discordId']);
 
 const initialsAvatar = (username: string) =>
     `https://api.dicebear.com/9.x/initials/png?seed=${encodeURIComponent(username)}&backgroundColor=313244&textColor=94e2d5`;
@@ -19,8 +18,8 @@ const initialsAvatar = (username: string) =>
 const joinedText = (joinedAt: unknown) =>
     joinedAt ? new Date(joinedAt as string | number | Date).toLocaleDateString('en-US') : 'Unknown';
 
-const renderIdCard = async (discordId: string): Promise<Buffer | null> => {
-    const card = await profileService.card(discordId);
+const renderIdCard = async (discordId: string | null): Promise<Buffer | null> => {
+    const card = discordId ? await profileService.card(discordId) : null;
     if (!card) return null;
     const { strikes } = card.member;
     const rawAvatarUrl = card.avatarUrl || initialsAvatar(card.username);
@@ -43,7 +42,7 @@ const renderIdCard = async (discordId: string): Promise<Buffer | null> => {
 };
 
 export const getCardImage = (req: Request, res: Response): void => {
-    renderIdCard(discordIdOf(req)).then(
+    renderIdCard(discordIdParam(req)).then(
         (png) => {
             if (!png) {
                 res.redirect(DEFAULT_PICTURE);
@@ -62,7 +61,8 @@ export const getCardImage = (req: Request, res: Response): void => {
 
 type ShareSubject = ProfileCardUser & ShareUser;
 
-const shareSubject = async (discordId: string): Promise<ShareSubject | null> => {
+const shareSubject = async (discordId: string | null): Promise<ShareSubject | null> => {
+    if (!discordId) return null;
     const summary = await profileService.summary(discordId).catch((error: unknown) => {
         console.error('[SHARE] Failed to build user summary:', error);
         return null;
@@ -72,7 +72,7 @@ const shareSubject = async (discordId: string): Promise<ShareSubject | null> => 
 };
 
 export const getProfileCardSvg = (req: Request, res: Response): void => {
-    shareSubject(discordIdOf(req)).then(
+    shareSubject(discordIdParam(req)).then(
         (user) => {
             if (!user) return res.status(404).send('User not found');
             const metrics = { tasksCompleted: user.tasksCompleted, topTaskRoles: user.topTaskRoles };
@@ -85,7 +85,7 @@ export const getProfileCardSvg = (req: Request, res: Response): void => {
 };
 
 export const getSharePage = (req: Request, res: Response): void => {
-    shareSubject(discordIdOf(req)).then(
+    shareSubject(discordIdParam(req)).then(
         (user) => {
             if (!user) return res.status(404).send('<h1>User not found</h1>');
             const baseUrl = `${req.protocol}://${String(req.get('host'))}`;
@@ -95,8 +95,10 @@ export const getSharePage = (req: Request, res: Response): void => {
     );
 };
 
+const recordOf = async (discordId: string | null) => (discordId ? profileService.record(discordId) : null);
+
 export const getRedirectPage = (req: Request, res: Response): void => {
-    profileService.record(discordIdOf(req)).then(
+    recordOf(discordIdParam(req)).then(
         (user) => {
             if (!user) return res.status(404).send('User not found');
             const frontendUrl = process.env['FRONTEND_URL'] || DEFAULT_FRONTEND;

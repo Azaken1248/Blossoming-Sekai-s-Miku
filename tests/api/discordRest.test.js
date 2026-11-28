@@ -42,6 +42,18 @@ describe('avatarUrl', () => {
     });
 });
 
+describe('lookups by id', () => {
+    test('only ask Discord about real snowflakes', async () => {
+        const { calls, rest } = scripted([json({ id: '1' }), json({ roles: [] })]);
+        assert.equal(await rest.user('../guilds/1/members', 't'), null);
+        assert.equal(await rest.member('100000000000000001', 'abc', 't'), null);
+        assert.equal(await rest.member('x', '100000000000000002', 't'), null);
+        assert.deepEqual(await rest.user('100000000000000003', 't'), { id: '1' });
+        assert.deepEqual(await rest.member('100000000000000001', '100000000000000002', 't'), { roles: [] });
+        assert.deepEqual(calls, ['/users/100000000000000003', '/guilds/100000000000000001/members/100000000000000002']);
+    });
+});
+
 describe('member paging', () => {
     const page = (count, last = (index) => ({ user: { id: String(index).padStart(4, '0') } })) =>
         Array.from({ length: count }, (_, index) => last(index));
@@ -64,20 +76,39 @@ describe('member paging', () => {
 });
 
 describe('image loading', () => {
+    test('fetches only https images from the card hosts', async () => {
+        const asked = [];
+        const load = createImageLoader(async (url) => {
+            asked.push(url);
+            return new Response(Buffer.from('hi'));
+        });
+        for (const url of [
+            'http://cdn.discordapp.com/a.png',
+            'https://169.254.169.254/latest',
+            'https://cdn.discordapp.com.evil.test/a.png',
+        ]) {
+            assert.equal(await load(url), '');
+        }
+        assert.equal(await load('https://api.dicebear.com/9.x/x.png'), 'data:image/png;base64,aGk=');
+        assert.equal(await load('https://sekai.azaken.com/assets/a.png'), 'data:image/png;base64,aGk=');
+        assert.equal(await load('not a url'), '');
+        assert.deepEqual(asked, ['https://api.dicebear.com/9.x/x.png', 'https://sekai.azaken.com/assets/a.png']);
+    });
+
     test('turns a response into a data URI, defaulting to PNG', async () => {
         const load = createImageLoader(async () => new Response(Buffer.from('hi')));
-        assert.equal(await load('x'), 'data:image/png;base64,aGk=');
+        assert.equal(await load('https://cdn.discordapp.com/a.png'), 'data:image/png;base64,aGk=');
     });
     test('keeps the content type it was given', async () => {
         const load = createImageLoader(
             async () => new Response(Buffer.from('hi'), { headers: { 'content-type': 'image/gif' } }),
         );
-        assert.equal(await load('x'), 'data:image/gif;base64,aGk=');
+        assert.equal(await load('https://cdn.discordapp.com/a.png'), 'data:image/gif;base64,aGk=');
     });
     test('answers a failure with an empty string', async () => {
         const load = createImageLoader(async () => {
             throw new Error('down');
         });
-        assert.equal(await load('x'), '');
+        assert.equal(await load('https://cdn.discordapp.com/a.png'), '');
     });
 });

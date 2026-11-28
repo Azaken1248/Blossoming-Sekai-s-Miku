@@ -1,8 +1,8 @@
 import type { Request, Response } from 'express';
 import { recordService, strikeService } from '../../Services/index.ts';
+import { isSnowflake } from '../../Utils/domain/ids.ts';
 import { handle } from './handle.ts';
 
-const SNOWFLAKE = /^\d{17,20}$/;
 const MAX_USERNAME = 100;
 
 interface NewUserBody {
@@ -14,7 +14,7 @@ const asText = (value: unknown): string => (value as number).toString();
 
 const refuseNewUser = ({ discordId, username }: NewUserBody): string | null => {
     if (!discordId || !username) return 'discordId and username are required';
-    if (!SNOWFLAKE.test(asText(discordId))) return 'discordId must be a Discord snowflake (17-20 digits)';
+    if (!isSnowflake(asText(discordId))) return 'discordId must be a Discord snowflake (17-20 digits)';
     const name = asText(username);
     if (name.trim().length === 0 || name.length > MAX_USERNAME) return 'username must be between 1 and 100 characters';
     return null;

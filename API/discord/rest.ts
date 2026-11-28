@@ -1,4 +1,5 @@
 import { MINUTE } from '../../Utils/domain/durations.ts';
+import { isSnowflake } from '../../Utils/domain/ids.ts';
 
 const DISCORD_API = 'https://discord.com/api/v10';
 const PAGE_SIZE = 1000;
@@ -124,9 +125,12 @@ export const createDiscordRest = ({ fetch, now }: { readonly fetch: Fetch; reado
     return {
         roleNames: createRoleDirectory(transport),
         members: createMemberDirectory(transport),
-        user: (discordId: string, botToken: string) => transport.json<DiscordUser>(`/users/${discordId}`, botToken),
-        member: (guildId: string, discordId: string, botToken: string) =>
-            transport.json<GuildMember>(`/guilds/${guildId}/members/${discordId}`, botToken),
+        user: async (discordId: string, botToken: string) =>
+            isSnowflake(discordId) ? transport.json<DiscordUser>(`/users/${discordId}`, botToken) : null,
+        member: async (guildId: string, discordId: string, botToken: string) =>
+            isSnowflake(discordId) && isSnowflake(guildId)
+                ? transport.json<GuildMember>(`/guilds/${guildId}/members/${discordId}`, botToken)
+                : null,
     };
 };
 
