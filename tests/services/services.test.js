@@ -2,6 +2,7 @@ import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import { createAssignmentService } from '../../Services/assignmentService.ts';
+import { createAuditService } from '../../Services/auditService.ts';
 import { createMemberService } from '../../Services/memberService.ts';
 import { createStrikeService } from '../../Services/strikeService.ts';
 import { WEEK } from '../../Utils/domain/durations.ts';
@@ -264,5 +265,14 @@ describe('assignments', () => {
             totalPages: 0,
             total: 0,
         });
+    });
+});
+
+describe('audit', () => {
+    test('records a single entry on its own', async () => {
+        const audit = fakeAudit();
+        const entry = { action: 'member.demoted', target: { discordId: '1' } };
+        assert.equal(await createAuditService({ audit }).record(entry), undefined);
+        assert.deepEqual(audit.entries, [entry]);
     });
 });
