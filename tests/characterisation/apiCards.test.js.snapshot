@@ -7,8 +7,8 @@ exports[`GET /api/users/:discordId/card.png > a failed render gets the default p
   ],
   "errors": [
     [
-      "Error generating DB sharp card:",
-      "sharp failed"
+      "api.failed",
+      "Error: sharp failed"
     ]
   ],
   "location": "https://sekai.azaken.com/assets/PNG%201.png",
@@ -140,8 +140,8 @@ exports[`GET /share/user/:discordId > a failure 1`] = `
   "discord": [],
   "errors": [
     [
-      "[SHARE] Failed to build user summary:",
-      "down"
+      "api.failed",
+      "Error: down"
     ]
   ],
   "renders": [],
@@ -167,8 +167,8 @@ exports[`GET /share/user/:discordId > the share page from the stored record 1`] 
   "discord": [],
   "errors": [
     [
-      "[SHARE] Failed to build user summary:",
-      "summary down"
+      "api.failed",
+      "Error: summary down"
     ]
   ],
   "renders": [],
@@ -194,8 +194,8 @@ exports[`GET /share/user/:discordId/card.svg > a failure 1`] = `
   "discord": [],
   "errors": [
     [
-      "[SHARE] Failed to build user summary:",
-      "down"
+      "api.failed",
+      "Error: down"
     ]
   ],
   "renders": [],
@@ -222,8 +222,8 @@ exports[`GET /share/user/:discordId/card.svg > a stored record with no roles 1`]
   "discord": [],
   "errors": [
     [
-      "[SHARE] Failed to build user summary:",
-      "summary down"
+      "api.failed",
+      "Error: summary down"
     ]
   ],
   "renders": [],
@@ -256,8 +256,8 @@ exports[`GET /share/user/:discordId/card.svg > uses the stored record when the s
   "discord": [],
   "errors": [
     [
-      "[SHARE] Failed to build user summary:",
-      "summary down"
+      "api.failed",
+      "Error: summary down"
     ]
   ],
   "renders": [],
@@ -287,8 +287,8 @@ exports[`other pages > an extension that fails for another reason 1`] = `
   "discord": [],
   "errors": [
     [
-      "[API] extendAssignment failed:",
-      "down"
+      "api.failed",
+      "Error: down"
     ]
   ],
   "renders": [],
@@ -303,8 +303,8 @@ exports[`other pages > the OG redirect page fails quietly 1`] = `
   "discord": [],
   "errors": [
     [
-      "Error generating share card:",
-      "down"
+      "api.failed",
+      "Error: down"
     ]
   ],
   "renders": [],

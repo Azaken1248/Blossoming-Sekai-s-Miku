@@ -50,6 +50,15 @@ blossoming-sekai's-miku/
 │   ├── guildSettings.ts    # Channels, access and roles: schema, env source, derived views
 │   ├── roleTable.ts        # Task types, deadlines and extensions per role
 │   └── check.ts            # What each process needs; stops start-up on a bad value
+├── Runtime/                # Shared by every process
+│   ├── logger.ts           # pino JSON logs: redaction, safe error fields, context ids
+│   ├── context.ts          # Request, interaction and scheduler-run ids for every log line
+│   ├── report.ts           # Error reports to GlitchTip (Sentry SDK), off without SENTRY_DSN
+│   ├── shutdown.ts         # Ordered shutdown on SIGINT/SIGTERM with a 10 s deadline
+│   ├── crash.ts            # Logs, reports and exits on an uncaught error
+│   └── healthServer.ts     # The bot's /health/live and /health/ready
+├── ecosystem.config.cjs    # pm2 settings for both processes
+├── ops/glitchtip/          # Compose file for the self-hosted GlitchTip
 ├── PERMISSIONS.md          # Who may run which command
 │
 ├── API/                    # Express API: no schemas or data layer, only Services
@@ -237,6 +246,9 @@ Every setting comes from the root `.env` and is checked when a process starts. A
 | `RATE_LIMIT_READS`, `RATE_LIMIT_WRITES` | API              | Requests per client every 5 minutes; default 300 and 30. The API trusts the forwarded address only from a proxy on the same machine |
 | `CARD_SERVICE_URL`                      | bot              | Default `https://sekaicard.azaken.com`                                                                                              |
 | `BACKUP_DIR`, `BACKUP_RETENTION_DAYS`   | backup           | See [Backups](#backups)                                                                                                             |
+| `LOG_LEVEL`                             | all              | `info` (default), or `fatal`, `error`, `warn`, `debug`, `trace`, `silent`. `debug` adds one line per task in each scheduler run     |
+| `SENTRY_DSN`                            | all              | A GlitchTip project's DSN. Blank turns error reports off                                                                            |
+| `BOT_HEALTH_PORT`                       | bot              | Port of the bot's health server on `127.0.0.1`. Default `2020`; `0` picks a free one                                                |
 
 ### Server settings
 
@@ -250,6 +262,43 @@ The ids that differ between Discord servers. `Config/guildSettings.ts` validates
 | `ROLE_ID_VA`, `ROLE_ID_SVA`, `ROLE_ID_TRANSLYRICIST`, `ROLE_ID_LYRICIST`, `ROLE_ID_COMPOSER`, `ROLE_ID_EDITOR`, `ROLE_ID_MIXER`, `ROLE_ID_ARTIST`, `ROLE_ID_SKIT_WRITER`, `ROLE_ID_BOT_DEV` | At least one. A role with no id is off on that server. Every role except Bot Dev is a crew role, removed at 3 strikes |
 
 Task types, deadlines, extensions, reminder thresholds and the scheduler interval are the same on every server and live in `Config/roleTable.ts`.
+
+## Running in production
+
+### Processes
+
+pm2 runs both processes from `ecosystem.config.cjs`, on the Node that runs `pm2 start`:
+
+```bash
+nvm use 26 && pm2 start ecosystem.config.cjs && pm2 save
+```
+
+Each process checks its settings, connects to MongoDB, and only then listens (API) or logs in to Discord (bot). On SIGINT or SIGTERM it stops taking work, waits up to 10 s for what is in flight (requests, the scheduler run), closes Discord, the health server and MongoDB, then exits 0. A second signal, or the deadline, exits 1. pm2 waits 12 s before killing.
+
+### Logs
+
+Every line is one JSON object on standard output, which pm2 writes to `~/.pm2/logs/`. Each line has `level`, `time`, `service` (`bot`, `api` or `backup`) and an `event` name, for example `command.done`, `command.failed`, `button.done`, `scheduler.run`, `http.request` or `auth.rejected`. Lines inside one command carry its `interactionId`, `command` and `userId`; lines inside one API request carry its `requestId` (Cloudflare's `CF-Ray`, also returned as `X-Request-Id`); a scheduler run carries a `runId`.
+
+Logs hold Discord ids only, never usernames, task titles, reasons or message text. Tokens, keys, request bodies and headers are redacted. On the server, `grep` and `jq` read them; on a development machine, `pino-pretty` (a dev dependency) formats them:
+
+```bash
+pm2 logs blossoming-sekai-bot --raw --lines 50 | jq -c 'select(.level != "debug") | {time, event, level}'
+```
+
+### Health
+
+| Check                                               | Answers                                                                                         |
+| --------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `GET /health/live` on the API                       | 200 while the process runs                                                                      |
+| `GET /health/ready` on the API                      | 200 with MongoDB connected, otherwise 503                                                       |
+| `GET http://127.0.0.1:BOT_HEALTH_PORT/health/live`  | 200 while the bot runs                                                                          |
+| `GET http://127.0.0.1:BOT_HEALTH_PORT/health/ready` | 200 when Discord is ready, MongoDB is connected and the scheduler ran within the last two hours |
+
+Neither check is rate limited or logged, and neither returns anything personal.
+
+### Error reports
+
+With `SENTRY_DSN` set, failed commands, buttons and scheduler runs, API 500s, failed logins and crashes are reported to GlitchTip. Reports carry the error, the event name and ids; no user info, headers, bodies, cookies, query strings or breadcrumbs, and no tracing. `ops/glitchtip/compose.yml` runs GlitchTip on `127.0.0.1` only; it needs `SECRET_KEY` and `POSTGRES_PASSWORD` in `ops/glitchtip/.env`.
 
 ## Backups
 
@@ -367,6 +416,7 @@ See [PERMISSIONS.md](PERMISSIONS.md) for detailed permission documentation.
 
 | Route                                                     | What it does                                                                                                                                                                                                                   |
 | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `GET /health/live`, `GET /health/ready`                   | See [Health](#health)                                                                                                                                                                                                          |
 | `GET /api/users?limit&search`                             | Members, with names, avatars and roles from Discord when `BOT_TOKEN` and `GUILD_ID` are set                                                                                                                                    |
 | `POST /api/users` _key_                                   | Create a member (`discordId`, `username`)                                                                                                                                                                                      |
 | `GET /api/users/:discordId`                               | A member with their tasks                                                                                                                                                                                                      |

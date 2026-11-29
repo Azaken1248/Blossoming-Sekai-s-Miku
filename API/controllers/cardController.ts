@@ -1,6 +1,8 @@
 import type { Request, Response } from 'express';
 import sharp from 'sharp';
 import { readVariable } from '../../Config/variables.ts';
+import { logger } from '../../Runtime/logger.ts';
+import { reportError } from '../../Runtime/report.ts';
 import { drawIdCard } from '../cards/idCard.ts';
 import { loadImage } from '../cards/images.ts';
 import { drawProfileCard, type ProfileCardUser } from '../cards/profileCard.ts';
@@ -54,7 +56,8 @@ export const getCardImage = (req: Request, res: Response): void => {
             res.send(png);
         },
         (error: unknown) => {
-            console.error('Error generating DB sharp card:', error);
+            logger.error({ event: 'api.failed', label: 'card image', err: error });
+            reportError(error, { event: 'api.failed', label: 'card image' });
             res.redirect(DEFAULT_PICTURE);
         },
     );
@@ -65,7 +68,7 @@ type ShareSubject = ProfileCardUser & ShareUser;
 const shareSubject = async (discordId: string | null): Promise<ShareSubject | null> => {
     if (!discordId) return null;
     const summary = await profileService.summary(discordId).catch((error: unknown) => {
-        console.error('[SHARE] Failed to build user summary:', error);
+        logger.error({ event: 'api.failed', label: 'share summary', err: error });
         return null;
     });
     const subject = summary ?? (await profileService.storedMember(discordId));
@@ -106,7 +109,8 @@ export const getRedirectPage = (req: Request, res: Response): void => {
             return res.send(redirectPage(user as ShareUser, frontendUrl));
         },
         (error: unknown) => {
-            console.error('Error generating share card:', error);
+            logger.error({ event: 'api.failed', label: 'share page', err: error });
+            reportError(error, { event: 'api.failed', label: 'share page' });
             res.status(500).send('Error generating card');
         },
     );

@@ -1,10 +1,11 @@
+import { logger } from '../../Runtime/logger.ts';
+import { reportError } from '../../Runtime/report.ts';
+import { withContext } from '../../Runtime/context.ts';
 import { approvalService, hiatusService } from '../../Services/index.ts';
-import { taskTitle } from '../../Utils/domain/assignments.ts';
 import { DAY } from '../../Utils/domain/durations.ts';
 import { DomainError } from '../../Utils/domain/errors.ts';
 import { ConfigError } from '../../Utils/domain/extensions.ts';
 import type { Task } from '../../Utils/domain/model.ts';
-import { formatStrikes } from '../../Utils/domain/strikes.ts';
 import { type ApprovalAction, isApprovalAction } from '../../Utils/permissions.ts';
 import { approvalAccess } from '../guard.ts';
 import { notify, notifyLog } from '../notifier.ts';
@@ -27,44 +28,41 @@ const closeWith = (interaction: ButtonInteraction, outcome: string) =>
 
 const approveSubmission = async (interaction: ButtonInteraction, task: Task, allows: Allows): Promise<Refusal> => {
     if (!allows('submit')) {
-        console.log(`[BUTTON]   ❌ Permission denied: Only owners can approve submissions`);
+        logger.info({ event: 'button.denied', action: 'submit', decision: 'approve' });
         return taskDecisionDenial('submit', 'approve');
     }
-    console.log(`[BUTTON]   Approving submission...`);
     let strikes;
     try {
         ({ strikes } = await approvalService.approveSubmission(task));
     } catch (error) {
         if (!(error instanceof DomainError && error.code === 'TASK_RESOLVED')) throw error;
-        console.log(`[BUTTON]   ⚠️ Task ${task.id} was already resolved; ignoring duplicate approval`);
+        logger.info({ event: 'button.duplicate', taskId: task.id });
         return view.closed(interaction.message, view.ALREADY_RESOLVED);
     }
-    console.log(`[BUTTON]   Strike removed. New count: ${formatStrikes(strikes)}`);
     await closeWith(interaction, view.SUBMISSION_APPROVED);
     notify(interaction.guild, task.submissionChannelId, view.submissionApproved(task));
     notifyLog(interaction.guild, view.submissionApprovedLog(task, strikes));
-    console.log(`[BUTTON]   ✅ Submission approved successfully`);
+    logger.info({ event: 'button.done', outcome: 'submission.approved', taskId: task.id, strikes });
     return undefined;
 };
 
 const extensionRefusal = (interaction: ButtonInteraction, error: unknown): Refusal => {
     if (error instanceof ConfigError) {
-        console.error(`[BUTTON]   ❌ ${error.message}`);
+        logger.error({ event: 'button.config_error', err: error });
         return view.closed(interaction.message, view.configProblem(error.message));
     }
     const code = error instanceof DomainError ? (error as DomainError).code : undefined;
     const reason = code === undefined ? undefined : view.EXTENSION_REFUSALS[code];
     if (!reason) throw error;
-    console.log(`[BUTTON]   ⚠️ Extension refused: ${String(code)}`);
+    logger.info({ event: 'button.refused', code });
     return view.closed(interaction.message, reason);
 };
 
 const approveExtension = async (interaction: ButtonInteraction, task: Task, allows: Allows): Promise<Refusal> => {
     if (!allows('extension')) {
-        console.log(`[BUTTON]   ❌ Permission denied: Only managers/owners can approve extensions`);
+        logger.info({ event: 'button.denied', action: 'extension', decision: 'approve' });
         return taskDecisionDenial('extension', 'approve');
     }
-    console.log(`[BUTTON]   Approving extension...`);
     let approved;
     try {
         approved = await approvalService.approveExtension(task);
@@ -72,12 +70,16 @@ const approveExtension = async (interaction: ButtonInteraction, task: Task, allo
         return extensionRefusal(interaction, error);
     }
     const ts = String(Math.round(approved.deadline.getTime() / 1000));
-    console.log(`[BUTTON]   Extension duration: ${String(approved.extensionMs / DAY)} days`);
-    console.log(`[BUTTON]   New deadline: ${approved.deadline.toISOString()}`);
     await closeWith(interaction, view.EXTENSION_APPROVED);
     notify(interaction.guild, task.submissionChannelId, view.extensionApproved(task, ts));
     notifyLog(interaction.guild, view.extensionApprovedLog(task, ts));
-    console.log(`[BUTTON]   ✅ Extension approved successfully`);
+    logger.info({
+        event: 'button.done',
+        outcome: 'extension.approved',
+        taskId: task.id,
+        extensionDays: approved.extensionMs / DAY,
+        deadline: approved.deadline.toISOString(),
+    });
     return undefined;
 };
 
@@ -88,27 +90,22 @@ const denyTask = async (
     allows: Allows,
 ): Promise<Refusal> => {
     if (!allows(action)) {
-        console.log(
-            action === 'submit'
-                ? `[BUTTON]   ❌ Permission denied: Only owners can deny submissions`
-                : `[BUTTON]   ❌ Permission denied: Only managers/owners can deny extensions`,
-        );
+        logger.info({ event: 'button.denied', action, decision: 'deny' });
         return taskDecisionDenial(action, 'deny');
     }
-    console.log(`[BUTTON]   Denying ${action}...`);
     await closeWith(interaction, view.deniedOutcome(action));
     notify(interaction.guild, task.submissionChannelId, view.taskDenied(action, task));
-    console.log(`[BUTTON]   ✅ ${action} denied successfully`);
+    logger.info({ event: 'button.done', outcome: `${action}.denied`, taskId: task.id });
     return undefined;
 };
 
 const decideTask = async (interaction: ButtonInteraction, [action, type, taskId]: string[], allows: Allows) => {
     const task = taskId === undefined ? null : await approvalService.find(taskId);
     if (!task) {
-        console.log(`[BUTTON]   ❌ Task not found: ${String(taskId)}`);
+        logger.info({ event: 'button.task_missing', taskId });
         return view.TASK_NOT_FOUND;
     }
-    console.log(`[BUTTON]   Task found: "${taskTitle(task)}" for user ${task.discordUserId}`);
+    logger.debug({ event: 'button.task_found', taskId: task.id, memberId: task.discordUserId });
     const taskAction = action === 'submit' ? 'submit' : 'extension';
     if (type === 'approve') {
         return taskAction === 'submit'
@@ -119,28 +116,23 @@ const decideTask = async (interaction: ButtonInteraction, [action, type, taskId]
 };
 
 const approveHiatus = async (interaction: ButtonInteraction, userId: string, channelId: string | undefined) => {
-    console.log(`[BUTTON]   Approving hiatus...`);
     const { pausedCount } = await hiatusService.start(userId);
-    console.log(`[BUTTON]   Found ${String(pausedCount)} pending tasks to pause`);
-    console.log(`[BUTTON]   Paused all deadlines`);
     await closeWith(interaction, view.HIATUS_APPROVED);
     notify(interaction.guild, channelId, view.hiatusApproved(userId));
     notifyLog(interaction.guild, view.hiatusApprovedLog(userId, pausedCount));
-    console.log(`[BUTTON]   ✅ Hiatus approved successfully with ${String(pausedCount)} tasks paused`);
+    logger.info({ event: 'button.done', outcome: 'hiatus.approved', memberId: userId, pausedCount });
 };
 
 const denyHiatus = async (interaction: ButtonInteraction, userId: string, channelId: string | undefined) => {
-    console.log(`[BUTTON]   Denying hiatus...`);
     await closeWith(interaction, view.HIATUS_DENIED);
     notify(interaction.guild, channelId, view.hiatusDenied(userId));
-    console.log(`[BUTTON]   ✅ Hiatus denied successfully`);
+    logger.info({ event: 'button.done', outcome: 'hiatus.denied', memberId: userId });
 };
 
 const decideHiatus = async (interaction: ButtonInteraction, [, type, userId = '']: string[], allows: Allows) => {
     const channelId = requestChannelOf(interaction.message.embeds[0]?.footer?.text);
-    console.log(`[BUTTON]   Processing hiatus ${String(type)} for user ${userId}`);
     if (!allows('hiatus')) {
-        console.log(`[BUTTON]   ❌ Permission denied: Only managers/owners can handle hiatus requests`);
+        logger.info({ event: 'button.denied', action: 'hiatus', decision: type });
         return HIATUS_DECISION_DENIAL;
     }
     if (type === 'approve') await approveHiatus(interaction, userId, channelId);
@@ -150,20 +142,19 @@ const decideHiatus = async (interaction: ButtonInteraction, [, type, userId = ''
 
 const decide = async (interaction: ButtonInteraction, parts: string[]): Promise<Refusal> => {
     await interaction.deferUpdate();
-    console.log(`[BUTTON]   Interaction deferred`);
     const allows = await approvalAccess(interaction);
-    const [action, type, taskId] = parts;
-    console.log(`[BUTTON]   Action: ${String(action)} | Type: ${String(type)} | Task ID: ${String(taskId)}`);
+    const [action] = parts;
     return action === 'hiatus' ? decideHiatus(interaction, parts, allows) : decideTask(interaction, parts, allows);
 };
 
-export const handleApprovalButton = async (interaction: ButtonInteraction): Promise<unknown> => {
-    console.log(`[BUTTON] ${interaction.customId} by ${interaction.user.tag} (${interaction.user.id})`);
+const handle = async (interaction: ButtonInteraction): Promise<unknown> => {
+    logger.info({ event: 'button.received' });
     let refusal: Refusal;
     try {
         refusal = await decide(interaction, interaction.customId.split('_'));
-    } catch (e) {
-        console.error(`[BUTTON] ❌ Error processing ${interaction.customId}:`, e);
+    } catch (err) {
+        logger.error({ event: 'button.failed', err });
+        reportError(err, { event: 'button.failed' });
         if (!interaction.replied && !interaction.deferred) {
             void interaction.reply({ ...COMPONENT_FAILED, flags: 64 });
         } else if (interaction.deferred) {
@@ -173,3 +164,6 @@ export const handleApprovalButton = async (interaction: ButtonInteraction): Prom
     }
     return refusal ? interaction.editReply(refusal) : undefined;
 };
+
+export const handleApprovalButton = (interaction: ButtonInteraction): Promise<unknown> =>
+    withContext({ customId: interaction.customId }, () => handle(interaction));

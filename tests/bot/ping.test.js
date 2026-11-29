@@ -32,5 +32,5 @@ test('/ping defers, then reports the response time', async () => {
     });
     assert.equal(result.payload.embeds[0].title, '🎤 Connection Check!');
     assert.deepEqual(result.payload.embeds[0].fields[0], { name: 'Response Time', value: '0ms', inline: true });
-    assert.deepEqual(bot.consoleErrors, []);
+    assert.deepEqual(bot.logs.errors(), []);
 });

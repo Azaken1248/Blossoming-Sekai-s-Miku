@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import request from 'supertest';
 import { startDatabase } from '../support/database.js';
 import { reportApiKeyStatus, requireApiKey } from '../../API/middleware/requireApiKey.ts';
+import { captureLogs } from '../support/logs.js';
 
 const KEY = 'a'.repeat(64);
 const MEMBER = '100000000000000001';
@@ -19,6 +20,7 @@ const WRITE_ROUTES = [
 let database;
 let app;
 let savedKey;
+let logs;
 
 before(async () => {
     savedKey = process.env.API_KEY;
@@ -28,8 +30,8 @@ before(async () => {
 
 beforeEach(async (t) => {
     process.env.API_KEY = KEY;
-    t.mock.method(console, 'warn', () => {});
-    t.mock.method(console, 'error', () => {});
+    logs = captureLogs();
+    t.after(logs.restore);
     await database.reset();
 });
 
@@ -125,9 +127,35 @@ describe('requireApiKey', () => {
     test('logs who was refused, and "unknown" when the address is missing', () => {
         call({}, '203.0.113.9');
         call({});
+        call({ 'x-api-key': 'nope' }, '203.0.113.9', '/x?search=private');
         assert.deepEqual(
-            console.warn.mock.calls.map((entry) => entry.arguments[0]),
-            ['[AUTH] Unauthorized POST /x from 203.0.113.9', '[AUTH] Unauthorized POST /x from unknown'],
+            logs.lines.map(({ level, event, reason, method, path, ip }) => ({
+                level,
+                event,
+                reason,
+                method,
+                path,
+                ip,
+            })),
+            [
+                {
+                    level: 'warn',
+                    event: 'auth.rejected',
+                    reason: 'no_key',
+                    method: 'POST',
+                    path: '/x',
+                    ip: '203.0.113.9',
+                },
+                { level: 'warn', event: 'auth.rejected', reason: 'no_key', method: 'POST', path: '/x', ip: 'unknown' },
+                {
+                    level: 'warn',
+                    event: 'auth.rejected',
+                    reason: 'wrong_key',
+                    method: 'POST',
+                    path: '/x',
+                    ip: '203.0.113.9',
+                },
+            ],
         );
     });
 
@@ -137,10 +165,8 @@ describe('requireApiKey', () => {
             '203.0.113.9' + String.fromCharCode(10) + 'fake',
             '/x' + String.fromCharCode(13, 10) + '[AUTH] forged',
         );
-        assert.equal(
-            console.warn.mock.calls.at(-1).arguments[0],
-            '[AUTH] Unauthorized POST /x[AUTH] forged from 203.0.113.9fake',
-        );
+        const { path, ip } = logs.lines.at(-1);
+        assert.deepEqual({ path, ip }, { path: '/x[AUTH] forged', ip: '203.0.113.9fake' });
     });
 });
 
@@ -148,27 +174,28 @@ describe('reportApiKeyStatus', () => {
     test('warns how to create a key when none is set', (t) => {
         delete process.env.API_KEY;
         reportApiKeyStatus();
-        assert.ok(console.warn.mock.calls.some((entry) => String(entry.arguments[0]).includes('API_KEY is not set')));
-        assert.ok(console.warn.mock.calls.some((entry) => String(entry.arguments[0]).includes('randomBytes(32)')));
+        const [line] = logs.lines;
+        assert.equal(line.event, 'auth.key_missing');
+        assert.equal(line.level, 'warn');
+        assert.match(line.msg, /API_KEY is not set: reads work, every write returns 503/);
+        assert.match(line.msg, /openssl rand -hex 32/);
+        assert.equal(logs.lines.length, 1);
         t.mock.reset();
     });
 
     test('warns about a key shorter than 32 characters', () => {
         process.env.API_KEY = 'short';
         reportApiKeyStatus();
-        assert.deepEqual(console.warn.mock.calls.at(-1).arguments, [
-            '[AUTH] ⚠️  API_KEY is shorter than the recommended 32 characters.',
-        ]);
+        const { level, event, minimum } = logs.lines.at(-1);
+        assert.deepEqual({ level, event, minimum }, { level: 'warn', event: 'auth.key_short', minimum: 32 });
     });
 
-    test('confirms a key of 32 characters or more', (t) => {
-        const log = t.mock.method(console, 'log', () => {});
+    test('confirms a key of 32 characters or more', () => {
         process.env.API_KEY = 'c'.repeat(32);
         reportApiKeyStatus();
         assert.deepEqual(
-            log.mock.calls.map((entry) => entry.arguments),
-            [['[AUTH] ✅ API_KEY configured; write endpoints are protected.']],
+            logs.lines.map(({ level, event }) => [level, event]),
+            [['info', 'auth.key_configured']],
         );
-        assert.equal(console.warn.mock.calls.length, 0);
     });
 });

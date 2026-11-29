@@ -1,17 +1,32 @@
-import connectDB from '../DB/db.js';
+import { readVariable } from '../Config/variables.ts';
+import connectDB, { disconnectDB } from '../DB/db.js';
+import { createCrashHandler, onCrash } from '../Runtime/crash.ts';
+import { close } from '../Runtime/healthServer.ts';
+import { logger } from '../Runtime/logger.ts';
+import { flushReports, reportError, startReporting } from '../Runtime/report.ts';
+import { createShutdown, onSignals } from '../Runtime/shutdown.ts';
 import app from './app.ts';
 import { describeCorsPolicy } from './corsPolicy.ts';
 import { reportApiKeyStatus } from './middleware/requireApiKey.ts';
-import { readVariable } from '../Config/variables.ts';
 import { describeAddress } from './serverAddress.ts';
+
+const exit = (code: number) => process.exit(code);
+
+startReporting('api');
+const shutdown = createShutdown({ logger, exit, flush: () => flushReports(2000) });
+onSignals(shutdown);
+onCrash(createCrashHandler({ logger, report: reportError, flush: flushReports, exit }));
 
 const PORT = readVariable('PORT');
 const HOST = readVariable('HOST');
 
-void connectDB();
+logger.info({ event: 'startup.begin' });
+await connectDB();
 
-app.listen(PORT, HOST, () => {
-    console.log(`API Server running on ${describeAddress(HOST, PORT)}`);
-    console.log(describeCorsPolicy());
+const server = app.listen(PORT, HOST, () => {
+    logger.info({ event: 'startup.ready', address: describeAddress(HOST, PORT), cors: describeCorsPolicy() });
     reportApiKeyStatus();
 });
+
+shutdown.add({ name: 'http', run: () => close(server) });
+shutdown.add({ name: 'database', run: disconnectDB });

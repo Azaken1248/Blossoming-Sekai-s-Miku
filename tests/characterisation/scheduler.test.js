@@ -149,7 +149,7 @@ describe('scheduler pass', () => {
             throw new Error('database unavailable');
         });
         interval.callback();
-        for (let attempt = 0; attempt < 50 && state.bot.consoleErrors.length === 0; attempt += 1) {
+        for (let attempt = 0; attempt < 50 && state.bot.logs.errors().length === 0; attempt += 1) {
             await new Promise((resolve) => setImmediate(resolve));
         }
         t.mock.restoreAll();

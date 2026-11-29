@@ -684,7 +684,7 @@ exports[`commands used in a DM > /assign from a DM 1`] = `
   ],
   "errors": [
     [
-      "[COMMAND] ❌ Error in /assign:",
+      "command.failed",
       "TypeError: Cannot read properties of null (reading 'members')"
     ]
   ],
@@ -781,7 +781,7 @@ exports[`commands used in a DM > /bulkassign from a DM 1`] = `
   ],
   "errors": [
     [
-      "[COMMAND] ❌ Error in /bulkassign:",
+      "command.failed",
       "TypeError: Cannot read properties of null (reading 'members')"
     ]
   ],
@@ -1091,7 +1091,7 @@ exports[`commands used in a DM > /deboard from a DM 1`] = `
   ],
   "errors": [
     [
-      "[COMMAND] ❌ Error in /deboard:",
+      "command.failed",
       "TypeError: Cannot read properties of null (reading 'members')"
     ]
   ],
@@ -1192,7 +1192,7 @@ exports[`commands used in a DM > /endhiatus from a DM 1`] = `
   ],
   "errors": [
     [
-      "[COMMAND] ❌ Error in /endhiatus:",
+      "command.failed",
       "TypeError: Cannot read properties of null (reading 'members')"
     ]
   ],
@@ -1293,7 +1293,7 @@ exports[`commands used in a DM > /extension from a DM 1`] = `
   ],
   "errors": [
     [
-      "[COMMAND] ❌ Error in /extension:",
+      "command.failed",
       "TypeError: Cannot read properties of null (reading 'members')"
     ]
   ],
@@ -1524,7 +1524,7 @@ exports[`commands used in a DM > /hiatus from a DM 1`] = `
   ],
   "errors": [
     [
-      "[COMMAND] ❌ Error in /hiatus:",
+      "command.failed",
       "TypeError: Cannot read properties of null (reading 'members')"
     ]
   ],
@@ -1722,7 +1722,7 @@ exports[`commands used in a DM > /onboard from a DM 1`] = `
   ],
   "errors": [
     [
-      "[COMMAND] ❌ Error in /onboard:",
+      "command.failed",
       "TypeError: Cannot read properties of null (reading 'members')"
     ]
   ],
@@ -2078,7 +2078,7 @@ exports[`commands used in a DM > /removetask from a DM 1`] = `
   ],
   "errors": [
     [
-      "[COMMAND] ❌ Error in /removetask:",
+      "command.failed",
       "TypeError: Cannot read properties of null (reading 'members')"
     ]
   ],
@@ -2179,7 +2179,7 @@ exports[`commands used in a DM > /strike add from a DM 1`] = `
   ],
   "errors": [
     [
-      "[COMMAND] ❌ Error in /strike:",
+      "command.failed",
       "TypeError: Cannot read properties of null (reading 'members')"
     ]
   ],
@@ -2280,7 +2280,7 @@ exports[`commands used in a DM > /strike list from a DM 1`] = `
   ],
   "errors": [
     [
-      "[COMMAND] ❌ Error in /strike:",
+      "command.failed",
       "TypeError: Cannot read properties of null (reading 'members')"
     ]
   ],
@@ -2381,7 +2381,7 @@ exports[`commands used in a DM > /strike remove from a DM 1`] = `
   ],
   "errors": [
     [
-      "[COMMAND] ❌ Error in /strike:",
+      "command.failed",
       "TypeError: Cannot read properties of null (reading 'members')"
     ]
   ],
@@ -2482,7 +2482,7 @@ exports[`commands used in a DM > /submit from a DM 1`] = `
   ],
   "errors": [
     [
-      "[COMMAND] ❌ Error in /submit:",
+      "command.failed",
       "TypeError: Cannot read properties of null (reading 'members')"
     ]
   ],
@@ -3471,7 +3471,7 @@ exports[`unexpected failures > /checkfree reports a database failure 1`] = `
   ],
   "errors": [
     [
-      "Error in coreCheckFree:",
+      "checkfree.failed",
       "Error: connection reset"
     ]
   ],
@@ -3572,7 +3572,7 @@ exports[`unexpected failures > a broken role rule during /assign reaches the gen
   ],
   "errors": [
     [
-      "[COMMAND] ❌ Error in /assign:",
+      "command.failed",
       "TypeError: rule table corrupted"
     ]
   ],
@@ -3673,7 +3673,7 @@ exports[`unexpected failures > a broken role rule during /extension reaches the 
   ],
   "errors": [
     [
-      "[COMMAND] ❌ Error in /extension:",
+      "command.failed",
       "TypeError: rule table corrupted"
     ]
   ],
@@ -3797,7 +3797,7 @@ exports[`unexpected failures > a broken role rule during extension approval reac
   ],
   "errors": [
     [
-      "[BUTTON] ❌ Error processing extension_approve_<id 1>:",
+      "button.failed",
       "TypeError: rule table corrupted"
     ]
   ],
@@ -3935,7 +3935,7 @@ exports[`unexpected failures > a bulk-assign picker that fails after deferring e
   ],
   "errors": [
     [
-      "[USER_SELECT] ❌ Error processing bulkassign_select_1781524800000500:",
+      "user_select.failed",
       "Error: Service unavailable"
     ]
   ],
@@ -4060,7 +4060,7 @@ exports[`unexpected failures > a bulk-assign picker whose interaction expired re
   ],
   "errors": [
     [
-      "[USER_SELECT] ❌ Error processing bulkassign_select_1781524800000500:",
+      "user_select.failed",
       "Error: Unknown interaction"
     ]
   ],
@@ -4162,7 +4162,7 @@ exports[`unexpected failures > a button whose interaction expired before deferri
   ],
   "errors": [
     [
-      "[BUTTON] ❌ Error processing submit_approve_<id 1>:",
+      "button.failed",
       "Error: Unknown interaction"
     ]
   ],
@@ -4279,11 +4279,11 @@ exports[`unexpected failures > a command error that cannot be reported is logged
   ],
   "errors": [
     [
-      "[COMMAND] ❌ Error in /assign:",
+      "command.failed",
       "Error: Unknown Member"
     ],
     [
-      "[COMMAND] ❌ Could not report the error to the user:",
+      "command.reply_failed",
       "Error: Unknown interaction"
     ]
   ],
@@ -4384,7 +4384,7 @@ exports[`unexpected failures > a database failure while approving a submission r
   ],
   "errors": [
     [
-      "[BUTTON] ❌ Error processing submit_approve_<id 1>:",
+      "button.failed",
       "Error: database unavailable"
     ]
   ],
@@ -4495,7 +4495,7 @@ exports[`unexpected failures > a failed first scheduler run is logged and the ho
   "discord": [],
   "errors": [
     [
-      "[STARTUP] ❌ Error during initial scheduler check:",
+      "scheduler.failed",
       "Error: connection reset"
     ]
   ],
@@ -4601,7 +4601,7 @@ exports[`unexpected failures > a hiatus approval that fails after deferring edit
   ],
   "errors": [
     [
-      "[BUTTON] ❌ Error processing hiatus_approve_100000000000000003:",
+      "button.failed",
       "Error: write conflict"
     ]
   ],
@@ -4752,7 +4752,7 @@ exports[`unexpected failures > a submit picker that fails after deferring edits 
   ],
   "errors": [
     [
-      "[SELECT] ❌ Error processing submit_select_100000000000000003:",
+      "select.failed",
       "Error: Service unavailable"
     ]
   ],
@@ -4872,7 +4872,7 @@ exports[`unexpected failures > a submit picker whose interaction expired replies
   ],
   "errors": [
     [
-      "[SELECT] ❌ Error processing submit_select_100000000000000003:",
+      "select.failed",
       "Error: Unknown interaction"
     ]
   ],
@@ -4996,7 +4996,7 @@ exports[`unexpected failures > an approval whose extension length is unusable re
   ],
   "errors": [
     [
-      "[BUTTON] ❌ Error processing extension_approve_<id 1>:",
+      "button.failed",
       "Error: INVALID_EXTENSION"
     ]
   ],

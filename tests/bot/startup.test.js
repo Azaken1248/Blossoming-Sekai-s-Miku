@@ -12,10 +12,7 @@ test('a rejected Discord login is logged and exits with status 1', async (t) => 
             Promise.reject(Object.assign(new Error('An invalid token was provided.'), { code: 'TokenInvalid' })),
     });
     await new Promise((resolve) => setImmediate(resolve));
-    assert.deepEqual(
-        bot.consoleErrors.filter(([first]) => String(first).startsWith('[')).map((args) => args.map(String)),
-        [['[STARTUP] ❌ Failed to login to Discord:', 'Error: An invalid token was provided.']],
-    );
+    assert.deepEqual(bot.logs.errors(), [['startup.login_failed', 'Error: An invalid token was provided.']]);
     assert.deepEqual(
         exit.mock.calls.map((call) => call.arguments),
         [[1]],

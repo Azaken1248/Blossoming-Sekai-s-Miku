@@ -3,7 +3,7 @@ exports[`scheduler pass > a failed hourly run is logged and does not stop the bo
   "discord": [],
   "errors": [
     [
-      "[SCHEDULER] ❌ Run failed:",
+      "scheduler.failed",
       "Error: database unavailable"
     ]
   ],
@@ -1033,7 +1033,7 @@ exports[`startup > carries on when command registration fails 1`] = `
   "discord": [],
   "errors": [
     [
-      "[STARTUP] ❌ Error registering commands:",
+      "commands.register_failed",
       "Error: Missing Access"
     ]
   ],

@@ -64,7 +64,7 @@ export const useCharacterisation = (name) => {
         mock.timers.setTime(NOW);
         await state.database.reset();
         state.timers.length = 0;
-        state.bot.consoleErrors.length = 0;
+        state.bot.logs.clear();
         state.cast = buildCast(state.world);
         await seedMembers(state);
     });
@@ -153,9 +153,7 @@ export const recording = async (state, extra = {}) => {
     const raw = {
         discord: state.world.take(),
         ...extra,
-        errors: state.bot.consoleErrors.map((args) =>
-            args.map((arg) => (arg instanceof Error ? `${arg.name}: ${arg.message}` : String(arg))),
-        ),
+        errors: state.bot.logs.errors(),
         timers: state.timers.map(({ kind, ms }) => ({ kind, ms })),
         database: await dumpDatabase(state),
     };

@@ -38,12 +38,7 @@ exports[`GET /api/assignments > hides a failure of overdue 1`] = `
       }
     ]
   },
-  "errors": [
-    [
-      "[API] getOverdueTasks failed:",
-      "Error"
-    ]
-  ],
+  "errors": [],
   "status": 500,
   "type": "application/json; charset=utf-8"
 }
@@ -89,12 +84,7 @@ exports[`GET /api/assignments > hides a failure of pending/100000000000000003 1`
       }
     ]
   },
-  "errors": [
-    [
-      "[API] getPendingTask failed:",
-      "Error"
-    ]
-  ],
+  "errors": [],
   "status": 500,
   "type": "application/json; charset=utf-8"
 }
@@ -724,12 +714,7 @@ exports[`GET /api/users/:discordId > hides a failure 1`] = `
       }
     ]
   },
-  "errors": [
-    [
-      "[API] getUser failed:",
-      "Error"
-    ]
-  ],
+  "errors": [],
   "status": 500,
   "type": "application/json; charset=utf-8"
 }
@@ -1512,12 +1497,7 @@ exports[`POST /api/assignments > hides a failure 1`] = `
       }
     ]
   },
-  "errors": [
-    [
-      "[API] createAssignment failed:",
-      "Error"
-    ]
-  ],
+  "errors": [],
   "status": 500,
   "type": "application/json; charset=utf-8"
 }
@@ -2205,12 +2185,7 @@ exports[`POST /api/assignments/:taskId/complete > hides a failure 1`] = `
       }
     ]
   },
-  "errors": [
-    [
-      "[API] completeAssignment failed:",
-      "Error"
-    ]
-  ],
+  "errors": [],
   "status": 500,
   "type": "application/json; charset=utf-8"
 }
@@ -5822,12 +5797,7 @@ exports[`analytics > hides a failure of assignments 1`] = `
       }
     ]
   },
-  "errors": [
-    [
-      "[API] assignments failed:",
-      "Error"
-    ]
-  ],
+  "errors": [],
   "status": 500,
   "type": "application/json; charset=utf-8"
 }
@@ -5873,12 +5843,7 @@ exports[`analytics > hides a failure of stats 1`] = `
       }
     ]
   },
-  "errors": [
-    [
-      "[API] stats failed:",
-      "Error"
-    ]
-  ],
+  "errors": [],
   "status": 500,
   "type": "application/json; charset=utf-8"
 }
@@ -5924,12 +5889,7 @@ exports[`analytics > hides a failure of users 1`] = `
       }
     ]
   },
-  "errors": [
-    [
-      "[API] users failed:",
-      "Error"
-    ]
-  ],
+  "errors": [],
   "status": 500,
   "type": "application/json; charset=utf-8"
 }
@@ -6116,12 +6076,7 @@ exports[`strikes > hides a failure when asked to add 1`] = `
       }
     ]
   },
-  "errors": [
-    [
-      "[API] addStrike failed:",
-      "Error"
-    ]
-  ],
+  "errors": [],
   "status": 500,
   "type": "application/json; charset=utf-8"
 }
@@ -6167,12 +6122,7 @@ exports[`strikes > hides a failure when asked to remove 1`] = `
       }
     ]
   },
-  "errors": [
-    [
-      "[API] removeStrike failed:",
-      "Error"
-    ]
-  ],
+  "errors": [],
   "status": 500,
   "type": "application/json; charset=utf-8"
 }

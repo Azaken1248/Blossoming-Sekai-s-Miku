@@ -133,7 +133,7 @@ exports[`/card > reports a card service that cannot be reached 1`] = `
   ],
   "errors": [
     [
-      "Error fetching card data:",
+      "card.failed",
       "TypeError: fetch failed"
     ]
   ],

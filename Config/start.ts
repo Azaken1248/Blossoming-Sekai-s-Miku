@@ -1,10 +1,9 @@
-import { requireValidConfig, type ProcessKind } from './check.ts';
+import { logger } from '../Runtime/logger.ts';
+import { ConfigInvalidError, findConfigProblems, type ProcessKind } from './check.ts';
 
 export const startOrExit = (kind: ProcessKind, env: NodeJS.ProcessEnv = process.env): void => {
-    try {
-        requireValidConfig(kind, env);
-    } catch (error) {
-        console.error(`[CONFIG] ❌ ${(error as Error).message}`);
-        process.exit(1);
-    }
+    const problems = findConfigProblems(kind, env);
+    if (problems.length === 0) return;
+    logger.fatal({ event: 'config.invalid', problems }, new ConfigInvalidError(kind, problems).message);
+    process.exit(1);
 };

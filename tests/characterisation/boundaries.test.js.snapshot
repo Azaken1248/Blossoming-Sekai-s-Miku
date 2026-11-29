@@ -3041,8 +3041,8 @@ exports[`limits and options > /extension reports a role with no window for the t
   ],
   "errors": [
     [
-      "[EXTENSION] Configuration problem:",
-      "Role editor (1449416050457186425) defines no extension window for task type \\"color_mv\\""
+      "extension.config_error",
+      "ConfigError: Role editor (1449416050457186425) defines no extension window for task type \\"color_mv\\""
     ]
   ],
   "timers": [],

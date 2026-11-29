@@ -91,6 +91,16 @@ export default tseslint.config(
             ],
         },
     },
+    {
+        files: ['**/*.{js,ts,cjs}'],
+        ignores: ['scripts/**', 'tools/**', 'tests/**', 'public/**', 'Utils/Backup/**', 'eslint.config.js'],
+        rules: { 'no-console': 'error' },
+    },
+    {
+        files: ['ecosystem.config.cjs'],
+        languageOptions: { sourceType: 'commonjs' },
+        rules: { '@typescript-eslint/no-require-imports': 'off' },
+    },
     layer(['Services/**', 'Utils/domain/**', 'Utils/permissions.ts'], [SCHEMAS, MONGOOSE, DISCORD, EXPRESS]),
     layer(['bot.js', 'Discord/**'], [SCHEMAS, MONGOOSE, EXPRESS, DATA_LAYER]),
     {

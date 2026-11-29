@@ -1,4 +1,5 @@
 import { crewRoleIdsOf, guildSettings, rulesOf } from '../../Config/guildSettings.ts';
+import { logger } from '../../Runtime/logger.ts';
 import { cardService, memberService } from '../../Services/index.ts';
 import { crewRoleNames } from '../../Utils/domain/roles.ts';
 import { roleIdsOf } from '../guard.ts';
@@ -44,7 +45,7 @@ const card = async (target: AvatarUser) => {
         return found.kind === 'deboarded' ? deboardedCard(target, found.member) : memberCard(target, found.image);
     } catch (error) {
         if (isDomainError(error, 'CARD_NOT_FOUND')) return CARD_NOT_FOUND;
-        console.error('Error fetching card data:', error);
+        logger.error({ event: 'card.failed', err: error });
         return CARD_FAILED;
     }
 };

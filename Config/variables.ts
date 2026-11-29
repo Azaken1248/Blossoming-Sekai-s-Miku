@@ -1,5 +1,13 @@
 import { z } from 'zod';
-import { DEFAULT_READS, DEFAULT_WRITES, readCardServiceUrl, readHost, readLimit, readPort } from './parsers.ts';
+import {
+    DEFAULT_BOT_HEALTH_PORT,
+    DEFAULT_READS,
+    DEFAULT_WRITES,
+    readCardServiceUrl,
+    readHost,
+    readLimit,
+    readPort,
+} from './parsers.ts';
 import { isSnowflake } from '../Utils/domain/ids.ts';
 
 export const MUST_BE_SET = 'must be set';
@@ -52,7 +60,7 @@ export const VARIABLES = {
     BOT_TOKEN: text,
     GUILD_ID: snowflake.optional(),
     API_KEY: text,
-    PORT: parsedBy(readPort),
+    PORT: parsedBy((raw) => readPort(raw)),
     HOST: parsedBy(readHost),
     CORS_ORIGINS: z.string().optional(),
     FRONTEND_URL: httpUrl,
@@ -60,6 +68,14 @@ export const VARIABLES = {
     RATE_LIMIT_WRITES: parsedBy((raw) => readLimit(raw, DEFAULT_WRITES, 'RATE_LIMIT_WRITES')),
     CARD_SERVICE_URL: parsedBy(readCardServiceUrl),
     BACKUP_DIR: text,
+    LOG_LEVEL: z
+        .string()
+        .trim()
+        .pipe(z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']))
+        .optional()
+        .transform((level) => level ?? 'info'),
+    SENTRY_DSN: httpUrl,
+    BOT_HEALTH_PORT: parsedBy((raw) => readPort(raw, 'BOT_HEALTH_PORT', DEFAULT_BOT_HEALTH_PORT, 0)),
 } as const;
 
 export type VariableName = keyof typeof VARIABLES;

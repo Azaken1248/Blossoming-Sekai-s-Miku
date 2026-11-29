@@ -1,5 +1,6 @@
 import { after, before, beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
+import { captureLogs } from '../support/logs.js';
 import request from 'supertest';
 import { startDatabase } from '../support/database.js';
 
@@ -117,15 +118,12 @@ for (const [path, model, method, label] of [
     ['/stats', () => Assignment, 'aggregate', 'stats'],
 ]) {
     test(`${path} hides and logs an unexpected failure`, async (t) => {
-        const errors = t.mock.method(console, 'error', () => {});
+        const logs = captureLogs(t);
         t.mock.method(model(), method, () => {
             throw new Error(INTERNAL);
         });
         const { body } = await get(path).expect(500);
         assert.deepEqual(body, { error: `Failed to fetch ${label}` });
-        assert.deepEqual(
-            errors.mock.calls.map(({ arguments: [message, error] }) => [message, error.message]),
-            [[`[API] ${label} failed:`, INTERNAL]],
-        );
+        assert.deepEqual(logs.failures(), [[label, INTERNAL]]);
     });
 }
