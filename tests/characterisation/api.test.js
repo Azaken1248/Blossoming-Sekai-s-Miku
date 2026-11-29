@@ -1,7 +1,7 @@
 import { after, before, beforeEach, describe, mock, snapshot, test } from 'node:test';
 import request from 'supertest';
 import { startDatabase } from '../support/database.js';
-import { steady } from '../support/apiRecording.js';
+import { hideNonces, steady } from '../support/apiRecording.js';
 import { captureLogs } from '../support/logs.js';
 
 const NOW = Date.parse('2026-06-15T12:00:00.000Z');
@@ -77,7 +77,9 @@ const record = async (t, call) => {
     const raw = {
         status: response.status,
         type: response.headers['content-type'],
-        body: /^application\/(problem\+)?json$/.test(response.type) ? steady(JSON.parse(response.text)) : response.text,
+        body: /^application\/(problem\+)?json$/.test(response.type)
+            ? steady(JSON.parse(response.text))
+            : hideNonces(response.text),
         errors: logs.errors(),
         database: { users, assignments },
     };

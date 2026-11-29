@@ -7,13 +7,16 @@ import {
     getOverdueTasks,
 } from '../controllers/assignmentController.ts';
 
+import { readJson } from '../body.ts';
 import { requireApiKey } from '../middleware/requireApiKey.ts';
+
+const keyedWrite = [requireApiKey, readJson];
 
 const router = express.Router();
 
-router.post('/', requireApiKey, createAssignment);
-router.post('/:taskId/complete', requireApiKey, completeAssignment);
-router.post('/:taskId/extend', requireApiKey, extendAssignment);
+router.post('/', keyedWrite, createAssignment);
+router.post('/:taskId/complete', keyedWrite, completeAssignment);
+router.post('/:taskId/extend', keyedWrite, extendAssignment);
 router.get('/pending/:discordUserId', getPendingTask);
 router.get('/overdue', getOverdueTasks);
 

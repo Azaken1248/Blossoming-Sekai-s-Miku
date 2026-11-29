@@ -132,25 +132,30 @@ describe('profile card', () => {
 
 describe('share pages', () => {
     test('the redirect page falls back for missing fields', () => {
-        const html = redirectPage({ discordId: '1' }, 'https://web');
+        const html = redirectPage({ discordId: '1' }, 'https://web', 'n1');
         assert.match(html, /Sekai User's Sekai Profile/);
         assert.match(html, /Roles: Crew Member/);
         assert.match(html, /Strikes: 0\/3/);
         assert.match(html, /#94e2d5/);
         assert.match(html, /url=https:\/\/web\/profile\/1"/);
-        assert.match(html, /href="https:\/\/web\/profile\/1"/);
+        assert.match(html, /href="https:\/\/web\/profile\/1">/);
+        assert.match(html, /<style nonce="n1">/);
+        assert.doesNotMatch(html, /style="/);
     });
     test('the redirect page shows strikes in red', () => {
         const html = redirectPage(
             { discordId: '1', username: 'va', strikes: 1, roles: ['VA'], tasksCompleted: 2 },
             'w',
+            'n',
         );
         assert.match(html, /#f38ba8/);
         assert.match(html, /Roles: VA/);
         assert.match(html, /Tasks Completed: 2/);
     });
     test('the share page falls back for missing fields', () => {
-        const html = sharePage({ discordId: '1' }, 'https://api', 'https://web');
+        const html = sharePage({ discordId: '1' }, 'https://api', 'https://web', 'n2');
+        assert.match(html, /<style nonce="n2">/);
+        assert.doesNotMatch(html, /style="/);
         assert.match(html, /content="https:\/\/api\/api\/v1\/users\/1\/card\.png"/);
         assert.match(html, /<a href="https:\/\/web\/profile\/1">/);
         assert.match(html, /Sekai User • Blossoming Sekai Profile/);

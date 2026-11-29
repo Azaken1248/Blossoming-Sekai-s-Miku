@@ -1,22 +1,15 @@
-export const LANDING_PAGE = `
-    <!DOCTYPE html>
-    <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Blossoming Sekai API Gateway</title>
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet">
-        <style>
+import { fontLink, PAGE_FONTS, type PageFonts } from './fonts.ts';
+
+const landingStyles = (fonts: PageFonts): string => `
             :root {
                 --ctp-base: #1e1e2e; --ctp-surface0: #313244; --ctp-surface1: #45475a;
                 --ctp-text: #cdd6f4; --ctp-subtext0: #a6adc8; --miku-primary: #94e2d5;
                 --miku-secondary: #f5c2e7; --miku-accent: #89dceb; --ctp-green: #a6e3a1;
+                --font-body: ${fonts.body}; --font-mono: ${fonts.mono};
             }
             body {
                 background-color: var(--ctp-base); color: var(--ctp-text);
-                font-family: 'Inter', sans-serif; display: flex; flex-direction: column;
+                font-family: var(--font-body); display: flex; flex-direction: column;
                 align-items: center; justify-content: center; min-height: 100vh; margin: 0;
             }
             .container {
@@ -32,7 +25,7 @@ export const LANDING_PAGE = `
             p { color: var(--ctp-subtext0); margin-bottom: 2.5rem; font-size: 1.1rem; }
             .endpoint {
                 background-color: var(--ctp-base); padding: 1.2rem; border-radius: 12px;
-                font-family: 'JetBrains Mono', monospace; text-align: left;
+                font-family: var(--font-mono); text-align: left;
                 border-left: 4px solid var(--miku-primary); margin-bottom: 1rem;
             }
             .method { 
@@ -45,7 +38,17 @@ export const LANDING_PAGE = `
                 font-size: 0.9rem; font-weight: 600; margin-top: 2.5rem;
                 border: 1px solid rgba(166, 227, 161, 0.3);
             }
-        </style>
+`;
+
+export const landingPage = (nonce: string, fonts: PageFonts = PAGE_FONTS): string => `
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Blossoming Sekai API Gateway</title>
+        ${fontLink(fonts)}
+        <style nonce="${nonce}">${landingStyles(fonts)}        </style>
     </head>
     <body>
         <div class="container">

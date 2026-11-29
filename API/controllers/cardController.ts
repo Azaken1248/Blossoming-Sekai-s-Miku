@@ -8,6 +8,7 @@ import { loadImage } from '../cards/images.ts';
 import { drawProfileCard, type ProfileCardUser } from '../cards/profileCard.ts';
 import { redirectPage, sharePage, type ShareUser } from '../cards/sharePages.ts';
 import { pickStickers, stickerFile, stickerImage } from '../cards/stickers.ts';
+import { CARD_SVG_POLICY, embeddable, sendPage } from '../security.ts';
 import { profileService } from '../services.ts';
 import { discordIdParam } from './params.ts';
 
@@ -46,6 +47,7 @@ const renderIdCard = async (discordId: string | null): Promise<Buffer | null> =>
 };
 
 const sendPlaceholder = (res: Response, status: number): void => {
+    embeddable(res);
     res.status(status).setHeader('Cache-Control', 'no-store');
     res.type('image/png').send(PLACEHOLDER);
 };
@@ -57,6 +59,7 @@ export const getCardImage = (req: Request, res: Response): void => {
                 sendPlaceholder(res, 404);
                 return;
             }
+            embeddable(res);
             res.setHeader('Content-Type', 'image/png');
             res.setHeader('Cache-Control', 'public, max-age=300');
             res.send(png);
@@ -86,6 +89,8 @@ export const getProfileCardSvg = (req: Request, res: Response): void => {
         (user) => {
             if (!user) return res.status(404).send('User not found');
             const metrics = { tasksCompleted: user.tasksCompleted, topTaskRoles: user.topTaskRoles };
+            embeddable(res);
+            res.setHeader('Content-Security-Policy', CARD_SVG_POLICY);
             res.setHeader('Content-Type', 'image/svg+xml; charset=utf-8');
             res.setHeader('Cache-Control', 'public, max-age=300');
             return res.send(drawProfileCard(user, metrics, pickStickers(2)));
@@ -97,9 +102,12 @@ export const getProfileCardSvg = (req: Request, res: Response): void => {
 export const getSharePage = (req: Request, res: Response): void => {
     shareSubject(discordIdParam(req)).then(
         (user) => {
-            if (!user) return res.status(404).send('<h1>User not found</h1>');
+            if (!user) {
+                res.status(404).send('<h1>User not found</h1>');
+                return;
+            }
             const baseUrl = `${req.protocol}://${String(req.get('host'))}`;
-            return res.send(sharePage(user, baseUrl, frontendUrl()));
+            sendPage(res, (nonce) => sharePage(user, baseUrl, frontendUrl(), nonce));
         },
         () => res.status(500).send('<h1>Failed to load share page</h1>'),
     );
@@ -110,8 +118,11 @@ const recordOf = async (discordId: string | null) => (discordId ? profileService
 export const getRedirectPage = (req: Request, res: Response): void => {
     recordOf(discordIdParam(req)).then(
         (user) => {
-            if (!user) return res.status(404).send('User not found');
-            return res.send(redirectPage(user as ShareUser, frontendUrl()));
+            if (!user) {
+                res.status(404).send('User not found');
+                return;
+            }
+            sendPage(res, (nonce) => redirectPage(user as ShareUser, frontendUrl(), nonce));
         },
         (error: unknown) => {
             logger.error({ event: 'api.failed', label: 'share page', err: error });
