@@ -1,6 +1,6 @@
 type Fetch = (url: string) => Promise<Response>;
 
-const IMAGE_HOSTS: ReadonlySet<string> = new Set(['cdn.discordapp.com', 'api.dicebear.com', 'sekai.azaken.com']);
+const IMAGE_HOSTS: ReadonlySet<string> = new Set(['cdn.discordapp.com', 'api.dicebear.com']);
 
 const isImageHost = (url: string) => {
     const { protocol, hostname } = new URL(url);
@@ -13,8 +13,9 @@ export const createImageLoader =
         try {
             if (!isImageHost(url)) return '';
             const response = await fetch(url);
-            const buffer = Buffer.from(await response.arrayBuffer());
             const mimeType = response.headers.get('content-type') || 'image/png';
+            if (!response.ok || !mimeType.startsWith('image/')) return '';
+            const buffer = Buffer.from(await response.arrayBuffer());
             return `data:${mimeType};base64,${buffer.toString('base64')}`;
         } catch {
             return '';

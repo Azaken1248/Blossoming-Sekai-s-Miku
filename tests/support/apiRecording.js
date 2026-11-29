@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { after, before, beforeEach, mock, snapshot, test } from 'node:test';
 import request from 'supertest';
 import { startDatabase } from './database.js';
@@ -13,6 +14,15 @@ export const LEFT = '100000000000000005';
 export const VA = '1449411540351713503';
 const DISCORD_VARIABLES = ['BOT_TOKEN', 'DISCORD_TOKEN', 'GUILD_ID', 'DISCORD_GUILD_ID', 'SERVER_GUILD_ID'];
 const OBJECT_ID = /(?<![0-9a-f])[0-9a-f]{24}(?![0-9a-f])/g;
+const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47]);
+
+const bodyText = (response) => {
+    if (Buffer.isBuffer(response.body) && response.body.subarray(0, 4).equals(PNG_SIGNATURE)) {
+        const digest = createHash('sha256').update(response.body).digest('hex').slice(0, 16);
+        return `png, ${String(response.body.length)} bytes, sha256 ${digest}`;
+    }
+    return hideDataUris(response.text ?? Buffer.from(response.body).toString());
+};
 
 snapshot.setDefaultSnapshotSerializers([(value) => JSON.stringify(value, null, 2)]);
 
@@ -113,9 +123,7 @@ export const useApiWorld = (databaseName) => {
             type: response.headers['content-type'],
             location: response.headers.location,
             cache: response.headers['cache-control'],
-            body: json
-                ? shape(steady(JSON.parse(response.text)))
-                : hideDataUris(response.text ?? Buffer.from(response.body).toString()),
+            body: json ? shape(steady(JSON.parse(response.text))) : bodyText(response),
             discord: world.rest.calls,
             renders: world.renders,
             errors: logs.errors(),

@@ -83,13 +83,13 @@ describe('image loading', () => {
             'http://cdn.discordapp.com/a.png',
             'https://169.254.169.254/latest',
             'https://cdn.discordapp.com.evil.test/a.png',
+            'https://sekai.azaken.com/assets/a.png',
         ]) {
             assert.equal(await load(url), '');
         }
         assert.equal(await load('https://api.dicebear.com/9.x/x.png'), 'data:image/png;base64,aGk=');
-        assert.equal(await load('https://sekai.azaken.com/assets/a.png'), 'data:image/png;base64,aGk=');
         assert.equal(await load('not a url'), '');
-        assert.deepEqual(asked, ['https://api.dicebear.com/9.x/x.png', 'https://sekai.azaken.com/assets/a.png']);
+        assert.deepEqual(asked, ['https://api.dicebear.com/9.x/x.png']);
     });
 
     test('turns a response into a data URI, defaulting to PNG', async () => {
@@ -101,6 +101,14 @@ describe('image loading', () => {
             async () => new Response(Buffer.from('hi'), { headers: { 'content-type': 'image/gif' } }),
         );
         assert.equal(await load('https://cdn.discordapp.com/a.png'), 'data:image/gif;base64,aGk=');
+    });
+    test('refuses an error status or a page that is not an image', async () => {
+        for (const response of [
+            new Response(Buffer.from('hi'), { status: 404, headers: { 'content-type': 'image/png' } }),
+            new Response('<html>', { headers: { 'content-type': 'text/html; charset=utf-8' } }),
+        ]) {
+            assert.equal(await createImageLoader(async () => response)('https://cdn.discordapp.com/a.png'), '');
+        }
     });
     test('answers a failure with an empty string', async () => {
         const load = createImageLoader(async () => {

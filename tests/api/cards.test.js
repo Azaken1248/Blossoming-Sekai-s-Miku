@@ -7,7 +7,7 @@ import { escapeHtml, escapeXml, stripEmojis, wrapText } from '../../API/cards/te
 import { drawIdCard } from '../../API/cards/idCard.ts';
 import { drawProfileCard } from '../../API/cards/profileCard.ts';
 import { redirectPage, sharePage } from '../../API/cards/sharePages.ts';
-import { createStickerPicker } from '../../API/cards/stickers.ts';
+import { createStickerPicker, stickerFile, stickerImage } from '../../API/cards/stickers.ts';
 
 describe('text', () => {
     test('escapes every XML and HTML special character', () => {
@@ -137,7 +137,8 @@ describe('share pages', () => {
         assert.match(html, /Roles: Crew Member/);
         assert.match(html, /Strikes: 0\/3/);
         assert.match(html, /#94e2d5/);
-        assert.match(html, /url=https:\/\/web\/profile\.html\?discordId=1/);
+        assert.match(html, /url=https:\/\/web\/profile\/1"/);
+        assert.match(html, /href="https:\/\/web\/profile\/1"/);
     });
     test('the redirect page shows strikes in red', () => {
         const html = redirectPage(
@@ -149,7 +150,9 @@ describe('share pages', () => {
         assert.match(html, /Tasks Completed: 2/);
     });
     test('the share page falls back for missing fields', () => {
-        const html = sharePage({ discordId: '1' }, 'https://api');
+        const html = sharePage({ discordId: '1' }, 'https://api', 'https://web');
+        assert.match(html, /content="https:\/\/api\/api\/v1\/users\/1\/card\.png"/);
+        assert.match(html, /<a href="https:\/\/web\/profile\/1">/);
         assert.match(html, /Sekai User • Blossoming Sekai Profile/);
         assert.match(html, /User • 0 tasks done • Active • 0 strike\(s\) • Miku-approved teammate!/);
         assert.match(html, /<div class="title">Sekai User<\/div>/);
@@ -157,6 +160,12 @@ describe('share pages', () => {
 });
 
 describe('stickers', () => {
+    test('a named sticker is read from the card folder, and a missing one is empty', () => {
+        assert.match(stickerImage('PNG 1.png'), /^data:image\/png;base64,iVBOR/);
+        assert.equal(stickerImage('PNG 0.png'), '');
+        assert.equal(stickerFile('PNG 1.png').subarray(1, 4).toString(), 'PNG');
+        assert.equal(stickerFile('PNG 0.png').length, 0);
+    });
     test('no folder means no stickers', () => {
         assert.deepEqual(createStickerPicker(path.join(os.tmpdir(), 'no-such-sticker-folder'))(), []);
     });
