@@ -38,11 +38,11 @@ export const redirectPage = (user: ShareUser, frontendUrl: string): string => {
             <meta name="theme-color" content="${embedColor}">
             <meta name="twitter:card" content="summary">
 
-            <meta http-equiv="refresh" content="0; url=${escapeHtml(`${FRONTEND_URL}/profile.html?discordId=${safeDiscordId}`)}" />
+            <meta http-equiv="refresh" content="0; url=${escapeHtml(`${FRONTEND_URL}/profile/${safeDiscordId}`)}" />
         </head>
         <body style="background-color: #1e1e2e; color: #cdd6f4; font-family: sans-serif; text-align: center; padding: 50px;">
             <h2>Redirecting to ${safeUsername}'s profile...</h2>
-            <p>If you are not redirected, <a href="${escapeHtml(`${FRONTEND_URL}/profile.html?discordId=${safeDiscordId}`)}" style="color: #94e2d5;">click here</a>.</p>
+            <p>If you are not redirected, <a href="${escapeHtml(`${FRONTEND_URL}/profile/${safeDiscordId}`)}" style="color: #94e2d5;">click here</a>.</p>
         </body>
         </html>
         `;
@@ -50,10 +50,10 @@ export const redirectPage = (user: ShareUser, frontendUrl: string): string => {
     return html;
 };
 
-export const sharePage = (user: ShareUser, baseUrl: string): string => {
-    const cardImageUrl = `${baseUrl}/api/users/${encodeURIComponent(user.discordId)}/card.png`;
+export const sharePage = (user: ShareUser, baseUrl: string, frontendUrl: string): string => {
+    const cardImageUrl = `${baseUrl}/api/v1/users/${encodeURIComponent(user.discordId)}/card.png`;
     const sharePageUrl = `${baseUrl}/share/user/${encodeURIComponent(user.discordId)}`;
-    const profileWebUrl = `${baseUrl}/public/profile.html?discordId=${encodeURIComponent(user.discordId)}`;
+    const profileWebUrl = `${frontendUrl}/profile/${encodeURIComponent(user.discordId)}`;
     const title = `${user.username || 'Sekai User'} • Blossoming Sekai Profile`;
     const description = `${user.username || 'User'} • ${String(user.tasksCompleted || 0)} tasks done • ${user.isOnHiatus ? 'On Hiatus' : 'Active'} • ${String(user.strikes || 0)} strike(s) • ${user.mikuDescription || 'Miku-approved teammate!'}`;
 

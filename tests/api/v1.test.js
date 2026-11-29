@@ -1,4 +1,5 @@
 import { after, before, beforeEach, describe, test } from 'node:test';
+import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import request from 'supertest';
 import { startDatabase } from '../support/database.js';
@@ -362,26 +363,18 @@ describe('old paths', () => {
 });
 
 describe('cards', () => {
-    test('a missing member gets 404 with the placeholder, which is fetched again until it loads', async (t) => {
-        const png = Buffer.from('placeholder-bytes');
-        let available = false;
+    test('a missing member gets 404 with the placeholder picture, without going to the network', async (t) => {
         const fetch = t.mock.method(globalThis, 'fetch', async () => {
-            if (!available) throw new Error('offline');
-            return new Response(png, { headers: { 'content-type': 'image/png' } });
+            throw new Error('offline');
         });
         const missing = await get(`/api/v1/users/${MISSING}/card.png`).buffer(true);
+        const picture = fs.readFileSync(new URL('../../API/cards/stickers/PNG 1.png', import.meta.url));
         assert.deepEqual(
             [missing.status, missing.headers['cache-control'], missing.headers['content-type']],
-            [404, 'no-store', undefined],
+            [404, 'no-store', 'image/png'],
         );
-        available = true;
-        const loaded = await get(`/api/v1/users/${MISSING}/card.png`).buffer(true);
-        assert.deepEqual(
-            [loaded.status, loaded.headers['content-type'], loaded.body.toString()],
-            [404, 'image/png', 'placeholder-bytes'],
-        );
-        await get(`/api/v1/users/${MISSING}/card.png`).expect(404);
-        assert.equal(fetch.mock.callCount(), 2);
+        assert.ok(missing.body.equals(picture));
+        assert.equal(fetch.mock.callCount(), 0);
     });
 });
 

@@ -32,4 +32,16 @@ export const createStickerPicker = (directory: string, random: () => number = Ma
     };
 };
 
-export const pickStickers = createStickerPicker(path.join(import.meta.dirname, 'stickers'), () => Math.random());
+const STICKERS = path.join(import.meta.dirname, 'stickers');
+
+export const pickStickers = createStickerPicker(STICKERS, () => Math.random());
+
+export const stickerImage = (fileName: string): string => readAsDataUri(STICKERS, fileName) ?? '';
+
+export const stickerFile = (fileName: string): Buffer => {
+    try {
+        return fs.readFileSync(path.join(STICKERS, fileName));
+    } catch {
+        return Buffer.alloc(0);
+    }
+};
