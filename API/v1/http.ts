@@ -2,7 +2,7 @@ import type { ErrorRequestHandler, NextFunction, Request, RequestHandler, Respon
 import type { z } from 'zod';
 import { logger } from '../../Runtime/logger.ts';
 import { reportError } from '../../Runtime/report.ts';
-import { type FieldProblem, problem, problemFor, ProblemError } from './problem.ts';
+import { type FieldProblem, type Problem, problem, problemFor, ProblemError } from './problem.ts';
 
 type Schema = z.ZodType;
 
@@ -69,13 +69,17 @@ export const unknownRoute = (_req: Request, _res: Response, next: NextFunction):
     next(new ProblemError(problem(404, 'NOT_FOUND', 'No such route')));
 };
 
+export const sendProblem = (res: Response, answer: Problem): void => {
+    res.status(answer.status)
+        .type('application/problem+json')
+        .json({ ...answer, requestId: String(res.getHeader('X-Request-Id')) });
+};
+
 export const problemHandler: ErrorRequestHandler = (error: unknown, req, res, _next) => {
     const answer = problemFor(error);
     if (answer.status >= 500) {
         logger.error({ event: 'api.failed', route: req.originalUrl.split('?', 1).join(''), err: error });
         reportError(error, { event: 'api.failed' });
     }
-    res.status(answer.status)
-        .type('application/problem+json')
-        .json({ ...answer, requestId: String(res.getHeader('X-Request-Id')) });
+    sendProblem(res, answer);
 };

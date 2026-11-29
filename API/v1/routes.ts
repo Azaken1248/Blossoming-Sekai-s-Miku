@@ -3,7 +3,7 @@ import { analyticsService, recordService, strikeService } from '../../Services/i
 import { HOUR } from '../../Utils/domain/durations.ts';
 import { getCardImage, getRedirectPage } from '../controllers/cardController.ts';
 import { profileService } from '../services.ts';
-import { requireKey } from './auth.ts';
+import { keyedWrite } from './auth.ts';
 import { endpoint, sendData, sendPage, unknownRoute, problemHandler } from './http.ts';
 import { notFound, problem, ProblemError } from './problem.ts';
 import {
@@ -33,7 +33,7 @@ members.get(
 
 members.post(
     '/',
-    requireKey,
+    keyedWrite,
     endpoint({ body: newMemberBody }, async ({ body }, res) => {
         sendData(res, await recordService.register(body.discordId, body.username), 201);
     }),
@@ -69,12 +69,12 @@ const strike = (apply: (discordId: string) => Promise<number | null>) =>
 
 members.post(
     '/:discordId/strikes/add',
-    requireKey,
+    keyedWrite,
     strike((id) => strikeService.addExisting(id)),
 );
 members.post(
     '/:discordId/strikes/remove',
-    requireKey,
+    keyedWrite,
     strike((id) => strikeService.removeExisting(id)),
 );
 
@@ -82,7 +82,7 @@ const tasks = express.Router();
 
 tasks.post(
     '/',
-    requireKey,
+    keyedWrite,
     endpoint({ body: newTaskBody }, async ({ body }, res) => {
         const { deadlineHours, ...task } = body;
         const created = await recordService.assign({
@@ -96,7 +96,7 @@ tasks.post(
 
 tasks.post(
     '/:taskId/complete',
-    requireKey,
+    keyedWrite,
     endpoint({ params: taskParams }, async ({ params }, res) => {
         const task = await recordService.complete(params.taskId);
         if (!task) {
@@ -108,7 +108,7 @@ tasks.post(
 
 tasks.post(
     '/:taskId/extend',
-    requireKey,
+    keyedWrite,
     endpoint({ params: taskParams, body: extensionBody }, async ({ params, body }, res) => {
         sendData(res, await recordService.extend(params.taskId, body.extensionHours * HOUR));
     }),

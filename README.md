@@ -438,6 +438,13 @@ See [PERMISSIONS.md](PERMISSIONS.md) for detailed permission documentation.
 - Every refusal and failure is [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) problem details, `application/problem+json`: `type`, `title`, `status`, `code`, `detail` when there is more to say, `errors` (each with `path` and `message`) when the request was not valid, and the `requestId` also sent as `X-Request-Id`. A 500 never carries detail; it is logged and reported.
 - The three analytics answers still carry `"success": true` for the web app's current release. It goes with the old paths.
 
+### Requests and headers
+
+- Writes take JSON only, at most 64 kB, and the key is checked before the body is read. A larger body is a 413 `BODY_TOO_LARGE` problem, and any other content type is a 415 `UNSUPPORTED_MEDIA_TYPE` problem.
+- Past the rate limit, v1 answers a 429 `RATE_LIMITED` problem with `Retry-After`.
+- Every answer carries `Strict-Transport-Security: max-age=63072000` (this host only), `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY` and a Content Security Policy. JSON may load nothing. The landing and share pages allow only their own styles, by a nonce made for each response. The card images can be embedded on other sites; everything else is same-origin only.
+- The pages use the system fonts. To use a hosted font, set it in `API/views/fonts.ts`; the pages and their policy both follow it.
+
 ### Old paths
 
 `/api/users/...` and `/api/assignments/...` answer exactly as before until **30 December 2026**, with `Deprecation`, `Sunset` and a `Link: <…>; rel="successor-version"` header naming the new path. Each call is logged as `http.deprecated`, so the logs show when nothing calls them any more.

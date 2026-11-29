@@ -1,6 +1,6 @@
 type Fetch = (url: string) => Promise<Response>;
 
-const IMAGE_HOSTS: ReadonlySet<string> = new Set(['cdn.discordapp.com', 'api.dicebear.com']);
+export const IMAGE_HOSTS: ReadonlySet<string> = new Set(['cdn.discordapp.com', 'api.dicebear.com']);
 
 const isImageHost = (url: string) => {
     const { protocol, hostname } = new URL(url);
