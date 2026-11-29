@@ -1,4 +1,5 @@
 import { assignmentService } from '../../Services/index.ts';
+import { cleanText, TEXT_LIMITS } from '../../Utils/domain/text.ts';
 import { guardCommand } from '../guard.ts';
 import { logAction } from '../notifier.ts';
 import type { CommandInteraction } from '../ports.ts';
@@ -18,8 +19,8 @@ import { refusalFor } from '../views/refusals.ts';
 const assignOptions = ({ options }: CommandInteraction): AssignOptions => ({
     taskType: options.getString('task', true),
     roleName: options.getString('role', true),
-    taskName: options.getString('name') || '',
-    description: options.getString('description') || '',
+    taskName: cleanText(options.getString('name') || '', TEXT_LIMITS.taskName),
+    description: cleanText(options.getString('description') || '', TEXT_LIMITS.description),
     durationDays: options.getInteger('duration_days'),
     extensionDays: options.getInteger('extension_days'),
 });
@@ -63,8 +64,8 @@ export const handleRemoveTask = async (interaction: CommandInteraction) => {
 const bulkOptions = ({ options }: CommandInteraction): AssignOptions => ({
     roleName: options.getString('role', true),
     taskType: options.getString('task', true),
-    taskName: options.getString('name') || '',
-    description: options.getString('description') || '',
+    taskName: cleanText(options.getString('name') || '', TEXT_LIMITS.taskName),
+    description: cleanText(options.getString('description') || '', TEXT_LIMITS.description),
     durationDays: options.getInteger('duration_days') || null,
     extensionDays: options.getInteger('extension_days') || null,
 });

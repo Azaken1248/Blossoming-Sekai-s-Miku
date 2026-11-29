@@ -13,23 +13,34 @@ const secretsMatch = (presented: string, expected: string) => {
     return given.length === wanted.length && crypto.timingSafeEqual(given, wanted);
 };
 
-export const requireApiKey = (req: Request, res: Response, next: NextFunction): void => {
+export type KeyCheck = 'ok' | 'unconfigured' | 'rejected';
+
+export const checkApiKey = (req: Request): KeyCheck => {
     const method = req.method.replace(/\n|\r/g, '');
     const path = req.originalUrl.split('?', 1).join('').replace(/\n|\r/g, '');
     const expected = getApiKey();
     if (!expected) {
         logger.error({ event: 'auth.unconfigured', method, path });
-        res.status(503).json({ error: 'Write operations are disabled: the server has no API_KEY configured.' });
-        return;
+        return 'unconfigured';
     }
     const presented = req.get('x-api-key');
     if (!presented || !secretsMatch(presented, expected)) {
         const ip = (req.ip ?? 'unknown').replace(/\n|\r/g, '');
         logger.warn({ event: 'auth.rejected', reason: presented ? 'wrong_key' : 'no_key', method, path, ip });
-        res.status(401).json({ error: 'Unauthorized' });
-        return;
+        return 'rejected';
     }
-    next();
+    return 'ok';
+};
+
+export const requireApiKey = (req: Request, res: Response, next: NextFunction): void => {
+    const check = checkApiKey(req);
+    if (check === 'unconfigured') {
+        res.status(503).json({ error: 'Write operations are disabled: the server has no API_KEY configured.' });
+    } else if (check === 'rejected') {
+        res.status(401).json({ error: 'Unauthorized' });
+    } else {
+        next();
+    }
 };
 
 export const reportApiKeyStatus = (): void => {

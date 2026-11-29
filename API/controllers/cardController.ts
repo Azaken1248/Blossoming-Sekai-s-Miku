@@ -44,21 +44,41 @@ const renderIdCard = async (discordId: string | null): Promise<Buffer | null> =>
     return sharp(Buffer.from(svg)).png({ force: true, quality: 100 }).toBuffer();
 };
 
+let placeholder: Promise<string> | null = null;
+
+const placeholderImage = async (): Promise<string> => {
+    placeholder ??= loadImage(DEFAULT_PICTURE);
+    const dataUri = await placeholder;
+    if (!dataUri) placeholder = null;
+    return dataUri;
+};
+
+const sendPlaceholder = async (res: Response, status: number): Promise<void> => {
+    const dataUri = await placeholderImage();
+    const [header = '', encoded = ''] = dataUri.split(',', 2);
+    res.status(status).setHeader('Cache-Control', 'no-store');
+    if (!encoded) {
+        res.end();
+        return;
+    }
+    res.type(header.slice('data:'.length).split(';', 1).join('')).send(Buffer.from(encoded, 'base64'));
+};
+
 export const getCardImage = (req: Request, res: Response): void => {
     renderIdCard(discordIdParam(req)).then(
-        (png) => {
+        async (png) => {
             if (!png) {
-                res.redirect(DEFAULT_PICTURE);
+                await sendPlaceholder(res, 404);
                 return;
             }
             res.setHeader('Content-Type', 'image/png');
             res.setHeader('Cache-Control', 'public, max-age=300');
             res.send(png);
         },
-        (error: unknown) => {
+        async (error: unknown) => {
             logger.error({ event: 'api.failed', label: 'card image', err: error });
             reportError(error, { event: 'api.failed', label: 'card image' });
-            res.redirect(DEFAULT_PICTURE);
+            await sendPlaceholder(res, 500);
         },
     );
 };

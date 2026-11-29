@@ -1,4 +1,5 @@
 import { memberService, strikeService } from '../../Services/index.ts';
+import { cleanText, TEXT_LIMITS } from '../../Utils/domain/text.ts';
 import { guardCommand } from '../guard.ts';
 import { checkDemotion, logAction } from '../notifier.ts';
 import type { CommandInteraction } from '../ports.ts';
@@ -27,7 +28,10 @@ const deboard = async (interaction: CommandInteraction) => {
     const target = interaction.options.getUser('user', true);
     let statusMessage;
     try {
-        ({ statusMessage } = await memberService.deboard(target.id, interaction.options.getString('message')));
+        ({ statusMessage } = await memberService.deboard(
+            target.id,
+            cleanText(interaction.options.getString('message'), TEXT_LIMITS.deboardMessage),
+        ));
     } catch (error) {
         return refusalFor(error, membership.deboardRefusals(target.id));
     }
@@ -43,7 +47,7 @@ export const handleDeboard = async (interaction: CommandInteraction) => {
 
 const addStrike = async (interaction: CommandInteraction) => {
     const target = interaction.options.getUser('user', true);
-    const reason = interaction.options.getString('reason');
+    const reason = cleanText(interaction.options.getString('reason'), TEXT_LIMITS.reason);
     const { strikes: count } = await strikeService.add({ discordId: target.id, username: target.username });
     await logAction(interaction.guild, strikes.strikeAddedLog(target.id, reason), interaction.user);
     await checkDemotion(interaction.guild, target.id, count);

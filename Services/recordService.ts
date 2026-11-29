@@ -1,5 +1,6 @@
 import type { Clock, NewTask } from '../Utils/DBUtils/types.ts';
 import { plannedDeadline } from '../Utils/domain/assignments.ts';
+import { pageFrom, type PageRequest } from '../Utils/domain/cursor.ts';
 import { DomainError } from '../Utils/domain/errors.ts';
 import type { RoleRule, RoleRules } from '../Utils/domain/model.ts';
 
@@ -17,6 +18,7 @@ export interface StoredRecords {
     readonly extendAssignment: (id: string, extensionMs: number) => Promise<unknown>;
     readonly fetchPendingTask: (discordUserId: string) => Promise<unknown>;
     readonly fetchOverdueTasks: () => Promise<readonly unknown[]>;
+    readonly pageOverdueTasks: (page: PageRequest, now: Date) => Promise<readonly Readonly<Record<string, unknown>>[]>;
 }
 
 export interface StoredAssignment {
@@ -64,5 +66,9 @@ export const createRecordService = (dependencies: Dependencies) => {
         extend: async (id: string, extensionMs: number) => records.extendAssignment(id, extensionMs),
         pending: async (discordUserId: string) => records.fetchPendingTask(discordUserId),
         overdue: async () => records.fetchOverdueTasks(),
+        overduePage: async ({ limit, cursor }: { readonly limit: number; readonly cursor?: string | undefined }) => {
+            const page: PageRequest = { sort: 'deadline', limit, cursor };
+            return pageFrom(await records.pageOverdueTasks(page, dependencies.clock.now()), page);
+        },
     };
 };

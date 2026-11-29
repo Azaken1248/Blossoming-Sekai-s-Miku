@@ -25,5 +25,5 @@
     "allowImportingTsExtensions": true
   },
   "include": ["bot.js", "Config", "Runtime", "API", "Discord", "DB", "Services", "Utils", "scripts", "tools", "tests"],
-  "exclude": ["node_modules", "dist", "coverage", "public"]
+  "exclude": ["node_modules", "dist", "coverage"]
 }

@@ -1,27 +1,26 @@
 import Assignment from '../../DB/Schemas/assignment.ts';
 import User from '../../DB/Schemas/user.ts';
 import type { Filter } from '../domain/analyticsQuery.ts';
+import { cursorFilter, sortWithId, type PageRequest } from '../domain/cursor.ts';
 
 export type StoredRecord = Readonly<Record<string, unknown>>;
-
-interface AssignmentQuery {
-    readonly filter: Filter;
-    readonly sort: string;
-    readonly skip: number;
-    readonly limit: number;
-}
 
 const OWNER_FIELDS = 'discordId username strikes isOnHiatus roles joinedAt';
 const ROSTER_FIELDS = 'discordId username strikes isOnHiatus isDeboarded roles joinedAt';
 
-export const findAssignments = ({ filter, sort, skip, limit }: AssignmentQuery) =>
-    Assignment.find(filter).populate('userId', OWNER_FIELDS).sort(sort).skip(skip).limit(limit).lean<StoredRecord[]>();
+export const pageAssignments = (filter: Filter, page: PageRequest) =>
+    Assignment.find({ $and: [filter, cursorFilter(page)] })
+        .populate('userId', OWNER_FIELDS)
+        .sort(sortWithId(page.sort))
+        .limit(page.limit + 1)
+        .lean<StoredRecord[]>();
 
-export const pageMembers = ({ skip, limit }: { readonly skip: number; readonly limit: number }) =>
-    Promise.all([
-        User.find().sort('-joinedAt').skip(skip).limit(limit).select(ROSTER_FIELDS).lean<StoredRecord[]>(),
-        User.estimatedDocumentCount(),
-    ]);
+export const pageRoster = (page: PageRequest) =>
+    User.find(cursorFilter(page))
+        .sort(sortWithId(page.sort))
+        .limit(page.limit + 1)
+        .select(ROSTER_FIELDS)
+        .lean<StoredRecord[]>();
 
 const countWhere = (field: string) => ({ $sum: { $cond: [{ $eq: [field, true] }, 1, 0] } });
 
@@ -41,7 +40,7 @@ export const groupAssignments = (match: Filter, field: string) =>
     ]);
 
 export interface AnalyticsRecords {
-    readonly findAssignments: typeof findAssignments;
-    readonly pageMembers: typeof pageMembers;
+    readonly pageAssignments: typeof pageAssignments;
+    readonly pageRoster: typeof pageRoster;
     readonly groupAssignments: typeof groupAssignments;
 }

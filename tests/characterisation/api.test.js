@@ -1,6 +1,8 @@
 import { after, before, beforeEach, describe, mock, snapshot, test } from 'node:test';
 import request from 'supertest';
 import { startDatabase } from '../support/database.js';
+import { steady } from '../support/apiRecording.js';
+import { captureLogs } from '../support/logs.js';
 
 const NOW = Date.parse('2026-06-15T12:00:00.000Z');
 const DAY = 24 * 60 * 60 * 1000;
@@ -68,15 +70,15 @@ const send = (method, path, body) => {
 };
 
 const record = async (t, call) => {
-    const errors = t.mock.method(console, 'error', () => {});
+    const logs = captureLogs(t);
     const response = await call;
     const users = await User.collection.find({}).sort({ discordId: 1 }).toArray();
     const assignments = await Assignment.collection.find({}).sort({ assignedAt: 1, taskName: 1 }).toArray();
     const raw = {
         status: response.status,
         type: response.headers['content-type'],
-        body: response.type === 'application/json' ? response.body : response.text,
-        errors: errors.mock.calls.map(({ arguments: args }) => args.map((arg) => arg?.name ?? String(arg))),
+        body: /^application\/(problem\+)?json$/.test(response.type) ? steady(JSON.parse(response.text)) : response.text,
+        errors: logs.errors(),
         database: { users, assignments },
     };
     const ids = new Map();

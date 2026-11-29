@@ -1,26 +1,23 @@
 import type { AnalyticsRecords } from '../Utils/DBUtils/analyticsRecords.ts';
-import {
-    buildFilter,
-    buildSort,
-    groupByOf,
-    MAX_LIMIT,
-    pageOf,
-    type QueryInput,
-} from '../Utils/domain/analyticsQuery.ts';
+import { buildFilter, buildSort, groupByOf, type QueryInput } from '../Utils/domain/analyticsQuery.ts';
+import { pageFrom, type PageRequest } from '../Utils/domain/cursor.ts';
+
+export const MEMBERS_SORT = '-joinedAt';
+
+export interface PageInput {
+    readonly limit: number;
+    readonly cursor?: string | undefined;
+}
 
 export const createAnalyticsService = ({ records }: { readonly records: AnalyticsRecords }) => ({
-    assignments: async (query: QueryInput) => {
-        const filter = buildFilter(query);
-        const sort = buildSort(query['sort']);
-        const { page, limit, skip } = pageOf(query);
-        const data = await records.findAssignments({ filter, sort, skip, limit });
-        return { page, limit, data };
+    assignmentsPage: async (query: QueryInput, { limit, cursor }: PageInput) => {
+        const page: PageRequest = { sort: buildSort(query['sort']), limit, cursor };
+        return pageFrom(await records.pageAssignments(buildFilter(query), page), page);
     },
 
-    members: async (query: QueryInput) => {
-        const { page, limit, skip } = pageOf(query, MAX_LIMIT);
-        const [data, total] = await records.pageMembers({ skip, limit });
-        return { page, limit, total, data };
+    membersPage: async ({ limit, cursor }: PageInput) => {
+        const page: PageRequest = { sort: MEMBERS_SORT, limit, cursor };
+        return pageFrom(await records.pageRoster(page), page);
     },
 
     stats: async (query: QueryInput) => {

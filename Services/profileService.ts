@@ -1,4 +1,5 @@
 import { pickRoles, tallyTasks, type TaskRole } from '../Utils/domain/profile.ts';
+import { pageFrom, type PageRequest } from '../Utils/domain/cursor.ts';
 
 export interface GuildPerson {
     readonly displayName: string | null;
@@ -30,6 +31,7 @@ export interface ProfileRecords {
         readonly limit?: unknown;
         readonly search?: string | null | undefined;
     }) => Promise<StoredMember[]>;
+    readonly pageUsers: (options: { readonly search: string; readonly page: PageRequest }) => Promise<StoredMember[]>;
     readonly summaryRecord: (discordId: string) => Promise<StoredMember | null>;
     readonly storedMember: (discordId: string) => Promise<StoredMember | null>;
     readonly profile: (discordId: string) => Promise<StoredMember | null>;
@@ -55,6 +57,14 @@ const SUMMARY_TASK_ROLES = 3;
 const CARD_TASK_ROLES = 2;
 
 type RosterOptions = Parameters<ProfileRecords['listUsers']>[0];
+
+export const ROSTER_SORT = '-joinedAt';
+
+export interface RosterPageInput {
+    readonly search: string;
+    readonly limit: number;
+    readonly cursor?: string | undefined;
+}
 type RoleNamer = (roles: unknown) => string[];
 
 const nameOf = (member: StoredMember, person: GuildPerson | null) =>
@@ -101,10 +111,9 @@ const lookUpWith =
 type LookUp = ReturnType<typeof lookUpWith>;
 type Describer = ReturnType<typeof describer>;
 
-const rosterWith =
-    ({ records, guild }: Dependencies, storedRoles: RoleNamer) =>
-    async (options: RosterOptions) => {
-        const users = await records.listUsers(options);
+const enrichWith =
+    ({ guild }: Dependencies, storedRoles: RoleNamer) =>
+    async (users: readonly StoredMember[]) => {
         const everyone = await guild.everyone();
         if (!everyone) {
             return users.map((user) => ({
@@ -172,10 +181,16 @@ export const createProfileService = (dependencies: Dependencies) => {
     const storedRoles = namedRoles(dependencies.roleName);
     const lookUp = lookUpWith(dependencies, storedRoles);
     const descriptionOf = describer(dependencies.describe);
+    const enrich = enrichWith(dependencies, storedRoles);
     return {
         record: async (discordId: string) => records.profile(discordId),
         storedMember: async (discordId: string) => records.storedMember(discordId),
-        roster: rosterWith(dependencies, storedRoles),
+        roster: async (options: RosterOptions) => enrich(await records.listUsers(options)),
+        rosterPage: async ({ search, limit, cursor }: RosterPageInput) => {
+            const page: PageRequest = { sort: ROSTER_SORT, limit, cursor };
+            const { data, next } = pageFrom(await records.pageUsers({ search, page }), page);
+            return { data: await enrich(data), next };
+        },
         summary: summaryWith(records, lookUp, descriptionOf),
         card: cardWith(records, lookUp, descriptionOf),
     };

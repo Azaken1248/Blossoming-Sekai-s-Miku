@@ -42,6 +42,7 @@ export const bindProfileService = (ports: ProfilePorts): ProfileService =>
     createProfileService({
         records: {
             listUsers: apiRecords.listUsers,
+            pageUsers: apiRecords.pageUsers,
             summaryRecord: apiRecords.summaryRecord,
             storedMember: apiRecords.storedMember,
             taskRoles: apiRecords.taskRoles,

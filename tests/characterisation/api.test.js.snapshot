@@ -38,7 +38,12 @@ exports[`GET /api/assignments > hides a failure of overdue 1`] = `
       }
     ]
   },
-  "errors": [],
+  "errors": [
+    [
+      "api.failed",
+      "Error: down"
+    ]
+  ],
   "status": 500,
   "type": "application/json; charset=utf-8"
 }
@@ -84,7 +89,12 @@ exports[`GET /api/assignments > hides a failure of pending/100000000000000003 1`
       }
     ]
   },
-  "errors": [],
+  "errors": [
+    [
+      "api.failed",
+      "Error: down"
+    ]
+  ],
   "status": 500,
   "type": "application/json; charset=utf-8"
 }
@@ -714,7 +724,12 @@ exports[`GET /api/users/:discordId > hides a failure 1`] = `
       }
     ]
   },
-  "errors": [],
+  "errors": [
+    [
+      "api.failed",
+      "Error: down"
+    ]
+  ],
   "status": 500,
   "type": "application/json; charset=utf-8"
 }
@@ -1497,7 +1512,12 @@ exports[`POST /api/assignments > hides a failure 1`] = `
       }
     ]
   },
-  "errors": [],
+  "errors": [
+    [
+      "api.failed",
+      "Error: down"
+    ]
+  ],
   "status": 500,
   "type": "application/json; charset=utf-8"
 }
@@ -2185,7 +2205,12 @@ exports[`POST /api/assignments/:taskId/complete > hides a failure 1`] = `
       }
     ]
   },
-  "errors": [],
+  "errors": [
+    [
+      "api.failed",
+      "Error: down"
+    ]
+  ],
   "status": 500,
   "type": "application/json; charset=utf-8"
 }
@@ -3832,7 +3857,12 @@ exports[`POST /api/users > returns an existing member unchanged 1`] = `
 exports[`analytics > GET assignments?assignedAt=never 1`] = `
 {
   "body": {
-    "error": "assignedAt must be a valid date"
+    "code": "BAD_QUERY",
+    "detail": "assignedAt must be a valid date",
+    "requestId": "<request id>",
+    "status": 400,
+    "title": "Query not valid",
+    "type": "https://sekaiapi.azaken.com/problems/bad-query"
   },
   "database": {
     "assignments": [
@@ -3917,17 +3947,18 @@ exports[`analytics > GET assignments?assignedAt=never 1`] = `
   },
   "errors": [],
   "status": 400,
-  "type": "application/json; charset=utf-8"
+  "type": "application/problem+json; charset=utf-8"
 }
 `;
 
 exports[`analytics > GET assignments?deadline[lt]=2026-06-25&extensionCount[gte]=0&hasExtended=false&sort=deadline,-status 1`] = `
 {
   "body": {
-    "count": 0,
     "data": [],
-    "limit": 100,
-    "page": 1,
+    "page": {
+      "limit": 100,
+      "next": null
+    },
     "success": true
   },
   "database": {
@@ -4020,7 +4051,12 @@ exports[`analytics > GET assignments?deadline[lt]=2026-06-25&extensionCount[gte]
 exports[`analytics > GET assignments?deadline[where]=1 1`] = `
 {
   "body": {
-    "error": "Operator \\"where\\" is not supported for deadline"
+    "code": "BAD_QUERY",
+    "detail": "Operator \\"where\\" is not supported for deadline",
+    "requestId": "<request id>",
+    "status": 400,
+    "title": "Query not valid",
+    "type": "https://sekaiapi.azaken.com/problems/bad-query"
   },
   "database": {
     "assignments": [
@@ -4105,14 +4141,19 @@ exports[`analytics > GET assignments?deadline[where]=1 1`] = `
   },
   "errors": [],
   "status": 400,
-  "type": "application/json; charset=utf-8"
+  "type": "application/problem+json; charset=utf-8"
 }
 `;
 
 exports[`analytics > GET assignments?extensionCount=many 1`] = `
 {
   "body": {
-    "error": "extensionCount must be a number"
+    "code": "BAD_QUERY",
+    "detail": "extensionCount must be a number",
+    "requestId": "<request id>",
+    "status": 400,
+    "title": "Query not valid",
+    "type": "https://sekaiapi.azaken.com/problems/bad-query"
   },
   "database": {
     "assignments": [
@@ -4197,14 +4238,19 @@ exports[`analytics > GET assignments?extensionCount=many 1`] = `
   },
   "errors": [],
   "status": 400,
-  "type": "application/json; charset=utf-8"
+  "type": "application/problem+json; charset=utf-8"
 }
 `;
 
 exports[`analytics > GET assignments?hasExtended=maybe 1`] = `
 {
   "body": {
-    "error": "hasExtended must be true or false"
+    "code": "BAD_QUERY",
+    "detail": "hasExtended must be true or false",
+    "requestId": "<request id>",
+    "status": 400,
+    "title": "Query not valid",
+    "type": "https://sekaiapi.azaken.com/problems/bad-query"
   },
   "database": {
     "assignments": [
@@ -4289,14 +4335,13 @@ exports[`analytics > GET assignments?hasExtended=maybe 1`] = `
   },
   "errors": [],
   "status": 400,
-  "type": "application/json; charset=utf-8"
+  "type": "application/problem+json; charset=utf-8"
 }
 `;
 
 exports[`analytics > GET assignments?sort=, 1`] = `
 {
   "body": {
-    "count": 2,
     "data": [
       {
         "__v": 0,
@@ -4357,8 +4402,10 @@ exports[`analytics > GET assignments?sort=, 1`] = `
         }
       }
     ],
-    "limit": 100,
-    "page": 1,
+    "page": {
+      "limit": 100,
+      "next": null
+    },
     "success": true
   },
   "database": {
@@ -4451,7 +4498,6 @@ exports[`analytics > GET assignments?sort=, 1`] = `
 exports[`analytics > GET assignments?sort=-createdAt 1`] = `
 {
   "body": {
-    "count": 2,
     "data": [
       {
         "__v": 0,
@@ -4512,8 +4558,10 @@ exports[`analytics > GET assignments?sort=-createdAt 1`] = `
         }
       }
     ],
-    "limit": 100,
-    "page": 1,
+    "page": {
+      "limit": 100,
+      "next": null
+    },
     "success": true
   },
   "database": {
@@ -4606,7 +4654,12 @@ exports[`analytics > GET assignments?sort=-createdAt 1`] = `
 exports[`analytics > GET assignments?sort=password 1`] = `
 {
   "body": {
-    "error": "Cannot sort by \\"password\\". Allowed: assignedAt, deadline, completedAt, status, roleName, taskType, extensionCount"
+    "code": "BAD_QUERY",
+    "detail": "Cannot sort by \\"password\\". Allowed: assignedAt, deadline, completedAt, status, roleName, taskType, extensionCount",
+    "requestId": "<request id>",
+    "status": 400,
+    "title": "Query not valid",
+    "type": "https://sekaiapi.azaken.com/problems/bad-query"
   },
   "database": {
     "assignments": [
@@ -4691,14 +4744,19 @@ exports[`analytics > GET assignments?sort=password 1`] = `
   },
   "errors": [],
   "status": 400,
-  "type": "application/json; charset=utf-8"
+  "type": "application/problem+json; charset=utf-8"
 }
 `;
 
 exports[`analytics > GET assignments?status=NOPE 1`] = `
 {
   "body": {
-    "error": "status must be one of: PENDING, COMPLETED, LATE, EXCUSED"
+    "code": "BAD_QUERY",
+    "detail": "status must be one of: PENDING, COMPLETED, LATE, EXCUSED",
+    "requestId": "<request id>",
+    "status": 400,
+    "title": "Query not valid",
+    "type": "https://sekaiapi.azaken.com/problems/bad-query"
   },
   "database": {
     "assignments": [
@@ -4783,14 +4841,13 @@ exports[`analytics > GET assignments?status=NOPE 1`] = `
   },
   "errors": [],
   "status": 400,
-  "type": "application/json; charset=utf-8"
+  "type": "application/problem+json; charset=utf-8"
 }
 `;
 
 exports[`analytics > GET assignments?status[in][]=PENDING&status[in][]=LATE&taskType=skit&page=2&limit=1 1`] = `
 {
   "body": {
-    "count": 1,
     "data": [
       {
         "__v": 0,
@@ -4822,8 +4879,10 @@ exports[`analytics > GET assignments?status[in][]=PENDING&status[in][]=LATE&task
         }
       }
     ],
-    "limit": 1,
-    "page": 2,
+    "page": {
+      "limit": 1,
+      "next": "<cursor>"
+    },
     "success": true
   },
   "database": {
@@ -5047,7 +5106,12 @@ exports[`analytics > GET stats 1`] = `
 exports[`analytics > GET stats?groupBy=$where 1`] = `
 {
   "body": {
-    "error": "groupBy must be one of: status, roleName, roleCategoryId, taskType, discordUserId, hasExtended"
+    "code": "BAD_QUERY",
+    "detail": "groupBy must be one of: status, roleName, roleCategoryId, taskType, discordUserId, hasExtended",
+    "requestId": "<request id>",
+    "status": 400,
+    "title": "Query not valid",
+    "type": "https://sekaiapi.azaken.com/problems/bad-query"
   },
   "database": {
     "assignments": [
@@ -5154,7 +5218,7 @@ exports[`analytics > GET stats?groupBy=$where 1`] = `
   },
   "errors": [],
   "status": 400,
-  "type": "application/json; charset=utf-8"
+  "type": "application/problem+json; charset=utf-8"
 }
 `;
 
@@ -5416,7 +5480,6 @@ exports[`analytics > GET stats?groupBy=status 1`] = `
 exports[`analytics > GET users 1`] = `
 {
   "body": {
-    "count": 2,
     "data": [
       {
         "_id": "<id 1>",
@@ -5439,10 +5502,11 @@ exports[`analytics > GET users 1`] = `
         "username": "va.one"
       }
     ],
-    "limit": 200,
-    "page": 1,
-    "success": true,
-    "total": 2
+    "page": {
+      "limit": 200,
+      "next": null
+    },
+    "success": true
   },
   "database": {
     "assignments": [
@@ -5534,39 +5598,23 @@ exports[`analytics > GET users 1`] = `
 exports[`analytics > GET users?limit=999 1`] = `
 {
   "body": {
-    "count": 2,
-    "data": [
+    "code": "VALIDATION_FAILED",
+    "errors": [
       {
-        "_id": "<id 1>",
-        "discordId": "100000000000000004",
-        "isDeboarded": false,
-        "isOnHiatus": false,
-        "joinedAt": "2026-01-11T00:00:00.000Z",
-        "roles": [],
-        "strikes": 3,
-        "username": "editor.one"
-      },
-      {
-        "_id": "<id 2>",
-        "discordId": "100000000000000003",
-        "isDeboarded": false,
-        "isOnHiatus": false,
-        "joinedAt": "2026-01-10T00:00:00.000Z",
-        "roles": [],
-        "strikes": 0,
-        "username": "va.one"
+        "message": "Too big: expected number to be <=200",
+        "path": "query.limit"
       }
     ],
-    "limit": 200,
-    "page": 1,
-    "success": true,
-    "total": 2
+    "requestId": "<request id>",
+    "status": 400,
+    "title": "Request not valid",
+    "type": "https://sekaiapi.azaken.com/problems/validation-failed"
   },
   "database": {
     "assignments": [
       {
         "__v": 0,
-        "_id": "<id 3>",
+        "_id": "<id 1>",
         "assignedAt": "2026-06-12T12:00:00.000Z",
         "completedAt": null,
         "customExtension": null,
@@ -5587,7 +5635,7 @@ exports[`analytics > GET users?limit=999 1`] = `
       },
       {
         "__v": 0,
-        "_id": "<id 4>",
+        "_id": "<id 3>",
         "assignedAt": "2026-06-12T12:00:00.000Z",
         "completedAt": null,
         "customExtension": null,
@@ -5612,8 +5660,8 @@ exports[`analytics > GET users?limit=999 1`] = `
         "__v": 0,
         "_id": "<id 2>",
         "assignments": [
-          "<id 4>",
-          "<id 3>"
+          "<id 3>",
+          "<id 1>"
         ],
         "cardImage": null,
         "deboarded_at": null,
@@ -5628,7 +5676,7 @@ exports[`analytics > GET users?limit=999 1`] = `
       },
       {
         "__v": 0,
-        "_id": "<id 1>",
+        "_id": "<id 4>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -5644,31 +5692,31 @@ exports[`analytics > GET users?limit=999 1`] = `
     ]
   },
   "errors": [],
-  "status": 200,
-  "type": "application/json; charset=utf-8"
+  "status": 400,
+  "type": "application/problem+json; charset=utf-8"
 }
 `;
 
 exports[`analytics > GET users?page=2&limit=1 1`] = `
 {
   "body": {
-    "count": 1,
     "data": [
       {
         "_id": "<id 1>",
-        "discordId": "100000000000000003",
+        "discordId": "100000000000000004",
         "isDeboarded": false,
         "isOnHiatus": false,
-        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "joinedAt": "2026-01-11T00:00:00.000Z",
         "roles": [],
-        "strikes": 0,
-        "username": "va.one"
+        "strikes": 3,
+        "username": "editor.one"
       }
     ],
-    "limit": 1,
-    "page": 2,
-    "success": true,
-    "total": 2
+    "page": {
+      "limit": 1,
+      "next": "<cursor>"
+    },
+    "success": true
   },
   "database": {
     "assignments": [
@@ -5691,11 +5739,11 @@ exports[`analytics > GET users?page=2&limit=1 1`] = `
         "submissionChannelId": null,
         "taskName": "Late one",
         "taskType": "skit",
-        "userId": "<id 1>"
+        "userId": "<id 3>"
       },
       {
         "__v": 0,
-        "_id": "<id 3>",
+        "_id": "<id 4>",
         "assignedAt": "2026-06-12T12:00:00.000Z",
         "completedAt": null,
         "customExtension": null,
@@ -5712,15 +5760,15 @@ exports[`analytics > GET users?page=2&limit=1 1`] = `
         "submissionChannelId": null,
         "taskName": "Morning skit",
         "taskType": "skit",
-        "userId": "<id 1>"
+        "userId": "<id 3>"
       }
     ],
     "users": [
       {
         "__v": 0,
-        "_id": "<id 1>",
+        "_id": "<id 3>",
         "assignments": [
-          "<id 3>",
+          "<id 4>",
           "<id 2>"
         ],
         "cardImage": null,
@@ -5736,7 +5784,7 @@ exports[`analytics > GET users?page=2&limit=1 1`] = `
       },
       {
         "__v": 0,
-        "_id": "<id 4>",
+        "_id": "<id 1>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -5760,7 +5808,11 @@ exports[`analytics > GET users?page=2&limit=1 1`] = `
 exports[`analytics > hides a failure of assignments 1`] = `
 {
   "body": {
-    "error": "Failed to fetch assignments"
+    "code": "INTERNAL",
+    "requestId": "<request id>",
+    "status": 500,
+    "title": "Something went wrong on our side",
+    "type": "https://sekaiapi.azaken.com/problems/internal"
   },
   "database": {
     "assignments": [],
@@ -5797,16 +5849,25 @@ exports[`analytics > hides a failure of assignments 1`] = `
       }
     ]
   },
-  "errors": [],
+  "errors": [
+    [
+      "api.failed",
+      "Error: down"
+    ]
+  ],
   "status": 500,
-  "type": "application/json; charset=utf-8"
+  "type": "application/problem+json; charset=utf-8"
 }
 `;
 
 exports[`analytics > hides a failure of stats 1`] = `
 {
   "body": {
-    "error": "Failed to fetch stats"
+    "code": "INTERNAL",
+    "requestId": "<request id>",
+    "status": 500,
+    "title": "Something went wrong on our side",
+    "type": "https://sekaiapi.azaken.com/problems/internal"
   },
   "database": {
     "assignments": [],
@@ -5843,16 +5904,25 @@ exports[`analytics > hides a failure of stats 1`] = `
       }
     ]
   },
-  "errors": [],
+  "errors": [
+    [
+      "api.failed",
+      "Error: down"
+    ]
+  ],
   "status": 500,
-  "type": "application/json; charset=utf-8"
+  "type": "application/problem+json; charset=utf-8"
 }
 `;
 
 exports[`analytics > hides a failure of users 1`] = `
 {
   "body": {
-    "error": "Failed to fetch users"
+    "code": "INTERNAL",
+    "requestId": "<request id>",
+    "status": 500,
+    "title": "Something went wrong on our side",
+    "type": "https://sekaiapi.azaken.com/problems/internal"
   },
   "database": {
     "assignments": [],
@@ -5889,9 +5959,14 @@ exports[`analytics > hides a failure of users 1`] = `
       }
     ]
   },
-  "errors": [],
+  "errors": [
+    [
+      "api.failed",
+      "Error: down"
+    ]
+  ],
   "status": 500,
-  "type": "application/json; charset=utf-8"
+  "type": "application/problem+json; charset=utf-8"
 }
 `;
 
@@ -6076,7 +6151,12 @@ exports[`strikes > hides a failure when asked to add 1`] = `
       }
     ]
   },
-  "errors": [],
+  "errors": [
+    [
+      "api.failed",
+      "Error: down"
+    ]
+  ],
   "status": 500,
   "type": "application/json; charset=utf-8"
 }
@@ -6122,7 +6202,12 @@ exports[`strikes > hides a failure when asked to remove 1`] = `
       }
     ]
   },
-  "errors": [],
+  "errors": [
+    [
+      "api.failed",
+      "Error: down"
+    ]
+  ],
   "status": 500,
   "type": "application/json; charset=utf-8"
 }
