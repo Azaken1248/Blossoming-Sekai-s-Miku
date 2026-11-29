@@ -3,9 +3,10 @@ import { REMINDER_THRESHOLDS } from '../Config/roleTable.ts';
 import { readVariable } from '../Config/variables.ts';
 import * as analyticsRecords from '../Utils/DBUtils/analyticsRecords.ts';
 import * as apiRecords from '../Utils/DBUtils/apiRecords.ts';
-import { DEFAULT_DEBOARDED_MESSAGE, members, tasks } from '../Utils/DBUtils/index.ts';
+import { audit, DEFAULT_DEBOARDED_MESSAGE, members, tasks } from '../Utils/DBUtils/index.ts';
 import { createAnalyticsService } from './analyticsService.ts';
 import { createApprovalService } from './approvalService.ts';
+import { createAuditService } from './auditService.ts';
 import { createProfileService, type ProfileService } from './profileService.ts';
 import { createRecordService } from './recordService.ts';
 import { createAssignmentService } from './assignmentService.ts';
@@ -21,19 +22,20 @@ const rules = () => rulesOf(guildSettings.current());
 const clock = { now: () => new Date() };
 
 export const analyticsService = createAnalyticsService({ records: analyticsRecords });
-export const approvalService = createApprovalService({ tasks, rules });
-export const assignmentService = createAssignmentService({ tasks, members, rules, clock });
+export const approvalService = createApprovalService({ tasks, members, rules, audit });
+export const auditService = createAuditService({ audit });
+export const assignmentService = createAssignmentService({ tasks, members, rules, clock, audit });
 export const cardService = createCardService({
     members,
     fetch: (url) => globalThis.fetch(url),
     baseUrl: readVariable('CARD_SERVICE_URL'),
 });
 export const extensionService = createExtensionService({ tasks, members, rules });
-export const hiatusService = createHiatusService({ members, rules, clock });
-export const memberService = createMemberService({ members, defaultFarewell: DEFAULT_DEBOARDED_MESSAGE });
-export const recordService = createRecordService({ records: apiRecords, rules, clock });
-export const reminderService = createReminderService({ tasks, members, thresholds: REMINDER_THRESHOLDS });
-export const strikeService = createStrikeService({ members });
+export const hiatusService = createHiatusService({ members, rules, clock, audit });
+export const memberService = createMemberService({ members, defaultFarewell: DEFAULT_DEBOARDED_MESSAGE, audit });
+export const recordService = createRecordService({ records: apiRecords, rules, clock, audit });
+export const reminderService = createReminderService({ tasks, members, thresholds: REMINDER_THRESHOLDS, audit });
+export const strikeService = createStrikeService({ members, audit });
 export const submissionService = createSubmissionService({ tasks, members });
 
 type ProfilePorts = Omit<Parameters<typeof createProfileService>[0], 'records'>;

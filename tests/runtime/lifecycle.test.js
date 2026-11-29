@@ -46,6 +46,16 @@ describe('shutdown', () => {
         assert.ok(ms >= 0 && ms < 5_000, String(ms));
     });
 
+    test('cancels its deadline once the steps finish, leaving no timer behind', async (t) => {
+        captureLogs(t);
+        const timers = () => process.getActiveResourcesInfo().filter((kind) => kind === 'Timeout').length;
+        const before = timers();
+        const shutdown = createShutdown({ logger, exit: () => {}, deadlineMs: 60_000 });
+        shutdown.add(step('http', []));
+        await shutdown.run('SIGTERM');
+        assert.equal(timers(), before);
+    });
+
     test('carries on after a failed step and exits 1', async (t) => {
         const logs = captureLogs(t);
         const calls = [];

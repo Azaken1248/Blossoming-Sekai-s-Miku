@@ -1,4 +1,5 @@
 import type { MemberRepository } from '../Utils/DBUtils/types.ts';
+import type { AuditTrail } from '../Utils/domain/audit.ts';
 import { createMemberReadService } from './memberReadService.ts';
 import { createMembershipService } from './membershipService.ts';
 
@@ -17,7 +18,13 @@ type Members = Pick<
     | 'listFree'
 >;
 
-export const createMemberService = (dependencies: { readonly members: Members; readonly defaultFarewell: string }) => ({
+interface Dependencies {
+    readonly members: Members;
+    readonly defaultFarewell: string;
+    readonly audit: AuditTrail;
+}
+
+export const createMemberService = (dependencies: Dependencies) => ({
     ...createMembershipService(dependencies),
     ...createMemberReadService(dependencies),
 });

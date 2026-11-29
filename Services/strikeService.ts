@@ -1,31 +1,60 @@
 import type { MemberRepository } from '../Utils/DBUtils/types.ts';
+import { type AuditTrail, strikeChange } from '../Utils/domain/audit.ts';
 import { DomainError } from '../Utils/domain/errors.ts';
 import type { Member } from '../Utils/domain/model.ts';
 
-type Members = Pick<MemberRepository, 'findOrCreate' | 'addStrike' | 'removeStrike' | 'listWithStrikes'>;
+type Members = Pick<
+    MemberRepository,
+    'findOrCreate' | 'findByDiscordId' | 'addStrike' | 'removeStrike' | 'listWithStrikes'
+>;
+
+interface Dependencies {
+    readonly members: Members;
+    readonly audit: AuditTrail;
+}
 
 export interface StrikeTarget {
     readonly discordId: string;
     readonly username: string;
 }
 
-export const createStrikeService = ({ members }: { readonly members: Members }) => {
+type Apply = (discordId: string) => Promise<number | null>;
+
+export const createStrikeService = ({ members, audit }: Dependencies) => {
+    const changeExisting = (
+        discordId: string,
+        apply: Apply,
+        action: 'strike.added' | 'strike.removed',
+        reason?: string | null,
+    ): Promise<number | null> =>
+        audit.within(async (note) => {
+            const before = await members.findByDiscordId(discordId);
+            if (!before) return null;
+            const strikes = await apply(discordId);
+            const change = strikeChange(before.strikes, strikes);
+            if (change) note({ action, target: { discordId }, reason, change });
+            return strikes;
+        });
+
     const change = async (
         { discordId, username }: StrikeTarget,
-        apply: (discordId: string) => Promise<number | null>,
+        apply: Apply,
+        action: 'strike.added' | 'strike.removed',
+        reason?: string | null,
     ): Promise<{ strikes: number }> => {
         await members.findOrCreate(discordId, username);
-        const strikes = await apply(discordId);
+        const strikes = await changeExisting(discordId, apply, action, reason);
         if (strikes === null) throw new DomainError('MEMBER_NOT_FOUND');
         return { strikes };
     };
 
     return {
-        add: (target: StrikeTarget) => change(target, members.addStrike),
-        remove: (target: StrikeTarget) => change(target, members.removeStrike),
+        add: (target: StrikeTarget, reason?: string | null) =>
+            change(target, members.addStrike, 'strike.added', reason),
+        remove: (target: StrikeTarget) => change(target, members.removeStrike, 'strike.removed'),
         list: (): Promise<Member[]> => members.listWithStrikes(),
-        addExisting: (discordId: string) => members.addStrike(discordId),
-        removeExisting: (discordId: string) => members.removeStrike(discordId),
+        addExisting: (discordId: string) => changeExisting(discordId, members.addStrike, 'strike.added'),
+        removeExisting: (discordId: string) => changeExisting(discordId, members.removeStrike, 'strike.removed'),
     };
 };
 

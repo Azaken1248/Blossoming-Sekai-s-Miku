@@ -6,6 +6,7 @@ import type {
     TaskWithMember,
 } from '../Utils/DBUtils/types.ts';
 import { type AssignmentRequest, isCompleted, planAssignment, taskTitle } from '../Utils/domain/assignments.ts';
+import { type AuditTrail, taskTarget } from '../Utils/domain/audit.ts';
 import { DomainError } from '../Utils/domain/errors.ts';
 import type { RoleRules, Task } from '../Utils/domain/model.ts';
 
@@ -14,6 +15,7 @@ interface Dependencies {
     readonly members: Pick<MemberRepository, 'findOrCreate'>;
     readonly rules: () => RoleRules;
     readonly clock: Clock;
+    readonly audit: AuditTrail;
 }
 
 export interface AssignRequest extends AssignmentRequest {
@@ -31,29 +33,34 @@ export interface HistoryPage {
 
 const HISTORY_PAGE_SIZE = 5;
 
-export const createAssignmentService = ({ tasks, members, rules, clock }: Dependencies) => ({
-    assign: async ({ target, taskName = '', description = '', ...request }: AssignRequest): Promise<Task> => {
-        const plan = planAssignment(request, rules(), clock.now());
-        const { member } = await members.findOrCreate(target.discordId, target.username);
-        return tasks.create({
-            memberId: member.id,
-            discordUserId: member.discordId,
-            taskType: request.taskType,
-            taskName,
-            description,
-            ...plan,
-        });
-    },
+export const createAssignmentService = ({ tasks, members, rules, clock, audit }: Dependencies) => ({
+    assign: ({ target, taskName = '', description = '', ...request }: AssignRequest): Promise<Task> =>
+        audit.within(async (note) => {
+            const plan = planAssignment(request, rules(), clock.now());
+            const { member } = await members.findOrCreate(target.discordId, target.username);
+            const task = await tasks.create({
+                memberId: member.id,
+                discordUserId: member.discordId,
+                taskType: request.taskType,
+                taskName,
+                description,
+                ...plan,
+            });
+            note({ action: 'task.assigned', target: taskTarget(task), change: { deadline: { to: task.deadline } } });
+            return task;
+        }),
 
-    remove: async (discordId: string, identifier: string): Promise<{ title: string }> => {
-        const task = await tasks.findByIdentifier(discordId, identifier);
-        if (!task) throw new DomainError('TASK_NOT_FOUND');
-        const title = taskTitle(task);
-        const outcome = isCompleted(task) ? 'completed' : await tasks.remove(task.id);
-        if (outcome === 'completed') throw new DomainError('TASK_IS_PERMANENT', { title });
-        if (outcome === 'missing') throw new DomainError('TASK_NOT_FOUND');
-        return { title };
-    },
+    remove: (discordId: string, identifier: string): Promise<{ title: string }> =>
+        audit.within(async (note) => {
+            const task = await tasks.findByIdentifier(discordId, identifier);
+            if (!task) throw new DomainError('TASK_NOT_FOUND');
+            const title = taskTitle(task);
+            const outcome = isCompleted(task) ? 'completed' : await tasks.remove(task.id);
+            if (outcome === 'completed') throw new DomainError('TASK_IS_PERMANENT', { title });
+            if (outcome === 'missing') throw new DomainError('TASK_NOT_FOUND');
+            note({ action: 'task.removed', target: taskTarget(task) });
+            return { title };
+        }),
 
     historyPage: async (filters: HistoryFilters, requestedPage: number): Promise<HistoryPage> => {
         const found = await tasks.listHistory(filters);

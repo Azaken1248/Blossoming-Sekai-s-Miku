@@ -67,7 +67,7 @@ describe('records that change mid-command', () => {
         t.assert.snapshot(await recording(state));
     });
 
-    test('/onboard of a deboarded member falls back to the old strike count if the record vanishes', async (t) => {
+    test('/onboard of a deboarded member whose record vanishes mid-command onboards them afresh', async (t) => {
         const { owner, va } = state.cast;
         await setUser(state, va, { isDeboarded: true, strikes: 2 });
         beforeQuery(t, state.User, 'findOneAndUpdate', 1, () => state.User.deleteOne({ discordId: va.id }));

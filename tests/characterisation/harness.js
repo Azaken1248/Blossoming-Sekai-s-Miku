@@ -1,4 +1,5 @@
 import { after, before, beforeEach, mock, snapshot } from 'node:test';
+import { withAudit } from '../support/audit.js';
 import { config } from '../support/guild.js';
 import { startDatabase } from '../support/database.js';
 import { DiscordWorld } from '../support/discord.js';
@@ -150,13 +151,13 @@ const dumpDatabase = async (state) => {
 };
 
 export const recording = async (state, extra = {}) => {
-    const raw = {
+    const raw = await withAudit({
         discord: state.world.take(),
         ...extra,
         errors: state.bot.logs.errors(),
         timers: state.timers.map(({ kind, ms }) => ({ kind, ms })),
         database: await dumpDatabase(state),
-    };
+    });
     const ids = new Map();
     const text = JSON.stringify(raw).replace(OBJECT_ID, (hex) => {
         if (!ids.has(hex)) ids.set(hex, `<id ${ids.size + 1}>`);

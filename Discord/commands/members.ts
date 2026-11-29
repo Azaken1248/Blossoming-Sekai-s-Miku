@@ -48,7 +48,7 @@ export const handleDeboard = async (interaction: CommandInteraction) => {
 const addStrike = async (interaction: CommandInteraction) => {
     const target = interaction.options.getUser('user', true);
     const reason = cleanText(interaction.options.getString('reason'), TEXT_LIMITS.reason);
-    const { strikes: count } = await strikeService.add({ discordId: target.id, username: target.username });
+    const { strikes: count } = await strikeService.add({ discordId: target.id, username: target.username }, reason);
     await logAction(interaction.guild, strikes.strikeAddedLog(target.id, reason), interaction.user);
     await checkDemotion(interaction.guild, target.id, count);
     return strikes.strikeAdded(target.id, reason, count);

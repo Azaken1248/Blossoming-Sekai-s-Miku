@@ -6,6 +6,7 @@ import { createHiatusService } from '../../Services/hiatusService.ts';
 import { createSubmissionService } from '../../Services/submissionService.ts';
 import { DAY, WEEK } from '../../Utils/domain/durations.ts';
 import { at, clock, RULES, fakes, task, member, profile, refuses } from './fakes.js';
+import { fakeAudit } from '../support/audit.js';
 
 describe('submissions', () => {
     const service = (found) => {
@@ -120,13 +121,27 @@ describe('extensions', () => {
 describe('hiatus', () => {
     const service = (answers) => {
         const { port, calls } = fakes(answers);
-        return { calls, ...createHiatusService({ members: port, rules: () => RULES, clock }) };
+        const audit = fakeAudit();
+        return {
+            calls,
+            entries: audit.entries,
+            ...createHiatusService({ members: port, rules: () => RULES, clock, audit }),
+        };
     };
 
-    test('starts and reports how many tasks were paused', async () => {
+    test('starts, reports how many tasks were paused, and records it', async () => {
         const run = service({ startHiatus: 3 });
-        assert.deepEqual(await run.start('1'), { pausedCount: 3 });
+        assert.deepEqual(await run.start('1', 'exams'), { pausedCount: 3 });
         assert.deepEqual(run.calls, [['startHiatus', '1']]);
+        assert.deepEqual(run.entries, [
+            { action: 'hiatus.started', target: { discordId: '1' }, reason: 'exams', change: { pausedTasks: 3 } },
+        ]);
+    });
+
+    test('records a denied hiatus request', async () => {
+        const run = service({});
+        await run.deny('1');
+        assert.deepEqual(run.entries, [{ action: 'hiatus.denied', target: { discordId: '1' } }]);
     });
 
     test('ends with fresh deadlines from the rules, reporting titles', async () => {
@@ -139,6 +154,9 @@ describe('hiatus', () => {
         const run = service({ findByDiscordId: member({ isOnHiatus: true }), endHiatus });
         assert.deepEqual(await run.end('1'), { restored: ['Intro'], skipped: ['custom'] });
         assert.deepEqual(deadlines, [at(2 * WEEK), null]);
+        assert.deepEqual(run.entries, [
+            { action: 'hiatus.ended', target: { discordId: '1' }, change: { restoredTasks: 1, skippedTasks: 1 } },
+        ]);
     });
 
     test('refuses a missing member, one not on hiatus, or one whose hiatus just ended', async () => {

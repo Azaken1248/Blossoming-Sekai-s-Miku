@@ -299,6 +299,27 @@ Neither check is rate limited or logged, and neither returns anything personal.
 
 With `SENTRY_DSN` set, failed commands, buttons and scheduler runs, API 500s, failed logins and crashes are reported to GlitchTip. Reports carry the error, the event name and ids; no user info, headers, bodies, cookies, query strings or breadcrumbs, and no tracing. `ops/glitchtip/compose.yml` runs GlitchTip on `127.0.0.1` only; it needs `SECRET_KEY` and `POSTGRES_PASSWORD` in `ops/glitchtip/.env`.
 
+## Audit trail
+
+Every privileged change is stored in the `auditevents` collection, in the same transaction as the change itself, so a strike never exists without its row or the other way round. Rows are kept forever and never edited.
+
+| Field     | Holds                                                                                                                                                                                                                                                                                                                                           |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `at`      | When                                                                                                                                                                                                                                                                                                                                            |
+| `action`  | `strike.added`, `strike.removed`, `strike.forgiven`, `member.onboarded`, `member.reactivated`, `member.deboarded`, `member.demoted`, `task.assigned`, `task.removed`, `task.completed`, `task.extended`, `submission.approved` / `denied`, `extension.approved` / `denied`, `hiatus.started`, `hiatus.denied`, `hiatus.ended`, `admin.override` |
+| `actor`   | `{ kind: 'member', id }` for a Discord user, `{ kind: 'api' }` for the API key, `{ kind: 'system', name: 'scheduler' }`                                                                                                                                                                                                                         |
+| `via`     | `slash`, `component` (a button or menu), `api` or `scheduler`                                                                                                                                                                                                                                                                                   |
+| `target`  | `discordId`, and `taskId` and `taskTitle` for a task                                                                                                                                                                                                                                                                                            |
+| `reason`  | The reason given, if any (strike, hiatus, deboard message)                                                                                                                                                                                                                                                                                      |
+| `change`  | What moved, for example `{ strikes: { from: 2, to: 3 } }` or the old and new deadline                                                                                                                                                                                                                                                           |
+| `context` | `interactionId`, `command`, `customId`, `requestId` or `runId`, matching the log lines                                                                                                                                                                                                                                                          |
+
+A strike that could not move (already at 0 or 3) writes no row. `admin.override` is written when a check passes only because the user is in `ADMIN_USER_IDS`. A change with no actor in context is refused rather than stored unattributed. To read the trail, for example everything done to one member:
+
+```js
+db.auditevents.find({ 'target.discordId': '<id>' }).sort({ at: -1 })
+```
+
 ## Backups
 
 The free MongoDB tier has no automatic backups, so `npm run backup` makes one. It needs Node only, no MongoDB tools.

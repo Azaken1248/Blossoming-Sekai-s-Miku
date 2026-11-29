@@ -1292,6 +1292,29 @@ exports[`GET /api/users/:discordId/summary and share pages > share page of a mem
 
 exports[`POST /api/assignments > creates a task with defaults 1`] = `
 {
+  "audit": [
+    {
+      "action": "task.assigned",
+      "actor": {
+        "kind": "api"
+      },
+      "at": "2026-06-15T12:00:00.000Z",
+      "change": {
+        "deadline": {
+          "to": "2026-06-17T12:00:00.000Z"
+        }
+      },
+      "context": {
+        "requestId": "<uuid>"
+      },
+      "target": {
+        "discordId": "100000000000000003",
+        "taskId": "<id 1>",
+        "taskTitle": "skit"
+      },
+      "via": "api"
+    }
+  ],
   "body": {
     "data": {
       "__v": 0,
@@ -1383,6 +1406,29 @@ exports[`POST /api/assignments > creates a task with defaults 1`] = `
 
 exports[`POST /api/assignments > creates a task with every field 1`] = `
 {
+  "audit": [
+    {
+      "action": "task.assigned",
+      "actor": {
+        "kind": "api"
+      },
+      "at": "2026-06-15T12:00:00.000Z",
+      "change": {
+        "deadline": {
+          "to": "2026-06-15T12:30:00.000Z"
+        }
+      },
+      "context": {
+        "requestId": "<uuid>"
+      },
+      "target": {
+        "discordId": "100000000000000003",
+        "taskId": "<id 1>",
+        "taskTitle": "Named"
+      },
+      "via": "api"
+    }
+  ],
   "body": {
     "data": {
       "__v": 0,
@@ -1985,6 +2031,29 @@ exports[`POST /api/assignments > refuses an unknown role 1`] = `
 
 exports[`POST /api/assignments > takes a custom task with deadlineHours 1`] = `
 {
+  "audit": [
+    {
+      "action": "task.assigned",
+      "actor": {
+        "kind": "api"
+      },
+      "at": "2026-06-15T12:00:00.000Z",
+      "change": {
+        "deadline": {
+          "to": "2026-06-15T18:00:00.000Z"
+        }
+      },
+      "context": {
+        "requestId": "<uuid>"
+      },
+      "target": {
+        "discordId": "100000000000000003",
+        "taskId": "<id 1>",
+        "taskTitle": "custom"
+      },
+      "via": "api"
+    }
+  ],
   "body": {
     "data": {
       "__v": 0,
@@ -2076,6 +2145,29 @@ exports[`POST /api/assignments > takes a custom task with deadlineHours 1`] = `
 
 exports[`POST /api/assignments > takes the deadline from the role rules without deadlineHours 1`] = `
 {
+  "audit": [
+    {
+      "action": "task.assigned",
+      "actor": {
+        "kind": "api"
+      },
+      "at": "2026-06-15T12:00:00.000Z",
+      "change": {
+        "deadline": {
+          "to": "2026-06-29T12:00:00.000Z"
+        }
+      },
+      "context": {
+        "requestId": "<uuid>"
+      },
+      "target": {
+        "discordId": "100000000000000003",
+        "taskId": "<id 1>",
+        "taskTitle": "skit"
+      },
+      "via": "api"
+    }
+  ],
   "body": {
     "data": {
       "__v": 0,
@@ -2358,6 +2450,24 @@ exports[`POST /api/assignments/:taskId/complete > of a EXCUSED task 1`] = `
 
 exports[`POST /api/assignments/:taskId/complete > of a LATE task 1`] = `
 {
+  "audit": [
+    {
+      "action": "task.completed",
+      "actor": {
+        "kind": "api"
+      },
+      "at": "2026-06-15T12:00:00.000Z",
+      "context": {
+        "requestId": "<uuid>"
+      },
+      "target": {
+        "discordId": "100000000000000003",
+        "taskId": "<id 1>",
+        "taskTitle": "Morning skit"
+      },
+      "via": "api"
+    }
+  ],
   "body": {
     "data": {
       "__v": 0,
@@ -2449,6 +2559,24 @@ exports[`POST /api/assignments/:taskId/complete > of a LATE task 1`] = `
 
 exports[`POST /api/assignments/:taskId/complete > of a PENDING task 1`] = `
 {
+  "audit": [
+    {
+      "action": "task.completed",
+      "actor": {
+        "kind": "api"
+      },
+      "at": "2026-06-15T12:00:00.000Z",
+      "context": {
+        "requestId": "<uuid>"
+      },
+      "target": {
+        "discordId": "100000000000000003",
+        "taskId": "<id 1>",
+        "taskTitle": "Morning skit"
+      },
+      "via": "api"
+    }
+  ],
   "body": {
     "data": {
       "__v": 0,
@@ -2632,6 +2760,30 @@ exports[`POST /api/assignments/:taskId/complete > reports a missing task 1`] = `
 
 exports[`POST /api/assignments/:taskId/extend > of a completed task 1`] = `
 {
+  "audit": [
+    {
+      "action": "task.extended",
+      "actor": {
+        "kind": "api"
+      },
+      "at": "2026-06-15T12:00:00.000Z",
+      "change": {
+        "deadline": {
+          "to": "2026-06-27T12:00:00.000Z"
+        },
+        "extensionMs": 86400000
+      },
+      "context": {
+        "requestId": "<uuid>"
+      },
+      "target": {
+        "discordId": "100000000000000003",
+        "taskId": "<id 1>",
+        "taskTitle": "Morning skit"
+      },
+      "via": "api"
+    }
+  ],
   "body": {
     "data": {
       "__v": 0,
@@ -2723,6 +2875,30 @@ exports[`POST /api/assignments/:taskId/extend > of a completed task 1`] = `
 
 exports[`POST /api/assignments/:taskId/extend > of a late task 1`] = `
 {
+  "audit": [
+    {
+      "action": "task.extended",
+      "actor": {
+        "kind": "api"
+      },
+      "at": "2026-06-15T12:00:00.000Z",
+      "change": {
+        "deadline": {
+          "to": "2026-06-15T12:00:00.000Z"
+        },
+        "extensionMs": 86400000
+      },
+      "context": {
+        "requestId": "<uuid>"
+      },
+      "target": {
+        "discordId": "100000000000000003",
+        "taskId": "<id 1>",
+        "taskTitle": "Morning skit"
+      },
+      "via": "api"
+    }
+  ],
   "body": {
     "data": {
       "__v": 0,
@@ -2814,6 +2990,30 @@ exports[`POST /api/assignments/:taskId/extend > of a late task 1`] = `
 
 exports[`POST /api/assignments/:taskId/extend > of a legacy task that only has the flag 1`] = `
 {
+  "audit": [
+    {
+      "action": "task.extended",
+      "actor": {
+        "kind": "api"
+      },
+      "at": "2026-06-15T12:00:00.000Z",
+      "change": {
+        "deadline": {
+          "to": "2026-06-27T12:00:00.000Z"
+        },
+        "extensionMs": 86400000
+      },
+      "context": {
+        "requestId": "<uuid>"
+      },
+      "target": {
+        "discordId": "100000000000000003",
+        "taskId": "<id 1>",
+        "taskTitle": "Morning skit"
+      },
+      "via": "api"
+    }
+  ],
   "body": {
     "data": {
       "__v": 0,
@@ -2905,6 +3105,30 @@ exports[`POST /api/assignments/:taskId/extend > of a legacy task that only has t
 
 exports[`POST /api/assignments/:taskId/extend > of a new task 1`] = `
 {
+  "audit": [
+    {
+      "action": "task.extended",
+      "actor": {
+        "kind": "api"
+      },
+      "at": "2026-06-15T12:00:00.000Z",
+      "change": {
+        "deadline": {
+          "to": "2026-06-27T12:00:00.000Z"
+        },
+        "extensionMs": 86400000
+      },
+      "context": {
+        "requestId": "<uuid>"
+      },
+      "target": {
+        "discordId": "100000000000000003",
+        "taskId": "<id 1>",
+        "taskTitle": "Morning skit"
+      },
+      "via": "api"
+    }
+  ],
   "body": {
     "data": {
       "__v": 0,
@@ -2996,6 +3220,30 @@ exports[`POST /api/assignments/:taskId/extend > of a new task 1`] = `
 
 exports[`POST /api/assignments/:taskId/extend > of a task extended once 1`] = `
 {
+  "audit": [
+    {
+      "action": "task.extended",
+      "actor": {
+        "kind": "api"
+      },
+      "at": "2026-06-15T12:00:00.000Z",
+      "change": {
+        "deadline": {
+          "to": "2026-06-27T12:00:00.000Z"
+        },
+        "extensionMs": 86400000
+      },
+      "context": {
+        "requestId": "<uuid>"
+      },
+      "target": {
+        "discordId": "100000000000000003",
+        "taskId": "<id 1>",
+        "taskTitle": "Morning skit"
+      },
+      "via": "api"
+    }
+  ],
   "body": {
     "data": {
       "__v": 0,
@@ -3459,6 +3707,22 @@ exports[`POST /api/assignments/:taskId/extend > reports a task changed by anothe
 
 exports[`POST /api/users > accepts a numeric-looking id as text 1`] = `
 {
+  "audit": [
+    {
+      "action": "member.onboarded",
+      "actor": {
+        "kind": "api"
+      },
+      "at": "2026-06-15T12:00:00.000Z",
+      "context": {
+        "requestId": "<uuid>"
+      },
+      "target": {
+        "discordId": "99999999999999999"
+      },
+      "via": "api"
+    }
+  ],
   "body": {
     "data": {
       "__v": 0,
@@ -3535,6 +3799,22 @@ exports[`POST /api/users > accepts a numeric-looking id as text 1`] = `
 
 exports[`POST /api/users > creates a member, trimming the username 1`] = `
 {
+  "audit": [
+    {
+      "action": "member.onboarded",
+      "actor": {
+        "kind": "api"
+      },
+      "at": "2026-06-15T12:00:00.000Z",
+      "context": {
+        "requestId": "<uuid>"
+      },
+      "target": {
+        "discordId": "100000000000000009"
+      },
+      "via": "api"
+    }
+  ],
   "body": {
     "data": {
       "__v": 0,
@@ -5972,6 +6252,28 @@ exports[`analytics > hides a failure of users 1`] = `
 
 exports[`strikes > adds a strike 1`] = `
 {
+  "audit": [
+    {
+      "action": "strike.added",
+      "actor": {
+        "kind": "api"
+      },
+      "at": "2026-06-15T12:00:00.000Z",
+      "change": {
+        "strikes": {
+          "from": 0,
+          "to": 1
+        }
+      },
+      "context": {
+        "requestId": "<uuid>"
+      },
+      "target": {
+        "discordId": "100000000000000003"
+      },
+      "via": "api"
+    }
+  ],
   "body": {
     "strikes": 1,
     "success": true
@@ -6215,6 +6517,28 @@ exports[`strikes > hides a failure when asked to remove 1`] = `
 
 exports[`strikes > removes a strike 1`] = `
 {
+  "audit": [
+    {
+      "action": "strike.removed",
+      "actor": {
+        "kind": "api"
+      },
+      "at": "2026-06-15T12:00:00.000Z",
+      "change": {
+        "strikes": {
+          "from": 3,
+          "to": 2
+        }
+      },
+      "context": {
+        "requestId": "<uuid>"
+      },
+      "target": {
+        "discordId": "100000000000000004"
+      },
+      "via": "api"
+    }
+  ],
   "body": {
     "strikes": 2,
     "success": true

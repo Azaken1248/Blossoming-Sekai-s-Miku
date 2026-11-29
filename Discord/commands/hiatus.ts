@@ -6,8 +6,8 @@ import type { CommandInteraction, UserPort } from '../ports.ts';
 import * as view from '../views/hiatus.ts';
 import { refusalFor } from '../views/refusals.ts';
 
-const grant = async (interaction: CommandInteraction, target: UserPort) => {
-    const { pausedCount } = await hiatusService.start(target.id);
+const grant = async (interaction: CommandInteraction, target: UserPort, reason: string) => {
+    const { pausedCount } = await hiatusService.start(target.id, reason);
     await logAction(interaction.guild, view.grantedLog(target.id, interaction.user.id, pausedCount), interaction.user);
     notify(interaction.guild, interaction.channelId, view.grantedNotice(target.id));
     return view.granted(target.id, pausedCount);
@@ -21,7 +21,7 @@ const askForHiatus = async (interaction: CommandInteraction, reason: string) => 
 const hiatus = async (interaction: CommandInteraction, target: UserPort) => {
     const reason = cleanText(interaction.options.getString('reason'), TEXT_LIMITS.reason);
     if (!reason) return view.REASON_MISSING;
-    return target.id === interaction.user.id ? askForHiatus(interaction, reason) : grant(interaction, target);
+    return target.id === interaction.user.id ? askForHiatus(interaction, reason) : grant(interaction, target, reason);
 };
 
 export const handleHiatus = async (interaction: CommandInteraction) => {

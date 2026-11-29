@@ -1,9 +1,9 @@
+import { fakeAudit } from '../support/audit.js';
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createProfileService, ROSTER_SORT } from '../../Services/profileService.ts';
 import { decodeCursor } from '../../Utils/domain/cursor.ts';
 import { createRecordService } from '../../Services/recordService.ts';
-import { createStrikeService } from '../../Services/strikeService.ts';
 
 const ROLE_NAMES = new Map([
     ['111', 'VA'],
@@ -190,8 +190,11 @@ test('stored records pass through unchanged', async () => {
 const RULES = { 10: { name: 'VA', tasks: { skit: 1000 }, extension: 0 } };
 const NOW = new Date('2026-06-15T12:00:00.000Z');
 
-const recordWorld = (owner) => {
+const RECORD = { _id: 't', discordUserId: '1', taskType: 'skit', taskName: '', deadline: 'later' };
+
+const recordWorld = (owner, completed = RECORD) => {
     const calls = [];
+    const audit = fakeAudit();
     const records = Object.fromEntries(
         [
             'findOrCreateUser',
@@ -212,12 +215,19 @@ const recordWorld = (owner) => {
                         { _id: 'a', deadline: 'd1' },
                         { _id: 'b', deadline: 'd2' },
                     ];
+                if (name === 'completeAssignment') return completed;
+                if (name === 'createAssignment' || name === 'extendAssignment') return RECORD;
                 return name === 'fetchOverdueTasks' ? [] : name;
             },
         ]),
     );
-    return { calls, service: createRecordService({ records, rules: () => RULES, clock: { now: () => NOW } }) };
+    return {
+        calls,
+        entries: audit.entries,
+        service: createRecordService({ records, rules: () => RULES, clock: { now: () => NOW }, audit }),
+    };
 };
+const RECORD_TARGET = { discordId: '1', taskId: 't', taskTitle: 'skit' };
 
 const request = (changes = {}) => ({
     discordId: '1',
@@ -238,33 +248,65 @@ test('overdue tasks are paged by deadline, as of now', async () => {
     assert.deepEqual(calls, [['pageOverdueTasks', { sort: 'deadline', limit: 1, cursor: undefined }, NOW]]);
 });
 
-test('the record service hands every call to the records', async () => {
-    const { calls, service } = recordWorld(null);
-    assert.deepEqual(
-        await Promise.all([
-            service.register('1', 'one'),
-            service.complete('t'),
-            service.extend('t', 5),
-            service.pending('1'),
-            service.overdue(),
-        ]),
-        ['findOrCreateUser', 'completeAssignment', 'extendAssignment', 'fetchPendingTask', []],
-    );
+test('the record service hands every call to the records and records each write', async () => {
+    const { calls, entries, service } = recordWorld(null);
+    assert.equal(await service.register('1', 'one'), 'findOrCreateUser');
+    assert.equal(await service.complete('t'), RECORD);
+    assert.equal(await service.extend('t', 5), RECORD);
+    assert.equal(await service.pending('1'), 'fetchPendingTask');
+    assert.deepEqual(await service.overdue(), []);
     assert.deepEqual(calls, [
+        ['taskOwner', '1'],
         ['findOrCreateUser', '1', 'one'],
         ['completeAssignment', 't'],
         ['extendAssignment', 't', 5],
         ['fetchPendingTask', '1'],
         ['fetchOverdueTasks'],
     ]);
+    assert.deepEqual(entries, [
+        { action: 'member.onboarded', target: { discordId: '1' } },
+        { action: 'task.completed', target: RECORD_TARGET },
+        { action: 'task.extended', target: RECORD_TARGET, change: { extensionMs: 5, deadline: { to: 'later' } } },
+    ]);
+});
+
+test('registering a known member, or completing a task that is not open, records nothing', async () => {
+    const { entries, service } = recordWorld({ memberId: 'm', discordId: '1', isDeboarded: false }, null);
+    await service.register('1', 'one');
+    assert.equal(await service.complete('t'), null);
+    assert.deepEqual(entries, []);
+});
+
+test('a task record with no title is recorded without one', async () => {
+    const { entries, service } = recordWorld(null, { _id: 't', discordUserId: '1', taskType: '', taskName: '' });
+    await service.complete('t');
+    assert.deepEqual(entries, [{ action: 'task.completed', target: { discordId: '1', taskId: 't' } }]);
+});
+
+test('a task record is titled by its name, or by its type when the name is missing', async () => {
+    const titleOf = async (names) => {
+        const { entries, service } = recordWorld(null, { _id: 't', discordUserId: '1', ...names });
+        await service.complete('t');
+        return entries[0].target.taskTitle;
+    };
+    assert.equal(await titleOf({ taskName: 'Intro', taskType: 'skit' }), 'Intro');
+    assert.equal(await titleOf({ taskName: null, taskType: 'skit' }), 'skit');
+    assert.equal(await titleOf({ taskType: 'skit' }), 'skit');
 });
 
 describe('assigning through the API', () => {
     const owner = { memberId: 'm', discordId: '1', isDeboarded: false };
 
-    test('takes the deadline and role name from the rules', async () => {
-        const { calls, service } = recordWorld(owner);
-        assert.equal(await service.assign(request()), 'createAssignment');
+    test('takes the deadline and role name from the rules, and records the assignment', async () => {
+        const { calls, entries, service } = recordWorld(owner);
+        assert.equal(await service.assign(request()), RECORD);
+        assert.deepEqual(entries, [
+            {
+                action: 'task.assigned',
+                target: RECORD_TARGET,
+                change: { deadline: { to: new Date(NOW.getTime() + 1000) } },
+            },
+        ]);
         assert.deepEqual(calls, [
             ['taskOwner', '1'],
             [
@@ -302,13 +344,4 @@ describe('assigning through the API', () => {
         await assert.rejects(deboarded.service.assign(request()), { code: 'MEMBER_DEBOARDED' });
         assert.deepEqual(deboarded.calls, [['taskOwner', '1']]);
     });
-});
-
-test('strikes on an existing member go straight to the records', async () => {
-    const service = createStrikeService({
-        members: { addStrike: async (id) => (id === '1' ? 2 : null), removeStrike: async () => 0 },
-    });
-    assert.equal(await service.addExisting('1'), 2);
-    assert.equal(await service.addExisting('9'), null);
-    assert.equal(await service.removeExisting('1'), 0);
 });

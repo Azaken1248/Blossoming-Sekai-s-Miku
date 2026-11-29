@@ -1,5 +1,6 @@
 import type { Clock, NewTask } from '../Utils/DBUtils/types.ts';
 import { plannedDeadline } from '../Utils/domain/assignments.ts';
+import type { AuditTarget, AuditTrail } from '../Utils/domain/audit.ts';
 import { pageFrom, type PageRequest } from '../Utils/domain/cursor.ts';
 import { DomainError } from '../Utils/domain/errors.ts';
 import type { RoleRule, RoleRules } from '../Utils/domain/model.ts';
@@ -35,35 +36,75 @@ interface Dependencies {
     readonly records: StoredRecords;
     readonly rules: () => RoleRules;
     readonly clock: Clock;
+    readonly audit: AuditTrail;
 }
 
-const assignWith =
-    ({ records, rules, clock }: Dependencies) =>
-    async ({ discordId, roleName, taskName, description, ...request }: StoredAssignment) => {
-        const table = rules();
-        const deadline = plannedDeadline(request, table, clock.now());
-        const owner = await records.taskOwner(discordId);
-        if (!owner) throw new DomainError('MEMBER_NOT_FOUND');
-        if (owner.isDeboarded) throw new DomainError('MEMBER_DEBOARDED');
-        return records.createAssignment({
-            memberId: owner.memberId,
-            discordUserId: owner.discordId,
-            roleCategoryId: request.roleCategoryId,
-            roleName: roleName || (table[request.roleCategoryId] as RoleRule).name,
-            taskType: request.taskType,
-            taskName,
-            description,
-            deadline,
-        });
+type TaskRecord = Readonly<Record<string, unknown>>;
+
+const recordTarget = (record: TaskRecord): AuditTarget => {
+    const title = [record['taskName'], record['taskType']].find((value) => typeof value === 'string' && value !== '');
+    return {
+        discordId: String(record['discordUserId']),
+        taskId: String(record['_id']),
+        ...(typeof title === 'string' ? { taskTitle: title } : {}),
     };
+};
+
+const assignWith =
+    ({ records, rules, clock, audit }: Dependencies) =>
+    ({ discordId, roleName, taskName, description, ...request }: StoredAssignment) =>
+        audit.within(async (note) => {
+            const table = rules();
+            const deadline = plannedDeadline(request, table, clock.now());
+            const owner = await records.taskOwner(discordId);
+            if (!owner) throw new DomainError('MEMBER_NOT_FOUND');
+            if (owner.isDeboarded) throw new DomainError('MEMBER_DEBOARDED');
+            const created = await records.createAssignment({
+                memberId: owner.memberId,
+                discordUserId: owner.discordId,
+                roleCategoryId: request.roleCategoryId,
+                roleName: roleName || (table[request.roleCategoryId] as RoleRule).name,
+                taskType: request.taskType,
+                taskName,
+                description,
+                deadline,
+            });
+            note({
+                action: 'task.assigned',
+                target: recordTarget(created as TaskRecord),
+                change: { deadline: { to: deadline } },
+            });
+            return created;
+        });
 
 export const createRecordService = (dependencies: Dependencies) => {
-    const { records } = dependencies;
+    const { records, audit } = dependencies;
     return {
-        register: async (discordId: string, username: string) => records.findOrCreateUser(discordId, username),
+        register: (discordId: string, username: string) =>
+            audit.within(async (note) => {
+                const existing = await records.taskOwner(discordId);
+                const member = await records.findOrCreateUser(discordId, username);
+                if (!existing) note({ action: 'member.onboarded', target: { discordId } });
+                return member;
+            }),
         assign: assignWith(dependencies),
-        complete: async (id: string) => records.completeAssignment(id),
-        extend: async (id: string, extensionMs: number) => records.extendAssignment(id, extensionMs),
+        complete: (id: string) =>
+            audit.within(async (note) => {
+                const completed = await records.completeAssignment(id);
+                if (completed) note({ action: 'task.completed', target: recordTarget(completed as TaskRecord) });
+                return completed;
+            }),
+        extend: (id: string, extensionMs: number) =>
+            audit.within(async (note) => {
+                const extended = await records.extendAssignment(id, extensionMs);
+                const record = extended as TaskRecord;
+                note({
+                    action: 'task.extended',
+                    target: recordTarget(record),
+                    change: { extensionMs, deadline: { to: record['deadline'] } },
+                });
+                return extended;
+            }),
         pending: async (discordUserId: string) => records.fetchPendingTask(discordUserId),
         overdue: async () => records.fetchOverdueTasks(),
         overduePage: async ({ limit, cursor }: { readonly limit: number; readonly cursor?: string | undefined }) => {

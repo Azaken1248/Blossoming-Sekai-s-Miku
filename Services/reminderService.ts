@@ -1,4 +1,5 @@
 import type { MemberRepository, TaskRepository, TaskWithMember } from '../Utils/DBUtils/types.ts';
+import { type AuditTrail, strikeChange, taskTarget } from '../Utils/domain/audit.ts';
 import type { ReminderThresholds, ReminderType, Task } from '../Utils/domain/model.ts';
 
 interface Dependencies {
@@ -8,6 +9,7 @@ interface Dependencies {
     >;
     readonly members: Pick<MemberRepository, 'findByDiscordId'>;
     readonly thresholds: ReminderThresholds;
+    readonly audit: AuditTrail;
 }
 
 export type OverdueSkip = 'hiatus' | 'orphaned' | 'changed' | 'noMemberRecord';
@@ -27,16 +29,25 @@ export interface RunSummary {
     readonly skipped: number;
 }
 
-export const createReminderService = ({ tasks, members, thresholds }: Dependencies) => {
+const strikeLate = ({ tasks, members, audit }: Dependencies, task: TaskWithMember): Promise<OverdueSkip | number> =>
+    audit.within(async (note) => {
+        const before = await members.findByDiscordId(task.discordUserId);
+        const result = await tasks.markLateAndStrike(task.id);
+        if (result.outcome === 'skipped') return 'changed';
+        const change = before ? strikeChange(before.strikes, result.strikes) : null;
+        if (change) note({ action: 'strike.added', target: taskTarget(task), reason: 'Missed the deadline', change });
+        return result.strikes ?? 'noMemberRecord';
+    });
+
+export const createReminderService = (dependencies: Dependencies) => {
+    const { tasks, members, thresholds } = dependencies;
     const onHiatus = async (discordId: string): Promise<boolean> =>
         (await members.findByDiscordId(discordId))?.isOnHiatus === true;
 
     const overdueSkip = async (task: TaskWithMember): Promise<OverdueSkip | number> => {
         if (await onHiatus(task.discordUserId)) return 'hiatus';
         if (!task.member) return 'orphaned';
-        const result = await tasks.markLateAndStrike(task.id);
-        if (result.outcome === 'skipped') return 'changed';
-        return result.strikes ?? 'noMemberRecord';
+        return strikeLate(dependencies, task);
     };
 
     return {

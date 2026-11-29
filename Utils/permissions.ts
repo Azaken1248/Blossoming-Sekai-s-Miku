@@ -56,7 +56,7 @@ export const isCommandName = (name: string): name is CommandName => Object.hasOw
 
 export const isApprovalAction = (name: string): name is ApprovalAction => Object.hasOwn(APPROVAL_POLICY, name);
 
-export const createPermissions = (access: AccessConfig) => {
+const permissionChecks = (access: AccessConfig) => {
     const isAdmin = (userId: string): boolean => access.ADMIN_USER_IDS.includes(userId);
 
     const isOwner = (actor: Actor | null): boolean =>
@@ -88,6 +88,16 @@ export const createPermissions = (access: AccessConfig) => {
     };
 
     return { isAdmin, isOwner, isManager, isManagerOrOwner, hasPermission };
+};
+
+export const createPermissions = (access: AccessConfig) => {
+    const checks = permissionChecks(access);
+    const withoutAdmins = permissionChecks({ ...access, ADMIN_USER_IDS: [] });
+
+    const onlyAsAdmin = (actor: Actor | null, level: PermissionLevel, context: PermissionContext = {}): boolean =>
+        checks.hasPermission(actor, level, context) && !withoutAdmins.hasPermission(actor, level, context);
+
+    return { ...checks, onlyAsAdmin };
 };
 
 export type Permissions = ReturnType<typeof createPermissions>;

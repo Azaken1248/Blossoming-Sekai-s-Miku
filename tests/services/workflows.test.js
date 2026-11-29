@@ -5,13 +5,21 @@ import { createReminderService } from '../../Services/reminderService.ts';
 import { WEEK } from '../../Utils/domain/durations.ts';
 import { DomainError } from '../../Utils/domain/errors.ts';
 import { ConfigError } from '../../Utils/domain/extensions.ts';
+import { fakeAudit } from '../support/audit.js';
 import { at, RULES, fakes, task, member, refuses } from './fakes.js';
 
 describe('approvals', () => {
-    const service = (answers) => {
+    const service = (answers, before = member()) => {
         const tasks = fakes(answers);
-        return { calls: tasks.calls, ...createApprovalService({ tasks: tasks.port, rules: () => RULES }) };
+        const members = fakes({ findByDiscordId: before });
+        const audit = fakeAudit();
+        return {
+            calls: tasks.calls,
+            entries: audit.entries,
+            ...createApprovalService({ tasks: tasks.port, members: members.port, rules: () => RULES, audit }),
+        };
     };
+    const target = { discordId: '1', taskId: 'a', taskTitle: 'skit' };
 
     test('finds the task a button points at', async () => {
         const found = task('a');
@@ -20,20 +28,47 @@ describe('approvals', () => {
         assert.deepEqual(run.calls, [['findById', 'a']]);
     });
 
-    test('completes a submission and reports the strikes left', async () => {
+    test('completes a submission, reports the strikes left, and records the approval', async () => {
         const run = service({ completeAndForgive: { task: task('a'), strikes: 1 } });
         assert.deepEqual(await run.approveSubmission(task('a')), { strikes: 1 });
         assert.deepEqual(run.calls, [['completeAndForgive', 'a']]);
+        assert.deepEqual(run.entries, [{ action: 'submission.approved', target }]);
+    });
+
+    test('records a forgiven strike, but not for a member with no record', async () => {
+        const forgiven = service({ completeAndForgive: { task: task('a'), strikes: 0 } });
+        await forgiven.approveSubmission(task('a'));
+        assert.deepEqual(forgiven.entries, [
+            { action: 'submission.approved', target },
+            { action: 'strike.forgiven', target, change: { strikes: { from: 1, to: 0 } } },
+        ]);
+        const unknown = service({ completeAndForgive: { task: task('a'), strikes: 0 } }, null);
+        await unknown.approveSubmission(task('a'));
+        assert.deepEqual(unknown.entries, [{ action: 'submission.approved', target }]);
+    });
+
+    test('records denied submissions and extensions', async () => {
+        const run = service({});
+        await run.denySubmission(task('a'));
+        await run.denyExtension(task('a'));
+        assert.deepEqual(run.entries, [
+            { action: 'submission.denied', target },
+            { action: 'extension.denied', target },
+        ]);
     });
 
     test('refuses a submission that was already resolved', async () => {
         await refuses(service({ completeAndForgive: null }).approveSubmission(task('a')), 'TASK_RESOLVED');
     });
 
-    test('extends by the role window and returns the new deadline', async () => {
+    test('extends by the role window, only if the task is as the approver saw it, and returns the new deadline', async () => {
         const run = service({ extend: task('a', { deadline: at(WEEK) }) });
-        assert.deepEqual(await run.approveExtension(task('a')), { extensionMs: WEEK, deadline: at(WEEK) });
-        assert.deepEqual(run.calls, [['extend', 'a', WEEK]]);
+        const seen = task('a', { deadline: at(0) });
+        assert.deepEqual(await run.approveExtension(seen), { extensionMs: WEEK, deadline: at(WEEK) });
+        assert.deepEqual(run.calls, [['extend', 'a', WEEK, seen]]);
+        assert.deepEqual(run.entries, [
+            { action: 'extension.approved', target, change: { deadline: { from: at(0), to: at(WEEK) } } },
+        ]);
     });
 
     test('hands a role with no window to the store as not a number, which the store rejects', async () => {
@@ -62,10 +97,12 @@ describe('reminders', () => {
         const members = fakes({
             findByDiscordId: (discordId) => (typeof found === 'function' ? found(discordId) : found),
         });
+        const audit = fakeAudit();
         return {
             calls: tasks.calls,
             lookups: members.calls,
-            ...createReminderService({ tasks: tasks.port, members: members.port, thresholds: THRESHOLDS }),
+            entries: audit.entries,
+            ...createReminderService({ tasks: tasks.port, members: members.port, thresholds: THRESHOLDS, audit }),
         };
     };
     const recorder = () => {
@@ -148,6 +185,14 @@ describe('reminders', () => {
             run.calls.filter(([name]) => name === 'markLateAndStrike').map(([, id]) => id),
             ['changed', 'missing', 'late'],
         );
+        assert.deepEqual(run.entries, [
+            {
+                action: 'strike.added',
+                target: { discordId: '1', taskId: 'late', taskTitle: 'skit' },
+                reason: 'Missed the deadline',
+                change: { strikes: { from: 1, to: 2 } },
+            },
+        ]);
     });
 
     test('strikes a member who has no record lookup as not on hiatus', async () => {
@@ -158,5 +203,15 @@ describe('reminders', () => {
         const handlers = recorder();
         assert.deepEqual(await run.strikeOverdue(handlers), { done: 1, skipped: 0 });
         assert.deepEqual(handlers.events, [['struck', 'a', 0]]);
+        assert.deepEqual(run.entries, []);
+    });
+
+    test('records nothing when the strike count could not move', async () => {
+        const run = service({
+            listOverdue: [task('a', { member: member() })],
+            markLateAndStrike: { outcome: 'late', strikes: 1 },
+        });
+        await run.strikeOverdue(recorder());
+        assert.deepEqual(run.entries, []);
     });
 });

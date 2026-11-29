@@ -219,7 +219,33 @@ exports[`scheduler pass > carries on when the reminder and log channels are miss
         "username": "quiet.one"
       }
     ]
-  }
+  },
+  "audit": [
+    {
+      "at": "2026-06-15T12:00:00.000Z",
+      "action": "strike.added",
+      "actor": {
+        "kind": "system",
+        "name": "scheduler"
+      },
+      "via": "scheduler",
+      "target": {
+        "discordId": "100000000000000003",
+        "taskId": "<id 3>",
+        "taskTitle": "Overdue"
+      },
+      "reason": "Missed the deadline",
+      "change": {
+        "strikes": {
+          "from": 0,
+          "to": 1
+        }
+      },
+      "context": {
+        "runId": "<uuid>"
+      }
+    }
+  ]
 }
 `;
 
@@ -431,7 +457,79 @@ exports[`scheduler pass > marks overdue tasks late, adds strikes and demotes at 
         "username": "quiet.one"
       }
     ]
-  }
+  },
+  "audit": [
+    {
+      "at": "2026-06-15T12:00:00.000Z",
+      "action": "strike.added",
+      "actor": {
+        "kind": "system",
+        "name": "scheduler"
+      },
+      "via": "scheduler",
+      "target": {
+        "discordId": "100000000000000004",
+        "taskId": "<id 4>",
+        "taskTitle": "Missed MV"
+      },
+      "reason": "Missed the deadline",
+      "change": {
+        "strikes": {
+          "from": 2,
+          "to": 3
+        }
+      },
+      "context": {
+        "runId": "<uuid>"
+      }
+    },
+    {
+      "at": "2026-06-15T12:00:00.000Z",
+      "action": "member.demoted",
+      "actor": {
+        "kind": "system",
+        "name": "scheduler"
+      },
+      "via": "scheduler",
+      "target": {
+        "discordId": "100000000000000004"
+      },
+      "change": {
+        "removedRoles": [
+          "1449411540351713503",
+          "1449416050457186425"
+        ],
+        "strikes": 3
+      },
+      "context": {
+        "runId": "<uuid>"
+      }
+    },
+    {
+      "at": "2026-06-15T12:00:00.000Z",
+      "action": "strike.added",
+      "actor": {
+        "kind": "system",
+        "name": "scheduler"
+      },
+      "via": "scheduler",
+      "target": {
+        "discordId": "100000000000000003",
+        "taskId": "<id 3>",
+        "taskTitle": "Missed skit"
+      },
+      "reason": "Missed the deadline",
+      "change": {
+        "strikes": {
+          "from": 0,
+          "to": 1
+        }
+      },
+      "context": {
+        "runId": "<uuid>"
+      }
+    }
+  ]
 }
 `;
 
@@ -1024,7 +1122,33 @@ exports[`scheduler pass > the hourly run does the same work as the startup run 1
         "username": "quiet.one"
       }
     ]
-  }
+  },
+  "audit": [
+    {
+      "at": "2026-06-15T12:00:00.000Z",
+      "action": "strike.added",
+      "actor": {
+        "kind": "system",
+        "name": "scheduler"
+      },
+      "via": "scheduler",
+      "target": {
+        "discordId": "100000000000000003",
+        "taskId": "<id 1>",
+        "taskTitle": "Overdue later"
+      },
+      "reason": "Missed the deadline",
+      "change": {
+        "strikes": {
+          "from": 0,
+          "to": 1
+        }
+      },
+      "context": {
+        "runId": "<uuid>"
+      }
+    }
+  ]
 }
 `;
 

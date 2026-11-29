@@ -6,8 +6,8 @@ import { DAY } from '../../Utils/domain/durations.ts';
 import { DomainError } from '../../Utils/domain/errors.ts';
 import { ConfigError } from '../../Utils/domain/extensions.ts';
 import type { Task } from '../../Utils/domain/model.ts';
-import { type ApprovalAction, isApprovalAction } from '../../Utils/permissions.ts';
-import { approvalAccess } from '../guard.ts';
+import { isApprovalAction } from '../../Utils/permissions.ts';
+import { type Allows, approvalAccess } from '../guard.ts';
 import { notify, notifyLog } from '../notifier.ts';
 import type { ButtonInteraction } from '../ports.ts';
 import * as view from '../views/approvals.ts';
@@ -16,7 +16,6 @@ import { requestChannelOf } from '../views/hiatus.ts';
 import { HIATUS_DECISION_DENIAL, taskDecisionDenial } from '../views/permissions.ts';
 
 type Refusal = Record<string, unknown> | undefined;
-type Allows = (action: ApprovalAction) => boolean;
 
 export const ownsButton = (customId: string): boolean => {
     const [action = ''] = customId.split('_');
@@ -27,7 +26,7 @@ const closeWith = (interaction: ButtonInteraction, outcome: string) =>
     interaction.editReply(view.closed(interaction.message, view.decidedBy(outcome, interaction.user.id)));
 
 const approveSubmission = async (interaction: ButtonInteraction, task: Task, allows: Allows): Promise<Refusal> => {
-    if (!allows('submit')) {
+    if (!(await allows('submit', task.discordUserId))) {
         logger.info({ event: 'button.denied', action: 'submit', decision: 'approve' });
         return taskDecisionDenial('submit', 'approve');
     }
@@ -59,7 +58,7 @@ const extensionRefusal = (interaction: ButtonInteraction, error: unknown): Refus
 };
 
 const approveExtension = async (interaction: ButtonInteraction, task: Task, allows: Allows): Promise<Refusal> => {
-    if (!allows('extension')) {
+    if (!(await allows('extension', task.discordUserId))) {
         logger.info({ event: 'button.denied', action: 'extension', decision: 'approve' });
         return taskDecisionDenial('extension', 'approve');
     }
@@ -89,10 +88,11 @@ const denyTask = async (
     task: Task,
     allows: Allows,
 ): Promise<Refusal> => {
-    if (!allows(action)) {
+    if (!(await allows(action, task.discordUserId))) {
         logger.info({ event: 'button.denied', action, decision: 'deny' });
         return taskDecisionDenial(action, 'deny');
     }
+    await (action === 'submit' ? approvalService.denySubmission(task) : approvalService.denyExtension(task));
     await closeWith(interaction, view.deniedOutcome(action));
     notify(interaction.guild, task.submissionChannelId, view.taskDenied(action, task));
     logger.info({ event: 'button.done', outcome: `${action}.denied`, taskId: task.id });
@@ -124,6 +124,7 @@ const approveHiatus = async (interaction: ButtonInteraction, userId: string, cha
 };
 
 const denyHiatus = async (interaction: ButtonInteraction, userId: string, channelId: string | undefined) => {
+    await hiatusService.deny(userId);
     await closeWith(interaction, view.HIATUS_DENIED);
     notify(interaction.guild, channelId, view.hiatusDenied(userId));
     logger.info({ event: 'button.done', outcome: 'hiatus.denied', memberId: userId });
@@ -131,7 +132,7 @@ const denyHiatus = async (interaction: ButtonInteraction, userId: string, channe
 
 const decideHiatus = async (interaction: ButtonInteraction, [, type, userId = '']: string[], allows: Allows) => {
     const channelId = requestChannelOf(interaction.message.embeds[0]?.footer?.text);
-    if (!allows('hiatus')) {
+    if (!(await allows('hiatus', userId))) {
         logger.info({ event: 'button.denied', action: 'hiatus', decision: type });
         return HIATUS_DECISION_DENIAL;
     }
