@@ -1,14 +1,6 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import {
-    DEFAULT_LIMIT,
-    MAX_LIMIT,
-    QueryError,
-    buildFilter,
-    buildSort,
-    groupByOf,
-    pageOf,
-} from '../../Utils/domain/analyticsQuery.ts';
+import { QueryError, buildFilter, buildSort, groupByOf } from '../../Utils/domain/analyticsQuery.ts';
 
 const rejects = (run, message) =>
     assert.throws(
@@ -122,22 +114,6 @@ describe('buildSort', () => {
         assert.equal(buildSort([null, undefined]), '-assignedAt');
         rejects(() => buildSort(5), `Cannot sort by "5". ${allowed}`);
         rejects(() => buildSort(true), `Cannot sort by "true". ${allowed}`);
-    });
-});
-
-describe('pageOf', () => {
-    test('bounds the page and the limit', () => {
-        const bounds = (query, limit) => {
-            const { page, limit: size, skip } = pageOf(query, limit);
-            return [page, size, skip];
-        };
-        assert.deepEqual([DEFAULT_LIMIT, MAX_LIMIT], [100, 200]);
-        assert.deepEqual(bounds({ page: '3', limit: '20' }), [3, 20, 40]);
-        assert.deepEqual(bounds({ page: '-2', limit: '-5' }), [1, 1, 0]);
-        assert.deepEqual(bounds({ page: 'x', limit: 'x' }), [1, 100, 0]);
-        assert.deepEqual(bounds({ limit: '200' }), [1, 200, 0]);
-        assert.deepEqual(bounds({ limit: '201' }), [1, 200, 0]);
-        assert.deepEqual(bounds({}, MAX_LIMIT), [1, 200, 0]);
     });
 });
 

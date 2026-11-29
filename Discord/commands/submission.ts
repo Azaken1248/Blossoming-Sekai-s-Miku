@@ -1,4 +1,5 @@
 import { extensionService, submissionService } from '../../Services/index.ts';
+import { cleanText, TEXT_LIMITS } from '../../Utils/domain/text.ts';
 import { logger } from '../../Runtime/logger.ts';
 import { guardCommand } from '../guard.ts';
 import { postForApproval } from '../notifier.ts';
@@ -31,7 +32,7 @@ export const handleSubmit = async (interaction: CommandInteraction) => {
 
 const requestExtension = async (interaction: CommandInteraction, discordId: string) => {
     const taskName = interaction.options.getString('task') || '';
-    const reason = interaction.options.getString('reason') || '';
+    const reason = cleanText(interaction.options.getString('reason') || '', TEXT_LIMITS.reason);
     let outcome;
     try {
         outcome = await extensionService.request({ discordId, taskName, reason, channelId: interaction.channelId });

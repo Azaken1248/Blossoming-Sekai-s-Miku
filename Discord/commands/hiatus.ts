@@ -1,4 +1,5 @@
 import { hiatusService } from '../../Services/index.ts';
+import { cleanText, TEXT_LIMITS } from '../../Utils/domain/text.ts';
 import { guardCommand } from '../guard.ts';
 import { logAction, notify, postForApproval } from '../notifier.ts';
 import type { CommandInteraction, UserPort } from '../ports.ts';
@@ -18,7 +19,7 @@ const askForHiatus = async (interaction: CommandInteraction, reason: string) => 
 };
 
 const hiatus = async (interaction: CommandInteraction, target: UserPort) => {
-    const reason = interaction.options.getString('reason');
+    const reason = cleanText(interaction.options.getString('reason'), TEXT_LIMITS.reason);
     if (!reason) return view.REASON_MISSING;
     return target.id === interaction.user.id ? askForHiatus(interaction, reason) : grant(interaction, target);
 };

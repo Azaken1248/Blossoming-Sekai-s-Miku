@@ -32,6 +32,4 @@ export const createStickerPicker = (directory: string, random: () => number = Ma
     };
 };
 
-export const pickStickers = createStickerPicker(path.join(import.meta.dirname, '..', '..', 'public', 'assets'), () =>
-    Math.random(),
-);
+export const pickStickers = createStickerPicker(path.join(import.meta.dirname, 'stickers'), () => Math.random());

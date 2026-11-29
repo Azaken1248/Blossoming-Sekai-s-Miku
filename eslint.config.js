@@ -47,13 +47,6 @@ export default tseslint.config(
         },
     },
     {
-        files: ['public/**/*.js'],
-        languageOptions: {
-            sourceType: 'script',
-            globals: { ...globals.browser, Chart: 'readonly', TomSelect: 'readonly', html2canvas: 'readonly' },
-        },
-    },
-    {
         files: ['tests/**/*.js'],
         rules: {
             'security/detect-non-literal-regexp': 'off',
@@ -93,7 +86,7 @@ export default tseslint.config(
     },
     {
         files: ['**/*.{js,ts,cjs}'],
-        ignores: ['scripts/**', 'tools/**', 'tests/**', 'public/**', 'Utils/Backup/**', 'eslint.config.js'],
+        ignores: ['scripts/**', 'tools/**', 'tests/**', 'Utils/Backup/**', 'eslint.config.js'],
         rules: { 'no-console': 'error' },
     },
     {

@@ -46,9 +46,6 @@ export const GROUPABLE_FIELDS: ReadonlySet<string> = new Set([
     'hasExtended',
 ]);
 
-export const MAX_LIMIT = 200;
-export const DEFAULT_LIMIT = 100;
-
 export class QueryError extends Error {
     override readonly name = 'QueryError';
     readonly status = 400;
@@ -129,18 +126,6 @@ export const buildSort = (requested: unknown): string => {
         .filter(Boolean)
         .map(sortClause);
     return clauses.length ? clauses.join(' ') : DEFAULT_SORT;
-};
-
-export interface Page {
-    readonly page: number;
-    readonly limit: number;
-    readonly skip: number;
-}
-
-export const pageOf = (query: QueryInput, defaultLimit = DEFAULT_LIMIT): Page => {
-    const page = Math.max(1, Number(query['page']) || 1);
-    const limit = Math.min(Math.max(1, Number(query['limit']) || defaultLimit), MAX_LIMIT);
-    return { page, limit, skip: (page - 1) * limit };
 };
 
 export const groupByOf = (query: QueryInput): string => {

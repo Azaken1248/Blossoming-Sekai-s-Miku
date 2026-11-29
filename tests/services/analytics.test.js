@@ -1,17 +1,21 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createAnalyticsService } from '../../Services/analyticsService.ts';
+import { createAnalyticsService, MEMBERS_SORT } from '../../Services/analyticsService.ts';
+import { encodeCursor } from '../../Utils/domain/cursor.ts';
 
 const recording = () => {
     const calls = [];
     const records = {
-        findAssignments: async (query) => {
-            calls.push(['findAssignments', query]);
-            return ['task'];
+        pageAssignments: async (filter, page) => {
+            calls.push(['pageAssignments', filter, page]);
+            return [
+                { _id: 'a', deadline: 'd1' },
+                { _id: 'b', deadline: 'd2' },
+            ];
         },
-        pageMembers: async (query) => {
-            calls.push(['pageMembers', query]);
-            return [['member'], 7];
+        pageRoster: async (page) => {
+            calls.push(['pageRoster', page]);
+            return [{ _id: 'm', joinedAt: 'j' }];
         },
         groupAssignments: async (match, field) => {
             calls.push(['groupAssignments', match, field]);
@@ -21,17 +25,21 @@ const recording = () => {
     return { calls, service: createAnalyticsService({ records }) };
 };
 
-test('assignments are filtered, sorted and paged', async () => {
+test('assignments are filtered, sorted and paged by cursor', async () => {
     const { calls, service } = recording();
-    const result = await service.assignments({ status: 'LATE', sort: 'deadline', page: '2', limit: '5' });
-    assert.deepEqual(result, { page: 2, limit: 5, data: ['task'] });
-    assert.deepEqual(calls, [['findAssignments', { filter: { status: 'LATE' }, sort: 'deadline', skip: 5, limit: 5 }]]);
+    const result = await service.assignmentsPage({ status: 'LATE', sort: 'deadline' }, { limit: 1, cursor: 'c' });
+    assert.deepEqual(result, {
+        data: [{ _id: 'a', deadline: 'd1' }],
+        next: encodeCursor('deadline', { _id: 'a', deadline: 'd1' }),
+    });
+    assert.deepEqual(calls, [['pageAssignments', { status: 'LATE' }, { sort: 'deadline', limit: 1, cursor: 'c' }]]);
 });
 
-test('members are paged two hundred at a time by default', async () => {
+test('members are paged newest first', async () => {
     const { calls, service } = recording();
-    assert.deepEqual(await service.members({}), { page: 1, limit: 200, total: 7, data: ['member'] });
-    assert.deepEqual(calls, [['pageMembers', { skip: 0, limit: 200 }]]);
+    assert.equal(MEMBERS_SORT, '-joinedAt');
+    assert.deepEqual(await service.membersPage({ limit: 5 }), { data: [{ _id: 'm', joinedAt: 'j' }], next: null });
+    assert.deepEqual(calls, [['pageRoster', { sort: '-joinedAt', limit: 5, cursor: undefined }]]);
 });
 
 test('stats are grouped by the asked field within the filter', async () => {

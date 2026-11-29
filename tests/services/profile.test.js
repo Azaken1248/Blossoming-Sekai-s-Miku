@@ -1,6 +1,7 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createProfileService } from '../../Services/profileService.ts';
+import { createProfileService, ROSTER_SORT } from '../../Services/profileService.ts';
+import { decodeCursor } from '../../Utils/domain/cursor.ts';
 import { createRecordService } from '../../Services/recordService.ts';
 import { createStrikeService } from '../../Services/strikeService.ts';
 
@@ -20,6 +21,7 @@ const setUp = ({ users = [], member = null, tasks = [], everyone = null, person 
     const service = createProfileService({
         records: {
             listUsers: note('listUsers', users),
+            pageUsers: note('pageUsers', users),
             summaryRecord: note('summaryRecord', member),
             storedMember: note('storedMember', member),
             profile: note('profile', member),
@@ -35,6 +37,24 @@ const setUp = ({ users = [], member = null, tasks = [], everyone = null, person 
     });
     return { calls, service };
 };
+
+describe('roster page', () => {
+    test('pages newest first with a cursor, naming roles like the roster', async () => {
+        const users = [
+            { _id: 'a', discordId: '1', joinedAt: 'j1', roles: ['111'] },
+            { _id: 'b', discordId: '2', joinedAt: 'j2' },
+        ];
+        const { calls, service } = setUp({ users });
+        assert.equal(ROSTER_SORT, '-joinedAt');
+        const page = await service.rosterPage({ search: 'x', limit: 1, cursor: 'c' });
+        assert.deepEqual(page.data, [{ ...users[0], storedRoles: ['VA'], actualRoles: ['VA'] }]);
+        assert.deepEqual(decodeCursor('-joinedAt', page.next), ['j1', 'a']);
+        assert.deepEqual(calls, [
+            ['pageUsers', { search: 'x', page: { sort: '-joinedAt', limit: 1, cursor: 'c' } }],
+            ['everyone'],
+        ]);
+    });
+});
 
 describe('roster', () => {
     const users = [
@@ -181,11 +201,17 @@ const recordWorld = (owner) => {
             'extendAssignment',
             'fetchPendingTask',
             'fetchOverdueTasks',
+            'pageOverdueTasks',
         ].map((name) => [
             name,
             async (...args) => {
                 calls.push([name, ...args]);
                 if (name === 'taskOwner') return owner;
+                if (name === 'pageOverdueTasks')
+                    return [
+                        { _id: 'a', deadline: 'd1' },
+                        { _id: 'b', deadline: 'd2' },
+                    ];
                 return name === 'fetchOverdueTasks' ? [] : name;
             },
         ]),
@@ -202,6 +228,14 @@ const request = (changes = {}) => ({
     description: 'd',
     duration: null,
     ...changes,
+});
+
+test('overdue tasks are paged by deadline, as of now', async () => {
+    const { calls, service } = recordWorld(null);
+    const page = await service.overduePage({ limit: 1 });
+    assert.deepEqual(page.data, [{ _id: 'a', deadline: 'd1' }]);
+    assert.deepEqual(decodeCursor('deadline', page.next), ['d1', 'a']);
+    assert.deepEqual(calls, [['pageOverdueTasks', { sort: 'deadline', limit: 1, cursor: undefined }, NOW]]);
 });
 
 test('the record service hands every call to the records', async () => {

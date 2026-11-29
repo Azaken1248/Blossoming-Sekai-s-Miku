@@ -1,4 +1,5 @@
 import { SlashCommandBuilder, type SlashCommandOptionsOnlyBuilder } from 'discord.js';
+import { TEXT_LIMITS } from '../Utils/domain/text.ts';
 import type { RoleRules } from '../Utils/domain/model.ts';
 import { MAX_SEARCH_LENGTH } from '../Utils/domain/search.ts';
 
@@ -42,8 +43,16 @@ const withTaskOptions = (command: SlashCommandBuilder | SlashCommandOptionsOnlyB
                 .setRequired(true)
                 .addChoices(...getTaskChoices(rules)),
         )
-        .addStringOption((o) => o.setName('name').setDescription('Task name').setRequired(false))
-        .addStringOption((o) => o.setName('description').setDescription('Task description').setRequired(false))
+        .addStringOption((o) =>
+            o.setName('name').setDescription('Task name').setRequired(false).setMaxLength(TEXT_LIMITS.taskName),
+        )
+        .addStringOption((o) =>
+            o
+                .setName('description')
+                .setDescription('Task description')
+                .setRequired(false)
+                .setMaxLength(TEXT_LIMITS.description),
+        )
         .addIntegerOption((o) =>
             o
                 .setName('duration_days')
@@ -85,7 +94,13 @@ const OTHER_COMMANDS = [
     new SlashCommandBuilder()
         .setName('extension')
         .setDescription('Request extension')
-        .addStringOption((o) => o.setName('reason').setDescription('Reason for extension').setRequired(true))
+        .addStringOption((o) =>
+            o
+                .setName('reason')
+                .setDescription('Reason for extension')
+                .setRequired(true)
+                .setMaxLength(TEXT_LIMITS.reason),
+        )
         .addUserOption((o) => o.setName('user').setDescription('User').setRequired(false))
         .addStringOption((o) => o.setName('task').setDescription('Task name').setRequired(false)),
     new SlashCommandBuilder()
@@ -107,7 +122,9 @@ const OTHER_COMMANDS = [
                 .setName('add')
                 .setDescription('Add Strike')
                 .addUserOption((o) => o.setName('user').setDescription('User').setRequired(true))
-                .addStringOption((o) => o.setName('reason').setDescription('Reason').setRequired(true)),
+                .addStringOption((o) =>
+                    o.setName('reason').setDescription('Reason').setRequired(true).setMaxLength(TEXT_LIMITS.reason),
+                ),
         )
         .addSubcommand((s) =>
             s
@@ -124,7 +141,11 @@ const OTHER_COMMANDS = [
         .setDescription('Safely deboard a user')
         .addUserOption((o) => o.setName('user').setDescription('User').setRequired(true))
         .addStringOption((o) =>
-            o.setName('message').setDescription('Custom deboard message (optional)').setRequired(false),
+            o
+                .setName('message')
+                .setDescription('Custom deboard message (optional)')
+                .setRequired(false)
+                .setMaxLength(TEXT_LIMITS.deboardMessage),
         ),
     new SlashCommandBuilder()
         .setName('removetask')
@@ -134,7 +155,9 @@ const OTHER_COMMANDS = [
     new SlashCommandBuilder()
         .setName('hiatus')
         .setDescription('Request or grant hiatus')
-        .addStringOption((o) => o.setName('reason').setDescription('Reason for hiatus').setRequired(true))
+        .addStringOption((o) =>
+            o.setName('reason').setDescription('Reason for hiatus').setRequired(true).setMaxLength(TEXT_LIMITS.reason),
+        )
         .addUserOption((o) =>
             o.setName('user').setDescription('User (owners only - grants directly)').setRequired(false),
         ),

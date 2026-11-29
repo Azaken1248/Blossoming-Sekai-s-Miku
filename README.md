@@ -89,7 +89,6 @@ blossoming-sekai's-miku/
 │   ├── domain/             # Plain rules and types shared by every layer
 │   └── permissions.ts      # Permission levels and policies
 │
-└── public/                 # Static files for web interface
 ```
 
 ## Installation
@@ -412,23 +411,40 @@ See [PERMISSIONS.md](PERMISSIONS.md) for detailed permission documentation.
 
 ## API Endpoints
 
-`npm run start:api` starts it. Routes marked _key_ need the `x-api-key` header.
+`npm run start:api` starts it. Every route is under `/api/v1`. Routes marked _key_ need the `x-api-key` header.
 
-| Route                                                     | What it does                                                                                                                                                                                                                   |
-| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `GET /health/live`, `GET /health/ready`                   | See [Health](#health)                                                                                                                                                                                                          |
-| `GET /api/users?limit&search`                             | Members, with names, avatars and roles from Discord when `BOT_TOKEN` and `GUILD_ID` are set                                                                                                                                    |
-| `POST /api/users` _key_                                   | Create a member (`discordId`, `username`)                                                                                                                                                                                      |
-| `GET /api/users/:discordId`                               | A member with their tasks                                                                                                                                                                                                      |
-| `GET /api/users/:discordId/summary`                       | Profile summary used by the web app                                                                                                                                                                                            |
-| `GET /api/users/:discordId/card.png`                      | The ID card image                                                                                                                                                                                                              |
-| `GET /api/users/share/:discordId`                         | Link preview page that redirects to the web profile                                                                                                                                                                            |
-| `POST /api/users/:discordId/strikes/add`, `/remove` _key_ | Change an existing member's strikes                                                                                                                                                                                            |
-| `POST /api/assignments` _key_                             | Assign a task: `discordId`, `roleCategoryId`, `taskType` (one the role lists, or `custom`), optional `deadlineHours` (required for `custom`; otherwise the role rule sets the deadline), `roleName`, `taskName`, `description` |
-| `POST /api/assignments/:taskId/complete`, `/extend` _key_ | Complete a task, or extend it by `extensionHours`                                                                                                                                                                              |
-| `GET /api/assignments/pending/:discordUserId`, `/overdue` | A member's next pending task; all overdue tasks                                                                                                                                                                                |
-| `GET /api/v1/analytics/assignments`, `/users`, `/stats`   | Filtered, sorted and paged tasks and members, and grouped totals                                                                                                                                                               |
-| `GET /share/user/:discordId`, `/card.svg`                 | Share page and its SVG card                                                                                                                                                                                                    |
+| Route                                                        | What it does                                                                                                                                                                                                                   |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `GET /health/live`, `GET /health/ready`                      | See [Health](#health)                                                                                                                                                                                                          |
+| `GET /api/v1/users?search&limit&cursor`                      | Members, newest first, with names, avatars and roles from Discord when `BOT_TOKEN` and `GUILD_ID` are set                                                                                                                      |
+| `POST /api/v1/users` _key_                                   | Create a member (`discordId`, `username`)                                                                                                                                                                                      |
+| `GET /api/v1/users/:discordId`                               | A member with their tasks                                                                                                                                                                                                      |
+| `GET /api/v1/users/:discordId/summary`                       | Profile summary used by the web app                                                                                                                                                                                            |
+| `GET /api/v1/users/:discordId/card.png`                      | The ID card image. A missing member gets 404, a failed render 500, both with the placeholder picture                                                                                                                           |
+| `GET /api/v1/users/:discordId/share`                         | Link preview page that redirects to the web profile                                                                                                                                                                            |
+| `POST /api/v1/users/:discordId/strikes/add`, `/remove` _key_ | Change an existing member's strikes                                                                                                                                                                                            |
+| `POST /api/v1/assignments` _key_                             | Assign a task: `discordId`, `roleCategoryId`, `taskType` (one the role lists, or `custom`), optional `deadlineHours` (required for `custom`; otherwise the role rule sets the deadline), `roleName`, `taskName`, `description` |
+| `POST /api/v1/assignments/:taskId/complete`, `/extend` _key_ | Complete a task, or extend it by `extensionHours`                                                                                                                                                                              |
+| `GET /api/v1/assignments/pending/:discordId`                 | A member's next pending task                                                                                                                                                                                                   |
+| `GET /api/v1/assignments/overdue?limit&cursor`               | Overdue tasks, earliest deadline first                                                                                                                                                                                         |
+| `GET /api/v1/analytics/assignments?…&sort&limit&cursor`      | Filtered and sorted tasks                                                                                                                                                                                                      |
+| `GET /api/v1/analytics/users?limit&cursor`                   | Members, newest first, 200 a page by default                                                                                                                                                                                   |
+| `GET /api/v1/analytics/stats?groupBy&…`                      | Grouped totals                                                                                                                                                                                                                 |
+| `GET /share/user/:discordId`, `/card.svg`                    | Share page and its SVG card                                                                                                                                                                                                    |
+
+### Answers
+
+- One item is `{ "data": … }`. A list is `{ "data": [ … ], "page": { "next": "…", "limit": 50 } }`; pass `next` back as `cursor` for the following page, until `next` is `null`. Lists default to 50 (tasks 100, analytics members 200) and take at most 200.
+- Every refusal and failure is [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) problem details, `application/problem+json`: `type`, `title`, `status`, `code`, `detail` when there is more to say, `errors` (each with `path` and `message`) when the request was not valid, and the `requestId` also sent as `X-Request-Id`. A 500 never carries detail; it is logged and reported.
+- The three analytics answers still carry `"success": true` for the web app's current release. It goes with the old paths.
+
+### Old paths
+
+`/api/users/...` and `/api/assignments/...` answer exactly as before until **30 December 2026**, with `Deprecation`, `Sunset` and a `Link: <…>; rel="successor-version"` header naming the new path. Each call is logged as `http.deprecated`, so the logs show when nothing calls them any more.
+
+### Slash command text
+
+Discord limits what members can type, and the bot trims anything longer and drops control characters: task names 100 characters, descriptions 1000, extension, hiatus and strike reasons 500, deboard messages 500.
 
 ## Credits
 

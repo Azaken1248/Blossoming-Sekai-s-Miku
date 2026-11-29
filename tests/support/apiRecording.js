@@ -21,6 +21,14 @@ const sortKeys = (_key, value) =>
         ? Object.fromEntries(Object.entries(value).sort(([left], [right]) => left.localeCompare(right)))
         : value;
 
+export const steady = (body) => {
+    if (!body || typeof body !== 'object' || Array.isArray(body)) return body;
+    const copy = { ...body };
+    if (typeof copy.requestId === 'string') copy.requestId = '<request id>';
+    if (copy.page && typeof copy.page.next === 'string') copy.page = { ...copy.page, next: '<cursor>' };
+    return copy;
+};
+
 const hideIds = (text) => {
     const ids = new Map();
     return text.replace(OBJECT_ID, (hex) => {
@@ -99,13 +107,15 @@ export const useApiWorld = (databaseName) => {
         const logs = captureLogs();
         t.after(logs.restore);
         const response = await call;
-        const json = response.type === 'application/json';
+        const json = /^application\/(problem\+)?json$/.test(response.type);
         const raw = {
             status: response.status,
             type: response.headers['content-type'],
             location: response.headers.location,
             cache: response.headers['cache-control'],
-            body: json ? shape(response.body) : hideDataUris(response.text ?? Buffer.from(response.body).toString()),
+            body: json
+                ? shape(steady(JSON.parse(response.text)))
+                : hideDataUris(response.text ?? Buffer.from(response.body).toString()),
             discord: world.rest.calls,
             renders: world.renders,
             errors: logs.errors(),

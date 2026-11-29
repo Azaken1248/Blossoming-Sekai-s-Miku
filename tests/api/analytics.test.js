@@ -48,14 +48,14 @@ test('lists assignments with their member and the paging used', async () => {
         deadline: new Date('2026-07-01'),
     });
     const { body } = await get('/assignments', { status: 'PENDING' }).expect(200);
-    assert.deepEqual([body.success, body.count, body.page, body.limit], [true, 1, 1, 100]);
+    assert.deepEqual([body.success, body.data.length, body.page], [true, 1, { next: null, limit: 100 }]);
     assert.equal(body.data[0].userId.username, 'member.one');
 });
 
 test('lists members newest first with a total, without their assignments', async () => {
     await insertMembers(3);
     const { body } = await get('/users').expect(200);
-    assert.deepEqual([body.count, body.page, body.limit, body.total], [3, 1, 200, 3]);
+    assert.deepEqual([body.data.length, body.page], [3, { next: null, limit: 200 }]);
     assert.deepEqual(
         body.data.map((user) => user.username),
         ['member.2', 'member.1', 'member.0'],
@@ -63,15 +63,23 @@ test('lists members newest first with a total, without their assignments', async
     assert.equal('assignments' in body.data[0], false);
 });
 
-test('pages members and bounds the limit', async () => {
+test('pages members with a cursor and refuses a limit out of range', async () => {
     await insertMembers(3);
-    const { body } = await get('/users', { page: '2', limit: '2' }).expect(200);
+    const first = await get('/users', { limit: '2' }).expect(200);
     assert.deepEqual(
-        body.data.map((user) => user.username),
+        first.body.data.map((user) => user.username),
+        ['member.2', 'member.1'],
+    );
+    const second = await get('/users', { limit: '2', cursor: first.body.page.next }).expect(200);
+    assert.deepEqual(
+        second.body.data.map((user) => user.username),
         ['member.0'],
     );
-    assert.equal((await get('/users', { limit: '9999', page: 'x' })).body.limit, 200);
-    assert.equal((await get('/users', { limit: '-1' })).body.limit, 1);
+    assert.equal(second.body.page.next, null);
+    for (const limit of ['9999', '-1', 'x']) {
+        const { body } = await get('/users', { limit }).expect(400);
+        assert.equal(body.code, 'VALIDATION_FAILED');
+    }
 });
 
 test('counts assignments by status unless told otherwise, honouring filters', async () => {
@@ -102,20 +110,20 @@ test('counts assignments by status unless told otherwise, honouring filters', as
 test('refuses grouping by a field that is not allowed', async () => {
     const { body } = await get('/stats', { groupBy: '$where' }).expect(400);
     assert.equal(
-        body.error,
+        body.detail,
         'groupBy must be one of: status, roleName, roleCategoryId, taskType, discordUserId, hasExtended',
     );
 });
 
 test('explains a malformed filter with 400', async () => {
     const { body } = await get('/stats', { status: 'DONE' }).expect(400);
-    assert.equal(body.error, 'status must be one of: PENDING, COMPLETED, LATE, EXCUSED');
+    assert.equal(body.detail, 'status must be one of: PENDING, COMPLETED, LATE, EXCUSED');
 });
 
-for (const [path, model, method, label] of [
-    ['/assignments', () => Assignment, 'find', 'assignments'],
-    ['/users', () => User, 'find', 'users'],
-    ['/stats', () => Assignment, 'aggregate', 'stats'],
+for (const [path, model, method] of [
+    ['/assignments', () => Assignment, 'find'],
+    ['/users', () => User, 'find'],
+    ['/stats', () => Assignment, 'aggregate'],
 ]) {
     test(`${path} hides and logs an unexpected failure`, async (t) => {
         const logs = captureLogs(t);
@@ -123,7 +131,13 @@ for (const [path, model, method, label] of [
             throw new Error(INTERNAL);
         });
         const { body } = await get(path).expect(500);
-        assert.deepEqual(body, { error: `Failed to fetch ${label}` });
-        assert.deepEqual(logs.failures(), [[label, INTERNAL]]);
+        assert.deepEqual([body.code, body.status, body.detail], ['INTERNAL', 500, undefined]);
+        assert.ok(!JSON.stringify(body).includes('internal-host'));
+        assert.deepEqual(
+            logs.lines
+                .filter((line) => line.level === 'error')
+                .map(({ event, route, err }) => [event, route, err.message]),
+            [['api.failed', `${BASE}${path}`, INTERNAL]],
+        );
     });
 }

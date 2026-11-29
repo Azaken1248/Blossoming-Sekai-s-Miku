@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import request from 'supertest';
 import { startDatabase } from '../support/database.js';
 import { reportApiKeyStatus, requireApiKey } from '../../API/middleware/requireApiKey.ts';
+import { requireKey } from '../../API/v1/auth.ts';
 import { captureLogs } from '../support/logs.js';
 
 const KEY = 'a'.repeat(64);
 const MEMBER = '100000000000000001';
 const TASK = '0123456789abcdef01234567';
-const WRITE_ROUTES = [
+const OLD_WRITE_ROUTES = [
     ['post', '/api/users'],
     ['post', `/api/users/${MEMBER}/strikes/add`],
     ['post', `/api/users/${MEMBER}/strikes/remove`],
@@ -16,6 +17,8 @@ const WRITE_ROUTES = [
     ['post', `/api/assignments/${TASK}/complete`],
     ['post', `/api/assignments/${TASK}/extend`],
 ];
+const V1_WRITE_ROUTES = OLD_WRITE_ROUTES.map(([method, path]) => [method, path.replace('/api/', '/api/v1/')]);
+const WRITE_ROUTES = [...OLD_WRITE_ROUTES, ...V1_WRITE_ROUTES];
 
 let database;
 let app;
@@ -45,16 +48,16 @@ const routerLayers = (stack) =>
 
 describe('write routes', () => {
     test('every route that is not a GET runs requireApiKey before its handler', () => {
-        const unguarded = routerLayers(app._router.stack)
+        const unguarded = routerLayers(app.router.stack)
             .filter(({ route }) => Object.keys(route.methods).some((method) => method !== 'get'))
-            .filter(({ route }) => route.stack[0]?.handle !== requireApiKey)
+            .filter(({ route }) => ![requireApiKey, requireKey].includes(route.stack[0]?.handle))
             .map(({ route }) => `${Object.keys(route.methods).join(',')} ${route.path}`);
         assert.deepEqual(unguarded, []);
     });
 
     test('the list below names every guarded route the app mounts', () => {
-        const guarded = routerLayers(app._router.stack).filter(
-            ({ route }) => route.stack[0]?.handle === requireApiKey,
+        const guarded = routerLayers(app.router.stack).filter(({ route }) =>
+            [requireApiKey, requireKey].includes(route.stack[0]?.handle),
         ).length;
         assert.equal(guarded, WRITE_ROUTES.length);
     });
@@ -62,7 +65,11 @@ describe('write routes', () => {
     for (const [method, path] of WRITE_ROUTES) {
         test(`${method.toUpperCase()} ${path} is refused without a key`, async () => {
             const response = await request(app)[method](path).send({});
-            assert.deepEqual([response.status, response.body], [401, { error: 'Unauthorized' }]);
+            const expected = path.startsWith('/api/v1/') ? 'UNAUTHORIZED' : undefined;
+            assert.deepEqual(
+                [response.status, response.body.code, expected ? undefined : response.body.error],
+                [401, expected, expected ? undefined : 'Unauthorized'],
+            );
         });
 
         test(`${method.toUpperCase()} ${path} is refused with a wrong key of the same length`, async () => {
@@ -83,10 +90,12 @@ describe('write routes', () => {
         test(`${method.toUpperCase()} ${path} is disabled with 503 when no key is configured`, async () => {
             delete process.env.API_KEY;
             const response = await request(app)[method](path).set('x-api-key', '').send({});
-            assert.deepEqual(
-                [response.status, response.body],
-                [503, { error: 'Write operations are disabled: the server has no API_KEY configured.' }],
-            );
+            assert.equal(response.status, 503);
+            if (path.startsWith('/api/v1/')) assert.equal(response.body.code, 'WRITES_DISABLED');
+            else
+                assert.deepEqual(response.body, {
+                    error: 'Write operations are disabled: the server has no API_KEY configured.',
+                });
         });
     }
 

@@ -48,5 +48,5 @@ test('sorts by an allowed field, and newest first when no sort is given', async 
 
 test('still refuses a field that is not sortable', async () => {
     const response = await request(app).get(ROUTE).query({ sort: '-userId' }).expect(400);
-    assert.match(response.body.error, /^Cannot sort by "userId"/);
+    assert.match(response.body.detail, /^Cannot sort by "userId"/);
 });

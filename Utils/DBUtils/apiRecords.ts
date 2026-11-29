@@ -3,6 +3,7 @@ import User from '../../DB/Schemas/user.ts';
 import { members, tasks } from './index.ts';
 import { containsText } from './searchPattern.ts';
 import { TASK_STATUS } from '../domain/model.ts';
+import { cursorFilter, sortWithId, type PageRequest } from '../domain/cursor.ts';
 import type { NewTask } from './types.ts';
 import type { TaskRole } from '../domain/profile.ts';
 
@@ -34,6 +35,13 @@ export const fetchPendingTask = async (discordUserId: string) => {
     return Assignment.findOne({ userId: member._id, status: TASK_STATUS.Pending }).sort({ deadline: 1 });
 };
 
+export const pageOverdueTasks = (page: PageRequest, now: Date) =>
+    Assignment.find({ $and: [{ status: TASK_STATUS.Pending, deadline: { $lt: now } }, cursorFilter(page)] })
+        .populate('userId')
+        .sort(sortWithId(page.sort))
+        .limit(page.limit + 1)
+        .lean<ApiRecord[]>();
+
 export const fetchOverdueTasks = () =>
     Assignment.find({ status: TASK_STATUS.Pending, deadline: { $lt: new Date() } }).populate('userId');
 
@@ -59,6 +67,17 @@ export const listUsers = ({ limit = DEFAULT_LIST_LIMIT, search = '' }: ListOptio
     return User.find(query)
         .sort('-joinedAt')
         .limit(Math.max(1, Math.min(Number(limit) || DEFAULT_LIST_LIMIT, MAX_LIST_LIMIT)))
+        .select('discordId username strikes isOnHiatus roles joinedAt')
+        .lean<ApiRecord[]>();
+};
+
+export const pageUsers = ({ search, page }: { readonly search: string; readonly page: PageRequest }) => {
+    const text = search.trim();
+    const pattern = text ? containsText(text) : null;
+    const query = pattern ? { $or: [{ username: pattern }, { discordId: pattern }] } : {};
+    return User.find({ $and: [query, cursorFilter(page)] })
+        .sort(sortWithId(page.sort))
+        .limit(page.limit + 1)
         .select('discordId username strikes isOnHiatus roles joinedAt')
         .lean<ApiRecord[]>();
 };

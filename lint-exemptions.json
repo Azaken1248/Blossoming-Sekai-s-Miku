@@ -1,9 +1,1 @@
-{
-  "public/dashboard.js": {
-    "max-lines": 639,
-    "max-lines-per-function": 639
-  },
-  "public/profile.js": {
-    "max-lines-per-function": 284
-  }
-}
+{}

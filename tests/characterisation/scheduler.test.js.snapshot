@@ -1236,13 +1236,15 @@ exports[`startup > registers every slash command, runs the scheduler once and sc
                 "type": 3,
                 "name": "name",
                 "description": "Task name",
-                "required": false
+                "required": false,
+                "max_length": 100
               },
               {
                 "type": 3,
                 "name": "description",
                 "description": "Task description",
-                "required": false
+                "required": false,
+                "max_length": 1000
               },
               {
                 "min_value": 1,
@@ -1365,13 +1367,15 @@ exports[`startup > registers every slash command, runs the scheduler once and sc
                 "type": 3,
                 "name": "name",
                 "description": "Task name",
-                "required": false
+                "required": false,
+                "max_length": 100
               },
               {
                 "type": 3,
                 "name": "description",
                 "description": "Task description",
-                "required": false
+                "required": false,
+                "max_length": 1000
               },
               {
                 "min_value": 1,
@@ -1417,7 +1421,8 @@ exports[`startup > registers every slash command, runs the scheduler once and sc
                 "type": 3,
                 "name": "reason",
                 "description": "Reason for extension",
-                "required": true
+                "required": true,
+                "max_length": 500
               },
               {
                 "name": "user",
@@ -1485,7 +1490,8 @@ exports[`startup > registers every slash command, runs the scheduler once and sc
                     "type": 3,
                     "name": "reason",
                     "description": "Reason",
-                    "required": true
+                    "required": true,
+                    "max_length": 500
                   }
                 ]
               },
@@ -1532,7 +1538,8 @@ exports[`startup > registers every slash command, runs the scheduler once and sc
                 "type": 3,
                 "name": "message",
                 "description": "Custom deboard message (optional)",
-                "required": false
+                "required": false,
+                "max_length": 500
               }
             ],
             "name": "deboard",
@@ -1564,7 +1571,8 @@ exports[`startup > registers every slash command, runs the scheduler once and sc
                 "type": 3,
                 "name": "reason",
                 "description": "Reason for hiatus",
-                "required": true
+                "required": true,
+                "max_length": 500
               },
               {
                 "name": "user",
