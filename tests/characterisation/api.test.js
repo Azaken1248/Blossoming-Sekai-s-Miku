@@ -2,6 +2,7 @@ import { after, before, beforeEach, describe, mock, snapshot, test } from 'node:
 import request from 'supertest';
 import { startDatabase } from '../support/database.js';
 import { hideNonces, steady } from '../support/apiRecording.js';
+import { withAudit } from '../support/audit.js';
 import { captureLogs } from '../support/logs.js';
 
 const NOW = Date.parse('2026-06-15T12:00:00.000Z');
@@ -74,7 +75,7 @@ const record = async (t, call) => {
     const response = await call;
     const users = await User.collection.find({}).sort({ discordId: 1 }).toArray();
     const assignments = await Assignment.collection.find({}).sort({ assignedAt: 1, taskName: 1 }).toArray();
-    const raw = {
+    const raw = await withAudit({
         status: response.status,
         type: response.headers['content-type'],
         body: /^application\/(problem\+)?json$/.test(response.type)
@@ -82,7 +83,7 @@ const record = async (t, call) => {
             : hideNonces(response.text),
         errors: logs.errors(),
         database: { users, assignments },
-    };
+    });
     const ids = new Map();
     const text = JSON.stringify(JSON.parse(JSON.stringify(raw)), sortKeys).replace(OBJECT_ID, (hex) => {
         if (hex === MISSING_ID) return hex;

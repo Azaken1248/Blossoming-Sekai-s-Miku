@@ -2884,7 +2884,7 @@ exports[`records that change mid-command > /endhiatus reports a record deleted a
 }
 `;
 
-exports[`records that change mid-command > /onboard of a deboarded member falls back to the old strike count if the record vanishes 1`] = `
+exports[`records that change mid-command > /onboard of a deboarded member whose record vanishes mid-command onboards them afresh 1`] = `
 {
   "discord": [
     {
@@ -2896,14 +2896,14 @@ exports[`records that change mid-command > /onboard of a deboarded member falls 
       "kind": "channelSend",
       "target": "1449396640044810531",
       "payload": {
-        "content": "\`[12:00:00 PM]\` 🎵 **owner.one**: 🌸 Re-onboarded <@100000000000000003> - welcome back!"
+        "content": "\`[12:00:00 PM]\` 🎵 **owner.one**: 🎉 Welcomed <@100000000000000003> to our SEKAI!"
       }
     },
     {
       "kind": "editReply",
       "target": "100000000000000001",
       "payload": {
-        "content": "🌸 Welcome back to our SEKAI, <@100000000000000003>! Your record has been restored~ ♪\\nStrikes: **2/3**"
+        "content": "🎉 Welcome to our SEKAI, <@100000000000000003>! I'm so excited to create amazing things with you~ ♪\\nStrikes: **0/3**"
       }
     }
   ],
@@ -2946,6 +2946,20 @@ exports[`records that change mid-command > /onboard of a deboarded member falls 
         "cardImage": null,
         "deboarded_at": null,
         "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000003",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-06-15T12:00:00.000Z",
+        "roles": [],
+        "strikes": 0,
+        "username": "va.one"
+      },
+      {
+        "_id": "<id 4>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000004",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -2955,7 +2969,7 @@ exports[`records that change mid-command > /onboard of a deboarded member falls 
         "username": "editor.one"
       },
       {
-        "_id": "<id 4>",
+        "_id": "<id 5>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -2969,7 +2983,24 @@ exports[`records that change mid-command > /onboard of a deboarded member falls 
         "username": "quiet.one"
       }
     ]
-  }
+  },
+  "audit": [
+    {
+      "at": "2026-06-15T12:00:00.000Z",
+      "action": "member.onboarded",
+      "actor": {
+        "kind": "member",
+        "id": "100000000000000001"
+      },
+      "via": "slash",
+      "target": {
+        "discordId": "100000000000000003"
+      },
+      "context": {
+        "command": "onboard"
+      }
+    }
+  ]
 }
 `;
 
@@ -3250,7 +3281,31 @@ exports[`records that change mid-command > a strike that reaches the limit for s
         "username": "stranger.one"
       }
     ]
-  }
+  },
+  "audit": [
+    {
+      "at": "2026-06-15T12:00:00.000Z",
+      "action": "strike.added",
+      "actor": {
+        "kind": "member",
+        "id": "100000000000000001"
+      },
+      "via": "slash",
+      "target": {
+        "discordId": "100000000000000007"
+      },
+      "reason": "Third",
+      "change": {
+        "strikes": {
+          "from": 2,
+          "to": 3
+        }
+      },
+      "context": {
+        "command": "strike"
+      }
+    }
+  ]
 }
 `;
 
@@ -4042,7 +4097,31 @@ exports[`unexpected failures > a bulk-assign picker that fails after deferring e
         "username": "quiet.one"
       }
     ]
-  }
+  },
+  "audit": [
+    {
+      "at": "2026-06-15T12:00:00.000Z",
+      "action": "task.assigned",
+      "actor": {
+        "kind": "member",
+        "id": "100000000000000001"
+      },
+      "via": "component",
+      "target": {
+        "discordId": "100000000000000003",
+        "taskId": "<id 1>",
+        "taskTitle": "skit"
+      },
+      "change": {
+        "deadline": {
+          "to": "2026-06-29T12:00:00.000Z"
+        }
+      },
+      "context": {
+        "customId": "bulkassign_select_1781524800000500"
+      }
+    }
+  ]
 }
 `;
 

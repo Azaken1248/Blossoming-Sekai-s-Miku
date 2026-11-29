@@ -2099,7 +2099,28 @@ exports[`/endhiatus > ends a hiatus with no pending tasks 1`] = `
         "username": "quiet.one"
       }
     ]
-  }
+  },
+  "audit": [
+    {
+      "at": "2026-06-15T12:00:00.000Z",
+      "action": "hiatus.ended",
+      "actor": {
+        "kind": "member",
+        "id": "100000000000000003"
+      },
+      "via": "slash",
+      "target": {
+        "discordId": "100000000000000003"
+      },
+      "change": {
+        "restoredTasks": 0,
+        "skippedTasks": 0
+      },
+      "context": {
+        "command": "endhiatus"
+      }
+    }
+  ]
 }
 `;
 
@@ -2555,7 +2576,28 @@ exports[`/endhiatus > restores standard tasks and leaves custom ones paused 1`] 
         "username": "quiet.one"
       }
     ]
-  }
+  },
+  "audit": [
+    {
+      "at": "2026-06-15T12:00:00.000Z",
+      "action": "hiatus.ended",
+      "actor": {
+        "kind": "member",
+        "id": "100000000000000001"
+      },
+      "via": "slash",
+      "target": {
+        "discordId": "100000000000000004"
+      },
+      "change": {
+        "restoredTasks": 2,
+        "skippedTasks": 1
+      },
+      "context": {
+        "command": "endhiatus"
+      }
+    }
+  ]
 }
 `;
 
@@ -2805,7 +2847,28 @@ exports[`/hiatus > grants hiatus directly and pauses pending tasks 1`] = `
         "username": "quiet.one"
       }
     ]
-  }
+  },
+  "audit": [
+    {
+      "at": "2026-06-15T12:00:00.000Z",
+      "action": "hiatus.started",
+      "actor": {
+        "kind": "member",
+        "id": "100000000000000001"
+      },
+      "via": "slash",
+      "target": {
+        "discordId": "100000000000000003"
+      },
+      "reason": "Family",
+      "change": {
+        "pausedTasks": 1
+      },
+      "context": {
+        "command": "hiatus"
+      }
+    }
+  ]
 }
 `;
 
@@ -3494,7 +3557,24 @@ exports[`/onboard and /deboard > brings back a deboarded member 1`] = `
         "username": "quiet.one"
       }
     ]
-  }
+  },
+  "audit": [
+    {
+      "at": "2026-06-15T12:00:00.000Z",
+      "action": "member.reactivated",
+      "actor": {
+        "kind": "member",
+        "id": "100000000000000001"
+      },
+      "via": "slash",
+      "target": {
+        "discordId": "100000000000000003"
+      },
+      "context": {
+        "command": "onboard"
+      }
+    }
+  ]
 }
 `;
 
@@ -3597,7 +3677,25 @@ exports[`/onboard and /deboard > deboards with a custom message 1`] = `
         "username": "quiet.one"
       }
     ]
-  }
+  },
+  "audit": [
+    {
+      "at": "2026-06-15T12:00:00.000Z",
+      "action": "member.deboarded",
+      "actor": {
+        "kind": "member",
+        "id": "100000000000000001"
+      },
+      "via": "slash",
+      "target": {
+        "discordId": "100000000000000003"
+      },
+      "reason": "Off to university",
+      "context": {
+        "command": "deboard"
+      }
+    }
+  ]
 }
 `;
 
@@ -3723,7 +3821,24 @@ exports[`/onboard and /deboard > deboards with the default message and keeps the
         "username": "quiet.one"
       }
     ]
-  }
+  },
+  "audit": [
+    {
+      "at": "2026-06-15T12:00:00.000Z",
+      "action": "member.deboarded",
+      "actor": {
+        "kind": "member",
+        "id": "100000000000000001"
+      },
+      "via": "slash",
+      "target": {
+        "discordId": "100000000000000003"
+      },
+      "context": {
+        "command": "deboard"
+      }
+    }
+  ]
 }
 `;
 
@@ -3840,7 +3955,24 @@ exports[`/onboard and /deboard > onboards a new member 1`] = `
         "username": "quiet.one"
       }
     ]
-  }
+  },
+  "audit": [
+    {
+      "at": "2026-06-15T12:00:00.000Z",
+      "action": "member.onboarded",
+      "actor": {
+        "kind": "member",
+        "id": "100000000000000001"
+      },
+      "via": "slash",
+      "target": {
+        "discordId": "100000000000000005"
+      },
+      "context": {
+        "command": "onboard"
+      }
+    }
+  ]
 }
 `;
 
@@ -6023,7 +6155,31 @@ exports[`/strike > adds a strike and creates a record for a new member 1`] = `
         "username": "quiet.one"
       }
     ]
-  }
+  },
+  "audit": [
+    {
+      "at": "2026-06-15T12:00:00.000Z",
+      "action": "strike.added",
+      "actor": {
+        "kind": "member",
+        "id": "100000000000000002"
+      },
+      "via": "slash",
+      "target": {
+        "discordId": "100000000000000005"
+      },
+      "reason": "Missed call",
+      "change": {
+        "strikes": {
+          "from": 0,
+          "to": 1
+        }
+      },
+      "context": {
+        "command": "strike"
+      }
+    }
+  ]
 }
 `;
 
@@ -6346,7 +6502,53 @@ exports[`/strike > demotes a member who reaches three strikes 1`] = `
         "username": "quiet.one"
       }
     ]
-  }
+  },
+  "audit": [
+    {
+      "at": "2026-06-15T12:00:00.000Z",
+      "action": "strike.added",
+      "actor": {
+        "kind": "member",
+        "id": "100000000000000001"
+      },
+      "via": "slash",
+      "target": {
+        "discordId": "100000000000000004"
+      },
+      "reason": "Third miss",
+      "change": {
+        "strikes": {
+          "from": 2,
+          "to": 3
+        }
+      },
+      "context": {
+        "command": "strike"
+      }
+    },
+    {
+      "at": "2026-06-15T12:00:00.000Z",
+      "action": "member.demoted",
+      "actor": {
+        "kind": "member",
+        "id": "100000000000000001"
+      },
+      "via": "slash",
+      "target": {
+        "discordId": "100000000000000004"
+      },
+      "change": {
+        "removedRoles": [
+          "1449411540351713503",
+          "1449416050457186425"
+        ],
+        "strikes": 3
+      },
+      "context": {
+        "command": "strike"
+      }
+    }
+  ]
 }
 `;
 
@@ -6747,7 +6949,31 @@ exports[`/strike > logs to the console when the log channel is missing 1`] = `
         "username": "quiet.one"
       }
     ]
-  }
+  },
+  "audit": [
+    {
+      "at": "2026-06-15T12:00:00.000Z",
+      "action": "strike.added",
+      "actor": {
+        "kind": "member",
+        "id": "100000000000000002"
+      },
+      "via": "slash",
+      "target": {
+        "discordId": "100000000000000003"
+      },
+      "reason": "x",
+      "change": {
+        "strikes": {
+          "from": 0,
+          "to": 1
+        }
+      },
+      "context": {
+        "command": "strike"
+      }
+    }
+  ]
 }
 `;
 
@@ -6946,6 +7172,29 @@ exports[`/strike > removes a strike 1`] = `
         "username": "quiet.one"
       }
     ]
-  }
+  },
+  "audit": [
+    {
+      "at": "2026-06-15T12:00:00.000Z",
+      "action": "strike.removed",
+      "actor": {
+        "kind": "member",
+        "id": "100000000000000002"
+      },
+      "via": "slash",
+      "target": {
+        "discordId": "100000000000000003"
+      },
+      "change": {
+        "strikes": {
+          "from": 2,
+          "to": 1
+        }
+      },
+      "context": {
+        "command": "strike"
+      }
+    }
+  ]
 }
 `;

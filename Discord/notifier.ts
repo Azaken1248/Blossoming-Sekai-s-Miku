@@ -1,5 +1,6 @@
 import { crewRoleIdsOf, guildSettings } from '../Config/guildSettings.ts';
 import { logger } from '../Runtime/logger.ts';
+import { auditService } from '../Services/index.ts';
 import { heldCrewRoles } from '../Utils/domain/roles.ts';
 import { shouldDemote } from '../Utils/domain/strikes.ts';
 import type { GuildPort, Payload, Sendable, UserPort } from './ports.ts';
@@ -45,7 +46,17 @@ export const checkDemotion = async (guild: GuildPort, discordId: string, current
     const crewRoles = heldCrewRoles([...member.roles.cache.keys()], crewRoleIdsOf(guildSettings.current()));
     if (crewRoles.length === 0) return;
 
-    await member.roles.remove(crewRoles).catch(() => {});
+    const removed = await member.roles.remove(crewRoles).then(
+        () => true,
+        () => false,
+    );
+    if (removed) {
+        await auditService.record({
+            action: 'member.demoted',
+            target: { discordId },
+            change: { removedRoles: crewRoles, strikes: currentStrikes },
+        });
+    }
     await member.send(demotionDm).catch(() => {});
     notifyLog(guild, demotionLog(discordId));
 };

@@ -34,7 +34,7 @@ export const createTaskResolution = ({
                 )
                 .lean<StoredTask>();
             if (!stored) return null;
-            const strikes = await decrementStrikes(members, { _id: stored.userId }, session);
+            const strikes = await decrementStrikes(members, { _id: stored.userId });
             return { task: toTask(stored), strikes };
         }),
 
@@ -48,7 +48,7 @@ export const createTaskResolution = ({
                 )
                 .lean<StoredTask>();
             if (!stored) return { outcome: 'skipped' };
-            const strikes = await incrementStrikes(members, { _id: stored.userId }, session);
+            const strikes = await incrementStrikes(members, { _id: stored.userId });
             return { outcome: 'late', strikes };
         }),
 });

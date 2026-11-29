@@ -120,7 +120,31 @@ exports[`/assign > assigns a custom task with its own extension length 1`] = `
         "username": "quiet.one"
       }
     ]
-  }
+  },
+  "audit": [
+    {
+      "at": "2026-06-15T12:00:00.000Z",
+      "action": "task.assigned",
+      "actor": {
+        "kind": "member",
+        "id": "100000000000000001"
+      },
+      "via": "slash",
+      "target": {
+        "discordId": "100000000000000003",
+        "taskId": "<id 1>",
+        "taskTitle": "Theme song chorus"
+      },
+      "change": {
+        "deadline": {
+          "to": "2026-06-25T12:00:00.000Z"
+        }
+      },
+      "context": {
+        "command": "assign"
+      }
+    }
+  ]
 }
 `;
 
@@ -260,7 +284,31 @@ exports[`/assign > assigns a standard task and creates the member record when mi
         "username": "quiet.one"
       }
     ]
-  }
+  },
+  "audit": [
+    {
+      "at": "2026-06-15T12:00:00.000Z",
+      "action": "task.assigned",
+      "actor": {
+        "kind": "member",
+        "id": "100000000000000001"
+      },
+      "via": "slash",
+      "target": {
+        "discordId": "100000000000000005",
+        "taskId": "<id 1>",
+        "taskTitle": "Rainy day"
+      },
+      "change": {
+        "deadline": {
+          "to": "2026-07-06T12:00:00.000Z"
+        }
+      },
+      "context": {
+        "command": "assign"
+      }
+    }
+  ]
 }
 `;
 
@@ -1292,7 +1340,53 @@ exports[`/bulkassign > offers a user picker, then assigns to each selected membe
           "username": "quiet.one"
         }
       ]
-    }
+    },
+    "audit": [
+      {
+        "at": "2026-06-15T12:00:00.000Z",
+        "action": "task.assigned",
+        "actor": {
+          "kind": "member",
+          "id": "100000000000000001"
+        },
+        "via": "component",
+        "target": {
+          "discordId": "100000000000000003",
+          "taskId": "<id 1>",
+          "taskTitle": "Group skit"
+        },
+        "change": {
+          "deadline": {
+            "to": "2026-06-29T12:00:00.000Z"
+          }
+        },
+        "context": {
+          "customId": "bulkassign_select_1781524800000500"
+        }
+      },
+      {
+        "at": "2026-06-15T12:00:00.000Z",
+        "action": "task.assigned",
+        "actor": {
+          "kind": "member",
+          "id": "100000000000000001"
+        },
+        "via": "component",
+        "target": {
+          "discordId": "100000000000000004",
+          "taskId": "<id 3>",
+          "taskTitle": "Group skit"
+        },
+        "change": {
+          "deadline": {
+            "to": "2026-06-29T12:00:00.000Z"
+          }
+        },
+        "context": {
+          "customId": "bulkassign_select_1781524800000500"
+        }
+      }
+    ]
   }
 }
 `;
@@ -1811,7 +1905,31 @@ exports[`/bulkassign > treats a finished bulk assign as expired when the menu is
         "username": "quiet.one"
       }
     ]
-  }
+  },
+  "audit": [
+    {
+      "at": "2026-06-15T12:00:00.000Z",
+      "action": "task.assigned",
+      "actor": {
+        "kind": "member",
+        "id": "100000000000000001"
+      },
+      "via": "component",
+      "target": {
+        "discordId": "100000000000000003",
+        "taskId": "<id 1>",
+        "taskTitle": "skit"
+      },
+      "change": {
+        "deadline": {
+          "to": "2026-06-29T12:00:00.000Z"
+        }
+      },
+      "context": {
+        "customId": "bulkassign_select_1781524800000500"
+      }
+    }
+  ]
 }
 `;
 
@@ -2152,7 +2270,26 @@ exports[`/removetask > removes a pending task by type 1`] = `
         "username": "quiet.one"
       }
     ]
-  }
+  },
+  "audit": [
+    {
+      "at": "2026-06-15T12:00:00.000Z",
+      "action": "task.removed",
+      "actor": {
+        "kind": "member",
+        "id": "100000000000000001"
+      },
+      "via": "slash",
+      "target": {
+        "discordId": "100000000000000003",
+        "taskId": "<id 6>",
+        "taskTitle": "story"
+      },
+      "context": {
+        "command": "removetask"
+      }
+    }
+  ]
 }
 `;
 

@@ -1,4 +1,8 @@
+import mongoose from 'mongoose';
+
 export const HOUR = 60 * 60 * 1000;
+
+const asSomeoneElse = (hook) => mongoose.transactionAsyncLocalStorage.exit(async () => await hook());
 export const unknownInteraction = () => Object.assign(new Error('Unknown interaction'), { code: 10062 });
 
 export const failFirstEditReply = (interaction) => {
@@ -23,7 +27,7 @@ export const beforeQuery = (t, model, method, callNumber, hook) => {
         if (calls === callNumber) {
             const exec = query.exec.bind(query);
             query.exec = async (...execArgs) => {
-                await hook();
+                await asSomeoneElse(hook);
                 return exec(...execArgs);
             };
         }

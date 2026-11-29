@@ -55,6 +55,8 @@ export interface HiatusEnd {
     readonly skipped: readonly Task[];
 }
 
+export type SeenTask = Pick<Task, 'deadline' | 'hasExtended' | 'extensionCount'>;
+
 export interface Clock {
     now(): Date;
 }
@@ -71,7 +73,7 @@ export interface TaskRepository {
     setSubmissionChannel(id: string, channelId: string): Promise<void>;
     complete(id: string): Promise<Task | null>;
     completeAndForgive(id: string): Promise<CompletedTask | null>;
-    extend(id: string, extensionMs: number): Promise<Task>;
+    extend(id: string, extensionMs: number, seen?: SeenTask): Promise<Task>;
     markLateAndStrike(id: string): Promise<MarkLateResult>;
     remove(id: string): Promise<RemoveResult>;
 }

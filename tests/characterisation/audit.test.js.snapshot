@@ -1,0 +1,423 @@
+exports[`admin overrides > an admin approving a hiatus request is recorded as using the override 1`] = `
+{
+  "discord": [
+    {
+      "kind": "deferUpdate",
+      "target": "1213817849693478972",
+      "payload": null
+    },
+    {
+      "kind": "editReply",
+      "target": "1213817849693478972",
+      "payload": {
+        "content": "✅ Hiatus approved by <@1213817849693478972>",
+        "embeds": [
+          {
+            "title": "Hiatus Request",
+            "footer": {
+              "text": "Channel: 700000000000000002"
+            }
+          }
+        ],
+        "components": []
+      }
+    },
+    {
+      "kind": "channelSend",
+      "target": "700000000000000002",
+      "payload": {
+        "content": "🌸 <@100000000000000003> Your hiatus request has been approved! All your tasks are paused. Take care and come back when you're ready~ ♪"
+      }
+    },
+    {
+      "kind": "channelSend",
+      "target": "1449396640044810531",
+      "payload": {
+        "content": "🏖️ Hiatus approved for <@100000000000000003>. All 0 pending task(s) paused. Take the time you need!"
+      }
+    }
+  ],
+  "errors": [],
+  "timers": [],
+  "database": {
+    "assignments": [],
+    "users": [
+      {
+        "_id": "<id 1>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000001",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "roles": [],
+        "strikes": 0,
+        "username": "owner.one"
+      },
+      {
+        "_id": "<id 2>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000002",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "roles": [],
+        "strikes": 0,
+        "username": "manager.one"
+      },
+      {
+        "_id": "<id 3>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000003",
+        "isDeboarded": false,
+        "isOnHiatus": true,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "roles": [],
+        "strikes": 0,
+        "username": "va.one"
+      },
+      {
+        "_id": "<id 4>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000004",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "roles": [],
+        "strikes": 0,
+        "username": "editor.one"
+      },
+      {
+        "_id": "<id 5>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000006",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "roles": [],
+        "strikes": 0,
+        "username": "quiet.one"
+      }
+    ]
+  },
+  "audit": [
+    {
+      "at": "2026-06-15T12:00:00.000Z",
+      "action": "admin.override",
+      "actor": {
+        "kind": "member",
+        "id": "1213817849693478972"
+      },
+      "via": "component",
+      "target": {
+        "discordId": "100000000000000003"
+      },
+      "change": {
+        "used": "hiatus decision"
+      },
+      "context": {
+        "customId": "hiatus_approve_100000000000000003"
+      }
+    },
+    {
+      "at": "2026-06-15T12:00:00.000Z",
+      "action": "hiatus.started",
+      "actor": {
+        "kind": "member",
+        "id": "1213817849693478972"
+      },
+      "via": "component",
+      "target": {
+        "discordId": "100000000000000003"
+      },
+      "change": {
+        "pausedTasks": 0
+      },
+      "context": {
+        "customId": "hiatus_approve_100000000000000003"
+      }
+    }
+  ]
+}
+`;
+
+exports[`admin overrides > an admin with no role who strikes a member is recorded as using the override 1`] = `
+{
+  "discord": [
+    {
+      "kind": "deferReply",
+      "target": "1213817849693478972",
+      "payload": null
+    },
+    {
+      "kind": "channelSend",
+      "target": "1449396640044810531",
+      "payload": {
+        "content": "\`[12:00:00 PM]\` 🎵 **admin.one**: ⚡ Added strike to <@100000000000000003>. Reason: Missed call"
+      }
+    },
+    {
+      "kind": "editReply",
+      "target": "1213817849693478972",
+      "payload": {
+        "content": "⛔ Strike added to <@100000000000000003>.\\nReason: **Missed call**\\nTotal: **1/3**"
+      }
+    }
+  ],
+  "errors": [],
+  "timers": [],
+  "database": {
+    "assignments": [],
+    "users": [
+      {
+        "_id": "<id 1>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000001",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "roles": [],
+        "strikes": 0,
+        "username": "owner.one"
+      },
+      {
+        "_id": "<id 2>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000002",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "roles": [],
+        "strikes": 0,
+        "username": "manager.one"
+      },
+      {
+        "_id": "<id 3>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000003",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "roles": [],
+        "strikes": 1,
+        "username": "va.one"
+      },
+      {
+        "_id": "<id 4>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000004",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "roles": [],
+        "strikes": 0,
+        "username": "editor.one"
+      },
+      {
+        "_id": "<id 5>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000006",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "roles": [],
+        "strikes": 0,
+        "username": "quiet.one"
+      }
+    ]
+  },
+  "audit": [
+    {
+      "at": "2026-06-15T12:00:00.000Z",
+      "action": "admin.override",
+      "actor": {
+        "kind": "member",
+        "id": "1213817849693478972"
+      },
+      "via": "slash",
+      "target": {
+        "discordId": "1213817849693478972"
+      },
+      "change": {
+        "used": "strike"
+      },
+      "context": {
+        "command": "strike"
+      }
+    },
+    {
+      "at": "2026-06-15T12:00:00.000Z",
+      "action": "strike.added",
+      "actor": {
+        "kind": "member",
+        "id": "1213817849693478972"
+      },
+      "via": "slash",
+      "target": {
+        "discordId": "100000000000000003"
+      },
+      "reason": "Missed call",
+      "change": {
+        "strikes": {
+          "from": 0,
+          "to": 1
+        }
+      },
+      "context": {
+        "command": "strike"
+      }
+    }
+  ]
+}
+`;
+
+exports[`admin overrides > an owner acting through their role is not recorded as overriding 1`] = `
+{
+  "discord": [
+    {
+      "kind": "deferReply",
+      "target": "100000000000000001",
+      "payload": null
+    },
+    {
+      "kind": "channelSend",
+      "target": "1449396640044810531",
+      "payload": {
+        "content": "\`[12:00:00 PM]\` 🎵 **owner.one**: 🗑️ Removed task **Gone soon** from <@100000000000000003>"
+      }
+    },
+    {
+      "kind": "editReply",
+      "target": "100000000000000001",
+      "payload": {
+        "content": "✅ Task **Gone soon** has been removed for <@100000000000000003>. Their work remains in the archives~ 🌸"
+      }
+    }
+  ],
+  "errors": [],
+  "timers": [],
+  "database": {
+    "assignments": [],
+    "users": [
+      {
+        "_id": "<id 1>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000001",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "roles": [],
+        "strikes": 0,
+        "username": "owner.one"
+      },
+      {
+        "_id": "<id 2>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000002",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "roles": [],
+        "strikes": 0,
+        "username": "manager.one"
+      },
+      {
+        "_id": "<id 3>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000003",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "roles": [],
+        "strikes": 0,
+        "username": "va.one"
+      },
+      {
+        "_id": "<id 4>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000004",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "roles": [],
+        "strikes": 0,
+        "username": "editor.one"
+      },
+      {
+        "_id": "<id 5>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000006",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "roles": [],
+        "strikes": 0,
+        "username": "quiet.one"
+      }
+    ]
+  },
+  "audit": [
+    {
+      "at": "2026-06-15T12:00:00.000Z",
+      "action": "task.removed",
+      "actor": {
+        "kind": "member",
+        "id": "100000000000000001"
+      },
+      "via": "slash",
+      "target": {
+        "discordId": "100000000000000003",
+        "taskId": "<id 6>",
+        "taskTitle": "Gone soon"
+      },
+      "context": {
+        "command": "removetask"
+      }
+    }
+  ]
+}
+`;

@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { after, before, beforeEach, mock, snapshot, test } from 'node:test';
 import request from 'supertest';
+import { withAudit } from './audit.js';
 import { startDatabase } from './database.js';
 import { fakeDiscordRest, hideDataUris, TOKEN } from './discordRest.js';
 import { captureLogs } from './logs.js';
@@ -120,7 +121,7 @@ export const useApiWorld = (databaseName) => {
         t.after(logs.restore);
         const response = await call;
         const json = /^application\/(problem\+)?json$/.test(response.type);
-        const raw = {
+        const raw = await withAudit({
             status: response.status,
             type: response.headers['content-type'],
             location: response.headers.location,
@@ -131,7 +132,7 @@ export const useApiWorld = (databaseName) => {
             discord: world.rest.calls,
             renders: world.renders,
             errors: logs.errors(),
-        };
+        });
         t.assert.snapshot(JSON.parse(hideIds(JSON.stringify(JSON.parse(JSON.stringify(raw)), sortKeys))));
     };
 

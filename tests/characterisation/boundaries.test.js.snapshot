@@ -120,7 +120,31 @@ exports[`limits and options > /assign of a custom task without extension_days us
         "username": "quiet.one"
       }
     ]
-  }
+  },
+  "audit": [
+    {
+      "at": "2026-06-15T12:00:00.000Z",
+      "action": "task.assigned",
+      "actor": {
+        "kind": "member",
+        "id": "100000000000000001"
+      },
+      "via": "slash",
+      "target": {
+        "discordId": "100000000000000003",
+        "taskId": "<id 1>",
+        "taskTitle": "Jingle"
+      },
+      "change": {
+        "deadline": {
+          "to": "2026-06-20T12:00:00.000Z"
+        }
+      },
+      "context": {
+        "command": "assign"
+      }
+    }
+  ]
 }
 `;
 
@@ -4182,7 +4206,31 @@ exports[`tasks without a name > /bulkassign without a task name leaves the name 
         "username": "quiet.one"
       }
     ]
-  }
+  },
+  "audit": [
+    {
+      "at": "2026-06-15T12:00:00.000Z",
+      "action": "task.assigned",
+      "actor": {
+        "kind": "member",
+        "id": "100000000000000001"
+      },
+      "via": "component",
+      "target": {
+        "discordId": "100000000000000003",
+        "taskId": "<id 1>",
+        "taskTitle": "skit"
+      },
+      "change": {
+        "deadline": {
+          "to": "2026-06-29T12:00:00.000Z"
+        }
+      },
+      "context": {
+        "customId": "bulkassign_select_1781524800000500"
+      }
+    }
+  ]
 }
 `;
 
@@ -4759,7 +4807,28 @@ exports[`tasks without a name > /endhiatus names an unnamed custom task by type 
         "username": "quiet.one"
       }
     ]
-  }
+  },
+  "audit": [
+    {
+      "at": "2026-06-15T12:00:00.000Z",
+      "action": "hiatus.ended",
+      "actor": {
+        "kind": "member",
+        "id": "100000000000000003"
+      },
+      "via": "slash",
+      "target": {
+        "discordId": "100000000000000003"
+      },
+      "change": {
+        "restoredTasks": 0,
+        "skippedTasks": 1
+      },
+      "context": {
+        "command": "endhiatus"
+      }
+    }
+  ]
 }
 `;
 
@@ -4885,7 +4954,28 @@ exports[`tasks without a name > /endhiatus restores unnamed standard tasks and r
         "username": "quiet.one"
       }
     ]
-  }
+  },
+  "audit": [
+    {
+      "at": "2026-06-15T12:00:00.000Z",
+      "action": "hiatus.ended",
+      "actor": {
+        "kind": "member",
+        "id": "100000000000000003"
+      },
+      "via": "slash",
+      "target": {
+        "discordId": "100000000000000003"
+      },
+      "change": {
+        "restoredTasks": 1,
+        "skippedTasks": 0
+      },
+      "context": {
+        "command": "endhiatus"
+      }
+    }
+  ]
 }
 `;
 
@@ -5802,7 +5892,32 @@ exports[`tasks without a name > approving an extension for an unnamed task names
         "username": "quiet.one"
       }
     ]
-  }
+  },
+  "audit": [
+    {
+      "at": "2026-06-15T12:00:00.000Z",
+      "action": "extension.approved",
+      "actor": {
+        "kind": "member",
+        "id": "100000000000000002"
+      },
+      "via": "component",
+      "target": {
+        "discordId": "100000000000000003",
+        "taskId": "<id 1>",
+        "taskTitle": "skit"
+      },
+      "change": {
+        "deadline": {
+          "from": "2026-06-26T12:00:00.000Z",
+          "to": "2026-07-03T12:00:00.000Z"
+        }
+      },
+      "context": {
+        "customId": "extension_approve_<id 1>"
+      }
+    }
+  ]
 }
 `;
 
@@ -5941,7 +6056,26 @@ exports[`tasks without a name > approving an unnamed submission names it by type
         "username": "quiet.one"
       }
     ]
-  }
+  },
+  "audit": [
+    {
+      "at": "2026-06-15T12:00:00.000Z",
+      "action": "submission.approved",
+      "actor": {
+        "kind": "member",
+        "id": "100000000000000001"
+      },
+      "via": "component",
+      "target": {
+        "discordId": "100000000000000003",
+        "taskId": "<id 1>",
+        "taskTitle": "skit"
+      },
+      "context": {
+        "customId": "submit_approve_<id 1>"
+      }
+    }
+  ]
 }
 `;
 
@@ -6073,7 +6207,26 @@ exports[`tasks without a name > denying an extension for an unnamed task names i
         "username": "quiet.one"
       }
     ]
-  }
+  },
+  "audit": [
+    {
+      "at": "2026-06-15T12:00:00.000Z",
+      "action": "extension.denied",
+      "actor": {
+        "kind": "member",
+        "id": "100000000000000002"
+      },
+      "via": "component",
+      "target": {
+        "discordId": "100000000000000003",
+        "taskId": "<id 1>",
+        "taskTitle": "skit"
+      },
+      "context": {
+        "customId": "extension_deny_<id 1>"
+      }
+    }
+  ]
 }
 `;
 
@@ -6205,7 +6358,26 @@ exports[`tasks without a name > denying an unnamed submission names it by type 1
         "username": "quiet.one"
       }
     ]
-  }
+  },
+  "audit": [
+    {
+      "at": "2026-06-15T12:00:00.000Z",
+      "action": "submission.denied",
+      "actor": {
+        "kind": "member",
+        "id": "100000000000000001"
+      },
+      "via": "component",
+      "target": {
+        "discordId": "100000000000000003",
+        "taskId": "<id 1>",
+        "taskTitle": "skit"
+      },
+      "context": {
+        "customId": "submit_deny_<id 1>"
+      }
+    }
+  ]
 }
 `;
 
@@ -6353,7 +6525,33 @@ exports[`tasks without a name > the scheduler names unnamed tasks by type in rem
         "username": "quiet.one"
       }
     ]
-  }
+  },
+  "audit": [
+    {
+      "at": "2026-06-15T12:00:00.000Z",
+      "action": "strike.added",
+      "actor": {
+        "kind": "system",
+        "name": "scheduler"
+      },
+      "via": "scheduler",
+      "target": {
+        "discordId": "100000000000000004",
+        "taskId": "<id 3>",
+        "taskTitle": "skit"
+      },
+      "reason": "Missed the deadline",
+      "change": {
+        "strikes": {
+          "from": 0,
+          "to": 1
+        }
+      },
+      "context": {
+        "runId": "<uuid>"
+      }
+    }
+  ]
 }
 `;
 

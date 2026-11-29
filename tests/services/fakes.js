@@ -29,6 +29,7 @@ export const fakes = (answers = {}) => {
 
 export const task = (id, extra = {}) => ({
     id,
+    discordUserId: '1',
     taskName: '',
     taskType: 'skit',
     roleName: 'VA',

@@ -244,7 +244,26 @@ exports[`button failures > approval with the log channel missing still completes
         "username": "quiet.one"
       }
     ]
-  }
+  },
+  "audit": [
+    {
+      "at": "2026-06-15T12:00:00.000Z",
+      "action": "submission.approved",
+      "actor": {
+        "kind": "member",
+        "id": "100000000000000001"
+      },
+      "via": "component",
+      "target": {
+        "discordId": "100000000000000003",
+        "taskId": "<id 1>",
+        "taskTitle": "Review skit"
+      },
+      "context": {
+        "customId": "submit_approve_<id 1>"
+      }
+    }
+  ]
 }
 `;
 
@@ -460,7 +479,32 @@ exports[`extension buttons > approve a second extension using the editor story w
         "username": "quiet.one"
       }
     ]
-  }
+  },
+  "audit": [
+    {
+      "at": "2026-06-15T12:00:00.000Z",
+      "action": "extension.approved",
+      "actor": {
+        "kind": "member",
+        "id": "100000000000000001"
+      },
+      "via": "component",
+      "target": {
+        "discordId": "100000000000000004",
+        "taskId": "<id 1>",
+        "taskTitle": "Review skit"
+      },
+      "change": {
+        "deadline": {
+          "from": "2026-06-26T12:00:00.000Z",
+          "to": "2026-07-03T12:00:00.000Z"
+        }
+      },
+      "context": {
+        "customId": "extension_approve_<id 1>"
+      }
+    }
+  ]
 }
 `;
 
@@ -600,7 +644,32 @@ exports[`extension buttons > approve, move the deadline and notify both channels
         "username": "quiet.one"
       }
     ]
-  }
+  },
+  "audit": [
+    {
+      "at": "2026-06-15T12:00:00.000Z",
+      "action": "extension.approved",
+      "actor": {
+        "kind": "member",
+        "id": "100000000000000002"
+      },
+      "via": "component",
+      "target": {
+        "discordId": "100000000000000003",
+        "taskId": "<id 1>",
+        "taskTitle": "Review skit"
+      },
+      "change": {
+        "deadline": {
+          "from": "2026-06-26T12:00:00.000Z",
+          "to": "2026-07-03T12:00:00.000Z"
+        }
+      },
+      "context": {
+        "customId": "extension_approve_<id 1>"
+      }
+    }
+  ]
 }
 `;
 
@@ -733,7 +802,26 @@ exports[`extension buttons > deny and tell the member 1`] = `
         "username": "quiet.one"
       }
     ]
-  }
+  },
+  "audit": [
+    {
+      "at": "2026-06-15T12:00:00.000Z",
+      "action": "extension.denied",
+      "actor": {
+        "kind": "member",
+        "id": "100000000000000002"
+      },
+      "via": "component",
+      "target": {
+        "discordId": "100000000000000003",
+        "taskId": "<id 1>",
+        "taskTitle": "Review skit"
+      },
+      "context": {
+        "customId": "extension_deny_<id 1>"
+      }
+    }
+  ]
 }
 `;
 
@@ -1337,7 +1425,27 @@ exports[`hiatus buttons > approve a request whose embed has no channel footer 1`
         "username": "quiet.one"
       }
     ]
-  }
+  },
+  "audit": [
+    {
+      "at": "2026-06-15T12:00:00.000Z",
+      "action": "hiatus.started",
+      "actor": {
+        "kind": "member",
+        "id": "100000000000000001"
+      },
+      "via": "component",
+      "target": {
+        "discordId": "100000000000000003"
+      },
+      "change": {
+        "pausedTasks": 0
+      },
+      "context": {
+        "customId": "hiatus_approve_100000000000000003"
+      }
+    }
+  ]
 }
 `;
 
@@ -1500,7 +1608,27 @@ exports[`hiatus buttons > approve, pause pending tasks and notify the request ch
         "username": "quiet.one"
       }
     ]
-  }
+  },
+  "audit": [
+    {
+      "at": "2026-06-15T12:00:00.000Z",
+      "action": "hiatus.started",
+      "actor": {
+        "kind": "member",
+        "id": "100000000000000002"
+      },
+      "via": "component",
+      "target": {
+        "discordId": "100000000000000003"
+      },
+      "change": {
+        "pausedTasks": 1
+      },
+      "context": {
+        "customId": "hiatus_approve_100000000000000003"
+      }
+    }
+  ]
 }
 `;
 
@@ -1612,7 +1740,24 @@ exports[`hiatus buttons > deny and tell the member 1`] = `
         "username": "quiet.one"
       }
     ]
-  }
+  },
+  "audit": [
+    {
+      "at": "2026-06-15T12:00:00.000Z",
+      "action": "hiatus.denied",
+      "actor": {
+        "kind": "member",
+        "id": "100000000000000001"
+      },
+      "via": "component",
+      "target": {
+        "discordId": "100000000000000003"
+      },
+      "context": {
+        "customId": "hiatus_deny_100000000000000003"
+      }
+    }
+  ]
 }
 `;
 
@@ -1710,7 +1855,24 @@ exports[`hiatus buttons > deny without a channel footer 1`] = `
         "username": "quiet.one"
       }
     ]
-  }
+  },
+  "audit": [
+    {
+      "at": "2026-06-15T12:00:00.000Z",
+      "action": "hiatus.denied",
+      "actor": {
+        "kind": "member",
+        "id": "100000000000000001"
+      },
+      "via": "component",
+      "target": {
+        "discordId": "100000000000000003"
+      },
+      "context": {
+        "customId": "hiatus_deny_100000000000000003"
+      }
+    }
+  ]
 }
 `;
 
@@ -1939,7 +2101,26 @@ exports[`submission buttons > approve a late task without a submission channel 1
         "username": "quiet.one"
       }
     ]
-  }
+  },
+  "audit": [
+    {
+      "at": "2026-06-15T12:00:00.000Z",
+      "action": "submission.approved",
+      "actor": {
+        "kind": "member",
+        "id": "100000000000000001"
+      },
+      "via": "component",
+      "target": {
+        "discordId": "100000000000000003",
+        "taskId": "<id 1>",
+        "taskTitle": "Review skit"
+      },
+      "context": {
+        "customId": "submit_approve_<id 1>"
+      }
+    }
+  ]
 }
 `;
 
@@ -2079,7 +2260,49 @@ exports[`submission buttons > approve, remove a strike and notify the submission
         "username": "quiet.one"
       }
     ]
-  }
+  },
+  "audit": [
+    {
+      "at": "2026-06-15T12:00:00.000Z",
+      "action": "submission.approved",
+      "actor": {
+        "kind": "member",
+        "id": "100000000000000001"
+      },
+      "via": "component",
+      "target": {
+        "discordId": "100000000000000003",
+        "taskId": "<id 1>",
+        "taskTitle": "Review skit"
+      },
+      "context": {
+        "customId": "submit_approve_<id 1>"
+      }
+    },
+    {
+      "at": "2026-06-15T12:00:00.000Z",
+      "action": "strike.forgiven",
+      "actor": {
+        "kind": "member",
+        "id": "100000000000000001"
+      },
+      "via": "component",
+      "target": {
+        "discordId": "100000000000000003",
+        "taskId": "<id 1>",
+        "taskTitle": "Review skit"
+      },
+      "change": {
+        "strikes": {
+          "from": 2,
+          "to": 1
+        }
+      },
+      "context": {
+        "customId": "submit_approve_<id 1>"
+      }
+    }
+  ]
 }
 `;
 
@@ -2212,7 +2435,26 @@ exports[`submission buttons > deny and tell the member in the submission channel
         "username": "quiet.one"
       }
     ]
-  }
+  },
+  "audit": [
+    {
+      "at": "2026-06-15T12:00:00.000Z",
+      "action": "submission.denied",
+      "actor": {
+        "kind": "member",
+        "id": "100000000000000001"
+      },
+      "via": "component",
+      "target": {
+        "discordId": "100000000000000003",
+        "taskId": "<id 1>",
+        "taskTitle": "Review skit"
+      },
+      "context": {
+        "customId": "submit_deny_<id 1>"
+      }
+    }
+  ]
 }
 `;
 
@@ -2450,7 +2692,49 @@ exports[`submission buttons > ignore a second approval of the same task 1`] = `
         "username": "quiet.one"
       }
     ]
-  }
+  },
+  "audit": [
+    {
+      "at": "2026-06-15T12:00:00.000Z",
+      "action": "submission.approved",
+      "actor": {
+        "kind": "member",
+        "id": "100000000000000001"
+      },
+      "via": "component",
+      "target": {
+        "discordId": "100000000000000003",
+        "taskId": "<id 1>",
+        "taskTitle": "Review skit"
+      },
+      "context": {
+        "customId": "submit_approve_<id 1>"
+      }
+    },
+    {
+      "at": "2026-06-15T12:00:00.000Z",
+      "action": "strike.forgiven",
+      "actor": {
+        "kind": "member",
+        "id": "100000000000000001"
+      },
+      "via": "component",
+      "target": {
+        "discordId": "100000000000000003",
+        "taskId": "<id 1>",
+        "taskTitle": "Review skit"
+      },
+      "change": {
+        "strikes": {
+          "from": 2,
+          "to": 1
+        }
+      },
+      "context": {
+        "customId": "submit_approve_<id 1>"
+      }
+    }
+  ]
 }
 `;
 
