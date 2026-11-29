@@ -1278,8 +1278,8 @@ exports[`/extension > reports a task whose role is missing from the config 1`] =
   ],
   "errors": [
     [
-      "[EXTENSION] Configuration problem:",
-      "Role category 999999999999999999 is not present in config.RULES"
+      "extension.config_error",
+      "ConfigError: Role category 999999999999999999 is not present in config.RULES"
     ]
   ],
   "timers": [],

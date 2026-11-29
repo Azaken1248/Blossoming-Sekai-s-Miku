@@ -4,12 +4,14 @@
     "bot.js",
     "API/**",
     "Config/**",
+    "Runtime/**",
     "Discord/**",
     "DB/**",
     "Services/**",
     "Utils/**",
     "scripts/**",
-    "tools/**"
+    "tools/**",
+    "ecosystem.config.cjs"
   ],
   "exclude": ["Utils/DBUtils/types.ts", "Discord/ports.ts"],
   "reporter": ["text", "lcov", "json-summary"],

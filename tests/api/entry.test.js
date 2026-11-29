@@ -1,6 +1,7 @@
 import { mock, test } from 'node:test';
 import assert from 'node:assert/strict';
 import mongoose from 'mongoose';
+import { captureLogs } from '../support/logs.js';
 
 test('connects to the database and listens on the configured host and port', async (t) => {
     Object.assign(process.env, {
@@ -13,9 +14,12 @@ test('connects to the database and listens on the configured host and port', asy
     });
     mock.module('dotenv', { exports: { default: { config: () => ({ parsed: {} }) } } });
     const connect = t.mock.method(mongoose, 'connect', async () => mongoose);
-    const log = t.mock.method(console, 'log', () => {});
+    const logs = captureLogs(t);
     const { default: app } = await import('../../API/app.ts');
-    const listen = t.mock.method(app, 'listen', () => {});
+    const listen = t.mock.method(app, 'listen', () => ({ listening: false }));
+    const disconnect = t.mock.method(mongoose, 'disconnect', async () => {});
+    const exits = [];
+    t.mock.method(process, 'exit', (code) => exits.push(code));
 
     await import('../../API/api.js');
 
@@ -24,14 +28,30 @@ test('connects to the database and listens on the configured host and port', asy
     const [port, host, onListening] = listen.mock.calls[0].arguments;
     assert.deepEqual([port, host], [2019, '::1']);
 
-    log.mock.resetCalls();
+    assert.deepEqual(logs.events(), ['startup.begin', 'db.connected']);
+    assert.ok(logs.lines.every((line) => line.service === 'api'));
+    logs.clear();
     onListening();
     assert.deepEqual(
-        log.mock.calls.map((call) => call.arguments[0]),
+        logs.lines.map(({ event, address, cors }) => ({ event, address, cors })),
         [
-            'API Server running on http://[::1]:2019',
-            '[CORS] Allowing https://sekai.azaken.com [from default]',
-            '[AUTH] ✅ API_KEY configured; write endpoints are protected.',
+            {
+                event: 'startup.ready',
+                address: 'http://[::1]:2019',
+                cors: '[CORS] Allowing https://sekai.azaken.com [from default]',
+            },
+            { event: 'auth.key_configured', address: undefined, cors: undefined },
         ],
+    );
+
+    process.emit('SIGTERM');
+    for (let attempt = 0; attempt < 50 && exits.length === 0; attempt += 1) {
+        await new Promise((resolve) => setImmediate(resolve));
+    }
+    assert.deepEqual(exits, [0]);
+    assert.equal(disconnect.mock.callCount(), 1);
+    assert.deepEqual(
+        logs.lines.filter((line) => line.event === 'shutdown.step').map((line) => line.step),
+        ['http', 'database'],
     );
 });

@@ -1,4 +1,6 @@
 import type { Request, Response } from 'express';
+import { logger } from '../../Runtime/logger.ts';
+import { reportError } from '../../Runtime/report.ts';
 import { analyticsService } from '../../Services/index.ts';
 import { QueryError } from '../../Utils/domain/analyticsQuery.ts';
 
@@ -9,7 +11,8 @@ const answer =
             (body) => res.status(200).json({ success: true, ...body }),
             (error: unknown) => {
                 if (error instanceof QueryError) return res.status(400).json({ error: error.message });
-                console.error(`[API] ${label} failed:`, error);
+                logger.error({ event: 'api.failed', label, err: error });
+                reportError(error, { event: 'api.failed', label });
                 return res.status(500).json({ error: `Failed to fetch ${label}` });
             },
         );

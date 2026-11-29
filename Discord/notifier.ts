@@ -1,4 +1,5 @@
 import { crewRoleIdsOf, guildSettings } from '../Config/guildSettings.ts';
+import { logger } from '../Runtime/logger.ts';
 import { heldCrewRoles } from '../Utils/domain/roles.ts';
 import { shouldDemote } from '../Utils/domain/strikes.ts';
 import type { GuildPort, Payload, Sendable, UserPort } from './ports.ts';
@@ -12,9 +13,11 @@ export const logAction = async (guild: GuildPort, content: string, executorUser:
     const channel = channelOf(guild, logChannelId);
     if (channel) {
         const timestamp = new Date().toLocaleTimeString();
-        await channel.send(logLine(timestamp, executorUser.username, content)).catch(console.error);
+        await channel.send(logLine(timestamp, executorUser.username, content)).catch((err: unknown) => {
+            logger.error({ event: 'log_channel.send_failed', channelId: logChannelId, err });
+        });
     } else {
-        console.warn(`[LOG-ACTION] ⚠️ Log channel ${logChannelId} not found! Content: ${content}`);
+        logger.warn({ event: 'log_channel.missing', channelId: logChannelId });
     }
 };
 

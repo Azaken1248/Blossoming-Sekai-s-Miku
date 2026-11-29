@@ -1,5 +1,6 @@
 import { after, before, beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
+import { captureLogs } from '../support/logs.js';
 import request from 'supertest';
 import { startDatabase } from '../support/database.js';
 
@@ -27,23 +28,20 @@ const failWithInternalDetail = (t, method) => {
     t.mock.method(User, method, () => {
         throw new Error(INTERNAL);
     });
-    return t.mock.method(console, 'error', () => {});
+    return captureLogs(t);
 };
 
 const assertLoggedNotLeaked = (response, errors, label) => {
     assert.equal(JSON.stringify(response.body).includes('hunter2'), false);
     assert.equal(response.text.includes('E11000'), false);
-    assert.deepEqual(
-        errors.mock.calls.map(({ arguments: [message, error] }) => [message, error.message]),
-        [[label, INTERNAL]],
-    );
+    assert.deepEqual(errors.failures(), [[label, INTERNAL]]);
 };
 
 test('GET /api/users answers a failure with a generic 500 and logs the real error', async (t) => {
     const errors = failWithInternalDetail(t, 'find');
     const response = await request(app).get('/api/users').expect(500);
     assert.deepEqual(response.body, { error: 'Failed to list users' });
-    assertLoggedNotLeaked(response, errors, '[API] listUsers failed:');
+    assertLoggedNotLeaked(response, errors, 'listUsers');
 });
 
 test('GET /api/users still explains a search that is too long, with 400', async () => {
@@ -62,5 +60,5 @@ test('POST /api/users answers a failure with a generic 500 and logs the real err
         .send({ discordId: '100000000000000001', username: 'member.one' })
         .expect(500);
     assert.deepEqual(response.body, { error: 'Failed to create user' });
-    assertLoggedNotLeaked(response, errors, '[API] createUser failed:');
+    assertLoggedNotLeaked(response, errors, 'createUser');
 });

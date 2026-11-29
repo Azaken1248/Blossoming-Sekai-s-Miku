@@ -16,7 +16,7 @@ exports[`button failures > a button pressed by someone who left the server repor
   ],
   "errors": [
     [
-      "[BUTTON] ❌ Error processing submit_approve_<id 1>:",
+      "button.failed",
       "Error: Unknown Member"
     ]
   ],
@@ -1126,7 +1126,8 @@ exports[`extension buttons > report a task whose role is missing from the config
   ],
   "errors": [
     [
-      "[BUTTON]   ❌ Role category 999999999999999999 is not present in config.RULES"
+      "button.config_error",
+      "ConfigError: Role category 999999999999999999 is not present in config.RULES"
     ]
   ],
   "timers": [],

@@ -1,3 +1,6 @@
+import { withContext } from '../Runtime/context.ts';
+import { logger } from '../Runtime/logger.ts';
+import { reportError } from '../Runtime/report.ts';
 import { type CommandName, isCommandName } from '../Utils/permissions.ts';
 import { handleAssign, handleBulkAssign, handleRemoveTask } from './commands/assignment.ts';
 import { handleCheckFree } from './commands/availability.ts';
@@ -43,6 +46,8 @@ export const COMMANDS: Readonly<Record<CommandName, CommandHandler>> = {
 };
 
 export interface IncomingInteraction {
+    readonly id?: string;
+    readonly user?: { readonly id: string };
     isChatInputCommand(): this is CommandInteraction;
     isButton(): this is ButtonInteraction;
     isStringSelectMenu(): this is TaskPickInteraction;
@@ -57,20 +62,24 @@ const reportCommandFailure = async (interaction: CommandInteraction) => {
             await interaction.reply({ ...COMMAND_FAILED, flags: 64 });
         }
     } catch (replyError) {
-        console.error(`[COMMAND] ❌ Could not report the error to the user:`, replyError);
+        logger.error({ event: 'command.reply_failed', err: replyError });
     }
 };
 
-export const routeCommand = async (interaction: CommandInteraction): Promise<void> => {
+export const routeCommand = (interaction: CommandInteraction): Promise<void> => {
     const { commandName } = interaction;
-    console.log(`[COMMAND] /${commandName} by ${interaction.user.tag} (${interaction.user.id})`);
-    try {
-        await (isCommandName(commandName) ? COMMANDS[commandName] : undefined)?.(interaction);
-        console.log(`[COMMAND] ✅ /${commandName} completed successfully`);
-    } catch (e) {
-        console.error(`[COMMAND] ❌ Error in /${commandName}:`, e);
-        await reportCommandFailure(interaction);
-    }
+    return withContext({ command: commandName }, async () => {
+        const startedAt = performance.now();
+        logger.info({ event: 'command.received' });
+        try {
+            await (isCommandName(commandName) ? COMMANDS[commandName] : undefined)?.(interaction);
+            logger.info({ event: 'command.done', ms: Math.round(performance.now() - startedAt) });
+        } catch (err) {
+            logger.error({ event: 'command.failed', err });
+            reportError(err, { event: 'command.failed', command: commandName });
+            await reportCommandFailure(interaction);
+        }
+    });
 };
 
 const reportComponentFailure = (interaction: ComponentInteraction) => {
@@ -87,22 +96,27 @@ const routePick = async <Pick extends ComponentInteraction>(
     prefix: string,
     handle: (interaction: Pick) => Promise<unknown>,
 ): Promise<void> => {
-    try {
-        if (interaction.customId.startsWith(prefix)) {
-            console.log(`[${tag}] ${interaction.customId} by ${interaction.user.tag} (${interaction.user.id})`);
+    if (!interaction.customId.startsWith(prefix)) return;
+    await withContext({ customId: interaction.customId }, async () => {
+        try {
+            logger.info({ event: `${tag}.received` });
             await handle(interaction);
+        } catch (err) {
+            logger.error({ event: `${tag}.failed`, err });
+            reportError(err, { event: `${tag}.failed` });
+            reportComponentFailure(interaction);
         }
-    } catch (e) {
-        console.error(`[${tag}] ❌ Error processing ${interaction.customId}:`, e);
-        reportComponentFailure(interaction);
+    });
+};
+
+const route = async (interaction: IncomingInteraction): Promise<void> => {
+    if (interaction.isChatInputCommand()) await routeCommand(interaction);
+    if (interaction.isButton() && ownsButton(interaction.customId)) await handleApprovalButton(interaction);
+    if (interaction.isStringSelectMenu()) await routePick(interaction, 'select', TASK_PICK_PREFIX, handleTaskPick);
+    if (interaction.isUserSelectMenu()) {
+        await routePick(interaction, 'user_select', BULK_ASSIGN_PREFIX, handleBulkAssignPick);
     }
 };
 
-export const routeInteraction = async (interaction: IncomingInteraction): Promise<void> => {
-    if (interaction.isChatInputCommand()) await routeCommand(interaction);
-    if (interaction.isButton() && ownsButton(interaction.customId)) await handleApprovalButton(interaction);
-    if (interaction.isStringSelectMenu()) await routePick(interaction, 'SELECT', TASK_PICK_PREFIX, handleTaskPick);
-    if (interaction.isUserSelectMenu()) {
-        await routePick(interaction, 'USER_SELECT', BULK_ASSIGN_PREFIX, handleBulkAssignPick);
-    }
-};
+export const routeInteraction = (interaction: IncomingInteraction): Promise<void> =>
+    withContext({ interactionId: interaction.id, userId: interaction.user?.id }, () => route(interaction));

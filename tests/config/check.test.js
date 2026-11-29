@@ -8,6 +8,7 @@ import { promisify } from 'node:util';
 import { ConfigInvalidError, findConfigProblems, NEEDS, requireValidConfig } from '../../Config/check.ts';
 import { startOrExit } from '../../Config/start.ts';
 import { GUILD_ENV } from './settings.js';
+import { captureLogs } from '../support/logs.js';
 
 const MONGO_URI = 'mongodb://127.0.0.1:27017/sekai';
 const SECRET = 's'.repeat(40);
@@ -27,11 +28,17 @@ describe('findConfigProblems', () => {
         assert.deepEqual(findConfigProblems('bot', { ...BOT, PORT: 'x' }), []);
         assert.deepEqual(findConfigProblems('api', { ...API, NODE_ENV: 'development', API_KEY: '' }), []);
         assert.deepEqual(NEEDS, {
-            bot: { required: ['MONGO_URI', 'BOT_TOKEN'], optional: ['NODE_ENV', 'CARD_SERVICE_URL'], guild: true },
+            bot: {
+                required: ['MONGO_URI', 'BOT_TOKEN'],
+                optional: ['NODE_ENV', 'LOG_LEVEL', 'SENTRY_DSN', 'CARD_SERVICE_URL', 'BOT_HEALTH_PORT'],
+                guild: true,
+            },
             api: {
                 required: ['MONGO_URI'],
                 optional: [
                     'NODE_ENV',
+                    'LOG_LEVEL',
+                    'SENTRY_DSN',
                     'API_KEY',
                     'BOT_TOKEN',
                     'GUILD_ID',
@@ -44,7 +51,11 @@ describe('findConfigProblems', () => {
                 ],
                 guild: true,
             },
-            backup: { required: ['MONGO_URI', 'BACKUP_DIR'], optional: ['NODE_ENV'], guild: false },
+            backup: {
+                required: ['MONGO_URI', 'BACKUP_DIR'],
+                optional: ['NODE_ENV', 'LOG_LEVEL', 'SENTRY_DSN'],
+                guild: false,
+            },
         });
     });
 
@@ -155,11 +166,18 @@ describe('startOrExit', () => {
 
     test('prints the problems and exits with status 1', (t) => {
         const exit = t.mock.method(process, 'exit', () => {});
-        const errors = t.mock.method(console, 'error', () => {});
+        const logs = captureLogs(t);
         startOrExit('backup', { MONGO_URI });
         assert.deepEqual(
-            errors.mock.calls.map((call) => call.arguments),
-            [['[CONFIG] ❌ Config for the backup is invalid (secrets are never shown):\n  - BACKUP_DIR: must be set']],
+            logs.lines.map(({ level, event, problems, msg }) => ({ level, event, problems, msg })),
+            [
+                {
+                    level: 'fatal',
+                    event: 'config.invalid',
+                    problems: ['BACKUP_DIR: must be set'],
+                    msg: 'Config for the backup is invalid (secrets are never shown):\n  - BACKUP_DIR: must be set',
+                },
+            ],
         );
         assert.deepEqual(
             exit.mock.calls.map((call) => call.arguments),
@@ -169,7 +187,7 @@ describe('startOrExit', () => {
 
     test('reads the process environment by default', (t) => {
         const exit = t.mock.method(process, 'exit', () => {});
-        t.mock.method(console, 'error', () => {});
+        captureLogs(t);
         startOrExit('backup');
         assert.equal(exit.mock.callCount(), 1);
     });

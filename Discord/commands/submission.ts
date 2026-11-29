@@ -1,4 +1,5 @@
 import { extensionService, submissionService } from '../../Services/index.ts';
+import { logger } from '../../Runtime/logger.ts';
 import { guardCommand } from '../guard.ts';
 import { postForApproval } from '../notifier.ts';
 import type { CommandInteraction } from '../ports.ts';
@@ -36,7 +37,7 @@ const requestExtension = async (interaction: CommandInteraction, discordId: stri
         outcome = await extensionService.request({ discordId, taskName, reason, channelId: interaction.channelId });
     } catch (error) {
         if (isDomainError(error, 'CONFIG_MISSING_ROLE')) {
-            console.error('[EXTENSION] Configuration problem:', (error as Error).message);
+            logger.error({ event: 'extension.config_error', err: error });
         }
         return refusalFor(error, EXTENSION_REFUSALS);
     }

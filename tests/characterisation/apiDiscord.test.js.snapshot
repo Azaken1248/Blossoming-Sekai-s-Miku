@@ -316,8 +316,8 @@ exports[`GET /api/users/:discordId/summary with Discord > a failing member list 
   ],
   "errors": [
     [
-      "[API] getUserSummary failed:",
-      "network down"
+      "api.failed",
+      "Error: network down"
     ]
   ],
   "renders": [],

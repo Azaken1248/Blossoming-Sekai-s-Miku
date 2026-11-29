@@ -1,6 +1,7 @@
 import { isIP } from 'node:net';
 
 export const DEFAULT_PORT = 3000;
+export const DEFAULT_BOT_HEALTH_PORT = 2020;
 export const DEFAULT_HOST = '127.0.0.1';
 export const DEFAULT_READS = 300;
 export const DEFAULT_WRITES = 30;
@@ -8,11 +9,11 @@ export const DEFAULT_CARD_SERVICE_URL = 'https://sekaicard.azaken.com';
 
 const isBlank = (raw: string | undefined): raw is undefined | '' => raw === undefined || raw.trim() === '';
 
-export const readPort = (raw: string | undefined): number => {
-    if (isBlank(raw)) return DEFAULT_PORT;
+export const readPort = (raw: string | undefined, name = 'PORT', fallback = DEFAULT_PORT, lowest = 1): number => {
+    if (isBlank(raw)) return fallback;
     const port = Number(raw);
-    if (!Number.isInteger(port) || port < 1 || port > 65535) {
-        throw new RangeError(`PORT must be a whole number from 1 to 65535, got "${raw}"`);
+    if (!Number.isInteger(port) || port < lowest || port > 65535) {
+        throw new RangeError(`${name} must be a whole number from ${String(lowest)} to 65535, got "${raw}"`);
     }
     return port;
 };

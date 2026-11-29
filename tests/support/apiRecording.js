@@ -2,6 +2,7 @@ import { after, before, beforeEach, mock, snapshot, test } from 'node:test';
 import request from 'supertest';
 import { startDatabase } from './database.js';
 import { fakeDiscordRest, hideDataUris, TOKEN } from './discordRest.js';
+import { captureLogs } from './logs.js';
 
 export const NOW = Date.parse('2026-06-15T12:00:00.000Z');
 export const MINUTE = 60 * 1000;
@@ -95,7 +96,8 @@ export const useApiWorld = (databaseName) => {
     world.get = (path) => request(world.app).get(path).set('Host', 'api.test');
 
     world.record = async (t, call, { body: shape = (body) => body } = {}) => {
-        const errors = t.mock.method(console, 'error', () => {});
+        const logs = captureLogs();
+        t.after(logs.restore);
         const response = await call;
         const json = response.type === 'application/json';
         const raw = {
@@ -106,7 +108,7 @@ export const useApiWorld = (databaseName) => {
             body: json ? shape(response.body) : hideDataUris(response.text ?? Buffer.from(response.body).toString()),
             discord: world.rest.calls,
             renders: world.renders,
-            errors: errors.mock.calls.map(({ arguments: args }) => args.map((arg) => arg?.message ?? String(arg))),
+            errors: logs.errors(),
         };
         t.assert.snapshot(JSON.parse(hideIds(JSON.stringify(JSON.parse(JSON.stringify(raw)), sortKeys))));
     };

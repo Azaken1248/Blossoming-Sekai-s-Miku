@@ -168,12 +168,20 @@ describe('command line scripts', () => {
                 cwd,
                 env: cleanEnv({ MONGO_URI: 'not-a-uri', BACKUP_DIR: '' }),
             }),
-            (error) =>
-                error.code === 1 &&
-                /Config for the backup is invalid[^]*MONGO_URI: must be a mongodb[^]*BACKUP_DIR: must be set/.test(
-                    error.stderr,
-                ) &&
-                !error.stderr.includes('not-a-uri'),
+            (error) => {
+                const [line] = error.stdout
+                    .trim()
+                    .split('\n')
+                    .map((text) => JSON.parse(text));
+                assert.equal(error.code, 1);
+                assert.deepEqual([line.level, line.event, line.service], ['fatal', 'config.invalid', 'backup']);
+                assert.deepEqual(line.problems, [
+                    'MONGO_URI: must be a mongodb:// or mongodb+srv:// address',
+                    'BACKUP_DIR: must be set',
+                ]);
+                assert.ok(!error.stdout.includes('not-a-uri'));
+                return true;
+            },
         );
     });
 

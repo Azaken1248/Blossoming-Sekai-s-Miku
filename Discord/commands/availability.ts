@@ -1,4 +1,5 @@
 import { memberService } from '../../Services/index.ts';
+import { logger } from '../../Runtime/logger.ts';
 import type { AvatarUser, CommandInteraction } from '../ports.ts';
 import * as view from '../views/availability.ts';
 import { isDomainError } from '../views/refusals.ts';
@@ -16,7 +17,7 @@ const checkFree = async (target: AvatarUser | null) => {
         return target ? await checkMember(target) : await checkEveryone();
     } catch (error) {
         if (target && isDomainError(error, 'MEMBER_NOT_FOUND')) return view.notFound(target.id);
-        console.error('Error in coreCheckFree:', error);
+        logger.error({ event: 'checkfree.failed', err: error });
         return view.AVAILABILITY_FAILED;
     }
 };

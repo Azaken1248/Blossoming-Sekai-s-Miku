@@ -1,4 +1,6 @@
 import type { Request, Response } from 'express';
+import { logger } from '../../Runtime/logger.ts';
+import { reportError } from '../../Runtime/report.ts';
 
 interface Handling {
     readonly label: string;
@@ -11,7 +13,8 @@ export const handle =
     (req: Request, res: Response): void => {
         run(req, res).catch((error: unknown) => {
             if (known?.(error, res)) return;
-            console.error(`[API] ${label} failed:`, error);
+            logger.error({ event: 'api.failed', label, err: error });
+            reportError(error, { event: 'api.failed', label });
             res.status(500).json({ error: failure });
         });
     };

@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import type { NextFunction, Request, Response } from 'express';
 import { readVariable } from '../../Config/variables.ts';
+import { logger } from '../../Runtime/logger.ts';
 
 const MIN_RECOMMENDED_KEY_LENGTH = 32;
 
@@ -14,44 +15,35 @@ const secretsMatch = (presented: string, expected: string) => {
 
 export const requireApiKey = (req: Request, res: Response, next: NextFunction): void => {
     const method = req.method.replace(/\n|\r/g, '');
-    const url = req.originalUrl.replace(/\n|\r/g, '');
+    const path = req.originalUrl.split('?', 1).join('').replace(/\n|\r/g, '');
     const expected = getApiKey();
     if (!expected) {
-        console.error(`[AUTH] Rejected ${method} ${url} - API_KEY is not configured on this server.`);
+        logger.error({ event: 'auth.unconfigured', method, path });
         res.status(503).json({ error: 'Write operations are disabled: the server has no API_KEY configured.' });
         return;
     }
     const presented = req.get('x-api-key');
     if (!presented || !secretsMatch(presented, expected)) {
-        const from = (req.ip ?? 'unknown').replace(/\n|\r/g, '');
-        console.warn(`[AUTH] Unauthorized ${method} ${url} from ${from}`);
+        const ip = (req.ip ?? 'unknown').replace(/\n|\r/g, '');
+        logger.warn({ event: 'auth.rejected', reason: presented ? 'wrong_key' : 'no_key', method, path, ip });
         res.status(401).json({ error: 'Unauthorized' });
         return;
     }
     next();
 };
 
-const warnMissingKey = () => {
-    console.warn('');
-    console.warn('  ⚠️  API_KEY is not set.');
-    console.warn('     Read endpoints work normally. Every write endpoint will return 503.');
-    console.warn('     Generate one with:');
-    console.warn("       node -e \"console.log(require('crypto').randomBytes(32).toString('hex'))\"");
-    console.warn('     then add API_KEY=<value> to your .env and restart.');
-    console.warn('');
-};
-
 export const reportApiKeyStatus = (): void => {
     const key = getApiKey();
     if (!key) {
-        warnMissingKey();
-        return;
-    }
-    if (key.length < MIN_RECOMMENDED_KEY_LENGTH) {
-        console.warn(
-            `[AUTH] ⚠️  API_KEY is shorter than the recommended ${String(MIN_RECOMMENDED_KEY_LENGTH)} characters.`,
+        logger.warn(
+            { event: 'auth.key_missing' },
+            'API_KEY is not set: reads work, every write returns 503. Generate one with: openssl rand -hex 32',
         );
         return;
     }
-    console.log('[AUTH] ✅ API_KEY configured; write endpoints are protected.');
+    if (key.length < MIN_RECOMMENDED_KEY_LENGTH) {
+        logger.warn({ event: 'auth.key_short', minimum: MIN_RECOMMENDED_KEY_LENGTH });
+        return;
+    }
+    logger.info({ event: 'auth.key_configured' });
 };

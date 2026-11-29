@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { captureLogs } from '../support/logs.js';
 import { createAssignment } from '../../API/controllers/assignmentController.ts';
 import { createUser } from '../../API/controllers/memberWrites.ts';
 import { recordService } from '../../Services/index.ts';
@@ -41,12 +42,12 @@ test('a refusal the API has no answer for is logged and hidden behind a 500', as
     t.mock.method(recordService, 'assign', async () => {
         throw new DomainError('TASK_GONE');
     });
-    const errors = t.mock.method(console, 'error', () => {});
+    const logs = captureLogs(t);
     const task = answer();
     createAssignment(
         { body: { discordId: '100000000000000003', roleCategoryId: '1449411540351713503', taskType: 'skit' } },
         task.res,
     );
     assert.deepEqual(await task.done, { status: 500, body: { error: 'Failed to create assignment' } });
-    assert.equal(errors.mock.calls[0].arguments[0], '[API] createAssignment failed:');
+    assert.deepEqual(logs.failures(), [['createAssignment', 'TASK_GONE']]);
 });

@@ -1776,7 +1776,7 @@ exports[`failures > a command that throws before deferring replies ephemerally 1
   ],
   "errors": [
     [
-      "[COMMAND] ❌ Error in /bulkassign:",
+      "command.failed",
       "Error: Unknown Member"
     ]
   ],
@@ -1877,7 +1877,7 @@ exports[`failures > a command that throws tells the member something went wrong 
   ],
   "errors": [
     [
-      "[COMMAND] ❌ Error in /assign:",
+      "command.failed",
       "Error: Unknown Member"
     ]
   ],

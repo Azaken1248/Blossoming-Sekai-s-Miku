@@ -1,0 +1,56 @@
+name: glitchtip
+
+x-environment: &environment
+  DATABASE_URL: postgres://glitchtip:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in ops/glitchtip/.env}@postgres:5432/glitchtip
+  VALKEY_URL: redis://valkey:6379
+  SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY in ops/glitchtip/.env}
+  GLITCHTIP_DOMAIN: ${GLITCHTIP_DOMAIN:-http://127.0.0.1:8000}
+  DEFAULT_FROM_EMAIL: glitchtip@localhost
+  EMAIL_URL: consolemail://
+  SERVER_ROLE: all_in_one
+  ENABLE_USER_REGISTRATION: 'False'
+  ENABLE_ORGANIZATION_CREATION: 'False'
+  ENABLE_ADMIN: 'False'
+  ENABLE_OPENAPI: 'False'
+  GLITCHTIP_ENABLE_MCP: 'False'
+  GLITCHTIP_ENABLE_UPTIME: 'False'
+  GLITCHTIP_ENABLE_LOGS: 'False'
+  GLITCHTIP_RETENTION_DAYS: ${GLITCHTIP_RETENTION_DAYS:-30}
+
+services:
+  postgres:
+    image: postgres:18
+    command: -c max_locks_per_transaction=512
+    environment:
+      POSTGRES_USER: glitchtip
+      POSTGRES_DB: glitchtip
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in ops/glitchtip/.env}
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U glitchtip -d glitchtip']
+      interval: 10s
+      retries: 6
+    volumes:
+      - pg-data:/var/lib/postgresql
+    restart: unless-stopped
+
+  valkey:
+    image: valkey/valkey:9
+    restart: unless-stopped
+
+  web:
+    image: glitchtip/glitchtip:6
+    depends_on:
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_started
+    environment: *environment
+    ports:
+      - 127.0.0.1:${GLITCHTIP_PORT:-8000}:8000
+    volumes:
+      - uploads:/code/uploads
+    restart: unless-stopped
+
+volumes:
+  pg-data:
+  uploads:
