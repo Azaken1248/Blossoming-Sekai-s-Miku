@@ -54,6 +54,7 @@ describe('api keys', () => {
             name: 'RangeError',
             message: 'Unknown scope: admin. Use read, write',
         });
+        assert.throws(() => parseScopes('admin,read,root'), { message: 'Unknown scope: admin, root. Use read, write' });
         assert.throws(() => parseScopes(' , '), {
             name: 'RangeError',
             message: 'Give at least one scope: read, write',

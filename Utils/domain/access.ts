@@ -32,12 +32,25 @@ export const visibilityOf = (stored: unknown): Visibility => (stored === 'public
 
 const refusalFor = (viewer: Viewer): Verdict => (viewer.kind === 'anonymous' ? 'login' : 'forbidden');
 
-const seesEverything = (viewer: Viewer): boolean =>
-    viewer.kind === 'key' ? viewer.scopes.includes('read') : viewer.kind === 'session' && viewer.role === 'staff';
+export const seesEverything = (viewer: Viewer): boolean => {
+    switch (viewer.kind) {
+        case 'key':
+            return viewer.scopes.includes('read');
+        case 'session':
+            return viewer.role === 'staff';
+        default:
+            return false;
+    }
+};
 
-const ownsOrPublic = (viewer: Viewer, resource: Resource): boolean =>
-    resource.kind === 'profile' &&
-    (resource.visibility === 'public' || (viewer.kind === 'session' && viewer.id === resource.discordId));
+interface ProfileFields {
+    readonly kind: Resource['kind'];
+    readonly discordId?: string;
+    readonly visibility?: Visibility;
+}
+
+const ownsOrPublic = (viewer: Viewer, { visibility, discordId }: ProfileFields): boolean =>
+    visibility === 'public' || (viewer.kind === 'session' && viewer.id === discordId);
 
 export const readVerdict = (mode: ReadMode, viewer: Viewer, resource: Resource): Verdict => {
     if (mode === 'public' || seesEverything(viewer) || ownsOrPublic(viewer, resource)) return 'allowed';
@@ -79,7 +92,7 @@ export const safeReturnPath = (raw: unknown): string =>
     typeof raw === 'string' && raw.length <= RETURN_PATH_MAX && SAFE_PATH.test(raw) ? raw : '/';
 
 export const tokensMatch = (given: string, expected: string): boolean => {
-    const presented = Buffer.from(given, 'utf8');
-    const stored = Buffer.from(expected, 'utf8');
+    const presented = Buffer.from(given);
+    const stored = Buffer.from(expected);
     return presented.length === stored.length && timingSafeEqual(presented, stored);
 };

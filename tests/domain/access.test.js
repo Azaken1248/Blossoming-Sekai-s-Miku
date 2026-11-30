@@ -10,6 +10,7 @@ import {
     RECHECK_MS,
     rosterScope,
     safeReturnPath,
+    seesEverything,
     sessionExpired,
     sessionRoleOf,
     tokensMatch,
@@ -30,6 +31,8 @@ describe('access', () => {
         assert.deepEqual(VISIBILITIES, ['public', 'private']);
         assert.deepEqual(READ_MODES, ['public', 'gated']);
         assert.equal(DEFAULT_VISIBILITY, 'private');
+        assert.deepEqual(EVERYTHING, { kind: 'everything' });
+        assert.deepEqual(ANONYMOUS, { kind: 'anonymous' });
         assert.deepEqual(['public', 'private', undefined, null, 'PUBLIC'].map(visibilityOf), [
             'public',
             'private',
@@ -65,6 +68,16 @@ describe('access', () => {
         for (const [viewer, resource, expected] of cases) {
             assert.equal(readVerdict('gated', viewer, resource), expected, JSON.stringify([viewer, resource]));
         }
+    });
+
+    test('staff and read keys see everything, and no one else', () => {
+        assert.deepEqual([ANONYMOUS, member, staff, key(['read']), key(['write'])].map(seesEverything), [
+            false,
+            false,
+            true,
+            true,
+            false,
+        ]);
     });
 
     test('only a key with the write scope may write', () => {

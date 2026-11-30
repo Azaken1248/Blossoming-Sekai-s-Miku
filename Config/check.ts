@@ -81,7 +81,7 @@ const loginProblems = (kind: ProcessKind, env: NodeJS.ProcessEnv): string[] => {
         return missing(GATED_VARIABLES, env).map((name) => `${name}: must be set when READ_ACCESS is gated`);
     }
     const unset = missing(LOGIN_VARIABLES, env);
-    if (unset.length === 0 || unset.length === LOGIN_VARIABLES.length) return [];
+    if (unset.length === LOGIN_VARIABLES.length) return [];
     return unset.map((name) => `${name}: must be set with the other login settings (${LOGIN_VARIABLES.join(', ')})`);
 };
 
