@@ -11,15 +11,21 @@ export const TASK_PICK_PREFIX = 'submit_select_';
 type Sent = 'sent' | 'refused' | 'unreachable';
 
 const submitPicked = async (interaction: TaskPickInteraction, discordId: string, taskId: string): Promise<Sent> => {
-    let task;
+    let outcome;
     try {
-        const outcome = await submissionService.request({ discordId, taskId, channelId: interaction.channelId });
-        ({ task } = outcome as Extract<SubmissionOutcome, { kind: 'request' }>);
+        outcome = (await submissionService.request({
+            discordId,
+            requestedBy: interaction.user.id,
+            taskId,
+            channelId: interaction.channelId,
+        })) as Extract<SubmissionOutcome, { kind: 'request' }>;
     } catch (error) {
         refusalFor(error, SUBMIT_REFUSALS);
         return 'refused';
     }
-    return (await postForApproval(interaction.guild, submissionReview(discordId, task))) ? 'sent' : 'unreachable';
+    if (await postForApproval(interaction.guild, submissionReview(discordId, outcome.task))) return 'sent';
+    await submissionService.withdraw(outcome);
+    return 'unreachable';
 };
 
 export const handleTaskPick = async (interaction: TaskPickInteraction) => {

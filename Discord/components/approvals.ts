@@ -3,6 +3,7 @@ import { reportError } from '../../Runtime/report.ts';
 import { withContext } from '../../Runtime/context.ts';
 import { approvalService, hiatusService } from '../../Services/index.ts';
 import { DAY } from '../../Utils/domain/durations.ts';
+import { APPROVAL_LIFETIME_MS } from '../../Utils/domain/requests.ts';
 import { DomainError } from '../../Utils/domain/errors.ts';
 import { ConfigError } from '../../Utils/domain/extensions.ts';
 import { isObjectIdText } from '../../Utils/domain/ids.ts';
@@ -19,7 +20,7 @@ import { HIATUS_DECISION_DENIAL, taskDecisionDenial } from '../views/permissions
 type Refusal = Record<string, unknown> | undefined;
 type TaskAction = Exclude<ApprovalAction, 'hiatus'>;
 
-export const APPROVAL_LIFETIME_MS = 14 * DAY;
+export { APPROVAL_LIFETIME_MS };
 
 export const ownsButton = (customId: string): boolean => {
     const [action = ''] = customId.split('_');
@@ -34,7 +35,7 @@ const closeWith = (interaction: ButtonInteraction, outcome: string) =>
 const approveSubmission = async (interaction: ButtonInteraction, task: Task): Promise<Refusal> => {
     let strikes;
     try {
-        ({ strikes } = await approvalService.approveSubmission(task));
+        ({ strikes } = await approvalService.approveSubmission(task, interaction.user.id));
     } catch (error) {
         if (!(error instanceof DomainError && error.code === 'TASK_RESOLVED')) throw error;
         logger.info({ event: 'button.duplicate', taskId: task.id });
@@ -62,7 +63,7 @@ const extensionRefusal = (interaction: ButtonInteraction, error: unknown): Refus
 const approveExtension = async (interaction: ButtonInteraction, task: Task): Promise<Refusal> => {
     let approved;
     try {
-        approved = await approvalService.approveExtension(task);
+        approved = await approvalService.approveExtension(task, interaction.user.id);
     } catch (error) {
         return extensionRefusal(interaction, error);
     }
@@ -81,7 +82,10 @@ const approveExtension = async (interaction: ButtonInteraction, task: Task): Pro
 };
 
 const denyTask = async (interaction: ButtonInteraction, action: TaskAction, task: Task): Promise<Refusal> => {
-    await (action === 'submit' ? approvalService.denySubmission(task) : approvalService.denyExtension(task));
+    const decider = interaction.user.id;
+    await (action === 'submit'
+        ? approvalService.denySubmission(task, decider)
+        : approvalService.denyExtension(task, decider));
     await closeWith(interaction, view.deniedOutcome(action));
     await notify(interaction.guild, task.submissionChannelId, view.taskDenied(action, task));
     logger.info({ event: 'button.done', outcome: `${action}.denied`, taskId: task.id });

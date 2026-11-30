@@ -62,11 +62,32 @@ export const writeVerdict = (viewer: Viewer): Verdict => {
     return viewer.scopes.includes('write') ? 'allowed' : 'forbidden';
 };
 
-export type RosterScope = { readonly kind: 'all' } | { readonly kind: 'public'; readonly alsoId: string | null };
+export type RosterView = 'full' | 'search' | 'login' | 'forbidden';
 
-export const rosterScope = (mode: ReadMode, viewer: Viewer): RosterScope => {
-    if (readVerdict(mode, viewer, EVERYTHING) === 'allowed') return { kind: 'all' };
-    return { kind: 'public', alsoId: viewer.kind === 'session' ? viewer.id : null };
+export const rosterView = (mode: ReadMode, viewer: Viewer): RosterView => {
+    if (mode === 'public' || seesEverything(viewer)) return 'full';
+    if (viewer.kind === 'session') return 'search';
+    return viewer.kind === 'anonymous' ? 'login' : 'forbidden';
+};
+
+export interface RosterRow {
+    readonly discordId: string;
+    readonly username?: unknown;
+    readonly avatarUrl?: unknown;
+    readonly profileVisibility?: unknown;
+    readonly [field: string]: unknown;
+}
+
+export const rosterRow = (row: RosterRow, view: RosterView, viewer: Viewer): RosterRow => {
+    const visibility = visibilityOf(row.profileVisibility);
+    const own = viewer.kind === 'session' && viewer.id === row.discordId;
+    if (view === 'full' || visibility === 'public' || own) return { ...row, profileVisibility: visibility };
+    return {
+        discordId: row.discordId,
+        username: row.username,
+        avatarUrl: row.avatarUrl,
+        profileVisibility: visibility,
+    };
 };
 
 export const sessionRoleOf = ({

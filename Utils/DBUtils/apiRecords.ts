@@ -5,7 +5,6 @@ import { containsText } from './searchPattern.ts';
 import { TASK_STATUS } from '../domain/model.ts';
 import { cursorFilter, sortWithId, type PageRequest } from '../domain/cursor.ts';
 import type { NewTask } from './types.ts';
-import type { RosterScope } from '../domain/access.ts';
 import type { TaskRole } from '../domain/profile.ts';
 
 export type ApiRecord = { readonly discordId: string; readonly [field: string]: unknown };
@@ -72,27 +71,14 @@ export const listUsers = ({ limit = DEFAULT_LIST_LIMIT, search = '' }: ListOptio
         .lean<ApiRecord[]>();
 };
 
-const PUBLIC_PROFILE = { profileVisibility: 'public' as const };
-
-const scopeFilter = (scope: RosterScope) =>
-    scope.kind === 'all' ? {} : { $or: [PUBLIC_PROFILE, ...(scope.alsoId ? [{ discordId: scope.alsoId }] : [])] };
-
-export const pageUsers = ({
-    search,
-    page,
-    scope,
-}: {
-    readonly search: string;
-    readonly page: PageRequest;
-    readonly scope: RosterScope;
-}) => {
+export const pageUsers = ({ search, page }: { readonly search: string; readonly page: PageRequest }) => {
     const text = search.trim();
     const pattern = text ? containsText(text) : null;
     const query = pattern ? { $or: [{ username: pattern }, { discordId: pattern }] } : {};
-    return User.find({ $and: [query, scopeFilter(scope), cursorFilter(page)] })
+    return User.find({ $and: [query, cursorFilter(page)] })
         .sort(sortWithId(page.sort))
         .limit(page.limit + 1)
-        .select('discordId username strikes isOnHiatus roles joinedAt')
+        .select('discordId username strikes isOnHiatus roles joinedAt profileVisibility')
         .lean<ApiRecord[]>();
 };
 

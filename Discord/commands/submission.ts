@@ -14,13 +14,20 @@ const submit = async (interaction: CommandInteraction, discordId: string) => {
     const taskName = interaction.options.getString('task') || '';
     let outcome;
     try {
-        outcome = await submissionService.request({ discordId, taskName, channelId: interaction.channelId });
+        outcome = await submissionService.request({
+            discordId,
+            requestedBy: interaction.user.id,
+            taskName,
+            channelId: interaction.channelId,
+        });
     } catch (error) {
         return refusalFor(error, SUBMIT_REFUSALS);
     }
     if (outcome.kind === 'choose') return taskPicker(discordId, outcome.tasks);
     const posted = await postForApproval(interaction.guild, submissionReview(discordId, outcome.task));
-    return posted ? submitted(outcome.task) : APPROVAL_UNREACHABLE;
+    if (posted) return submitted(outcome.task);
+    await submissionService.withdraw(outcome);
+    return APPROVAL_UNREACHABLE;
 };
 
 export const handleSubmit = (interaction: CommandInteraction) => {
@@ -33,7 +40,13 @@ const requestExtension = async (interaction: CommandInteraction, discordId: stri
     const reason = cleanText(interaction.options.getString('reason') || '', TEXT_LIMITS.reason);
     let outcome;
     try {
-        outcome = await extensionService.request({ discordId, taskName, reason, channelId: interaction.channelId });
+        outcome = await extensionService.request({
+            discordId,
+            requestedBy: interaction.user.id,
+            taskName,
+            reason,
+            channelId: interaction.channelId,
+        });
     } catch (error) {
         if (isDomainError(error, 'CONFIG_MISSING_ROLE')) {
             logger.error({ event: 'extension.config_error', err: error });
@@ -42,7 +55,9 @@ const requestExtension = async (interaction: CommandInteraction, discordId: stri
     }
     const { task, extensionMs } = outcome;
     const posted = await postForApproval(interaction.guild, extensionReview(discordId, task, extensionMs, reason));
-    return posted ? extensionRequested(task) : APPROVAL_UNREACHABLE;
+    if (posted) return extensionRequested(task);
+    await extensionService.withdraw(outcome);
+    return APPROVAL_UNREACHABLE;
 };
 
 export const handleExtension = (interaction: CommandInteraction) => {

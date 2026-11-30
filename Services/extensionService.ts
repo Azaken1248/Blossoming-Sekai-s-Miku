@@ -1,3 +1,4 @@
+import type { TaskRequestRepository } from '../Utils/DBUtils/taskRequests.ts';
 import type { MemberRepository, TaskRepository } from '../Utils/DBUtils/types.ts';
 import { isPending } from '../Utils/domain/assignments.ts';
 import { DomainError } from '../Utils/domain/errors.ts';
@@ -9,10 +10,12 @@ interface Dependencies {
     readonly tasks: Pick<TaskRepository, 'setSubmissionChannel'>;
     readonly members: Pick<MemberRepository, 'findProfile'>;
     readonly rules: () => RoleRules;
+    readonly requests: Pick<TaskRequestRepository, 'open' | 'withdraw'>;
 }
 
 export interface ExtensionRequest {
     readonly discordId: string;
+    readonly requestedBy: string;
     readonly reason: string;
     readonly taskName?: string | null;
     readonly channelId?: string | null;
@@ -21,6 +24,8 @@ export interface ExtensionRequest {
 export interface ExtensionOutcome {
     readonly task: Task;
     readonly extensionMs: number | undefined;
+    readonly requestId: string;
+    readonly created: boolean;
 }
 
 const isCalled = (wanted: string) => (task: Task) =>
@@ -36,8 +41,14 @@ const choose = (pending: NonEmpty<Task>, taskName: string | null | undefined): T
     return pending[0];
 };
 
-export const createExtensionService = ({ tasks, members, rules }: Dependencies) => ({
-    request: async ({ discordId, reason, taskName, channelId }: ExtensionRequest): Promise<ExtensionOutcome> => {
+export const createExtensionService = ({ tasks, members, rules, requests }: Dependencies) => ({
+    request: async ({
+        discordId,
+        requestedBy,
+        reason,
+        taskName,
+        channelId,
+    }: ExtensionRequest): Promise<ExtensionOutcome> => {
         const profile = await members.findProfile(discordId);
         const pending = profile?.assignments.filter(isPending) ?? [];
         if (!isNonEmpty(pending)) throw new DomainError('NO_PENDING_TASKS');
@@ -46,7 +57,19 @@ export const createExtensionService = ({ tasks, members, rules }: Dependencies) 
         if (!canExtend(task)) throw new DomainError('ALREADY_EXTENDED');
         const extensionMs = resolveExtensionMs(task, { RULES: rules() });
         if (channelId) await tasks.setSubmissionChannel(task.id, channelId);
-        return { task, extensionMs };
+        const opened = await requests.open({
+            kind: 'extension',
+            taskId: task.id,
+            discordId,
+            requestedBy,
+            reason,
+            channelId: channelId ?? null,
+        });
+        return { task, extensionMs, requestId: opened.request.id, created: opened.created };
+    },
+
+    withdraw: async ({ requestId, created }: Pick<ExtensionOutcome, 'requestId' | 'created'>): Promise<void> => {
+        if (created) await requests.withdraw(requestId);
     },
 });
 
