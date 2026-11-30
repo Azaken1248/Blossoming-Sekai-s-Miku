@@ -1,4 +1,5 @@
 import { pickRoles, tallyTasks, type TaskRole } from '../Utils/domain/profile.ts';
+import type { RosterScope } from '../Utils/domain/access.ts';
 import { pageFrom, type PageRequest } from '../Utils/domain/cursor.ts';
 
 export interface GuildPerson {
@@ -31,7 +32,11 @@ export interface ProfileRecords {
         readonly limit?: unknown;
         readonly search?: string | null | undefined;
     }) => Promise<StoredMember[]>;
-    readonly pageUsers: (options: { readonly search: string; readonly page: PageRequest }) => Promise<StoredMember[]>;
+    readonly pageUsers: (options: {
+        readonly search: string;
+        readonly page: PageRequest;
+        readonly scope: RosterScope;
+    }) => Promise<StoredMember[]>;
     readonly summaryRecord: (discordId: string) => Promise<StoredMember | null>;
     readonly storedMember: (discordId: string) => Promise<StoredMember | null>;
     readonly profile: (discordId: string) => Promise<StoredMember | null>;
@@ -64,6 +69,7 @@ export interface RosterPageInput {
     readonly search: string;
     readonly limit: number;
     readonly cursor?: string | undefined;
+    readonly scope: RosterScope;
 }
 type RoleNamer = (roles: unknown) => string[];
 
@@ -186,9 +192,9 @@ export const createProfileService = (dependencies: Dependencies) => {
         record: async (discordId: string) => records.profile(discordId),
         storedMember: async (discordId: string) => records.storedMember(discordId),
         roster: async (options: RosterOptions) => enrich(await records.listUsers(options)),
-        rosterPage: async ({ search, limit, cursor }: RosterPageInput) => {
+        rosterPage: async ({ search, limit, cursor, scope }: RosterPageInput) => {
             const page: PageRequest = { sort: ROSTER_SORT, limit, cursor };
-            const { data, next } = pageFrom(await records.pageUsers({ search, page }), page);
+            const { data, next } = pageFrom(await records.pageUsers({ search, page, scope }), page);
             return { data: await enrich(data), next };
         },
         summary: summaryWith(records, lookUp, descriptionOf),

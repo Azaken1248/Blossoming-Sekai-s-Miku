@@ -19,7 +19,40 @@ describe('readVariable', () => {
         assert.equal(readVariable('RATE_LIMIT_READS', blank), 300);
         assert.equal(readVariable('RATE_LIMIT_WRITES', {}), 30);
         assert.equal(readVariable('CARD_SERVICE_URL', blank), 'https://sekaicard.azaken.com');
-        assert.equal(readVariable('API_KEY', { API_KEY: '' }), undefined);
+        assert.equal(readVariable('READ_ACCESS', { READ_ACCESS: ' ' }), 'public');
+        assert.equal(readVariable('SESSION_DAYS', { SESSION_DAYS: '' }), 30);
+        assert.equal(readVariable('SESSION_SECRET', { SESSION_SECRET: '' }), undefined);
+        assert.equal(readVariable('API_PUBLIC_URL', {}), undefined);
+    });
+
+    test('reads the login and read access settings', () => {
+        const env = {
+            READ_ACCESS: 'gated',
+            SESSION_DAYS: '365',
+            SESSION_SECRET: ` ${'s'.repeat(32)} `,
+            DISCORD_CLIENT_ID: '100000000000000001',
+            DISCORD_CLIENT_SECRET: ' secret ',
+            API_PUBLIC_URL: 'https://sekaiapi.azaken.com',
+        };
+        assert.equal(readVariable('READ_ACCESS', env), 'gated');
+        assert.equal(readVariable('SESSION_DAYS', env), 365);
+        assert.equal(readVariable('SESSION_DAYS', { SESSION_DAYS: '1' }), 1);
+        assert.equal(readVariable('SESSION_SECRET', env), 's'.repeat(32));
+        assert.equal(readVariable('DISCORD_CLIENT_ID', env), '100000000000000001');
+        assert.equal(readVariable('DISCORD_CLIENT_SECRET', env), 'secret');
+        assert.equal(readVariable('API_PUBLIC_URL', env), 'https://sekaiapi.azaken.com');
+        for (const days of ['0', '366', '1.5', 'month']) {
+            assert.deepEqual(
+                VARIABLES.SESSION_DAYS.safeParse(days).error.issues.map((issue) => issue.message),
+                [`SESSION_DAYS must be a whole number from 1 to 365, got "${days}"`],
+            );
+        }
+        assert.deepEqual(
+            VARIABLES.SESSION_SECRET.safeParse('s'.repeat(31)).error.issues.map((issue) => issue.message),
+            ['must be at least 32 characters'],
+        );
+        assert.throws(() => readVariable('READ_ACCESS', { READ_ACCESS: 'open' }), { name: 'ZodError' });
+        assert.throws(() => readVariable('DISCORD_CLIENT_ID', { DISCORD_CLIENT_ID: 'app' }), { name: 'ZodError' });
     });
 
     test('parses and trims set values', () => {

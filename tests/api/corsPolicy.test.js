@@ -8,6 +8,7 @@ import {
     buildCorsOptions,
     describeCorsPolicy,
     isOriginAllowed,
+    originChecker,
     parseOriginList,
 } from '../../API/corsPolicy.ts';
 
@@ -102,7 +103,7 @@ describe('the cors middleware built from the policy', () => {
         assert.equal(response.headers['access-control-allow-origin'], undefined);
     });
 
-    test('allows only the declared methods and headers in a preflight, cached for a day', async () => {
+    test('allows only the declared methods and headers, with credentials, in a preflight cached for a day', async () => {
         const response = await request(serve({ isProduction: true }))
             .options('/x')
             .set('Origin', 'https://sekai.azaken.com')
@@ -113,9 +114,21 @@ describe('the cors middleware built from the policy', () => {
                 response.headers['access-control-allow-methods'],
                 response.headers['access-control-allow-headers'],
                 response.headers['access-control-max-age'],
+                response.headers['access-control-allow-credentials'],
             ],
-            ['GET,POST,DELETE,OPTIONS', 'Content-Type,x-api-key', '86400'],
+            ['GET,POST,PUT,DELETE,OPTIONS', 'Content-Type,x-api-key,x-csrf-token', '86400', 'true'],
         );
+    });
+
+    test('checks a single origin against the same list', (t) => {
+        useEnvironment(t, { CORS_ORIGINS: 'https://env.example', NODE_ENV: 'production' });
+        const allowed = originChecker();
+        assert.deepEqual(['https://env.example', 'https://sekai.azaken.com', 'http://localhost:5173'].map(allowed), [
+            true,
+            false,
+            false,
+        ]);
+        assert.equal(originChecker({ configured: '', isProduction: false })('http://localhost:5173'), true);
     });
 
     test('reads CORS_ORIGINS and NODE_ENV from the environment by default', async (t) => {

@@ -2,8 +2,9 @@ import { after, before, beforeEach, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import request from 'supertest';
 import { startDatabase } from '../support/database.js';
+import { issueKey } from '../support/keys.js';
 
-const KEY = 'k'.repeat(40);
+let KEY;
 const MEMBER = '100000000000000001';
 const PROBLEM = 'application/problem+json; charset=utf-8';
 
@@ -12,13 +13,15 @@ let app;
 let User;
 
 before(async () => {
-    process.env.API_KEY = KEY;
     database = await startDatabase('sekai_api_bodies');
     ({ default: app } = await import('../../API/app.ts'));
     ({ default: User } = await import('../../DB/Schemas/user.ts'));
 });
 
-beforeEach(() => database.reset());
+beforeEach(async () => {
+    await database.reset();
+    KEY = (await issueKey()).token;
+});
 after(() => database.stop());
 
 const assertProblem = (response, status, code) => {

@@ -41,10 +41,16 @@ export const buildCorsOptions = (settings: CorsSettings = {}): CorsOptions => {
         origin(origin, callback) {
             callback(null, isOriginAllowed(origin, resolved));
         },
-        methods: ['GET', 'POST', 'DELETE', 'OPTIONS'],
-        allowedHeaders: ['Content-Type', 'x-api-key'],
+        credentials: true,
+        methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+        allowedHeaders: ['Content-Type', 'x-api-key', 'x-csrf-token'],
         maxAge: 86400,
     };
+};
+
+export const originChecker = (settings: CorsSettings = {}): ((origin: string) => boolean) => {
+    const resolved = withEnvironment(settings);
+    return (origin) => isOriginAllowed(origin, resolved);
 };
 
 export const describeCorsPolicy = (settings: CorsSettings = {}): string => {

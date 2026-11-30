@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import { captureLogs } from '../support/logs.js';
 import request from 'supertest';
 import { startDatabase } from '../support/database.js';
+import { issueKey } from '../support/keys.js';
 
-const KEY = 'a'.repeat(64);
+let KEY;
 const INTERNAL = 'E11000 duplicate key at mongodb+srv://admin:hunter2@cluster0.internal/sekai';
 
 let database;
@@ -12,7 +13,6 @@ let app;
 let User;
 
 before(async () => {
-    process.env.API_KEY = KEY;
     for (const name of ['BOT_TOKEN', 'DISCORD_TOKEN', 'GUILD_ID', 'DISCORD_GUILD_ID', 'SERVER_GUILD_ID']) {
         Reflect.deleteProperty(process.env, name);
     }
@@ -21,7 +21,10 @@ before(async () => {
     ({ default: User } = await import('../../DB/Schemas/user.ts'));
 });
 
-beforeEach(() => database.reset());
+beforeEach(async () => {
+    await database.reset();
+    KEY = (await issueKey()).token;
+});
 after(() => database.stop());
 
 const failWithInternalDetail = (t, method) => {

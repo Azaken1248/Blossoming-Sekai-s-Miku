@@ -1,5 +1,5 @@
 import mongoose, { type Types } from 'mongoose';
-import type { AuditActor, AuditVia } from '../../Utils/domain/audit.ts';
+import { AUDIT_VIAS, type AuditActor, type AuditVia } from '../../Utils/domain/audit.ts';
 
 export interface StoredAuditEvent {
     _id: Types.ObjectId;
@@ -7,7 +7,7 @@ export interface StoredAuditEvent {
     action: string;
     actor: AuditActor;
     via: AuditVia;
-    target: { discordId: string; taskId?: string; taskTitle?: string };
+    target: { discordId?: string; taskId?: string; taskTitle?: string; keyId?: string; keyName?: string };
     reason?: string;
     change?: Record<string, unknown>;
     context: Record<string, string>;
@@ -22,11 +22,13 @@ const auditEventSchema = new mongoose.Schema<StoredAuditEvent>(
             id: String,
             name: String,
         },
-        via: { type: String, required: true, enum: ['slash', 'component', 'api', 'scheduler'] },
+        via: { type: String, required: true, enum: AUDIT_VIAS },
         target: {
-            discordId: { type: String, required: true },
+            discordId: String,
             taskId: String,
             taskTitle: String,
+            keyId: String,
+            keyName: String,
         },
         reason: String,
         change: mongoose.Schema.Types.Mixed,

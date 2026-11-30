@@ -1,3 +1,241 @@
+exports[`/visibility > is only for onboarded members 1`] = `
+{
+  "discord": [
+    {
+      "kind": "deferReply",
+      "target": "100000000000000005",
+      "payload": null
+    },
+    {
+      "kind": "editReply",
+      "target": "100000000000000005",
+      "payload": {
+        "content": "You need to be onboarded before you have a website profile! Talk to an owner to get started~ ♪"
+      }
+    }
+  ],
+  "errors": [],
+  "timers": [],
+  "database": {
+    "assignments": [],
+    "users": [
+      {
+        "_id": "<id 1>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000001",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "owner.one"
+      },
+      {
+        "_id": "<id 2>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000002",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "manager.one"
+      },
+      {
+        "_id": "<id 3>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000003",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "va.one"
+      },
+      {
+        "_id": "<id 4>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000004",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "editor.one"
+      },
+      {
+        "_id": "<id 5>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000006",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "quiet.one"
+      }
+    ]
+  }
+}
+`;
+
+exports[`/visibility > shows a member their setting, private to start with, and changes it 1`] = `
+{
+  "discord": [
+    {
+      "kind": "deferReply",
+      "target": "100000000000000003",
+      "payload": null
+    },
+    {
+      "kind": "editReply",
+      "target": "100000000000000003",
+      "payload": {
+        "content": "Your profile is **private**: only you, managers and owners can see it on the website. Use \`/visibility setting:Public\` to share it with everyone. ♪"
+      }
+    },
+    {
+      "kind": "deferReply",
+      "target": "100000000000000003",
+      "payload": null
+    },
+    {
+      "kind": "editReply",
+      "target": "100000000000000003",
+      "payload": {
+        "content": "Done! Your profile is now **public**: anyone with the link can see it on the website. ♪"
+      }
+    },
+    {
+      "kind": "deferReply",
+      "target": "100000000000000003",
+      "payload": null
+    },
+    {
+      "kind": "editReply",
+      "target": "100000000000000003",
+      "payload": {
+        "content": "Your profile is **public**: anyone with the link can see it on the website. Use \`/visibility setting:Private\` to hide it again. ♪"
+      }
+    },
+    {
+      "kind": "deferReply",
+      "target": "100000000000000003",
+      "payload": null
+    },
+    {
+      "kind": "editReply",
+      "target": "100000000000000003",
+      "payload": {
+        "content": "Done! Your profile is now **private**: only you, managers and owners can see it on the website. ♪"
+      }
+    }
+  ],
+  "errors": [],
+  "timers": [],
+  "database": {
+    "assignments": [],
+    "users": [
+      {
+        "_id": "<id 1>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000001",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "owner.one"
+      },
+      {
+        "_id": "<id 2>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000002",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "manager.one"
+      },
+      {
+        "_id": "<id 3>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000003",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "va.one"
+      },
+      {
+        "_id": "<id 4>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000004",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "editor.one"
+      },
+      {
+        "_id": "<id 5>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000006",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "quiet.one"
+      }
+    ]
+  }
+}
+`;
+
 exports[`Miku's profile > is recognised by the running bot user, not a fixed id 1`] = `
 {
   "discord": [
@@ -59,6 +297,7 @@ exports[`Miku's profile > is recognised by the running bot user, not a fixed id 
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -73,6 +312,7 @@ exports[`Miku's profile > is recognised by the running bot user, not a fixed id 
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -87,6 +327,7 @@ exports[`Miku's profile > is recognised by the running bot user, not a fixed id 
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -101,6 +342,7 @@ exports[`Miku's profile > is recognised by the running bot user, not a fixed id 
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -115,6 +357,7 @@ exports[`Miku's profile > is recognised by the running bot user, not a fixed id 
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -193,6 +436,7 @@ exports[`approval button edge cases > a hiatus decision that fails for another r
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -207,6 +451,7 @@ exports[`approval button edge cases > a hiatus decision that fails for another r
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -221,6 +466,7 @@ exports[`approval button edge cases > a hiatus decision that fails for another r
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -235,6 +481,7 @@ exports[`approval button edge cases > a hiatus decision that fails for another r
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -249,6 +496,7 @@ exports[`approval button edge cases > a hiatus decision that fails for another r
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -312,6 +560,7 @@ exports[`approval buttons expire after 14 days > a press just inside the 14 days
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -326,6 +575,7 @@ exports[`approval buttons expire after 14 days > a press just inside the 14 days
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -342,6 +592,7 @@ exports[`approval buttons expire after 14 days > a press just inside the 14 days
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -356,6 +607,7 @@ exports[`approval buttons expire after 14 days > a press just inside the 14 days
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -370,6 +622,7 @@ exports[`approval buttons expire after 14 days > a press just inside the 14 days
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -453,6 +706,7 @@ exports[`approval buttons expire after 14 days > a press on an older request is 
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -467,6 +721,7 @@ exports[`approval buttons expire after 14 days > a press on an older request is 
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -483,6 +738,7 @@ exports[`approval buttons expire after 14 days > a press on an older request is 
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -497,6 +753,7 @@ exports[`approval buttons expire after 14 days > a press on an older request is 
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -511,6 +768,7 @@ exports[`approval buttons expire after 14 days > a press on an older request is 
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -547,6 +805,7 @@ exports[`approval buttons expire after 14 days > an expired message whose button
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -561,6 +820,7 @@ exports[`approval buttons expire after 14 days > an expired message whose button
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -575,6 +835,7 @@ exports[`approval buttons expire after 14 days > an expired message whose button
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -589,6 +850,7 @@ exports[`approval buttons expire after 14 days > an expired message whose button
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -603,6 +865,7 @@ exports[`approval buttons expire after 14 days > an expired message whose button
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -716,6 +979,7 @@ exports[`failed direct messages > /bulkassign names the members it could not DM 
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -730,6 +994,7 @@ exports[`failed direct messages > /bulkassign names the members it could not DM 
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -746,6 +1011,7 @@ exports[`failed direct messages > /bulkassign names the members it could not DM 
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -760,6 +1026,7 @@ exports[`failed direct messages > /bulkassign names the members it could not DM 
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -774,6 +1041,7 @@ exports[`failed direct messages > /bulkassign names the members it could not DM 
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -790,6 +1058,7 @@ exports[`failed direct messages > /bulkassign names the members it could not DM 
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-06-15T12:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "closed.dms"
@@ -910,6 +1179,7 @@ exports[`failed direct messages > /strike tells the moderator when the demotion 
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -924,6 +1194,7 @@ exports[`failed direct messages > /strike tells the moderator when the demotion 
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -938,6 +1209,7 @@ exports[`failed direct messages > /strike tells the moderator when the demotion 
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -952,6 +1224,7 @@ exports[`failed direct messages > /strike tells the moderator when the demotion 
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -966,6 +1239,7 @@ exports[`failed direct messages > /strike tells the moderator when the demotion 
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "quiet.one"
@@ -1111,6 +1385,7 @@ exports[`hiatus requests are stored > /hiatus stores the request and its buttons
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -1125,6 +1400,7 @@ exports[`hiatus requests are stored > /hiatus stores the request and its buttons
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -1139,6 +1415,7 @@ exports[`hiatus requests are stored > /hiatus stores the request and its buttons
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -1153,6 +1430,7 @@ exports[`hiatus requests are stored > /hiatus stores the request and its buttons
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -1167,6 +1445,7 @@ exports[`hiatus requests are stored > /hiatus stores the request and its buttons
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -1209,6 +1488,7 @@ exports[`hiatus requests are stored > a request that no longer exists closes the
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -1223,6 +1503,7 @@ exports[`hiatus requests are stored > a request that no longer exists closes the
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -1237,6 +1518,7 @@ exports[`hiatus requests are stored > a request that no longer exists closes the
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -1251,6 +1533,7 @@ exports[`hiatus requests are stored > a request that no longer exists closes the
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -1265,6 +1548,7 @@ exports[`hiatus requests are stored > a request that no longer exists closes the
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -1319,6 +1603,7 @@ exports[`hiatus requests are stored > a second decision on the same request is r
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -1333,6 +1618,7 @@ exports[`hiatus requests are stored > a second decision on the same request is r
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -1347,6 +1633,7 @@ exports[`hiatus requests are stored > a second decision on the same request is r
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -1361,6 +1648,7 @@ exports[`hiatus requests are stored > a second decision on the same request is r
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -1375,6 +1663,7 @@ exports[`hiatus requests are stored > a second decision on the same request is r
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -1482,6 +1771,7 @@ exports[`hiatus requests are stored > approving pauses tasks, records the decisi
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -1496,6 +1786,7 @@ exports[`hiatus requests are stored > approving pauses tasks, records the decisi
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -1512,6 +1803,7 @@ exports[`hiatus requests are stored > approving pauses tasks, records the decisi
         "isDeboarded": false,
         "isOnHiatus": true,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -1526,6 +1818,7 @@ exports[`hiatus requests are stored > approving pauses tasks, records the decisi
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -1540,6 +1833,7 @@ exports[`hiatus requests are stored > approving pauses tasks, records the decisi
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -1798,6 +2092,251 @@ exports[`permission checks use the member data Discord sends > roles sent as a p
 }
 `;
 
+exports[`profiles are for the crew > managers and owners use them without a record of their own 1`] = `
+{
+  "discord": [
+    {
+      "kind": "deferReply",
+      "target": "100000000000000001",
+      "payload": null
+    },
+    {
+      "kind": "editReply",
+      "target": "100000000000000001",
+      "payload": {
+        "embeds": [
+          {
+            "title": "🌟 va.one's Profile ♪",
+            "thumbnail": {
+              "url": "https://cdn.discordapp.com/embed/avatars/1.png"
+            },
+            "color": 9024762,
+            "footer": {
+              "text": "🎵 Part of our SEKAI since 1/10/2026"
+            },
+            "timestamp": "2026-06-15T12:00:00.000Z",
+            "fields": [
+              {
+                "name": "Status",
+                "value": "✅ Active",
+                "inline": true
+              },
+              {
+                "name": "Strikes",
+                "value": "⚡ **0/3**",
+                "inline": true
+              },
+              {
+                "name": "Total Tasks",
+                "value": "📊 0",
+                "inline": true
+              },
+              {
+                "name": "👥 Crew Roles",
+                "value": "• VA",
+                "inline": false
+              },
+              {
+                "name": "Task Statistics",
+                "value": "✅ Completed: **0**\\n🗒️ Pending: **0**\\n❌ Late: **0**",
+                "inline": false
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "errors": [],
+  "timers": [],
+  "database": {
+    "assignments": [],
+    "users": [
+      {
+        "_id": "<id 1>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000001",
+        "isDeboarded": true,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "owner.one"
+      },
+      {
+        "_id": "<id 2>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000002",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "manager.one"
+      },
+      {
+        "_id": "<id 3>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000003",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "va.one"
+      },
+      {
+        "_id": "<id 4>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000004",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "editor.one"
+      },
+      {
+        "_id": "<id 5>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000006",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "quiet.one"
+      }
+    ]
+  }
+}
+`;
+
+exports[`profiles are for the crew > someone who is not onboarded is told politely that /profile and /card are for the crew 1`] = `
+{
+  "discord": [
+    {
+      "kind": "reply",
+      "target": "100000000000000005",
+      "payload": {
+        "content": "Sorry, \`/profile\` is just for onboarded Blossoming Sekai crew! If you'd like to join in, an owner can get you onboarded~ ♪",
+        "flags": 64
+      }
+    },
+    {
+      "kind": "reply",
+      "target": "100000000000000005",
+      "payload": {
+        "content": "Sorry, \`/card\` is just for onboarded Blossoming Sekai crew! If you'd like to join in, an owner can get you onboarded~ ♪",
+        "flags": 64
+      }
+    }
+  ],
+  "errors": [],
+  "timers": [],
+  "database": {
+    "assignments": [],
+    "users": [
+      {
+        "_id": "<id 1>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000001",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "owner.one"
+      },
+      {
+        "_id": "<id 2>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000002",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "manager.one"
+      },
+      {
+        "_id": "<id 3>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000003",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "va.one"
+      },
+      {
+        "_id": "<id 4>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000004",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "editor.one"
+      },
+      {
+        "_id": "<id 5>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000006",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "quiet.one"
+      }
+    ]
+  }
+}
+`;
+
 exports[`read commands have a cooldown per member > /card waits 30 seconds, other members and commands are not held back, managers are exempt 1`] = `
 [
   [
@@ -1958,6 +2497,7 @@ exports[`role and task suggestions > a typed role that does not exist is refused
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -1972,6 +2512,7 @@ exports[`role and task suggestions > a typed role that does not exist is refused
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -1986,6 +2527,7 @@ exports[`role and task suggestions > a typed role that does not exist is refused
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -2000,6 +2542,7 @@ exports[`role and task suggestions > a typed role that does not exist is refused
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -2014,6 +2557,7 @@ exports[`role and task suggestions > a typed role that does not exist is refused
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -2113,6 +2657,7 @@ exports[`the approval channel is fetched when it is not cached > /hiatus withdra
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -2127,6 +2672,7 @@ exports[`the approval channel is fetched when it is not cached > /hiatus withdra
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -2141,6 +2687,7 @@ exports[`the approval channel is fetched when it is not cached > /hiatus withdra
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -2155,6 +2702,7 @@ exports[`the approval channel is fetched when it is not cached > /hiatus withdra
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -2169,6 +2717,7 @@ exports[`the approval channel is fetched when it is not cached > /hiatus withdra
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -2242,6 +2791,7 @@ exports[`the approval channel is fetched when it is not cached > /submit and /ex
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -2256,6 +2806,7 @@ exports[`the approval channel is fetched when it is not cached > /submit and /ex
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -2272,6 +2823,7 @@ exports[`the approval channel is fetched when it is not cached > /submit and /ex
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -2286,6 +2838,7 @@ exports[`the approval channel is fetched when it is not cached > /submit and /ex
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -2300,6 +2853,7 @@ exports[`the approval channel is fetched when it is not cached > /submit and /ex
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -2416,6 +2970,7 @@ exports[`the approval channel is fetched when it is not cached > /submit reaches
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -2430,6 +2985,7 @@ exports[`the approval channel is fetched when it is not cached > /submit reaches
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -2446,6 +3002,7 @@ exports[`the approval channel is fetched when it is not cached > /submit reaches
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -2460,6 +3017,7 @@ exports[`the approval channel is fetched when it is not cached > /submit reaches
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -2474,6 +3032,7 @@ exports[`the approval channel is fetched when it is not cached > /submit reaches
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -2557,6 +3116,7 @@ exports[`the approval channel is fetched when it is not cached > picking tasks t
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -2571,6 +3131,7 @@ exports[`the approval channel is fetched when it is not cached > picking tasks t
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -2588,6 +3149,7 @@ exports[`the approval channel is fetched when it is not cached > picking tasks t
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -2602,6 +3164,7 @@ exports[`the approval channel is fetched when it is not cached > picking tasks t
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -2616,6 +3179,7 @@ exports[`the approval channel is fetched when it is not cached > picking tasks t
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"

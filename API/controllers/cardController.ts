@@ -1,22 +1,20 @@
 import type { Request, Response } from 'express';
 import sharp from 'sharp';
-import { readVariable } from '../../Config/variables.ts';
 import { logger } from '../../Runtime/logger.ts';
 import { reportError } from '../../Runtime/report.ts';
 import { drawIdCard } from '../cards/idCard.ts';
 import { loadImage } from '../cards/images.ts';
 import { drawProfileCard, type ProfileCardUser } from '../cards/profileCard.ts';
-import { redirectPage, sharePage, type ShareUser } from '../cards/sharePages.ts';
+import { privatePage, redirectPage, sharePage, type ShareUser } from '../cards/sharePages.ts';
 import { pickStickers, stickerFile, stickerImage } from '../cards/stickers.ts';
 import { CARD_SVG_POLICY, embeddable, sendPage } from '../security.ts';
+import { reads } from '../access/index.ts';
+import { frontendUrl } from '../access/settings.ts';
 import { profileService } from '../services.ts';
 import { discordIdParam } from './params.ts';
 
 const PLACEHOLDER = stickerFile('PNG 1.png');
 const CARD_DECORATION = stickerImage('PNG 2.png');
-const DEFAULT_FRONTEND = 'https://sekai.azaken.com';
-
-const frontendUrl = () => readVariable('FRONTEND_URL') ?? DEFAULT_FRONTEND;
 
 const initialsAvatar = (username: string) =>
     `https://api.dicebear.com/9.x/initials/png?seed=${encodeURIComponent(username)}&backgroundColor=313244&textColor=94e2d5`;
@@ -52,16 +50,38 @@ const sendPlaceholder = (res: Response, status: number): void => {
     res.type('image/png').send(PLACEHOLDER);
 };
 
+const PRIVATE = 'private';
+const SHARED_CACHE = 'public, max-age=300';
+const PERSONAL_CACHE = 'private, no-store';
+
+const unlessPrivate = async <T>(res: Response, discordId: string | null, work: () => Promise<T>) => {
+    const access = discordId ? await reads.profileAccess(res, discordId) : 'shared';
+    if (access === 'denied') return PRIVATE;
+    res.locals['cache'] = access === 'personal' ? PERSONAL_CACHE : SHARED_CACHE;
+    return work();
+};
+
+const cachePolicy = (res: Response): string => String(res.locals['cache']);
+
+const keepPersonal = (res: Response): void => {
+    if (cachePolicy(res) === PERSONAL_CACHE) res.setHeader('Cache-Control', PERSONAL_CACHE);
+};
+
 export const getCardImage = (req: Request, res: Response): void => {
-    renderIdCard(discordIdParam(req)).then(
+    const discordId = discordIdParam(req);
+    unlessPrivate(res, discordId, () => renderIdCard(discordId)).then(
         (png) => {
+            if (png === PRIVATE) {
+                sendPlaceholder(res, 403);
+                return;
+            }
             if (!png) {
                 sendPlaceholder(res, 404);
                 return;
             }
             embeddable(res);
             res.setHeader('Content-Type', 'image/png');
-            res.setHeader('Cache-Control', 'public, max-age=300');
+            res.setHeader('Cache-Control', cachePolicy(res));
             res.send(png);
         },
         (error: unknown) => {
@@ -85,28 +105,41 @@ const shareSubject = async (discordId: string | null): Promise<ShareSubject | nu
 };
 
 export const getProfileCardSvg = (req: Request, res: Response): void => {
-    shareSubject(discordIdParam(req)).then(
+    const discordId = discordIdParam(req);
+    unlessPrivate(res, discordId, () => shareSubject(discordId)).then(
         (user) => {
+            if (user === PRIVATE) return res.status(403).send('This profile is private');
             if (!user) return res.status(404).send('User not found');
             const metrics = { tasksCompleted: user.tasksCompleted, topTaskRoles: user.topTaskRoles };
             embeddable(res);
             res.setHeader('Content-Security-Policy', CARD_SVG_POLICY);
             res.setHeader('Content-Type', 'image/svg+xml; charset=utf-8');
-            res.setHeader('Cache-Control', 'public, max-age=300');
+            res.setHeader('Cache-Control', cachePolicy(res));
             return res.send(drawProfileCard(user, metrics, pickStickers(2)));
         },
         () => res.status(500).send('Unable to render card'),
     );
 };
 
+const sendPrivate = (res: Response, discordId: string): void => {
+    res.status(403);
+    sendPage(res, (nonce) => privatePage(discordId, frontendUrl(), nonce));
+};
+
 export const getSharePage = (req: Request, res: Response): void => {
-    shareSubject(discordIdParam(req)).then(
+    const discordId = discordIdParam(req);
+    unlessPrivate(res, discordId, () => shareSubject(discordId)).then(
         (user) => {
+            if (user === PRIVATE) {
+                sendPrivate(res, String(discordId));
+                return;
+            }
             if (!user) {
                 res.status(404).send('<h1>User not found</h1>');
                 return;
             }
             const baseUrl = `${req.protocol}://${String(req.get('host'))}`;
+            keepPersonal(res);
             sendPage(res, (nonce) => sharePage(user, baseUrl, frontendUrl(), nonce));
         },
         () => res.status(500).send('<h1>Failed to load share page</h1>'),
@@ -116,12 +149,18 @@ export const getSharePage = (req: Request, res: Response): void => {
 const recordOf = async (discordId: string | null) => (discordId ? profileService.record(discordId) : null);
 
 export const getRedirectPage = (req: Request, res: Response): void => {
-    recordOf(discordIdParam(req)).then(
+    const discordId = discordIdParam(req);
+    unlessPrivate(res, discordId, () => recordOf(discordId)).then(
         (user) => {
+            if (user === PRIVATE) {
+                sendPrivate(res, String(discordId));
+                return;
+            }
             if (!user) {
                 res.status(404).send('User not found');
                 return;
             }
+            keepPersonal(res);
             sendPage(res, (nonce) => redirectPage(user as ShareUser, frontendUrl(), nonce));
         },
         (error: unknown) => {

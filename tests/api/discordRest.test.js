@@ -51,6 +51,20 @@ describe('lookups by id', () => {
     });
 });
 
+describe('member status', () => {
+    test('tells a member, someone not in the server, and an answer it cannot read apart', async () => {
+        const G = '100000000000000001';
+        const M = '100000000000000002';
+        const { calls, rest } = scripted([json({ roles: ['9'] }), json({ code: 10007 }, 404), json({}, 500)]);
+        assert.deepEqual(await rest.memberStatus(G, M, 't'), { state: 'found', member: { roles: ['9'] } });
+        assert.deepEqual(await rest.memberStatus(G, M, 't'), { state: 'absent' });
+        assert.deepEqual(await rest.memberStatus(G, M, 't'), { state: 'unknown' });
+        assert.deepEqual(await rest.memberStatus(G, 'abc', 't'), { state: 'absent' });
+        assert.deepEqual(await rest.memberStatus('x', M, 't'), { state: 'absent' });
+        assert.equal(calls.length, 3);
+    });
+});
+
 describe('member paging', () => {
     const page = (count, last = (index) => ({ user: { id: String(index).padStart(4, '0') } })) =>
         Array.from({ length: count }, (_, index) => last(index));

@@ -51,6 +51,7 @@ exports[`button failures > a button pressed by someone who left the server repor
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -65,6 +66,7 @@ exports[`button failures > a button pressed by someone who left the server repor
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -81,6 +83,7 @@ exports[`button failures > a button pressed by someone who left the server repor
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -95,6 +98,7 @@ exports[`button failures > a button pressed by someone who left the server repor
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -109,6 +113,7 @@ exports[`button failures > a button pressed by someone who left the server repor
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -177,6 +182,7 @@ exports[`button failures > approval with the log channel missing still completes
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -191,6 +197,7 @@ exports[`button failures > approval with the log channel missing still completes
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -207,6 +214,7 @@ exports[`button failures > approval with the log channel missing still completes
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -221,6 +229,7 @@ exports[`button failures > approval with the log channel missing still completes
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -235,6 +244,7 @@ exports[`button failures > approval with the log channel missing still completes
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -281,6 +291,7 @@ exports[`buttons this handler does not own > are ignored 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -295,6 +306,7 @@ exports[`buttons this handler does not own > are ignored 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -309,6 +321,7 @@ exports[`buttons this handler does not own > are ignored 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -323,6 +336,7 @@ exports[`buttons this handler does not own > are ignored 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -337,6 +351,7 @@ exports[`buttons this handler does not own > are ignored 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -412,6 +427,7 @@ exports[`extension buttons > approve a second extension using the editor story w
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -426,6 +442,7 @@ exports[`extension buttons > approve a second extension using the editor story w
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -440,6 +457,7 @@ exports[`extension buttons > approve a second extension using the editor story w
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -456,6 +474,7 @@ exports[`extension buttons > approve a second extension using the editor story w
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -470,6 +489,7 @@ exports[`extension buttons > approve a second extension using the editor story w
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -577,6 +597,7 @@ exports[`extension buttons > approve, move the deadline and notify both channels
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -591,6 +612,7 @@ exports[`extension buttons > approve, move the deadline and notify both channels
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -607,6 +629,7 @@ exports[`extension buttons > approve, move the deadline and notify both channels
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -621,6 +644,7 @@ exports[`extension buttons > approve, move the deadline and notify both channels
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -635,6 +659,7 @@ exports[`extension buttons > approve, move the deadline and notify both channels
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -735,6 +760,7 @@ exports[`extension buttons > deny and tell the member 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -749,6 +775,7 @@ exports[`extension buttons > deny and tell the member 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -765,6 +792,7 @@ exports[`extension buttons > deny and tell the member 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -779,6 +807,7 @@ exports[`extension buttons > deny and tell the member 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -793,6 +822,7 @@ exports[`extension buttons > deny and tell the member 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -880,6 +910,7 @@ exports[`extension buttons > refuse a third extension 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -894,6 +925,7 @@ exports[`extension buttons > refuse a third extension 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -910,6 +942,7 @@ exports[`extension buttons > refuse a third extension 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -924,6 +957,7 @@ exports[`extension buttons > refuse a third extension 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -938,6 +972,7 @@ exports[`extension buttons > refuse a third extension 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -995,6 +1030,7 @@ exports[`extension buttons > refuse approval by someone who is not a manager or 
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -1009,6 +1045,7 @@ exports[`extension buttons > refuse approval by someone who is not a manager or 
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -1025,6 +1062,7 @@ exports[`extension buttons > refuse approval by someone who is not a manager or 
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -1039,6 +1077,7 @@ exports[`extension buttons > refuse approval by someone who is not a manager or 
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -1053,6 +1092,7 @@ exports[`extension buttons > refuse approval by someone who is not a manager or 
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -1110,6 +1150,7 @@ exports[`extension buttons > refuse denial by someone who is not a manager or ow
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -1124,6 +1165,7 @@ exports[`extension buttons > refuse denial by someone who is not a manager or ow
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -1140,6 +1182,7 @@ exports[`extension buttons > refuse denial by someone who is not a manager or ow
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -1154,6 +1197,7 @@ exports[`extension buttons > refuse denial by someone who is not a manager or ow
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -1168,6 +1212,7 @@ exports[`extension buttons > refuse denial by someone who is not a manager or ow
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -1241,6 +1286,7 @@ exports[`extension buttons > report a task whose role is missing from the config
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -1255,6 +1301,7 @@ exports[`extension buttons > report a task whose role is missing from the config
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -1271,6 +1318,7 @@ exports[`extension buttons > report a task whose role is missing from the config
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -1285,6 +1333,7 @@ exports[`extension buttons > report a task whose role is missing from the config
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -1299,6 +1348,7 @@ exports[`extension buttons > report a task whose role is missing from the config
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -1352,6 +1402,7 @@ exports[`hiatus buttons > approve a request whose embed has no channel footer 1`
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -1366,6 +1417,7 @@ exports[`hiatus buttons > approve a request whose embed has no channel footer 1`
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -1380,6 +1432,7 @@ exports[`hiatus buttons > approve a request whose embed has no channel footer 1`
         "isDeboarded": false,
         "isOnHiatus": true,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -1394,6 +1447,7 @@ exports[`hiatus buttons > approve a request whose embed has no channel footer 1`
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -1408,6 +1462,7 @@ exports[`hiatus buttons > approve a request whose embed has no channel footer 1`
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -1532,6 +1587,7 @@ exports[`hiatus buttons > approve, pause pending tasks and notify the request ch
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -1546,6 +1602,7 @@ exports[`hiatus buttons > approve, pause pending tasks and notify the request ch
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -1563,6 +1620,7 @@ exports[`hiatus buttons > approve, pause pending tasks and notify the request ch
         "isDeboarded": false,
         "isOnHiatus": true,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -1577,6 +1635,7 @@ exports[`hiatus buttons > approve, pause pending tasks and notify the request ch
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -1591,6 +1650,7 @@ exports[`hiatus buttons > approve, pause pending tasks and notify the request ch
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -1667,6 +1727,7 @@ exports[`hiatus buttons > deny and tell the member 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -1681,6 +1742,7 @@ exports[`hiatus buttons > deny and tell the member 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -1695,6 +1757,7 @@ exports[`hiatus buttons > deny and tell the member 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -1709,6 +1772,7 @@ exports[`hiatus buttons > deny and tell the member 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -1723,6 +1787,7 @@ exports[`hiatus buttons > deny and tell the member 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -1782,6 +1847,7 @@ exports[`hiatus buttons > deny without a channel footer 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -1796,6 +1862,7 @@ exports[`hiatus buttons > deny without a channel footer 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -1810,6 +1877,7 @@ exports[`hiatus buttons > deny without a channel footer 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -1824,6 +1892,7 @@ exports[`hiatus buttons > deny without a channel footer 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -1838,6 +1907,7 @@ exports[`hiatus buttons > deny without a channel footer 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -1891,6 +1961,7 @@ exports[`hiatus buttons > refuse someone who is not a manager or owner 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -1905,6 +1976,7 @@ exports[`hiatus buttons > refuse someone who is not a manager or owner 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -1919,6 +1991,7 @@ exports[`hiatus buttons > refuse someone who is not a manager or owner 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -1933,6 +2006,7 @@ exports[`hiatus buttons > refuse someone who is not a manager or owner 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -1947,6 +2021,7 @@ exports[`hiatus buttons > refuse someone who is not a manager or owner 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -2022,6 +2097,7 @@ exports[`submission buttons > approve a late task without a submission channel 1
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -2036,6 +2112,7 @@ exports[`submission buttons > approve a late task without a submission channel 1
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -2052,6 +2129,7 @@ exports[`submission buttons > approve a late task without a submission channel 1
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -2066,6 +2144,7 @@ exports[`submission buttons > approve a late task without a submission channel 1
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -2080,6 +2159,7 @@ exports[`submission buttons > approve a late task without a submission channel 1
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -2181,6 +2261,7 @@ exports[`submission buttons > approve, remove a strike and notify the submission
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -2195,6 +2276,7 @@ exports[`submission buttons > approve, remove a strike and notify the submission
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -2211,6 +2293,7 @@ exports[`submission buttons > approve, remove a strike and notify the submission
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 1,
         "username": "va.one"
@@ -2225,6 +2308,7 @@ exports[`submission buttons > approve, remove a strike and notify the submission
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -2239,6 +2323,7 @@ exports[`submission buttons > approve, remove a strike and notify the submission
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -2356,6 +2441,7 @@ exports[`submission buttons > deny and tell the member in the submission channel
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -2370,6 +2456,7 @@ exports[`submission buttons > deny and tell the member in the submission channel
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -2386,6 +2473,7 @@ exports[`submission buttons > deny and tell the member in the submission channel
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -2400,6 +2488,7 @@ exports[`submission buttons > deny and tell the member in the submission channel
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -2414,6 +2503,7 @@ exports[`submission buttons > deny and tell the member in the submission channel
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -2487,6 +2577,7 @@ exports[`submission buttons > ignore a decision that is neither approve nor deny
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -2501,6 +2592,7 @@ exports[`submission buttons > ignore a decision that is neither approve nor deny
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -2517,6 +2609,7 @@ exports[`submission buttons > ignore a decision that is neither approve nor deny
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -2531,6 +2624,7 @@ exports[`submission buttons > ignore a decision that is neither approve nor deny
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -2545,6 +2639,7 @@ exports[`submission buttons > ignore a decision that is neither approve nor deny
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -2613,6 +2708,7 @@ exports[`submission buttons > ignore a second approval of the same task 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -2627,6 +2723,7 @@ exports[`submission buttons > ignore a second approval of the same task 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -2643,6 +2740,7 @@ exports[`submission buttons > ignore a second approval of the same task 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 1,
         "username": "va.one"
@@ -2657,6 +2755,7 @@ exports[`submission buttons > ignore a second approval of the same task 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -2671,6 +2770,7 @@ exports[`submission buttons > ignore a second approval of the same task 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -2770,6 +2870,7 @@ exports[`submission buttons > refuse approval by a non-owner 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -2784,6 +2885,7 @@ exports[`submission buttons > refuse approval by a non-owner 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -2800,6 +2902,7 @@ exports[`submission buttons > refuse approval by a non-owner 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -2814,6 +2917,7 @@ exports[`submission buttons > refuse approval by a non-owner 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -2828,6 +2932,7 @@ exports[`submission buttons > refuse approval by a non-owner 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -2885,6 +2990,7 @@ exports[`submission buttons > refuse denial by a non-owner 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -2899,6 +3005,7 @@ exports[`submission buttons > refuse denial by a non-owner 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -2915,6 +3022,7 @@ exports[`submission buttons > refuse denial by a non-owner 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -2929,6 +3037,7 @@ exports[`submission buttons > refuse denial by a non-owner 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -2943,6 +3052,7 @@ exports[`submission buttons > refuse denial by a non-owner 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -2983,6 +3093,7 @@ exports[`submission buttons > report a button with no task id as a task that no 
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -2997,6 +3108,7 @@ exports[`submission buttons > report a button with no task id as a task that no 
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -3011,6 +3123,7 @@ exports[`submission buttons > report a button with no task id as a task that no 
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -3025,6 +3138,7 @@ exports[`submission buttons > report a button with no task id as a task that no 
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -3039,6 +3153,7 @@ exports[`submission buttons > report a button with no task id as a task that no 
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -3079,6 +3194,7 @@ exports[`submission buttons > report a task that no longer exists 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -3093,6 +3209,7 @@ exports[`submission buttons > report a task that no longer exists 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -3107,6 +3224,7 @@ exports[`submission buttons > report a task that no longer exists 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -3121,6 +3239,7 @@ exports[`submission buttons > report a task that no longer exists 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -3135,6 +3254,7 @@ exports[`submission buttons > report a task that no longer exists 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"

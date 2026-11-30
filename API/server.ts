@@ -7,7 +7,7 @@ import { flushReports, reportError, startReporting } from '../Runtime/report.ts'
 import { createShutdown, onSignals } from '../Runtime/shutdown.ts';
 import app from './app.ts';
 import { describeCorsPolicy } from './corsPolicy.ts';
-import { reportApiKeyStatus } from './middleware/requireApiKey.ts';
+import { reportAccess } from './access/report.ts';
 import { describeAddress } from './serverAddress.ts';
 
 const exit = (code: number) => process.exit(code);
@@ -25,7 +25,9 @@ await connectDB();
 
 const server = app.listen(PORT, HOST, () => {
     logger.info({ event: 'startup.ready', address: describeAddress(HOST, PORT), cors: describeCorsPolicy() });
-    reportApiKeyStatus();
+    reportAccess().catch((error: unknown) => {
+        logger.error({ event: 'auth.status_failed', err: error });
+    });
 });
 
 shutdown.add({ name: 'http', run: () => close(server) });

@@ -52,6 +52,7 @@ exports[`admin overrides > an admin approving a hiatus request is recorded as us
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -66,6 +67,7 @@ exports[`admin overrides > an admin approving a hiatus request is recorded as us
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -80,6 +82,7 @@ exports[`admin overrides > an admin approving a hiatus request is recorded as us
         "isDeboarded": false,
         "isOnHiatus": true,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -94,6 +97,7 @@ exports[`admin overrides > an admin approving a hiatus request is recorded as us
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -108,6 +112,7 @@ exports[`admin overrides > an admin approving a hiatus request is recorded as us
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -193,6 +198,7 @@ exports[`admin overrides > an admin with no role who strikes a member is recorde
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -207,6 +213,7 @@ exports[`admin overrides > an admin with no role who strikes a member is recorde
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -221,6 +228,7 @@ exports[`admin overrides > an admin with no role who strikes a member is recorde
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 1,
         "username": "va.one"
@@ -235,6 +243,7 @@ exports[`admin overrides > an admin with no role who strikes a member is recorde
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -249,6 +258,7 @@ exports[`admin overrides > an admin with no role who strikes a member is recorde
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -338,6 +348,7 @@ exports[`admin overrides > an owner acting through their role is not recorded as
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -352,6 +363,7 @@ exports[`admin overrides > an owner acting through their role is not recorded as
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -366,6 +378,7 @@ exports[`admin overrides > an owner acting through their role is not recorded as
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -380,6 +393,7 @@ exports[`admin overrides > an owner acting through their role is not recorded as
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -394,6 +408,7 @@ exports[`admin overrides > an owner acting through their role is not recorded as
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"

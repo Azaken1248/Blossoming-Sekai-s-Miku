@@ -7,7 +7,6 @@ let database;
 let app;
 
 before(async () => {
-    process.env.API_KEY = 'k'.repeat(40);
     database = await startDatabase('sekai_api_users');
     ({ default: app } = await import('../../API/app.ts'));
 });

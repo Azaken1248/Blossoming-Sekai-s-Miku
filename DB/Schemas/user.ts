@@ -1,4 +1,5 @@
 import mongoose, { type Types } from 'mongoose';
+import { DEFAULT_VISIBILITY, VISIBILITIES, type Visibility } from '../../Utils/domain/access.ts';
 
 export interface StoredMember {
     _id: Types.ObjectId;
@@ -13,6 +14,7 @@ export interface StoredMember {
     deboarded_at?: Date | null | undefined;
     assignments?: Types.ObjectId[] | undefined;
     cardImage?: string | null | undefined;
+    profileVisibility?: Visibility | undefined;
 }
 
 export const DEFAULT_DEBOARDED_MESSAGE = '✨ ~Scouted in a different SEKAI~ ✨';
@@ -60,6 +62,11 @@ const userSchema = new mongoose.Schema<StoredMember>({
     cardImage: {
         type: String,
         default: null,
+    },
+    profileVisibility: {
+        type: String,
+        enum: VISIBILITIES,
+        default: DEFAULT_VISIBILITY,
     },
 });
 

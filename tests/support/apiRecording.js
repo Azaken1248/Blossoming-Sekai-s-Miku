@@ -5,6 +5,7 @@ import { withAudit } from './audit.js';
 import { startDatabase } from './database.js';
 import { fakeDiscordRest, hideDataUris, TOKEN } from './discordRest.js';
 import { captureLogs } from './logs.js';
+import { issueKey, RECORDED_KEY_ID } from './keys.js';
 
 export const NOW = Date.parse('2026-06-15T12:00:00.000Z');
 export const MINUTE = 60 * 1000;
@@ -55,7 +56,6 @@ export const useApiWorld = (databaseName) => {
 
     before(async () => {
         for (const name of DISCORD_VARIABLES) Reflect.deleteProperty(process.env, name);
-        process.env.API_KEY = 'k'.repeat(40);
         mock.timers.enable({ apis: ['Date'], now: NOW });
         mock.method(globalThis, 'fetch', (...args) => world.rest.fetch(...args));
         const sharp = (input) => ({
@@ -81,6 +81,7 @@ export const useApiWorld = (databaseName) => {
         world.renders = [];
         world.sharpFails = false;
         await world.database.reset();
+        world.key = (await issueKey(undefined, undefined, RECORDED_KEY_ID)).token;
         await world.User.create({ discordId: MEMBER, username: 'va.one', joinedAt: new Date('2026-01-10') });
         await world.User.create({ discordId: OTHER, username: 'editor.one', joinedAt: new Date('2026-01-11') });
         await world.User.create({ discordId: LEFT, username: 'gone.one', joinedAt: new Date('2026-01-12') });

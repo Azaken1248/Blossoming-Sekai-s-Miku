@@ -26,6 +26,7 @@ exports[`scheduler pass > a failed hourly run is logged and does not stop the bo
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -40,6 +41,7 @@ exports[`scheduler pass > a failed hourly run is logged and does not stop the bo
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -54,6 +56,7 @@ exports[`scheduler pass > a failed hourly run is logged and does not stop the bo
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -68,6 +71,7 @@ exports[`scheduler pass > a failed hourly run is logged and does not stop the bo
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -82,6 +86,7 @@ exports[`scheduler pass > a failed hourly run is logged and does not stop the bo
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -155,6 +160,7 @@ exports[`scheduler pass > carries on when the reminder and log channels are miss
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -169,6 +175,7 @@ exports[`scheduler pass > carries on when the reminder and log channels are miss
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -186,6 +193,7 @@ exports[`scheduler pass > carries on when the reminder and log channels are miss
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 1,
         "username": "va.one"
@@ -200,6 +208,7 @@ exports[`scheduler pass > carries on when the reminder and log channels are miss
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -214,6 +223,7 @@ exports[`scheduler pass > carries on when the reminder and log channels are miss
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -389,6 +399,7 @@ exports[`scheduler pass > marks overdue tasks late, adds strikes and demotes at 
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -403,6 +414,7 @@ exports[`scheduler pass > marks overdue tasks late, adds strikes and demotes at 
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -420,6 +432,7 @@ exports[`scheduler pass > marks overdue tasks late, adds strikes and demotes at 
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 1,
         "username": "va.one"
@@ -436,6 +449,7 @@ exports[`scheduler pass > marks overdue tasks late, adds strikes and demotes at 
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -452,6 +466,7 @@ exports[`scheduler pass > marks overdue tasks late, adds strikes and demotes at 
         "isDeboarded": false,
         "isOnHiatus": true,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -726,6 +741,7 @@ exports[`scheduler pass > sends first and final reminders by task length, and sk
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -740,6 +756,7 @@ exports[`scheduler pass > sends first and final reminders by task length, and sk
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -757,6 +774,7 @@ exports[`scheduler pass > sends first and final reminders by task length, and sk
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -776,6 +794,7 @@ exports[`scheduler pass > sends first and final reminders by task length, and sk
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -792,6 +811,7 @@ exports[`scheduler pass > sends first and final reminders by task length, and sk
         "isDeboarded": false,
         "isOnHiatus": true,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -845,6 +865,7 @@ exports[`scheduler pass > skips an overdue task whose member record is gone 1`] 
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -859,6 +880,7 @@ exports[`scheduler pass > skips an overdue task whose member record is gone 1`] 
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -873,6 +895,7 @@ exports[`scheduler pass > skips an overdue task whose member record is gone 1`] 
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -887,6 +910,7 @@ exports[`scheduler pass > skips an overdue task whose member record is gone 1`] 
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -940,6 +964,7 @@ exports[`scheduler pass > skips the run when the bot is in no server 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -954,6 +979,7 @@ exports[`scheduler pass > skips the run when the bot is in no server 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -970,6 +996,7 @@ exports[`scheduler pass > skips the run when the bot is in no server 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -984,6 +1011,7 @@ exports[`scheduler pass > skips the run when the bot is in no server 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -998,6 +1026,7 @@ exports[`scheduler pass > skips the run when the bot is in no server 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -1059,6 +1088,7 @@ exports[`scheduler pass > the hourly run does the same work as the startup run 1
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -1073,6 +1103,7 @@ exports[`scheduler pass > the hourly run does the same work as the startup run 1
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -1089,6 +1120,7 @@ exports[`scheduler pass > the hourly run does the same work as the startup run 1
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 1,
         "username": "va.one"
@@ -1103,6 +1135,7 @@ exports[`scheduler pass > the hourly run does the same work as the startup run 1
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -1117,6 +1150,7 @@ exports[`scheduler pass > the hourly run does the same work as the startup run 1
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -1180,6 +1214,7 @@ exports[`startup > carries on when command registration fails 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -1194,6 +1229,7 @@ exports[`startup > carries on when command registration fails 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -1208,6 +1244,7 @@ exports[`startup > carries on when command registration fails 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -1222,6 +1259,7 @@ exports[`startup > carries on when command registration fails 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -1236,6 +1274,7 @@ exports[`startup > carries on when command registration fails 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -1425,6 +1464,29 @@ exports[`startup > registers every slash command, runs the scheduler once and sc
             ],
             "name": "card",
             "description": "View ID card (like the website card)",
+            "type": 1
+          },
+          {
+            "options": [
+              {
+                "type": 3,
+                "choices": [
+                  {
+                    "name": "Public",
+                    "value": "public"
+                  },
+                  {
+                    "name": "Private",
+                    "value": "private"
+                  }
+                ],
+                "name": "setting",
+                "description": "Leave blank to see your current setting",
+                "required": false
+              }
+            ],
+            "name": "visibility",
+            "description": "See or change who can view your profile on the website",
             "type": 1
           },
           {
@@ -1678,6 +1740,7 @@ exports[`startup > registers every slash command, runs the scheduler once and sc
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -1692,6 +1755,7 @@ exports[`startup > registers every slash command, runs the scheduler once and sc
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -1706,6 +1770,7 @@ exports[`startup > registers every slash command, runs the scheduler once and sc
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -1720,6 +1785,7 @@ exports[`startup > registers every slash command, runs the scheduler once and sc
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -1734,6 +1800,7 @@ exports[`startup > registers every slash command, runs the scheduler once and sc
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -1752,7 +1819,7 @@ exports[`startup > registers to the server only, and only when the definitions c
     ],
     [
       "/applications/1449394728863924354/guilds/800000000000000001/commands",
-      18
+      19
     ]
   ],
   "second": [],

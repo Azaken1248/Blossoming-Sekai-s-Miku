@@ -4,8 +4,9 @@ import assert from 'node:assert/strict';
 import request from 'supertest';
 import { startDatabase } from '../support/database.js';
 import { captureLogs } from '../support/logs.js';
+import { issueKey } from '../support/keys.js';
 
-const KEY = 'k'.repeat(40);
+let KEY;
 const VA = '1449411540351713503';
 const MEMBER = '100000000000000001';
 const OTHER = '100000000000000002';
@@ -21,14 +22,16 @@ let Assignment;
 
 before(async () => {
     for (const name of DISCORD_VARIABLES) Reflect.deleteProperty(process.env, name);
-    process.env.API_KEY = KEY;
     database = await startDatabase('sekai_api_v1');
     ({ default: app } = await import('../../API/app.ts'));
     ({ default: User } = await import('../../DB/Schemas/user.ts'));
     ({ default: Assignment } = await import('../../DB/Schemas/assignment.ts'));
 });
 
-beforeEach(() => database.reset());
+beforeEach(async () => {
+    await database.reset();
+    KEY = (await issueKey()).token;
+});
 after(() => database.stop());
 
 const get = (path) => request(app).get(path);
@@ -326,17 +329,14 @@ describe('errors', () => {
         );
     });
 
-    test('writes need the key, and say so as a problem', async (t) => {
+    test('writes need a key with the write scope, and say so as a problem', async (t) => {
         captureLogs(t);
         assertProblem(await request(app).post('/api/v1/users').send({}), 401, 'UNAUTHORIZED');
         assertProblem(await request(app).post('/api/v1/users').set('x-api-key', 'wrong').send({}), 401, 'UNAUTHORIZED');
-        delete process.env.API_KEY;
-        t.after(() => {
-            process.env.API_KEY = KEY;
-        });
-        const disabled = await request(app).post('/api/v1/users').send({});
-        assertProblem(disabled, 503, 'WRITES_DISABLED');
-        assert.match(disabled.body.detail, /no API_KEY configured/);
+        const reader = await issueKey(['read'], 'reader');
+        const refused = await request(app).post('/api/v1/users').set('x-api-key', reader.token).send({});
+        assertProblem(refused, 403, 'SCOPE_MISSING');
+        assert.equal(refused.body.title, 'This key does not have the write scope');
     });
 });
 

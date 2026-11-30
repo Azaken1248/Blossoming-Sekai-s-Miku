@@ -33,7 +33,7 @@ describe('tasks without a name', () => {
         const { va } = state.cast;
         await seedTask(state, va, { status: 'COMPLETED' });
         await setUser(state, va, { isDeboarded: true, deboarded_at: new Date(NOW - DAY) });
-        await run(state, command('profile', va));
+        await run(state, command('profile', state.cast.owner, { user: va }));
         t.assert.snapshot(await recording(state));
     });
 
@@ -258,7 +258,7 @@ describe('limits and options', () => {
         );
         await setUser(state, editor, { isDeboarded: true, deboarded_at: new Date(NOW - DAY) });
         await run(state, command('profile', va));
-        await run(state, command('profile', editor));
+        await run(state, command('profile', state.cast.owner, { user: editor }));
         t.assert.snapshot(await recording(state));
     });
 

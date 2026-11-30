@@ -17,6 +17,7 @@ exports[`GET /api/assignments > hides a failure of overdue 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -32,6 +33,7 @@ exports[`GET /api/assignments > hides a failure of overdue 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -68,6 +70,7 @@ exports[`GET /api/assignments > hides a failure of pending/100000000000000003 1`
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -83,6 +86,7 @@ exports[`GET /api/assignments > hides a failure of pending/100000000000000003 1`
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -119,6 +123,7 @@ exports[`GET /api/assignments > no pending task 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -134,6 +139,7 @@ exports[`GET /api/assignments > no pending task 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -206,6 +212,7 @@ exports[`GET /api/assignments > overdue tasks, with and without a member record 
           "isDeboarded": false,
           "isOnHiatus": false,
           "joinedAt": "2026-01-10T00:00:00.000Z",
+          "profileVisibility": "private",
           "roles": [],
           "strikes": 0,
           "username": "va.one"
@@ -296,6 +303,7 @@ exports[`GET /api/assignments > overdue tasks, with and without a member record 
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -311,6 +319,7 @@ exports[`GET /api/assignments > overdue tasks, with and without a member record 
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -409,6 +418,7 @@ exports[`GET /api/assignments > pending task due soonest 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -424,6 +434,7 @@ exports[`GET /api/assignments > pending task due soonest 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -455,6 +466,7 @@ exports[`GET /api/assignments > pending task of a missing member 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -470,6 +482,7 @@ exports[`GET /api/assignments > pending task of a missing member 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -526,6 +539,7 @@ exports[`GET /api/users > ignores the live flag 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -541,6 +555,7 @@ exports[`GET /api/users > ignores the live flag 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -597,6 +612,7 @@ exports[`GET /api/users > lists members 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -612,6 +628,7 @@ exports[`GET /api/users > lists members 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -657,6 +674,7 @@ exports[`GET /api/users > searches and limits 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -672,6 +690,7 @@ exports[`GET /api/users > searches and limits 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -703,6 +722,7 @@ exports[`GET /api/users/:discordId > hides a failure 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -718,6 +738,7 @@ exports[`GET /api/users/:discordId > hides a failure 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -754,6 +775,7 @@ exports[`GET /api/users/:discordId > reports a missing member 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -769,6 +791,7 @@ exports[`GET /api/users/:discordId > reports a missing member 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -794,6 +817,7 @@ exports[`GET /api/users/:discordId > returns a legacy member with no assignments
       "isDeboarded": false,
       "isOnHiatus": false,
       "joinedAt": "2026-01-10T00:00:00.000Z",
+      "profileVisibility": "private",
       "roles": [],
       "username": "va.one"
     },
@@ -812,6 +836,7 @@ exports[`GET /api/users/:discordId > returns a legacy member with no assignments
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "username": "va.one"
       },
@@ -826,6 +851,7 @@ exports[`GET /api/users/:discordId > returns a legacy member with no assignments
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -874,6 +900,7 @@ exports[`GET /api/users/:discordId > returns a member with their tasks 1`] = `
       "isDeboarded": false,
       "isOnHiatus": false,
       "joinedAt": "2026-01-10T00:00:00.000Z",
+      "profileVisibility": "private",
       "roles": [],
       "strikes": 0,
       "username": "va.one"
@@ -918,6 +945,7 @@ exports[`GET /api/users/:discordId > returns a member with their tasks 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -933,6 +961,7 @@ exports[`GET /api/users/:discordId > returns a member with their tasks 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -1010,6 +1039,7 @@ exports[`GET /api/users/:discordId/summary and share pages > GET /api/users/1000
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -1025,6 +1055,7 @@ exports[`GET /api/users/:discordId/summary and share pages > GET /api/users/1000
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -1080,6 +1111,7 @@ exports[`GET /api/users/:discordId/summary and share pages > GET /api/users/999/
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -1095,6 +1127,7 @@ exports[`GET /api/users/:discordId/summary and share pages > GET /api/users/999/
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -1148,6 +1181,7 @@ exports[`GET /api/users/:discordId/summary and share pages > GET /api/users/shar
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -1163,6 +1197,7 @@ exports[`GET /api/users/:discordId/summary and share pages > GET /api/users/shar
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -1216,6 +1251,7 @@ exports[`GET /api/users/:discordId/summary and share pages > GET /api/users/shar
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -1231,6 +1267,7 @@ exports[`GET /api/users/:discordId/summary and share pages > GET /api/users/shar
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -1260,6 +1297,7 @@ exports[`GET /api/users/:discordId/summary and share pages > share page of a mem
         "isDeboarded": false,
         "isOnHiatus": true,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [
           "A&B",
           "C"
@@ -1278,6 +1316,7 @@ exports[`GET /api/users/:discordId/summary and share pages > share page of a mem
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -1296,7 +1335,9 @@ exports[`POST /api/assignments > creates a task with defaults 1`] = `
     {
       "action": "task.assigned",
       "actor": {
-        "kind": "api"
+        "id": "<id 1>",
+        "kind": "api",
+        "name": "tests"
       },
       "at": "2026-06-15T12:00:00.000Z",
       "change": {
@@ -1309,7 +1350,7 @@ exports[`POST /api/assignments > creates a task with defaults 1`] = `
       },
       "target": {
         "discordId": "100000000000000003",
-        "taskId": "<id 1>",
+        "taskId": "<id 2>",
         "taskTitle": "skit"
       },
       "via": "api"
@@ -1318,7 +1359,7 @@ exports[`POST /api/assignments > creates a task with defaults 1`] = `
   "body": {
     "data": {
       "__v": 0,
-      "_id": "<id 1>",
+      "_id": "<id 2>",
       "assignedAt": "2026-06-15T12:00:00.000Z",
       "completedAt": null,
       "customExtension": null,
@@ -1335,7 +1376,7 @@ exports[`POST /api/assignments > creates a task with defaults 1`] = `
       "submissionChannelId": null,
       "taskName": "",
       "taskType": "skit",
-      "userId": "<id 2>"
+      "userId": "<id 3>"
     },
     "success": true
   },
@@ -1343,7 +1384,7 @@ exports[`POST /api/assignments > creates a task with defaults 1`] = `
     "assignments": [
       {
         "__v": 0,
-        "_id": "<id 1>",
+        "_id": "<id 2>",
         "assignedAt": "2026-06-15T12:00:00.000Z",
         "completedAt": null,
         "customExtension": null,
@@ -1360,15 +1401,15 @@ exports[`POST /api/assignments > creates a task with defaults 1`] = `
         "submissionChannelId": null,
         "taskName": "",
         "taskType": "skit",
-        "userId": "<id 2>"
+        "userId": "<id 3>"
       }
     ],
     "users": [
       {
         "__v": 0,
-        "_id": "<id 2>",
+        "_id": "<id 3>",
         "assignments": [
-          "<id 1>"
+          "<id 2>"
         ],
         "cardImage": null,
         "deboarded_at": null,
@@ -1377,13 +1418,14 @@ exports[`POST /api/assignments > creates a task with defaults 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
       },
       {
         "__v": 0,
-        "_id": "<id 3>",
+        "_id": "<id 4>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -1392,6 +1434,7 @@ exports[`POST /api/assignments > creates a task with defaults 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -1410,7 +1453,9 @@ exports[`POST /api/assignments > creates a task with every field 1`] = `
     {
       "action": "task.assigned",
       "actor": {
-        "kind": "api"
+        "id": "<id 1>",
+        "kind": "api",
+        "name": "tests"
       },
       "at": "2026-06-15T12:00:00.000Z",
       "change": {
@@ -1423,7 +1468,7 @@ exports[`POST /api/assignments > creates a task with every field 1`] = `
       },
       "target": {
         "discordId": "100000000000000003",
-        "taskId": "<id 1>",
+        "taskId": "<id 2>",
         "taskTitle": "Named"
       },
       "via": "api"
@@ -1432,7 +1477,7 @@ exports[`POST /api/assignments > creates a task with every field 1`] = `
   "body": {
     "data": {
       "__v": 0,
-      "_id": "<id 1>",
+      "_id": "<id 2>",
       "assignedAt": "2026-06-15T12:00:00.000Z",
       "completedAt": null,
       "customExtension": null,
@@ -1449,7 +1494,7 @@ exports[`POST /api/assignments > creates a task with every field 1`] = `
       "submissionChannelId": null,
       "taskName": "Named",
       "taskType": "skit",
-      "userId": "<id 2>"
+      "userId": "<id 3>"
     },
     "success": true
   },
@@ -1457,7 +1502,7 @@ exports[`POST /api/assignments > creates a task with every field 1`] = `
     "assignments": [
       {
         "__v": 0,
-        "_id": "<id 1>",
+        "_id": "<id 2>",
         "assignedAt": "2026-06-15T12:00:00.000Z",
         "completedAt": null,
         "customExtension": null,
@@ -1474,15 +1519,15 @@ exports[`POST /api/assignments > creates a task with every field 1`] = `
         "submissionChannelId": null,
         "taskName": "Named",
         "taskType": "skit",
-        "userId": "<id 2>"
+        "userId": "<id 3>"
       }
     ],
     "users": [
       {
         "__v": 0,
-        "_id": "<id 2>",
+        "_id": "<id 3>",
         "assignments": [
-          "<id 1>"
+          "<id 2>"
         ],
         "cardImage": null,
         "deboarded_at": null,
@@ -1491,13 +1536,14 @@ exports[`POST /api/assignments > creates a task with every field 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
       },
       {
         "__v": 0,
-        "_id": "<id 3>",
+        "_id": "<id 4>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -1506,6 +1552,7 @@ exports[`POST /api/assignments > creates a task with every field 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -1537,6 +1584,7 @@ exports[`POST /api/assignments > hides a failure 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -1552,6 +1600,7 @@ exports[`POST /api/assignments > hides a failure 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -1588,6 +1637,7 @@ exports[`POST /api/assignments > lists the missing fields 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -1603,6 +1653,7 @@ exports[`POST /api/assignments > lists the missing fields 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -1634,6 +1685,7 @@ exports[`POST /api/assignments > needs deadlineHours for a custom task 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -1649,6 +1701,7 @@ exports[`POST /api/assignments > needs deadlineHours for a custom task 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -1680,6 +1733,7 @@ exports[`POST /api/assignments > refuses a deadline over a year 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -1695,6 +1749,7 @@ exports[`POST /api/assignments > refuses a deadline over a year 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -1726,6 +1781,7 @@ exports[`POST /api/assignments > refuses a deboarded member 1`] = `
         "isDeboarded": true,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -1741,6 +1797,7 @@ exports[`POST /api/assignments > refuses a deboarded member 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -1772,6 +1829,7 @@ exports[`POST /api/assignments > refuses a member with no record 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -1787,6 +1845,7 @@ exports[`POST /api/assignments > refuses a member with no record 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -1818,6 +1877,7 @@ exports[`POST /api/assignments > refuses a task type the role does not list 1`] 
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -1833,6 +1893,7 @@ exports[`POST /api/assignments > refuses a task type the role does not list 1`] 
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -1864,6 +1925,7 @@ exports[`POST /api/assignments > refuses a task type the role does not list, eve
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -1879,6 +1941,7 @@ exports[`POST /api/assignments > refuses a task type the role does not list, eve
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -1910,6 +1973,7 @@ exports[`POST /api/assignments > refuses a zero deadline 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -1925,6 +1989,7 @@ exports[`POST /api/assignments > refuses a zero deadline 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -1956,6 +2021,7 @@ exports[`POST /api/assignments > refuses an id that is not a snowflake 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -1971,6 +2037,7 @@ exports[`POST /api/assignments > refuses an id that is not a snowflake 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -2002,6 +2069,7 @@ exports[`POST /api/assignments > refuses an unknown role 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -2017,6 +2085,7 @@ exports[`POST /api/assignments > refuses an unknown role 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -2035,7 +2104,9 @@ exports[`POST /api/assignments > takes a custom task with deadlineHours 1`] = `
     {
       "action": "task.assigned",
       "actor": {
-        "kind": "api"
+        "id": "<id 1>",
+        "kind": "api",
+        "name": "tests"
       },
       "at": "2026-06-15T12:00:00.000Z",
       "change": {
@@ -2048,7 +2119,7 @@ exports[`POST /api/assignments > takes a custom task with deadlineHours 1`] = `
       },
       "target": {
         "discordId": "100000000000000003",
-        "taskId": "<id 1>",
+        "taskId": "<id 2>",
         "taskTitle": "custom"
       },
       "via": "api"
@@ -2057,7 +2128,7 @@ exports[`POST /api/assignments > takes a custom task with deadlineHours 1`] = `
   "body": {
     "data": {
       "__v": 0,
-      "_id": "<id 1>",
+      "_id": "<id 2>",
       "assignedAt": "2026-06-15T12:00:00.000Z",
       "completedAt": null,
       "customExtension": null,
@@ -2074,7 +2145,7 @@ exports[`POST /api/assignments > takes a custom task with deadlineHours 1`] = `
       "submissionChannelId": null,
       "taskName": "",
       "taskType": "custom",
-      "userId": "<id 2>"
+      "userId": "<id 3>"
     },
     "success": true
   },
@@ -2082,7 +2153,7 @@ exports[`POST /api/assignments > takes a custom task with deadlineHours 1`] = `
     "assignments": [
       {
         "__v": 0,
-        "_id": "<id 1>",
+        "_id": "<id 2>",
         "assignedAt": "2026-06-15T12:00:00.000Z",
         "completedAt": null,
         "customExtension": null,
@@ -2099,15 +2170,15 @@ exports[`POST /api/assignments > takes a custom task with deadlineHours 1`] = `
         "submissionChannelId": null,
         "taskName": "",
         "taskType": "custom",
-        "userId": "<id 2>"
+        "userId": "<id 3>"
       }
     ],
     "users": [
       {
         "__v": 0,
-        "_id": "<id 2>",
+        "_id": "<id 3>",
         "assignments": [
-          "<id 1>"
+          "<id 2>"
         ],
         "cardImage": null,
         "deboarded_at": null,
@@ -2116,13 +2187,14 @@ exports[`POST /api/assignments > takes a custom task with deadlineHours 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
       },
       {
         "__v": 0,
-        "_id": "<id 3>",
+        "_id": "<id 4>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -2131,6 +2203,7 @@ exports[`POST /api/assignments > takes a custom task with deadlineHours 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -2149,7 +2222,9 @@ exports[`POST /api/assignments > takes the deadline from the role rules without 
     {
       "action": "task.assigned",
       "actor": {
-        "kind": "api"
+        "id": "<id 1>",
+        "kind": "api",
+        "name": "tests"
       },
       "at": "2026-06-15T12:00:00.000Z",
       "change": {
@@ -2162,7 +2237,7 @@ exports[`POST /api/assignments > takes the deadline from the role rules without 
       },
       "target": {
         "discordId": "100000000000000003",
-        "taskId": "<id 1>",
+        "taskId": "<id 2>",
         "taskTitle": "skit"
       },
       "via": "api"
@@ -2171,7 +2246,7 @@ exports[`POST /api/assignments > takes the deadline from the role rules without 
   "body": {
     "data": {
       "__v": 0,
-      "_id": "<id 1>",
+      "_id": "<id 2>",
       "assignedAt": "2026-06-15T12:00:00.000Z",
       "completedAt": null,
       "customExtension": null,
@@ -2188,7 +2263,7 @@ exports[`POST /api/assignments > takes the deadline from the role rules without 
       "submissionChannelId": null,
       "taskName": "",
       "taskType": "skit",
-      "userId": "<id 2>"
+      "userId": "<id 3>"
     },
     "success": true
   },
@@ -2196,7 +2271,7 @@ exports[`POST /api/assignments > takes the deadline from the role rules without 
     "assignments": [
       {
         "__v": 0,
-        "_id": "<id 1>",
+        "_id": "<id 2>",
         "assignedAt": "2026-06-15T12:00:00.000Z",
         "completedAt": null,
         "customExtension": null,
@@ -2213,15 +2288,15 @@ exports[`POST /api/assignments > takes the deadline from the role rules without 
         "submissionChannelId": null,
         "taskName": "",
         "taskType": "skit",
-        "userId": "<id 2>"
+        "userId": "<id 3>"
       }
     ],
     "users": [
       {
         "__v": 0,
-        "_id": "<id 2>",
+        "_id": "<id 3>",
         "assignments": [
-          "<id 1>"
+          "<id 2>"
         ],
         "cardImage": null,
         "deboarded_at": null,
@@ -2230,13 +2305,14 @@ exports[`POST /api/assignments > takes the deadline from the role rules without 
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
       },
       {
         "__v": 0,
-        "_id": "<id 3>",
+        "_id": "<id 4>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -2245,6 +2321,7 @@ exports[`POST /api/assignments > takes the deadline from the role rules without 
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -2276,6 +2353,7 @@ exports[`POST /api/assignments/:taskId/complete > hides a failure 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -2291,6 +2369,7 @@ exports[`POST /api/assignments/:taskId/complete > hides a failure 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -2351,6 +2430,7 @@ exports[`POST /api/assignments/:taskId/complete > of a COMPLETED task 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -2366,6 +2446,7 @@ exports[`POST /api/assignments/:taskId/complete > of a COMPLETED task 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -2421,6 +2502,7 @@ exports[`POST /api/assignments/:taskId/complete > of a EXCUSED task 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -2436,6 +2518,7 @@ exports[`POST /api/assignments/:taskId/complete > of a EXCUSED task 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -2454,7 +2537,9 @@ exports[`POST /api/assignments/:taskId/complete > of a LATE task 1`] = `
     {
       "action": "task.completed",
       "actor": {
-        "kind": "api"
+        "id": "<id 1>",
+        "kind": "api",
+        "name": "tests"
       },
       "at": "2026-06-15T12:00:00.000Z",
       "context": {
@@ -2462,7 +2547,7 @@ exports[`POST /api/assignments/:taskId/complete > of a LATE task 1`] = `
       },
       "target": {
         "discordId": "100000000000000003",
-        "taskId": "<id 1>",
+        "taskId": "<id 2>",
         "taskTitle": "Morning skit"
       },
       "via": "api"
@@ -2471,7 +2556,7 @@ exports[`POST /api/assignments/:taskId/complete > of a LATE task 1`] = `
   "body": {
     "data": {
       "__v": 0,
-      "_id": "<id 1>",
+      "_id": "<id 2>",
       "assignedAt": "2026-06-12T12:00:00.000Z",
       "completedAt": "2026-06-15T12:00:00.000Z",
       "customExtension": null,
@@ -2488,7 +2573,7 @@ exports[`POST /api/assignments/:taskId/complete > of a LATE task 1`] = `
       "submissionChannelId": null,
       "taskName": "Morning skit",
       "taskType": "skit",
-      "userId": "<id 2>"
+      "userId": "<id 3>"
     },
     "success": true
   },
@@ -2496,7 +2581,7 @@ exports[`POST /api/assignments/:taskId/complete > of a LATE task 1`] = `
     "assignments": [
       {
         "__v": 0,
-        "_id": "<id 1>",
+        "_id": "<id 2>",
         "assignedAt": "2026-06-12T12:00:00.000Z",
         "completedAt": "2026-06-15T12:00:00.000Z",
         "customExtension": null,
@@ -2513,15 +2598,15 @@ exports[`POST /api/assignments/:taskId/complete > of a LATE task 1`] = `
         "submissionChannelId": null,
         "taskName": "Morning skit",
         "taskType": "skit",
-        "userId": "<id 2>"
+        "userId": "<id 3>"
       }
     ],
     "users": [
       {
         "__v": 0,
-        "_id": "<id 2>",
+        "_id": "<id 3>",
         "assignments": [
-          "<id 1>"
+          "<id 2>"
         ],
         "cardImage": null,
         "deboarded_at": null,
@@ -2530,13 +2615,14 @@ exports[`POST /api/assignments/:taskId/complete > of a LATE task 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
       },
       {
         "__v": 0,
-        "_id": "<id 3>",
+        "_id": "<id 4>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -2545,6 +2631,7 @@ exports[`POST /api/assignments/:taskId/complete > of a LATE task 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -2563,7 +2650,9 @@ exports[`POST /api/assignments/:taskId/complete > of a PENDING task 1`] = `
     {
       "action": "task.completed",
       "actor": {
-        "kind": "api"
+        "id": "<id 1>",
+        "kind": "api",
+        "name": "tests"
       },
       "at": "2026-06-15T12:00:00.000Z",
       "context": {
@@ -2571,7 +2660,7 @@ exports[`POST /api/assignments/:taskId/complete > of a PENDING task 1`] = `
       },
       "target": {
         "discordId": "100000000000000003",
-        "taskId": "<id 1>",
+        "taskId": "<id 2>",
         "taskTitle": "Morning skit"
       },
       "via": "api"
@@ -2580,7 +2669,7 @@ exports[`POST /api/assignments/:taskId/complete > of a PENDING task 1`] = `
   "body": {
     "data": {
       "__v": 0,
-      "_id": "<id 1>",
+      "_id": "<id 2>",
       "assignedAt": "2026-06-12T12:00:00.000Z",
       "completedAt": "2026-06-15T12:00:00.000Z",
       "customExtension": null,
@@ -2597,7 +2686,7 @@ exports[`POST /api/assignments/:taskId/complete > of a PENDING task 1`] = `
       "submissionChannelId": null,
       "taskName": "Morning skit",
       "taskType": "skit",
-      "userId": "<id 2>"
+      "userId": "<id 3>"
     },
     "success": true
   },
@@ -2605,7 +2694,7 @@ exports[`POST /api/assignments/:taskId/complete > of a PENDING task 1`] = `
     "assignments": [
       {
         "__v": 0,
-        "_id": "<id 1>",
+        "_id": "<id 2>",
         "assignedAt": "2026-06-12T12:00:00.000Z",
         "completedAt": "2026-06-15T12:00:00.000Z",
         "customExtension": null,
@@ -2622,15 +2711,15 @@ exports[`POST /api/assignments/:taskId/complete > of a PENDING task 1`] = `
         "submissionChannelId": null,
         "taskName": "Morning skit",
         "taskType": "skit",
-        "userId": "<id 2>"
+        "userId": "<id 3>"
       }
     ],
     "users": [
       {
         "__v": 0,
-        "_id": "<id 2>",
+        "_id": "<id 3>",
         "assignments": [
-          "<id 1>"
+          "<id 2>"
         ],
         "cardImage": null,
         "deboarded_at": null,
@@ -2639,13 +2728,14 @@ exports[`POST /api/assignments/:taskId/complete > of a PENDING task 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
       },
       {
         "__v": 0,
-        "_id": "<id 3>",
+        "_id": "<id 4>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -2654,6 +2744,7 @@ exports[`POST /api/assignments/:taskId/complete > of a PENDING task 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -2685,6 +2776,7 @@ exports[`POST /api/assignments/:taskId/complete > refuses a malformed id 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -2700,6 +2792,7 @@ exports[`POST /api/assignments/:taskId/complete > refuses a malformed id 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -2731,6 +2824,7 @@ exports[`POST /api/assignments/:taskId/complete > reports a missing task 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -2746,6 +2840,7 @@ exports[`POST /api/assignments/:taskId/complete > reports a missing task 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -2764,7 +2859,9 @@ exports[`POST /api/assignments/:taskId/extend > of a completed task 1`] = `
     {
       "action": "task.extended",
       "actor": {
-        "kind": "api"
+        "id": "<id 1>",
+        "kind": "api",
+        "name": "tests"
       },
       "at": "2026-06-15T12:00:00.000Z",
       "change": {
@@ -2778,7 +2875,7 @@ exports[`POST /api/assignments/:taskId/extend > of a completed task 1`] = `
       },
       "target": {
         "discordId": "100000000000000003",
-        "taskId": "<id 1>",
+        "taskId": "<id 2>",
         "taskTitle": "Morning skit"
       },
       "via": "api"
@@ -2787,7 +2884,7 @@ exports[`POST /api/assignments/:taskId/extend > of a completed task 1`] = `
   "body": {
     "data": {
       "__v": 0,
-      "_id": "<id 1>",
+      "_id": "<id 2>",
       "assignedAt": "2026-06-12T12:00:00.000Z",
       "completedAt": null,
       "customExtension": null,
@@ -2804,7 +2901,7 @@ exports[`POST /api/assignments/:taskId/extend > of a completed task 1`] = `
       "submissionChannelId": null,
       "taskName": "Morning skit",
       "taskType": "skit",
-      "userId": "<id 2>"
+      "userId": "<id 3>"
     },
     "success": true
   },
@@ -2812,7 +2909,7 @@ exports[`POST /api/assignments/:taskId/extend > of a completed task 1`] = `
     "assignments": [
       {
         "__v": 0,
-        "_id": "<id 1>",
+        "_id": "<id 2>",
         "assignedAt": "2026-06-12T12:00:00.000Z",
         "completedAt": null,
         "customExtension": null,
@@ -2829,15 +2926,15 @@ exports[`POST /api/assignments/:taskId/extend > of a completed task 1`] = `
         "submissionChannelId": null,
         "taskName": "Morning skit",
         "taskType": "skit",
-        "userId": "<id 2>"
+        "userId": "<id 3>"
       }
     ],
     "users": [
       {
         "__v": 0,
-        "_id": "<id 2>",
+        "_id": "<id 3>",
         "assignments": [
-          "<id 1>"
+          "<id 2>"
         ],
         "cardImage": null,
         "deboarded_at": null,
@@ -2846,13 +2943,14 @@ exports[`POST /api/assignments/:taskId/extend > of a completed task 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
       },
       {
         "__v": 0,
-        "_id": "<id 3>",
+        "_id": "<id 4>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -2861,6 +2959,7 @@ exports[`POST /api/assignments/:taskId/extend > of a completed task 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -2879,7 +2978,9 @@ exports[`POST /api/assignments/:taskId/extend > of a late task 1`] = `
     {
       "action": "task.extended",
       "actor": {
-        "kind": "api"
+        "id": "<id 1>",
+        "kind": "api",
+        "name": "tests"
       },
       "at": "2026-06-15T12:00:00.000Z",
       "change": {
@@ -2893,7 +2994,7 @@ exports[`POST /api/assignments/:taskId/extend > of a late task 1`] = `
       },
       "target": {
         "discordId": "100000000000000003",
-        "taskId": "<id 1>",
+        "taskId": "<id 2>",
         "taskTitle": "Morning skit"
       },
       "via": "api"
@@ -2902,7 +3003,7 @@ exports[`POST /api/assignments/:taskId/extend > of a late task 1`] = `
   "body": {
     "data": {
       "__v": 0,
-      "_id": "<id 1>",
+      "_id": "<id 2>",
       "assignedAt": "2026-06-12T12:00:00.000Z",
       "completedAt": null,
       "customExtension": null,
@@ -2919,7 +3020,7 @@ exports[`POST /api/assignments/:taskId/extend > of a late task 1`] = `
       "submissionChannelId": null,
       "taskName": "Morning skit",
       "taskType": "skit",
-      "userId": "<id 2>"
+      "userId": "<id 3>"
     },
     "success": true
   },
@@ -2927,7 +3028,7 @@ exports[`POST /api/assignments/:taskId/extend > of a late task 1`] = `
     "assignments": [
       {
         "__v": 0,
-        "_id": "<id 1>",
+        "_id": "<id 2>",
         "assignedAt": "2026-06-12T12:00:00.000Z",
         "completedAt": null,
         "customExtension": null,
@@ -2944,15 +3045,15 @@ exports[`POST /api/assignments/:taskId/extend > of a late task 1`] = `
         "submissionChannelId": null,
         "taskName": "Morning skit",
         "taskType": "skit",
-        "userId": "<id 2>"
+        "userId": "<id 3>"
       }
     ],
     "users": [
       {
         "__v": 0,
-        "_id": "<id 2>",
+        "_id": "<id 3>",
         "assignments": [
-          "<id 1>"
+          "<id 2>"
         ],
         "cardImage": null,
         "deboarded_at": null,
@@ -2961,13 +3062,14 @@ exports[`POST /api/assignments/:taskId/extend > of a late task 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
       },
       {
         "__v": 0,
-        "_id": "<id 3>",
+        "_id": "<id 4>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -2976,6 +3078,7 @@ exports[`POST /api/assignments/:taskId/extend > of a late task 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -2994,7 +3097,9 @@ exports[`POST /api/assignments/:taskId/extend > of a legacy task that only has t
     {
       "action": "task.extended",
       "actor": {
-        "kind": "api"
+        "id": "<id 1>",
+        "kind": "api",
+        "name": "tests"
       },
       "at": "2026-06-15T12:00:00.000Z",
       "change": {
@@ -3008,7 +3113,7 @@ exports[`POST /api/assignments/:taskId/extend > of a legacy task that only has t
       },
       "target": {
         "discordId": "100000000000000003",
-        "taskId": "<id 1>",
+        "taskId": "<id 2>",
         "taskTitle": "Morning skit"
       },
       "via": "api"
@@ -3017,7 +3122,7 @@ exports[`POST /api/assignments/:taskId/extend > of a legacy task that only has t
   "body": {
     "data": {
       "__v": 0,
-      "_id": "<id 1>",
+      "_id": "<id 2>",
       "assignedAt": "2026-06-12T12:00:00.000Z",
       "completedAt": null,
       "customExtension": null,
@@ -3034,7 +3139,7 @@ exports[`POST /api/assignments/:taskId/extend > of a legacy task that only has t
       "submissionChannelId": null,
       "taskName": "Morning skit",
       "taskType": "skit",
-      "userId": "<id 2>"
+      "userId": "<id 3>"
     },
     "success": true
   },
@@ -3042,7 +3147,7 @@ exports[`POST /api/assignments/:taskId/extend > of a legacy task that only has t
     "assignments": [
       {
         "__v": 0,
-        "_id": "<id 1>",
+        "_id": "<id 2>",
         "assignedAt": "2026-06-12T12:00:00.000Z",
         "completedAt": null,
         "customExtension": null,
@@ -3059,15 +3164,15 @@ exports[`POST /api/assignments/:taskId/extend > of a legacy task that only has t
         "submissionChannelId": null,
         "taskName": "Morning skit",
         "taskType": "skit",
-        "userId": "<id 2>"
+        "userId": "<id 3>"
       }
     ],
     "users": [
       {
         "__v": 0,
-        "_id": "<id 2>",
+        "_id": "<id 3>",
         "assignments": [
-          "<id 1>"
+          "<id 2>"
         ],
         "cardImage": null,
         "deboarded_at": null,
@@ -3076,13 +3181,14 @@ exports[`POST /api/assignments/:taskId/extend > of a legacy task that only has t
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
       },
       {
         "__v": 0,
-        "_id": "<id 3>",
+        "_id": "<id 4>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -3091,6 +3197,7 @@ exports[`POST /api/assignments/:taskId/extend > of a legacy task that only has t
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -3109,7 +3216,9 @@ exports[`POST /api/assignments/:taskId/extend > of a new task 1`] = `
     {
       "action": "task.extended",
       "actor": {
-        "kind": "api"
+        "id": "<id 1>",
+        "kind": "api",
+        "name": "tests"
       },
       "at": "2026-06-15T12:00:00.000Z",
       "change": {
@@ -3123,7 +3232,7 @@ exports[`POST /api/assignments/:taskId/extend > of a new task 1`] = `
       },
       "target": {
         "discordId": "100000000000000003",
-        "taskId": "<id 1>",
+        "taskId": "<id 2>",
         "taskTitle": "Morning skit"
       },
       "via": "api"
@@ -3132,7 +3241,7 @@ exports[`POST /api/assignments/:taskId/extend > of a new task 1`] = `
   "body": {
     "data": {
       "__v": 0,
-      "_id": "<id 1>",
+      "_id": "<id 2>",
       "assignedAt": "2026-06-12T12:00:00.000Z",
       "completedAt": null,
       "customExtension": null,
@@ -3149,7 +3258,7 @@ exports[`POST /api/assignments/:taskId/extend > of a new task 1`] = `
       "submissionChannelId": null,
       "taskName": "Morning skit",
       "taskType": "skit",
-      "userId": "<id 2>"
+      "userId": "<id 3>"
     },
     "success": true
   },
@@ -3157,7 +3266,7 @@ exports[`POST /api/assignments/:taskId/extend > of a new task 1`] = `
     "assignments": [
       {
         "__v": 0,
-        "_id": "<id 1>",
+        "_id": "<id 2>",
         "assignedAt": "2026-06-12T12:00:00.000Z",
         "completedAt": null,
         "customExtension": null,
@@ -3174,15 +3283,15 @@ exports[`POST /api/assignments/:taskId/extend > of a new task 1`] = `
         "submissionChannelId": null,
         "taskName": "Morning skit",
         "taskType": "skit",
-        "userId": "<id 2>"
+        "userId": "<id 3>"
       }
     ],
     "users": [
       {
         "__v": 0,
-        "_id": "<id 2>",
+        "_id": "<id 3>",
         "assignments": [
-          "<id 1>"
+          "<id 2>"
         ],
         "cardImage": null,
         "deboarded_at": null,
@@ -3191,13 +3300,14 @@ exports[`POST /api/assignments/:taskId/extend > of a new task 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
       },
       {
         "__v": 0,
-        "_id": "<id 3>",
+        "_id": "<id 4>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -3206,6 +3316,7 @@ exports[`POST /api/assignments/:taskId/extend > of a new task 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -3224,7 +3335,9 @@ exports[`POST /api/assignments/:taskId/extend > of a task extended once 1`] = `
     {
       "action": "task.extended",
       "actor": {
-        "kind": "api"
+        "id": "<id 1>",
+        "kind": "api",
+        "name": "tests"
       },
       "at": "2026-06-15T12:00:00.000Z",
       "change": {
@@ -3238,7 +3351,7 @@ exports[`POST /api/assignments/:taskId/extend > of a task extended once 1`] = `
       },
       "target": {
         "discordId": "100000000000000003",
-        "taskId": "<id 1>",
+        "taskId": "<id 2>",
         "taskTitle": "Morning skit"
       },
       "via": "api"
@@ -3247,7 +3360,7 @@ exports[`POST /api/assignments/:taskId/extend > of a task extended once 1`] = `
   "body": {
     "data": {
       "__v": 0,
-      "_id": "<id 1>",
+      "_id": "<id 2>",
       "assignedAt": "2026-06-12T12:00:00.000Z",
       "completedAt": null,
       "customExtension": null,
@@ -3264,7 +3377,7 @@ exports[`POST /api/assignments/:taskId/extend > of a task extended once 1`] = `
       "submissionChannelId": null,
       "taskName": "Morning skit",
       "taskType": "skit",
-      "userId": "<id 2>"
+      "userId": "<id 3>"
     },
     "success": true
   },
@@ -3272,7 +3385,7 @@ exports[`POST /api/assignments/:taskId/extend > of a task extended once 1`] = `
     "assignments": [
       {
         "__v": 0,
-        "_id": "<id 1>",
+        "_id": "<id 2>",
         "assignedAt": "2026-06-12T12:00:00.000Z",
         "completedAt": null,
         "customExtension": null,
@@ -3289,15 +3402,15 @@ exports[`POST /api/assignments/:taskId/extend > of a task extended once 1`] = `
         "submissionChannelId": null,
         "taskName": "Morning skit",
         "taskType": "skit",
-        "userId": "<id 2>"
+        "userId": "<id 3>"
       }
     ],
     "users": [
       {
         "__v": 0,
-        "_id": "<id 2>",
+        "_id": "<id 3>",
         "assignments": [
-          "<id 1>"
+          "<id 2>"
         ],
         "cardImage": null,
         "deboarded_at": null,
@@ -3306,13 +3419,14 @@ exports[`POST /api/assignments/:taskId/extend > of a task extended once 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
       },
       {
         "__v": 0,
-        "_id": "<id 3>",
+        "_id": "<id 4>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -3321,6 +3435,7 @@ exports[`POST /api/assignments/:taskId/extend > of a task extended once 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -3376,6 +3491,7 @@ exports[`POST /api/assignments/:taskId/extend > of a task extended twice 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -3391,6 +3507,7 @@ exports[`POST /api/assignments/:taskId/extend > of a task extended twice 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -3446,6 +3563,7 @@ exports[`POST /api/assignments/:taskId/extend > refuses a length over a year 1`]
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -3461,6 +3579,7 @@ exports[`POST /api/assignments/:taskId/extend > refuses a length over a year 1`]
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -3492,6 +3611,7 @@ exports[`POST /api/assignments/:taskId/extend > refuses a malformed id 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -3507,6 +3627,7 @@ exports[`POST /api/assignments/:taskId/extend > refuses a malformed id 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -3562,6 +3683,7 @@ exports[`POST /api/assignments/:taskId/extend > refuses a missing length 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -3577,6 +3699,7 @@ exports[`POST /api/assignments/:taskId/extend > refuses a missing length 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -3608,6 +3731,7 @@ exports[`POST /api/assignments/:taskId/extend > reports a missing task 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -3623,6 +3747,7 @@ exports[`POST /api/assignments/:taskId/extend > reports a missing task 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -3678,6 +3803,7 @@ exports[`POST /api/assignments/:taskId/extend > reports a task changed by anothe
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -3693,6 +3819,7 @@ exports[`POST /api/assignments/:taskId/extend > reports a task changed by anothe
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -3711,7 +3838,9 @@ exports[`POST /api/users > accepts a numeric-looking id as text 1`] = `
     {
       "action": "member.onboarded",
       "actor": {
-        "kind": "api"
+        "id": "<id 1>",
+        "kind": "api",
+        "name": "tests"
       },
       "at": "2026-06-15T12:00:00.000Z",
       "context": {
@@ -3726,7 +3855,7 @@ exports[`POST /api/users > accepts a numeric-looking id as text 1`] = `
   "body": {
     "data": {
       "__v": 0,
-      "_id": "<id 1>",
+      "_id": "<id 2>",
       "assignments": [],
       "cardImage": null,
       "deboarded_at": null,
@@ -3735,6 +3864,7 @@ exports[`POST /api/users > accepts a numeric-looking id as text 1`] = `
       "isDeboarded": false,
       "isOnHiatus": false,
       "joinedAt": "2026-06-15T12:00:00.000Z",
+      "profileVisibility": "private",
       "roles": [],
       "strikes": 0,
       "username": "edge"
@@ -3746,7 +3876,7 @@ exports[`POST /api/users > accepts a numeric-looking id as text 1`] = `
     "users": [
       {
         "__v": 0,
-        "_id": "<id 2>",
+        "_id": "<id 3>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -3755,13 +3885,14 @@ exports[`POST /api/users > accepts a numeric-looking id as text 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
       },
       {
         "__v": 0,
-        "_id": "<id 3>",
+        "_id": "<id 4>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -3770,13 +3901,14 @@ exports[`POST /api/users > accepts a numeric-looking id as text 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
       },
       {
         "__v": 0,
-        "_id": "<id 1>",
+        "_id": "<id 2>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -3785,6 +3917,7 @@ exports[`POST /api/users > accepts a numeric-looking id as text 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-06-15T12:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "edge"
@@ -3803,7 +3936,9 @@ exports[`POST /api/users > creates a member, trimming the username 1`] = `
     {
       "action": "member.onboarded",
       "actor": {
-        "kind": "api"
+        "id": "<id 1>",
+        "kind": "api",
+        "name": "tests"
       },
       "at": "2026-06-15T12:00:00.000Z",
       "context": {
@@ -3818,7 +3953,7 @@ exports[`POST /api/users > creates a member, trimming the username 1`] = `
   "body": {
     "data": {
       "__v": 0,
-      "_id": "<id 1>",
+      "_id": "<id 2>",
       "assignments": [],
       "cardImage": null,
       "deboarded_at": null,
@@ -3827,6 +3962,7 @@ exports[`POST /api/users > creates a member, trimming the username 1`] = `
       "isDeboarded": false,
       "isOnHiatus": false,
       "joinedAt": "2026-06-15T12:00:00.000Z",
+      "profileVisibility": "private",
       "roles": [],
       "strikes": 0,
       "username": "new.one"
@@ -3838,7 +3974,7 @@ exports[`POST /api/users > creates a member, trimming the username 1`] = `
     "users": [
       {
         "__v": 0,
-        "_id": "<id 2>",
+        "_id": "<id 3>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -3847,13 +3983,14 @@ exports[`POST /api/users > creates a member, trimming the username 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
       },
       {
         "__v": 0,
-        "_id": "<id 3>",
+        "_id": "<id 4>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -3862,13 +3999,14 @@ exports[`POST /api/users > creates a member, trimming the username 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
       },
       {
         "__v": 0,
-        "_id": "<id 1>",
+        "_id": "<id 2>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -3877,6 +4015,7 @@ exports[`POST /api/users > creates a member, trimming the username 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-06-15T12:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "new.one"
@@ -3908,6 +4047,7 @@ exports[`POST /api/users > refuses a blank username 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -3923,6 +4063,7 @@ exports[`POST /api/users > refuses a blank username 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -3954,6 +4095,7 @@ exports[`POST /api/users > refuses a body with nothing in it 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -3969,6 +4111,7 @@ exports[`POST /api/users > refuses a body with nothing in it 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -4000,6 +4143,7 @@ exports[`POST /api/users > refuses a username over 100 characters 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -4015,6 +4159,7 @@ exports[`POST /api/users > refuses a username over 100 characters 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -4046,6 +4191,7 @@ exports[`POST /api/users > refuses an id that is not a snowflake 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -4061,6 +4207,7 @@ exports[`POST /api/users > refuses an id that is not a snowflake 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -4087,6 +4234,7 @@ exports[`POST /api/users > returns an existing member unchanged 1`] = `
       "isDeboarded": false,
       "isOnHiatus": false,
       "joinedAt": "2026-01-10T00:00:00.000Z",
+      "profileVisibility": "private",
       "roles": [],
       "strikes": 0,
       "username": "va.one"
@@ -4107,6 +4255,7 @@ exports[`POST /api/users > returns an existing member unchanged 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -4122,6 +4271,7 @@ exports[`POST /api/users > returns an existing member unchanged 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -4204,6 +4354,7 @@ exports[`analytics > GET assignments?assignedAt=never 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -4219,6 +4370,7 @@ exports[`analytics > GET assignments?assignedAt=never 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -4301,6 +4453,7 @@ exports[`analytics > GET assignments?deadline[lt]=2026-06-25&extensionCount[gte]
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -4316,6 +4469,7 @@ exports[`analytics > GET assignments?deadline[lt]=2026-06-25&extensionCount[gte]
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -4398,6 +4552,7 @@ exports[`analytics > GET assignments?deadline[where]=1 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -4413,6 +4568,7 @@ exports[`analytics > GET assignments?deadline[where]=1 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -4495,6 +4651,7 @@ exports[`analytics > GET assignments?extensionCount=many 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -4510,6 +4667,7 @@ exports[`analytics > GET assignments?extensionCount=many 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -4592,6 +4750,7 @@ exports[`analytics > GET assignments?hasExtended=maybe 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -4607,6 +4766,7 @@ exports[`analytics > GET assignments?hasExtended=maybe 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -4748,6 +4908,7 @@ exports[`analytics > GET assignments?sort=, 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -4763,6 +4924,7 @@ exports[`analytics > GET assignments?sort=, 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -4904,6 +5066,7 @@ exports[`analytics > GET assignments?sort=-createdAt 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -4919,6 +5082,7 @@ exports[`analytics > GET assignments?sort=-createdAt 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -5001,6 +5165,7 @@ exports[`analytics > GET assignments?sort=password 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -5016,6 +5181,7 @@ exports[`analytics > GET assignments?sort=password 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -5098,6 +5264,7 @@ exports[`analytics > GET assignments?status=NOPE 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -5113,6 +5280,7 @@ exports[`analytics > GET assignments?status=NOPE 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -5225,6 +5393,7 @@ exports[`analytics > GET assignments?status[in][]=PENDING&status[in][]=LATE&task
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -5240,6 +5409,7 @@ exports[`analytics > GET assignments?status[in][]=PENDING&status[in][]=LATE&task
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -5356,6 +5526,7 @@ exports[`analytics > GET stats 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -5371,6 +5542,7 @@ exports[`analytics > GET stats 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -5475,6 +5647,7 @@ exports[`analytics > GET stats?groupBy=$where 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -5490,6 +5663,7 @@ exports[`analytics > GET stats?groupBy=$where 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -5599,6 +5773,7 @@ exports[`analytics > GET stats?groupBy=roleName&status=PENDING 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -5614,6 +5789,7 @@ exports[`analytics > GET stats?groupBy=roleName&status=PENDING 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -5730,6 +5906,7 @@ exports[`analytics > GET stats?groupBy=status 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -5745,6 +5922,7 @@ exports[`analytics > GET stats?groupBy=status 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -5848,6 +6026,7 @@ exports[`analytics > GET users 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -5863,6 +6042,7 @@ exports[`analytics > GET users 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -5950,6 +6130,7 @@ exports[`analytics > GET users?limit=999 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -5965,6 +6146,7 @@ exports[`analytics > GET users?limit=999 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -6058,6 +6240,7 @@ exports[`analytics > GET users?page=2&limit=1 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -6073,6 +6256,7 @@ exports[`analytics > GET users?page=2&limit=1 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -6108,6 +6292,7 @@ exports[`analytics > hides a failure of assignments 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -6123,6 +6308,7 @@ exports[`analytics > hides a failure of assignments 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -6163,6 +6349,7 @@ exports[`analytics > hides a failure of stats 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -6178,6 +6365,7 @@ exports[`analytics > hides a failure of stats 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -6218,6 +6406,7 @@ exports[`analytics > hides a failure of users 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -6233,6 +6422,7 @@ exports[`analytics > hides a failure of users 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -6256,7 +6446,9 @@ exports[`strikes > adds a strike 1`] = `
     {
       "action": "strike.added",
       "actor": {
-        "kind": "api"
+        "id": "<id 1>",
+        "kind": "api",
+        "name": "tests"
       },
       "at": "2026-06-15T12:00:00.000Z",
       "change": {
@@ -6283,7 +6475,7 @@ exports[`strikes > adds a strike 1`] = `
     "users": [
       {
         "__v": 0,
-        "_id": "<id 1>",
+        "_id": "<id 2>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -6292,13 +6484,14 @@ exports[`strikes > adds a strike 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 1,
         "username": "va.one"
       },
       {
         "__v": 0,
-        "_id": "<id 2>",
+        "_id": "<id 3>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -6307,6 +6500,7 @@ exports[`strikes > adds a strike 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -6339,6 +6533,7 @@ exports[`strikes > does not go below zero 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -6354,6 +6549,7 @@ exports[`strikes > does not go below zero 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -6386,6 +6582,7 @@ exports[`strikes > does not go past three 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -6401,6 +6598,7 @@ exports[`strikes > does not go past three 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -6432,6 +6630,7 @@ exports[`strikes > hides a failure when asked to add 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -6447,6 +6646,7 @@ exports[`strikes > hides a failure when asked to add 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -6483,6 +6683,7 @@ exports[`strikes > hides a failure when asked to remove 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -6498,6 +6699,7 @@ exports[`strikes > hides a failure when asked to remove 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -6521,7 +6723,9 @@ exports[`strikes > removes a strike 1`] = `
     {
       "action": "strike.removed",
       "actor": {
-        "kind": "api"
+        "id": "<id 1>",
+        "kind": "api",
+        "name": "tests"
       },
       "at": "2026-06-15T12:00:00.000Z",
       "change": {
@@ -6548,7 +6752,7 @@ exports[`strikes > removes a strike 1`] = `
     "users": [
       {
         "__v": 0,
-        "_id": "<id 1>",
+        "_id": "<id 2>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -6557,13 +6761,14 @@ exports[`strikes > removes a strike 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
       },
       {
         "__v": 0,
-        "_id": "<id 2>",
+        "_id": "<id 3>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -6572,6 +6777,7 @@ exports[`strikes > removes a strike 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 2,
         "username": "editor.one"
@@ -6603,6 +6809,7 @@ exports[`strikes > reports a missing member when adding 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -6618,6 +6825,7 @@ exports[`strikes > reports a missing member when adding 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"
@@ -6649,6 +6857,7 @@ exports[`strikes > reports a missing member when removing 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -6664,6 +6873,7 @@ exports[`strikes > reports a missing member when removing 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-11T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
         "username": "editor.one"

@@ -107,17 +107,24 @@ describe('the audit trail', () => {
         await withContext({ runId: 'r1' }, () =>
             audit.within(async (note) => note({ action: 'strike.added', target: { discordId: '1' } })),
         );
-        await withContext({ requestId: 'q1' }, () =>
+        await withContext({ requestId: 'q1', keyId: 'k1', keyName: 'website' }, () =>
             audit.within(async (note) => note({ action: 'task.completed', target: { discordId: '1', taskId: 't' } })),
         );
-        const [scheduler, api] = await rows(AuditEvent);
+        await withContext({ cli: 'keys' }, () =>
+            audit.within(async (note) => note({ action: 'apikey.created', target: { keyId: 'k2', keyName: 'cron' } })),
+        );
+        const [scheduler, api, cli] = await rows(AuditEvent);
+        assert.deepEqual(
+            [cli.actor, cli.via, cli.target, cli.context],
+            [{ kind: 'system', name: 'cli' }, 'cli', { keyId: 'k2', keyName: 'cron' }, {}],
+        );
         assert.deepEqual(
             [scheduler.actor, scheduler.via, scheduler.context, api.actor, api.via, api.context, api.target],
             [
                 { kind: 'system', name: 'scheduler' },
                 'scheduler',
                 { runId: 'r1' },
-                { kind: 'api' },
+                { kind: 'api', id: 'k1', name: 'website' },
                 'api',
                 { requestId: 'q1' },
                 { discordId: '1', taskId: 't' },

@@ -8,7 +8,6 @@ test('connects to the database and listens on the configured host and port', asy
         MONGO_URI: 'mongodb://db.example:27017/sekai',
         PORT: '2019',
         HOST: '::1',
-        API_KEY: 'k'.repeat(40),
         NODE_ENV: 'production',
         CORS_ORIGINS: '',
     });
@@ -16,6 +15,10 @@ test('connects to the database and listens on the configured host and port', asy
     const connect = t.mock.method(mongoose, 'connect', async () => mongoose);
     const logs = captureLogs(t);
     const { default: app } = await import('../../API/app.ts');
+    const { apiKeys } = await import('../../Utils/DBUtils/index.ts');
+    t.mock.method(apiKeys, 'list', async () => {
+        throw new Error('database away');
+    });
     const listen = t.mock.method(app, 'listen', () => ({ listening: false }));
     const disconnect = t.mock.method(mongoose, 'disconnect', async () => {});
     const exits = [];
@@ -32,6 +35,7 @@ test('connects to the database and listens on the configured host and port', asy
     assert.ok(logs.lines.every((line) => line.service === 'api'));
     logs.clear();
     onListening();
+    await new Promise((resolve) => setImmediate(resolve));
     assert.deepEqual(
         logs.lines.map(({ event, address, cors }) => ({ event, address, cors })),
         [
@@ -40,7 +44,7 @@ test('connects to the database and listens on the configured host and port', asy
                 address: 'http://[::1]:2019',
                 cors: '[CORS] Allowing https://sekai.azaken.com [from default]',
             },
-            { event: 'auth.key_configured', address: undefined, cors: undefined },
+            { event: 'auth.status_failed', address: undefined, cors: undefined },
         ],
     );
 

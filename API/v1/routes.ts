@@ -1,9 +1,14 @@
 import express from 'express';
-import { analyticsService, recordService, strikeService } from '../../Services/index.ts';
+import { analyticsService, recordService, strikeService, visibilityService } from '../../Services/index.ts';
+import { rosterScope, type Viewer } from '../../Utils/domain/access.ts';
 import { HOUR } from '../../Utils/domain/durations.ts';
 import { getCardImage, getRedirectPage } from '../controllers/cardController.ts';
+import { reads, sessionWrite } from '../access/index.ts';
+import { readMode } from '../access/settings.ts';
+import { viewerOf } from '../access/viewer.ts';
+import { readJson } from '../body.ts';
 import { profileService } from '../services.ts';
-import { keyedWrite } from './auth.ts';
+import { keyedWrite, requireJson } from './auth.ts';
 import { endpoint, sendData, sendPage, unknownRoute, problemHandler } from './http.ts';
 import { notFound, problem, ProblemError } from './problem.ts';
 import {
@@ -17,6 +22,7 @@ import {
     newTaskBody,
     pageQuery,
     taskParams,
+    visibilityBody,
     DEFAULT_PAGE,
 } from './schemas.ts';
 
@@ -27,7 +33,8 @@ const members = express.Router();
 members.get(
     '/',
     endpoint({ query: memberListQuery }, async ({ query }, res) => {
-        sendPage(res, await profileService.rosterPage(query), query.limit);
+        const scope = rosterScope(readMode(), viewerOf(res));
+        sendPage(res, await profileService.rosterPage({ ...query, scope }), query.limit);
     }),
 );
 
@@ -41,6 +48,7 @@ members.post(
 
 members.get(
     '/:discordId',
+    reads.profile('discordId'),
     endpoint({ params: memberParams }, async ({ params }, res) => {
         const member = await profileService.record(params.discordId);
         if (!member) throw notFound('Member');
@@ -50,6 +58,7 @@ members.get(
 
 members.get(
     '/:discordId/summary',
+    reads.profile('discordId'),
     endpoint({ params: memberParams }, async ({ params }, res) => {
         const summary = await profileService.summary(params.discordId);
         if (!summary) throw notFound('Member');
@@ -116,6 +125,7 @@ tasks.post(
 
 tasks.get(
     '/overdue',
+    reads.everything,
     endpoint({ query: pageQuery(DEFAULT_PAGE) }, async ({ query }, res) => {
         sendPage(res, await recordService.overduePage(query), query.limit);
     }),
@@ -123,6 +133,7 @@ tasks.get(
 
 tasks.get(
     '/pending/:discordId',
+    reads.profile('discordId'),
     endpoint({ params: memberParams }, async ({ params }, res) => {
         const task = await recordService.pending(params.discordId);
         if (!task) throw notFound('Pending task');
@@ -131,6 +142,8 @@ tasks.get(
 );
 
 const analytics = express.Router();
+
+analytics.use(reads.everything);
 
 analytics.get(
     '/assignments',
@@ -152,10 +165,25 @@ analytics.get('/stats', async (req, res) => {
     res.json({ ...ANALYTICS_COMPAT, groupBy, data });
 });
 
+const me = express.Router();
+
+me.put(
+    '/visibility',
+    sessionWrite,
+    requireJson,
+    readJson,
+    endpoint({ body: visibilityBody }, async ({ body }, res) => {
+        const { id } = viewerOf(res) as Extract<Viewer, { kind: 'session' }>;
+        const visibility = await visibilityService.set(id, body.visibility);
+        sendData(res, { visibility });
+    }),
+);
+
 export const v1 = express.Router();
 
 v1.use('/users', members);
 v1.use('/assignments', tasks);
 v1.use('/analytics', analytics);
+v1.use('/me', me);
 v1.use(unknownRoute);
 v1.use(problemHandler);

@@ -20,4 +20,17 @@ export const isDatabaseConnected = () => mongoose.connection.readyState === mong
 
 export const disconnectDB = () => mongoose.disconnect();
 
+/**
+ * @param {Pick<import('mongoose').Connection, 'readyState' | 'getClient' | 'once'>} connection
+ * @returns {Promise<import('mongodb').MongoClient>}
+ */
+export const connectedClient = (connection = mongoose.connection) => {
+    if (connection.readyState === mongoose.ConnectionStates.connected) return Promise.resolve(connection.getClient());
+    return new Promise((resolve) => {
+        connection.once('connected', () => {
+            resolve(connection.getClient());
+        });
+    });
+};
+
 export default connectDB;

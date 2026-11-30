@@ -19,11 +19,26 @@ describe('actorFrom', () => {
             actor: { kind: 'system', name: 'scheduler' },
             via: 'scheduler',
         });
-        assert.deepEqual(actorFrom({ requestId: 'r' }), { actor: { kind: 'api' }, via: 'api' });
+        assert.deepEqual(actorFrom({ requestId: 'r', keyId: 'k', keyName: 'site' }), {
+            actor: { kind: 'api', id: 'k', name: 'site' },
+            via: 'api',
+        });
+        assert.deepEqual(actorFrom({ cli: 'keys', requestId: 'r', keyId: 'k', keyName: 'site' }), {
+            actor: { kind: 'system', name: 'cli' },
+            via: 'cli',
+        });
     });
 
     test('refuses a change with nobody to record as having made it', () => {
-        for (const context of [{}, { userId: '', runId: '', requestId: '' }, { interactionId: 'i' }]) {
+        for (const context of [
+            {},
+            { userId: '', runId: '', requestId: '', cli: '' },
+            { interactionId: 'i' },
+            { requestId: 'r' },
+            { requestId: 'r', keyId: 'k' },
+            { requestId: 'r', keyName: 'site' },
+            { keyId: 'k', keyName: 'site' },
+        ]) {
             assert.throws(
                 () => actorFrom(context),
                 (error) => {

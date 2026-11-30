@@ -150,13 +150,14 @@ pm2 start bot.js --name miku
 
 ### User Management
 
-| Command          | Description                     | Permission        | Usage                                    |
-| ---------------- | ------------------------------- | ----------------- | ---------------------------------------- |
-| `/onboard`       | Onboard a new user              | Owners only       | `/onboard user:@user`                    |
-| `/profile`       | View user profile               | Everyone          | `/profile user:@user`                    |
-| `/strike list`   | View list of users with strikes | Managers & Owners | `/strike list`                           |
-| `/strike add`    | Add a strike to a user          | Managers & Owners | `/strike add user:@user reason:"Reason"` |
-| `/strike remove` | Remove a strike from a user     | Managers & Owners | `/strike remove user:@user`              |
+| Command          | Description                                 | Permission                                 | Usage                                    |
+| ---------------- | ------------------------------------------- | ------------------------------------------ | ---------------------------------------- |
+| `/onboard`       | Onboard a new user                          | Owners only                                | `/onboard user:@user`                    |
+| `/profile`       | View user profile                           | Crew (onboarded members, managers, owners) | `/profile user:@user`                    |
+| `/visibility`    | Make your website profile public or private | Onboarded members (self)                   | `/visibility setting:Public`             |
+| `/strike list`   | View list of users with strikes             | Managers & Owners                          | `/strike list`                           |
+| `/strike add`    | Add a strike to a user                      | Managers & Owners                          | `/strike add user:@user reason:"Reason"` |
+| `/strike remove` | Remove a strike from a user                 | Managers & Owners                          | `/strike remove user:@user`              |
 
 ### Hiatus Management
 
@@ -179,6 +180,7 @@ pm2 start bot.js --name miku
 - Commands exist only in the server set by `GUILD_ID`. On start the bot compares its definitions with what Discord holds and only re-registers when they differ (`commands.unchanged` otherwise). Any commands left registered globally from older versions are removed.
 - The `role` and `task` options of `/assign` and `/bulkassign` are suggestions as you type. On `/assign` every role from the role table the member holds (Bot Dev included) comes first, marked "(their role)"; typing searches the rest. The task list follows the chosen role, plus Custom. Typed values are still checked when the command runs.
 - Permission is checked from the member data Discord sends with the command, before anything is posted. A refusal is a private reply only the person who asked can see; approval messages are never edited by a refusal.
+- `/profile` and `/card` are for onboarded members, managers and owners. Anyone else gets a private, friendly note that they are for the crew.
 - `/profile`, `/tasks`, `/history` and `/checkfree` can be used once every 10 seconds per member, `/card` once every 30. Managers and owners are not held back. A repeat inside the window gets a private "try again in N s".
 - Long lists (`/strike list`, `/tasks`, `/checkfree`) are split at Discord's limits: 1024 characters per field, 25 fields and 6000 characters per message, extra messages sent as follow-ups.
 - Approve and Deny buttons stop working 14 days after the request was posted; pressing one then removes them.
@@ -238,26 +240,30 @@ pm2 start bot.js --name miku
 
 ## Configuration
 
-Every setting comes from the root `.env` and is checked when a process starts. A missing or malformed value stops start-up with a list of every problem, by variable name; values are never printed. Each variable has one name.
+Every setting comes from the root `.env` and is checked when a process starts. A missing or malformed value stops start-up with a list of every problem, by variable name; values are never printed. Each variable has one name. `API_KEY` is no longer read: API keys live in the database (see [Access](#access)); if it is still set, start-up and `npm run check:config` warn about it.
 
 ### Process settings
 
-| Variable                                | Used by          | Notes                                                                                                                               |
-| --------------------------------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `MONGO_URI`                             | bot, API, backup | Required. `mongodb://` or `mongodb+srv://`                                                                                          |
-| `NODE_ENV`                              | all              | `development` (default), `test` or `production`                                                                                     |
-| `BOT_TOKEN`                             | bot, API         | Required by the bot. The API uses it for names, avatars and roles                                                                   |
-| `GUILD_ID`                              | bot, API         | Required by the bot: commands are registered to this server only. The API uses it for members and roles; without it, only avatars   |
-| `API_KEY`                               | API              | Protects the write endpoints. Required when `NODE_ENV=production`; 32 characters or more recommended                                |
-| `PORT`, `HOST`                          | API              | Default `3000` and `127.0.0.1`, so only the same machine, such as a Cloudflare Tunnel, can reach it                                 |
-| `CORS_ORIGINS`                          | API              | Comma-separated. Default `https://sekai.azaken.com`                                                                                 |
-| `FRONTEND_URL`                          | API              | Where share links send people. Default `https://sekai.azaken.com`                                                                   |
-| `RATE_LIMIT_READS`, `RATE_LIMIT_WRITES` | API              | Requests per client every 5 minutes; default 300 and 30. The API trusts the forwarded address only from a proxy on the same machine |
-| `CARD_SERVICE_URL`                      | bot              | Default `https://sekaicard.azaken.com`                                                                                              |
-| `BACKUP_DIR`, `BACKUP_RETENTION_DAYS`   | backup           | See [Backups](#backups)                                                                                                             |
-| `LOG_LEVEL`                             | all              | `info` (default), or `fatal`, `error`, `warn`, `debug`, `trace`, `silent`. `debug` adds one line per task in each scheduler run     |
-| `SENTRY_DSN`                            | all              | A GlitchTip project's DSN. Blank turns error reports off                                                                            |
-| `BOT_HEALTH_PORT`                       | bot              | Port of the bot's health server on `127.0.0.1`. Default `2020`; `0` picks a free one                                                |
+| Variable                                     | Used by          | Notes                                                                                                                                            |
+| -------------------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `MONGO_URI`                                  | bot, API, backup | Required. `mongodb://` or `mongodb+srv://`                                                                                                       |
+| `NODE_ENV`                                   | all              | `development` (default), `test` or `production`                                                                                                  |
+| `BOT_TOKEN`                                  | bot, API         | Required by the bot. The API uses it for names, avatars and roles                                                                                |
+| `GUILD_ID`                                   | bot, API         | Required by the bot: commands are registered to this server only. The API uses it for members and roles; without it, only avatars                |
+| `READ_ACCESS`                                | API              | `public` (default): every read is open. `gated`: reads follow [Access](#access). Gated needs the four login settings, `BOT_TOKEN` and `GUILD_ID` |
+| `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` | API              | The bot's own Discord application, used for "Log in with Discord". Set all four login settings or none                                           |
+| `SESSION_SECRET`                             | API              | Signs the session cookie. At least 32 characters: `openssl rand -base64 48`                                                                      |
+| `API_PUBLIC_URL`                             | API              | The API's public address, for the login callback: `https://sekaiapi.azaken.com`                                                                  |
+| `SESSION_DAYS`                               | API              | How long a login lasts, 1 to 365. Default `30`                                                                                                   |
+| `PORT`, `HOST`                               | API              | Default `3000` and `127.0.0.1`, so only the same machine, such as a Cloudflare Tunnel, can reach it                                              |
+| `CORS_ORIGINS`                               | API              | Comma-separated. Default `https://sekai.azaken.com`                                                                                              |
+| `FRONTEND_URL`                               | API              | Where share links send people. Default `https://sekai.azaken.com`                                                                                |
+| `RATE_LIMIT_READS`, `RATE_LIMIT_WRITES`      | API              | Requests per client every 5 minutes; default 300 and 30. The API trusts the forwarded address only from a proxy on the same machine              |
+| `CARD_SERVICE_URL`                           | bot              | Default `https://sekaicard.azaken.com`                                                                                                           |
+| `BACKUP_DIR`, `BACKUP_RETENTION_DAYS`        | backup           | See [Backups](#backups)                                                                                                                          |
+| `LOG_LEVEL`                                  | all              | `info` (default), or `fatal`, `error`, `warn`, `debug`, `trace`, `silent`. `debug` adds one line per task in each scheduler run                  |
+| `SENTRY_DSN`                                 | all              | A GlitchTip project's DSN. Blank turns error reports off                                                                                         |
+| `BOT_HEALTH_PORT`                            | bot              | Port of the bot's health server on `127.0.0.1`. Default `2020`; `0` picks a free one                                                             |
 
 ### Server settings
 
@@ -313,18 +319,18 @@ With `SENTRY_DSN` set, failed commands, buttons and scheduler runs, API 500s, fa
 
 Every privileged change is stored in the `auditevents` collection, in the same transaction as the change itself, so a strike never exists without its row or the other way round. Rows are kept forever and never edited.
 
-| Field     | Holds                                                                                                                                                                                                                                                                                                                                           |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `at`      | When                                                                                                                                                                                                                                                                                                                                            |
-| `action`  | `strike.added`, `strike.removed`, `strike.forgiven`, `member.onboarded`, `member.reactivated`, `member.deboarded`, `member.demoted`, `task.assigned`, `task.removed`, `task.completed`, `task.extended`, `submission.approved` / `denied`, `extension.approved` / `denied`, `hiatus.started`, `hiatus.denied`, `hiatus.ended`, `admin.override` |
-| `actor`   | `{ kind: 'member', id }` for a Discord user, `{ kind: 'api' }` for the API key, `{ kind: 'system', name: 'scheduler' }`                                                                                                                                                                                                                         |
-| `via`     | `slash`, `component` (a button or menu), `api` or `scheduler`                                                                                                                                                                                                                                                                                   |
-| `target`  | `discordId`, and `taskId` and `taskTitle` for a task                                                                                                                                                                                                                                                                                            |
-| `reason`  | The reason given, if any (strike, hiatus, deboard message)                                                                                                                                                                                                                                                                                      |
-| `change`  | What moved, for example `{ strikes: { from: 2, to: 3 } }` or the old and new deadline                                                                                                                                                                                                                                                           |
-| `context` | `interactionId`, `command`, `customId`, `requestId` or `runId`, matching the log lines                                                                                                                                                                                                                                                          |
+| Field     | Holds                                                                                                                                                                                                                                                                                                                                                                               |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `at`      | When                                                                                                                                                                                                                                                                                                                                                                                |
+| `action`  | `strike.added`, `strike.removed`, `strike.forgiven`, `member.onboarded`, `member.reactivated`, `member.deboarded`, `member.demoted`, `task.assigned`, `task.removed`, `task.completed`, `task.extended`, `submission.approved` / `denied`, `extension.approved` / `denied`, `hiatus.started`, `hiatus.denied`, `hiatus.ended`, `admin.override`, `apikey.created`, `apikey.revoked` |
+| `actor`   | `{ kind: 'member', id }` for a Discord user, `{ kind: 'api', id, name }` for the API key that made the change, `{ kind: 'system', name: 'scheduler' }`, or `{ kind: 'system', name: 'cli' }` for `npm run keys`                                                                                                                                                                     |
+| `via`     | `slash`, `component` (a button or menu), `api`, `scheduler` or `cli`                                                                                                                                                                                                                                                                                                                |
+| `target`  | `discordId`, and `taskId` and `taskTitle` for a task; `keyId` and `keyName` for a key                                                                                                                                                                                                                                                                                               |
+| `reason`  | The reason given, if any (strike, hiatus, deboard message)                                                                                                                                                                                                                                                                                                                          |
+| `change`  | What moved, for example `{ strikes: { from: 2, to: 3 } }` or the old and new deadline                                                                                                                                                                                                                                                                                               |
+| `context` | `interactionId`, `command`, `customId`, `requestId` or `runId`, matching the log lines                                                                                                                                                                                                                                                                                              |
 
-A strike that could not move (already at 0 or 3) writes no row. `admin.override` is written when a check passes only because the user is in `ADMIN_USER_IDS`. A change with no actor in context is refused rather than stored unattributed. To read the trail, for example everything done to one member:
+Logins and logouts are logged (`auth.login`, `auth.login_denied`, `auth.logout`, `auth.session_ended`) but not stored here. A strike that could not move (already at 0 or 3) writes no row. `admin.override` is written when a check passes only because the user is in `ADMIN_USER_IDS`. A change with no actor in context is refused rather than stored unattributed. To read the trail, for example everything done to one member:
 
 ```js
 db.auditevents.find({ 'target.discordId': '<id>' }).sort({ at: -1 })
@@ -425,6 +431,7 @@ See [PERMISSIONS.md](PERMISSIONS.md) for detailed permission documentation.
 - Strike count (0-3)
 - Hiatus status
 - Join date
+- Profile visibility on the website: `private` (default, including records from before the setting) or `public`
 - Associated assignments (referenced)
 
 ### Hiatus Request Schema
@@ -432,6 +439,12 @@ See [PERMISSIONS.md](PERMISSIONS.md) for detailed permission documentation.
 - Member, reason and the channel the request was made in
 - When it was requested
 - Status (pending, approved, denied), who decided and when; a request is decided once
+
+### API Key Schema
+
+- Name and scopes (`read`, `write`)
+- SHA-256 hash of the secret; the key itself is never stored
+- When it was created, last used (to the minute) and revoked
 
 ### Assignment Schema
 
@@ -448,7 +461,7 @@ See [PERMISSIONS.md](PERMISSIONS.md) for detailed permission documentation.
 
 ## API Endpoints
 
-`npm run start:api` starts it. Every route is under `/api/v1`. Routes marked _key_ need the `x-api-key` header.
+`npm run start:api` starts it. Every route is under `/api/v1`. Routes marked _key_ need an `x-api-key` header with the `write` scope. Who may read what is in [Access](#access).
 
 | Route                                                        | What it does                                                                                                                                                                                                                   |
 | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -468,6 +481,11 @@ See [PERMISSIONS.md](PERMISSIONS.md) for detailed permission documentation.
 | `GET /api/v1/analytics/users?limit&cursor`                   | Members, newest first, 200 a page by default                                                                                                                                                                                   |
 | `GET /api/v1/analytics/stats?groupBy&…`                      | Grouped totals                                                                                                                                                                                                                 |
 | `GET /share/user/:discordId`, `/card.svg`                    | Share page and its SVG card                                                                                                                                                                                                    |
+| `PUT /api/v1/me/visibility` _session_                        | Set your own profile `public` or `private`. Needs a login session, the `x-csrf-token` from `/auth/me`, and an allowed `Origin`                                                                                                 |
+| `GET /auth/discord/login?return=/path`                       | Starts "Log in with Discord" (`identify` only), returning to that path on the site afterwards                                                                                                                                  |
+| `GET /auth/discord/callback`                                 | Where Discord sends the browser back. Failures return to the site as `/?login=cancelled`, `failed`, `denied` or `unavailable`                                                                                                  |
+| `GET /auth/me`                                               | Who is logged in: `id`, `username`, `role` (`member` or `staff`), `csrfToken`, `visibility`. 401 when no one is                                                                                                                |
+| `POST /auth/logout` _session_                                | Ends the session (CSRF token and allowed `Origin` required)                                                                                                                                                                    |
 
 ### Answers
 
@@ -481,6 +499,30 @@ See [PERMISSIONS.md](PERMISSIONS.md) for detailed permission documentation.
 - Past the rate limit, v1 answers a 429 `RATE_LIMITED` problem with `Retry-After`.
 - Every answer carries `Strict-Transport-Security: max-age=63072000` (this host only), `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY` and a Content Security Policy. JSON may load nothing. The landing and share pages allow only their own styles, by a nonce made for each response. The card images can be embedded on other sites; everything else is same-origin only.
 - The pages use the system fonts. To use a hosted font, set it in `API/views/fonts.ts`; the pages and their policy both follow it.
+
+### Access
+
+**Keys.** Programs call the API with a named key in `x-api-key`. Keys are made on the server and shown once:
+
+```bash
+npm run keys -- create --name website --scopes read,write
+npm run keys -- list
+npm run keys -- revoke <key id>
+```
+
+A key is `miku_<id>_<secret>`; only a SHA-256 hash of the secret is stored. Creating and revoking a key are written to the audit trail, and every write made with a key names it. To rotate, create a new key, switch the caller, then revoke the old one. A missing key on a write is a 401, a key without the `write` scope a 403 `SCOPE_MISSING`, and an unknown, malformed or revoked key a 401 on any route.
+
+**Login.** The website logs people in with Discord. Only onboarded members, managers, owners and admins (`ADMIN_USER_IDS`) can log in; the API checks the server at login and again at most every 10 minutes, so someone who leaves or is deboarded loses access within 10 minutes. A login lasts `SESSION_DAYS` (30 by default). The session lives in the `sessions` collection; the cookie is `__Host-sekai.sid` in production (`HttpOnly`, `Secure`, `SameSite=Lax`, this host only). Deleting a row there ends that session. A login never writes data except the member's own profile visibility.
+
+**Reads.** With `READ_ACCESS=public` (the default) every read is open, as before. With `READ_ACCESS=gated`:
+
+| Read                                                   | Logged out       | Member                     | Manager, owner, admin, `read` key |
+| ------------------------------------------------------ | ---------------- | -------------------------- | --------------------------------- |
+| A profile, its summary, pending task, card, share page | public ones only | their own and public ones  | all                               |
+| The member list                                        | public ones only | themselves and public ones | all                               |
+| Overdue tasks, analytics, every read on the old paths  | no               | no                         | yes                               |
+
+A refusal is 401 `LOGIN_REQUIRED` when no one is logged in, and 403 `PROFILE_PRIVATE`, `STAFF_ONLY` or `SCOPE_MISSING` otherwise. A private profile's card and share link show a plain "private profile" picture and page instead, so a link preview never shows the details. Members choose with `/visibility` or on the website; profiles start private. Cards of a profile seen only because of who is logged in are sent `Cache-Control: private, no-store`.
 
 ### Old paths
 

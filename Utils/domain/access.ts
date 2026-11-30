@@ -1,0 +1,98 @@
+import { timingSafeEqual } from 'node:crypto';
+import type { ApiScope } from './apiKeys.ts';
+import { MINUTE } from './durations.ts';
+
+export const VISIBILITIES = ['public', 'private'] as const;
+export type Visibility = (typeof VISIBILITIES)[number];
+export const DEFAULT_VISIBILITY: Visibility = 'private';
+
+export const READ_MODES = ['public', 'gated'] as const;
+export type ReadMode = (typeof READ_MODES)[number];
+
+export type SessionRole = 'member' | 'staff';
+
+export type Viewer =
+    | { readonly kind: 'anonymous' }
+    | { readonly kind: 'session'; readonly id: string; readonly role: SessionRole }
+    | { readonly kind: 'key'; readonly id: string; readonly name: string; readonly scopes: readonly ApiScope[] };
+
+export const ANONYMOUS: Viewer = { kind: 'anonymous' };
+
+export type Resource =
+    | { readonly kind: 'everything' }
+    | { readonly kind: 'profile'; readonly discordId: string; readonly visibility: Visibility };
+
+export const EVERYTHING: Resource = { kind: 'everything' };
+
+export type Verdict = 'allowed' | 'login' | 'forbidden';
+
+export const RECHECK_MS = 10 * MINUTE;
+
+export const visibilityOf = (stored: unknown): Visibility => (stored === 'public' ? 'public' : DEFAULT_VISIBILITY);
+
+const refusalFor = (viewer: Viewer): Verdict => (viewer.kind === 'anonymous' ? 'login' : 'forbidden');
+
+export const seesEverything = (viewer: Viewer): boolean => {
+    switch (viewer.kind) {
+        case 'key':
+            return viewer.scopes.includes('read');
+        case 'session':
+            return viewer.role === 'staff';
+        default:
+            return false;
+    }
+};
+
+interface ProfileFields {
+    readonly kind: Resource['kind'];
+    readonly discordId?: string;
+    readonly visibility?: Visibility;
+}
+
+const ownsOrPublic = (viewer: Viewer, { visibility, discordId }: ProfileFields): boolean =>
+    visibility === 'public' || (viewer.kind === 'session' && viewer.id === discordId);
+
+export const readVerdict = (mode: ReadMode, viewer: Viewer, resource: Resource): Verdict => {
+    if (mode === 'public' || seesEverything(viewer) || ownsOrPublic(viewer, resource)) return 'allowed';
+    return refusalFor(viewer);
+};
+
+export const writeVerdict = (viewer: Viewer): Verdict => {
+    if (viewer.kind !== 'key') return 'login';
+    return viewer.scopes.includes('write') ? 'allowed' : 'forbidden';
+};
+
+export type RosterScope = { readonly kind: 'all' } | { readonly kind: 'public'; readonly alsoId: string | null };
+
+export const rosterScope = (mode: ReadMode, viewer: Viewer): RosterScope => {
+    if (readVerdict(mode, viewer, EVERYTHING) === 'allowed') return { kind: 'all' };
+    return { kind: 'public', alsoId: viewer.kind === 'session' ? viewer.id : null };
+};
+
+export const sessionRoleOf = ({
+    isStaff,
+    isOnboarded,
+}: {
+    readonly isStaff: boolean;
+    readonly isOnboarded: boolean;
+}): SessionRole | null => {
+    if (isStaff) return 'staff';
+    return isOnboarded ? 'member' : null;
+};
+
+export const needsRecheck = (checkedAt: number, now: number): boolean => now - checkedAt >= RECHECK_MS;
+
+export const sessionExpired = (loginAt: number, now: number, lifetimeMs: number): boolean =>
+    now - loginAt >= lifetimeMs;
+
+const RETURN_PATH_MAX = 200;
+const SAFE_PATH = /^\/(?![/\\])[\w\-./~%?=&#]*$/;
+
+export const safeReturnPath = (raw: unknown): string =>
+    typeof raw === 'string' && raw.length <= RETURN_PATH_MAX && SAFE_PATH.test(raw) ? raw : '/';
+
+export const tokensMatch = (given: string, expected: string): boolean => {
+    const presented = Buffer.from(given);
+    const stored = Buffer.from(expected);
+    return presented.length === stored.length && timingSafeEqual(presented, stored);
+};

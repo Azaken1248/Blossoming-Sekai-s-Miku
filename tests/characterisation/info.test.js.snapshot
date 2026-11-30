@@ -24,7 +24,7 @@ exports[`/help, /ping and /uptime > /help lists the commands 1`] = `
               },
               {
                 "name": "🌟 User Management",
-                "value": "\`/onboard\` - Welcome new crew members!\\n\`/profile\` - Check your stats and achievements~\\n\`/card\` - View your ID card (like the website card!) or \`/card @user\` for someone else\\n\`/strike add/remove\` - Manage strikes (add requires reason)\\n\`/hiatus\` - Request a break with reason (needs approval)\\n\`/endhiatus\` - Come back from hiatus (leave blank for yourself!)",
+                "value": "\`/onboard\` - Welcome new crew members!\\n\`/profile\` - Check your stats and achievements~\\n\`/card\` - View your ID card (like the website card!) or \`/card @user\` for someone else\\n\`/visibility\` - Choose whether your website profile is public or private (private to start with)\\n\`/strike add/remove\` - Manage strikes (add requires reason)\\n\`/hiatus\` - Request a break with reason (needs approval)\\n\`/endhiatus\` - Come back from hiatus (leave blank for yourself!)",
                 "inline": false
               },
               {
@@ -63,6 +63,7 @@ exports[`/help, /ping and /uptime > /help lists the commands 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -77,6 +78,7 @@ exports[`/help, /ping and /uptime > /help lists the commands 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -91,6 +93,7 @@ exports[`/help, /ping and /uptime > /help lists the commands 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -105,6 +108,7 @@ exports[`/help, /ping and /uptime > /help lists the commands 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -119,6 +123,7 @@ exports[`/help, /ping and /uptime > /help lists the commands 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -188,6 +193,7 @@ exports[`/help, /ping and /uptime > /ping reports the response time 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -202,6 +208,7 @@ exports[`/help, /ping and /uptime > /ping reports the response time 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -216,6 +223,7 @@ exports[`/help, /ping and /uptime > /ping reports the response time 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -230,6 +238,7 @@ exports[`/help, /ping and /uptime > /ping reports the response time 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -244,6 +253,7 @@ exports[`/help, /ping and /uptime > /ping reports the response time 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -306,6 +316,7 @@ exports[`/help, /ping and /uptime > /uptime reports days, hours and minutes 1`] 
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -320,6 +331,7 @@ exports[`/help, /ping and /uptime > /uptime reports days, hours and minutes 1`] 
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -334,6 +346,7 @@ exports[`/help, /ping and /uptime > /uptime reports days, hours and minutes 1`] 
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -348,6 +361,7 @@ exports[`/help, /ping and /uptime > /uptime reports days, hours and minutes 1`] 
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -362,6 +376,7 @@ exports[`/help, /ping and /uptime > /uptime reports days, hours and minutes 1`] 
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -653,6 +668,7 @@ exports[`/history > matches task text literally 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -667,6 +683,7 @@ exports[`/history > matches task text literally 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -684,6 +701,7 @@ exports[`/history > matches task text literally 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -698,6 +716,7 @@ exports[`/history > matches task text literally 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -712,6 +731,7 @@ exports[`/history > matches task text literally 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -970,6 +990,7 @@ exports[`/history > pages through results with buttons, only for the requester 1
           "isDeboarded": false,
           "isOnHiatus": false,
           "joinedAt": "2026-01-10T00:00:00.000Z",
+          "profileVisibility": "private",
           "roles": [],
           "strikes": 0,
           "username": "owner.one"
@@ -984,6 +1005,7 @@ exports[`/history > pages through results with buttons, only for the requester 1
           "isDeboarded": false,
           "isOnHiatus": false,
           "joinedAt": "2026-01-10T00:00:00.000Z",
+          "profileVisibility": "private",
           "roles": [],
           "strikes": 0,
           "username": "manager.one"
@@ -1006,6 +1028,7 @@ exports[`/history > pages through results with buttons, only for the requester 1
           "isDeboarded": false,
           "isOnHiatus": false,
           "joinedAt": "2026-01-10T00:00:00.000Z",
+          "profileVisibility": "private",
           "roles": [],
           "strikes": 0,
           "username": "va.one"
@@ -1022,6 +1045,7 @@ exports[`/history > pages through results with buttons, only for the requester 1
           "isDeboarded": false,
           "isOnHiatus": false,
           "joinedAt": "2026-01-10T00:00:00.000Z",
+          "profileVisibility": "private",
           "roles": [],
           "strikes": 0,
           "username": "editor.one"
@@ -1036,6 +1060,7 @@ exports[`/history > pages through results with buttons, only for the requester 1
           "isDeboarded": false,
           "isOnHiatus": false,
           "joinedAt": "2026-01-10T00:00:00.000Z",
+          "profileVisibility": "private",
           "roles": [],
           "strikes": 0,
           "username": "quiet.one"
@@ -1305,6 +1330,7 @@ exports[`/history > reports no matching tasks 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -1319,6 +1345,7 @@ exports[`/history > reports no matching tasks 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -1333,6 +1360,7 @@ exports[`/history > reports no matching tasks 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -1347,6 +1375,7 @@ exports[`/history > reports no matching tasks 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -1361,6 +1390,7 @@ exports[`/history > reports no matching tasks 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -1513,6 +1543,7 @@ exports[`/history > shows every status icon 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -1527,6 +1558,7 @@ exports[`/history > shows every status icon 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -1546,6 +1578,7 @@ exports[`/history > shows every status icon 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -1560,6 +1593,7 @@ exports[`/history > shows every status icon 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -1574,6 +1608,7 @@ exports[`/history > shows every status icon 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -1692,6 +1727,7 @@ exports[`/history > shows one page with every filter described 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -1706,6 +1742,7 @@ exports[`/history > shows one page with every filter described 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -1723,6 +1760,7 @@ exports[`/history > shows one page with every filter described 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -1739,6 +1777,7 @@ exports[`/history > shows one page with every filter described 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -1753,6 +1792,7 @@ exports[`/history > shows one page with every filter described 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -1867,6 +1907,7 @@ exports[`access > lets an owner with no member record of their own manage strike
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -1881,6 +1922,7 @@ exports[`access > lets an owner with no member record of their own manage strike
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -1895,6 +1937,7 @@ exports[`access > lets an owner with no member record of their own manage strike
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -1909,6 +1952,7 @@ exports[`access > lets an owner with no member record of their own manage strike
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -1950,6 +1994,7 @@ exports[`failures > a command that throws before deferring replies ephemerally 1
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -1964,6 +2009,7 @@ exports[`failures > a command that throws before deferring replies ephemerally 1
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -1978,6 +2024,7 @@ exports[`failures > a command that throws before deferring replies ephemerally 1
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -1992,6 +2039,7 @@ exports[`failures > a command that throws before deferring replies ephemerally 1
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -2006,6 +2054,7 @@ exports[`failures > a command that throws before deferring replies ephemerally 1
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -2047,6 +2096,7 @@ exports[`failures > a command that throws tells the member something went wrong 
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -2061,6 +2111,7 @@ exports[`failures > a command that throws tells the member something went wrong 
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -2075,6 +2126,7 @@ exports[`failures > a command that throws tells the member something went wrong 
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -2089,6 +2141,7 @@ exports[`failures > a command that throws tells the member something went wrong 
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -2103,6 +2156,7 @@ exports[`failures > a command that throws tells the member something went wrong 
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -2130,6 +2184,7 @@ exports[`failures > an unknown command is logged as completed and does nothing 1
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -2144,6 +2199,7 @@ exports[`failures > an unknown command is logged as completed and does nothing 1
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -2158,6 +2214,7 @@ exports[`failures > an unknown command is logged as completed and does nothing 1
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -2172,6 +2229,7 @@ exports[`failures > an unknown command is logged as completed and does nothing 1
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -2186,6 +2244,7 @@ exports[`failures > an unknown command is logged as completed and does nothing 1
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
