@@ -12,13 +12,12 @@ import {
 
 describe('readVariable', () => {
     test('treats a blank value as unset and fills in the defaults', () => {
-        const blank = { NODE_ENV: ' ', PORT: '', HOST: '  ', RATE_LIMIT_READS: '', CARD_SERVICE_URL: ' ' };
+        const blank = { NODE_ENV: ' ', PORT: '', HOST: '  ', RATE_LIMIT_READS: '' };
         assert.equal(readVariable('NODE_ENV', blank), 'development');
         assert.equal(readVariable('PORT', blank), 3000);
         assert.equal(readVariable('HOST', blank), '127.0.0.1');
         assert.equal(readVariable('RATE_LIMIT_READS', blank), 300);
         assert.equal(readVariable('RATE_LIMIT_WRITES', {}), 30);
-        assert.equal(readVariable('CARD_SERVICE_URL', blank), 'https://sekaicard.azaken.com');
         assert.equal(readVariable('READ_ACCESS', { READ_ACCESS: ' ' }), 'public');
         assert.equal(readVariable('SESSION_DAYS', { SESSION_DAYS: '' }), 30);
         assert.equal(readVariable('SESSION_SECRET', { SESSION_SECRET: '' }), undefined);
@@ -95,7 +94,6 @@ describe('readVariable', () => {
             HOST: 'example.com',
             FRONTEND_URL: 'ftp://sekai',
             RATE_LIMIT_READS: '0',
-            CARD_SERVICE_URL: 'nope',
         };
         for (const name of Object.keys(bad)) assert.throws(() => readVariable(name, bad), { name: 'ZodError' }, name);
         assert.throws(() => readVariable('FRONTEND_URL', { FRONTEND_URL: 'not a url' }), { name: 'ZodError' });

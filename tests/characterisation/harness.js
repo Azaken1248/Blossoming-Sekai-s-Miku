@@ -4,6 +4,7 @@ import { config } from '../support/guild.js';
 import { startDatabase } from '../support/database.js';
 import { DiscordWorld } from '../support/discord.js';
 import { loadBot } from '../support/bot.js';
+import { hideDataUris } from '../support/discordRest.js';
 
 export const NOW = Date.parse('2026-06-15T12:00:00.000Z');
 export const DAY = 24 * 60 * 60 * 1000;
@@ -46,9 +47,19 @@ const captureLongTimers = (timers) => {
 };
 
 export const useCharacterisation = (name) => {
-    const state = { timers: [] };
+    const state = { timers: [], renders: [] };
 
     before(async () => {
+        const sharp = (input) => ({
+            png: () => ({
+                toBuffer: async () => {
+                    if (state.renderFails) throw new Error('render failed');
+                    state.renders.push(hideDataUris(input.toString()));
+                    return Buffer.from('png-bytes');
+                },
+            }),
+        });
+        mock.module('sharp', { exports: { default: sharp } });
         pinLocale(Date.prototype);
         mock.timers.enable({ apis: ['Date'], now: NOW });
         pinLocale(Date.prototype);
@@ -69,6 +80,8 @@ export const useCharacterisation = (name) => {
         mock.timers.setTime(NOW);
         await state.database.reset();
         state.timers.length = 0;
+        state.renders.length = 0;
+        state.renderFails = false;
         state.bot.logs.clear();
         state.cooldowns.clear();
         state.cast = buildCast(state.world);

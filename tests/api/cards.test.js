@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { escapeHtml, escapeXml, stripEmojis, wrapText } from '../../API/cards/text.ts';
-import { drawIdCard } from '../../API/cards/idCard.ts';
+import { escapeHtml, escapeXml, stripEmojis, wrapText } from '../../Cards/text.ts';
+import { drawIdCard, fitChips, fitName, joinedText } from '../../Cards/idCard.ts';
 import { drawProfileCard } from '../../API/cards/profileCard.ts';
 import { redirectPage, sharePage } from '../../API/cards/sharePages.ts';
-import { createStickerPicker, stickerFile, stickerImage } from '../../API/cards/stickers.ts';
+import { createStickerPicker, stickerFile, stickerImage } from '../../Cards/stickers.ts';
 
 describe('text', () => {
     test('escapes every XML and HTML special character', () => {
@@ -34,46 +34,103 @@ describe('text', () => {
     });
 });
 
-const idCard = (changes = {}) =>
-    drawIdCard({
-        discordId: '1',
-        rawUsername: 'Miku',
-        isOnHiatus: false,
-        rawStrikesVal: 'Clean Record',
-        rawJoinedAt: '1/1/2026',
-        rawMikuDescription: 'short',
-        serverRoles: [],
-        workRoles: [],
-        tasksCompleted: 0,
-        avatarB64: '',
-        decorB64: '',
-        ...changes,
-    });
+const ARCHITECT = '1213817849693478972';
+const FOUNDER = '657310325925740561';
+const QUOTED = '383329758697750528';
+
+const card = (changes = {}) => ({
+    discordId: '1',
+    username: 'Miku',
+    avatarUrl: null,
+    isOnHiatus: false,
+    strikes: 0,
+    joinedAt: '2026-01-05T00:00:00.000Z',
+    description: 'short',
+    serverRoles: [],
+    workRoles: [],
+    tasksCompleted: 0,
+    ...changes,
+});
+
+const idCard = (changes = {}, images = { avatar: 'data:avatar', decor: 'data:decor' }) =>
+    drawIdCard(card(changes), images);
 
 describe('id card', () => {
-    test('a one-line quote sits lower and the second line is left out', () => {
-        const svg = idCard();
-        assert.match(svg, /y="150" class="insight-text">short/);
-        assert.doesNotMatch(svg, /y="168"/);
+    test('draws the avatar, sticker, name, id, quote, counts and join date', () => {
+        const svg = idCard({ tasksCompleted: 12 });
+        assert.match(svg, /href="data:avatar" clip-path="url\(#avatarClip\)"/);
+        assert.match(svg, /href="data:decor"/);
+        assert.match(svg, /class="title">Miku</);
+        assert.match(svg, /class="subtitle">@1</);
+        assert.match(svg, /y="151" class="quote">short</);
+        assert.doesNotMatch(svg, /y="169"/);
+        assert.match(svg, /class="value" fill="#94e2d5">12</);
+        assert.match(svg, />1\/5\/2026</);
+        assert.match(svg, /font-family: 'Inter'/);
+        assert.match(svg, /font-family: 'JetBrains Mono'/);
     });
-    test('a two-line quote and two roles of each kind', () => {
+
+    test('a two-line quote, and every role as a chip until the row is full', () => {
         const svg = idCard({
-            rawMikuDescription: 'word '.repeat(20),
-            serverRoles: ['A', 'B'],
-            workRoles: ['C', '-'],
-            isOnHiatus: true,
+            description: 'word '.repeat(20),
+            serverRoles: ['Owner', 'VA', 'Editor', 'Mixer', 'Translyricist', 'Bot Dev', 'Lyricist'],
+            workRoles: ['VA'],
         });
-        assert.match(svg, /y="142" class="insight-text">/);
-        assert.match(svg, /y="160" class="insight-text">/);
-        assert.match(svg, />B<\/text>/);
-        assert.doesNotMatch(svg, />-<\/text>/);
-        assert.match(svg, />On Hiatus</);
+        assert.match(svg, /y="142" class="quote">/);
+        assert.match(svg, /y="160" class="quote">/);
+        assert.match(svg, />Translyricist</);
+        assert.doesNotMatch(svg, />Bot Dev</);
+        assert.match(svg, />\+2</);
     });
-    test('defaults the role tags and shortens a long name', () => {
-        const svg = idCard({ rawUsername: 'A very long display name' });
+
+    test('shows status and strikes as the website does', () => {
+        assert.match(idCard(), />Active</);
+        assert.match(idCard(), />Clean Record</);
+        assert.match(idCard({ isOnHiatus: true }), />On Hiatus</);
+        assert.match(idCard({ strikes: 1 }), />1 Strike</);
+        assert.match(idCard({ strikes: 3 }), />3 Strikes</);
+    });
+
+    test('adds flair and the custom quote for the people who have them', () => {
+        assert.match(idCard({ discordId: ARCHITECT }), />ARCHITECT</);
+        assert.match(idCard({ discordId: FOUNDER }), />FOUNDER</);
+        assert.match(idCard({ discordId: QUOTED }), /My confusion has expanded/);
+    });
+
+    test('fills in missing roles, an unknown join date and a missing name', () => {
+        const svg = idCard({ joinedAt: null, username: '' });
         assert.match(svg, />Member</);
-        assert.match(svg, />No tasks yet</);
-        assert.match(svg, />A very long displa\.\.\.</);
+        assert.match(svg, /class="chip" text-anchor="middle">-</);
+        assert.match(svg, />Unknown</);
+        assert.match(svg, />Unknown User</);
+        assert.match(idCard({ joinedAt: 'not a date' }), />Unknown</);
+    });
+
+    test('drops emoji and escapes what it draws', () => {
+        const svg = idCard({ username: 'Miku 🌸 <b>', description: '✨ hi & bye', serverRoles: ['🎵', 'VA'] });
+        assert.match(svg, />Miku {2}&lt;b&gt;</);
+        assert.match(svg, />hi &amp; bye</);
+        assert.doesNotMatch(svg, />🎵</);
+    });
+
+    test('cuts a name that would run under the sticker, counting wide characters wider', () => {
+        assert.equal(fitName('Miku Fan'), 'Miku Fan');
+        assert.equal(fitName('Len Kagamine the Second'), 'Len Kagamine t...');
+        assert.equal(fitName('がくぽ Len Kagamine the Second'), 'がくぽ Len Kaga...');
+        assert.equal(fitName('ab', 10), '...');
+    });
+
+    test('fits chips into the row, keeping room for the count of the rest', () => {
+        assert.deepEqual(fitChips(['VA', 'Editor'], 402), ['VA', 'Editor']);
+        assert.deepEqual(fitChips(['a'.repeat(30), 'b'.repeat(30)], 402), ['a'.repeat(30), '+1']);
+        assert.deepEqual(fitChips(['a'.repeat(60)], 402), ['+1']);
+        assert.deepEqual(fitChips([], 402), []);
+    });
+
+    test('formats the join date in UTC as the website does', () => {
+        assert.equal(joinedText('2026-01-05T23:30:00.000Z'), '1/5/2026');
+        assert.equal(joinedText(new Date('2026-12-31T00:00:00.000Z')), '12/31/2026');
+        assert.equal(joinedText(undefined), 'Unknown');
     });
 });
 

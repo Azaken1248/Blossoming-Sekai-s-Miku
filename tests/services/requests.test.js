@@ -283,31 +283,43 @@ describe('hiatus', () => {
 });
 
 describe('cards', () => {
-    const service = (found, response) => {
-        const urls = [];
-        const fetch = async (url) => {
-            urls.push(url);
-            return response;
-        };
+    const FACTS = { discordId: '1', username: 'one' };
+    const service = (found) => {
+        const drawn = [];
         const { port } = fakes({ findByDiscordId: found });
-        return { urls, ...createCardService({ members: port, fetch, baseUrl: 'https://cards.test' }) };
+        const render = async (facts) => {
+            drawn.push(facts);
+            return { png: Buffer.from('PNG'), etag: 'e' };
+        };
+        return { drawn, ...createCardService({ members: port, render }) };
     };
 
-    test('fetches the image for an active or unknown member', async () => {
-        for (const found of [member(), null]) {
-            const run = service(found, new Response('PNG'));
-            assert.deepEqual(await run.get('1'), { kind: 'card', image: Buffer.from('PNG') });
-            assert.deepEqual(run.urls, ['https://cards.test/api/card/1']);
-        }
+    test('draws the card of an active member from their facts', async () => {
+        const run = service(member());
+        const asked = [];
+        const factsOf = async (discordId) => {
+            asked.push(discordId);
+            return FACTS;
+        };
+        assert.deepEqual(await run.get('1', factsOf), { kind: 'card', image: Buffer.from('PNG') });
+        assert.deepEqual([asked, run.drawn], [['1'], [FACTS]]);
     });
 
-    test('answers for a deboarded member without fetching', async () => {
+    test('answers for a deboarded member without drawing', async () => {
         const gone = member({ isDeboarded: true });
-        const run = service(gone, new Response('PNG'));
-        assert.deepEqual([await run.get('1'), run.urls], [{ kind: 'deboarded', member: gone }, []]);
+        const run = service(gone);
+        assert.deepEqual(await run.get('1', async () => FACTS), { kind: 'deboarded', member: gone });
+        assert.deepEqual(run.drawn, []);
     });
 
-    test('reports a card that does not exist', async () => {
-        await refuses(service(null, new Response('', { status: 404 })).get('1'), 'CARD_NOT_FOUND');
+    test('reports a member with no record, or no card facts', async () => {
+        await refuses(
+            service(null).get('1', async () => FACTS),
+            'CARD_NOT_FOUND',
+        );
+        await refuses(
+            service(member()).get('1', async () => null),
+            'CARD_NOT_FOUND',
+        );
     });
 });

@@ -368,7 +368,7 @@ describe('cards', () => {
             throw new Error('offline');
         });
         const missing = await get(`/api/v1/users/${MISSING}/card.png`).buffer(true);
-        const picture = fs.readFileSync(new URL('../../API/cards/stickers/PNG 1.png', import.meta.url));
+        const picture = fs.readFileSync(new URL('../../Cards/stickers/PNG 1.png', import.meta.url));
         assert.deepEqual(
             [missing.status, missing.headers['cache-control'], missing.headers['content-type']],
             [404, 'no-store', 'image/png'],

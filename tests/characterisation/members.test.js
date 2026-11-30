@@ -82,44 +82,6 @@ describe('/profile', () => {
     });
 });
 
-describe('/card', () => {
-    test('shows an archived card for a deboarded member', async (t) => {
-        const { va } = state.cast;
-        await setUser(state, va, {
-            isDeboarded: true,
-            deboarded_at: new Date(NOW - DAY),
-            deboarded_statusMessage: 'Graduated',
-        });
-        const fetch = t.mock.method(globalThis, 'fetch', async () => new Response('unused'));
-        await run(state, command('card', state.cast.owner, { user: va }));
-        t.assert.snapshot({ ...(await recording(state)), fetchCalls: fetch.mock.callCount() });
-    });
-
-    test('attaches the card image from the card service', async (t) => {
-        const fetch = t.mock.method(
-            globalThis,
-            'fetch',
-            async () => new Response(Buffer.from('PNG-BYTES'), { status: 200 }),
-        );
-        await run(state, command('card', state.cast.owner, { user: state.cast.va }));
-        t.assert.snapshot({ ...(await recording(state)), fetched: fetch.mock.calls.map((call) => call.arguments[0]) });
-    });
-
-    test('reports a card the service does not have', async (t) => {
-        t.mock.method(globalThis, 'fetch', async () => new Response('missing', { status: 404 }));
-        await run(state, command('card', state.cast.owner, { user: state.cast.newcomer }));
-        t.assert.snapshot(await recording(state));
-    });
-
-    test('reports a card service that cannot be reached', async (t) => {
-        t.mock.method(globalThis, 'fetch', async () => {
-            throw new TypeError('fetch failed');
-        });
-        await run(state, command('card', state.cast.va));
-        t.assert.snapshot(await recording(state));
-    });
-});
-
 describe('/strike', () => {
     test('refuses a member who is not a manager or owner', async (t) => {
         await run(state, command('strike', state.cast.va, {}, 'list'));

@@ -1,12 +1,10 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-    DEFAULT_CARD_SERVICE_URL,
     DEFAULT_HOST,
     DEFAULT_PORT,
     DEFAULT_READS,
     DEFAULT_WRITES,
-    readCardServiceUrl,
     readHost,
     readLimit,
     readPort,
@@ -69,21 +67,6 @@ describe('readLimit', () => {
             assert.throws(() => readLimit(raw, DEFAULT_READS, 'RATE_LIMIT_READS'), {
                 name: 'RangeError',
                 message: `RATE_LIMIT_READS must be a whole number above 0, got "${raw}"`,
-            });
-        }
-    });
-});
-
-describe('readCardServiceUrl', () => {
-    test('reads its address from the environment, defaulting to the live one', () => {
-        assert.equal(DEFAULT_CARD_SERVICE_URL, 'https://sekaicard.azaken.com');
-        assert.deepEqual([undefined, '', '  '].map(readCardServiceUrl), Array(3).fill(DEFAULT_CARD_SERVICE_URL));
-        assert.equal(readCardServiceUrl(' http://localhost:3051/ '), 'http://localhost:3051');
-        assert.equal(readCardServiceUrl('https://cards.test/base'), 'https://cards.test/base');
-        for (const value of ['cards.test', 'ftp://cards.test', 'file:///etc/passwd']) {
-            assert.throws(() => readCardServiceUrl(value), {
-                name: 'RangeError',
-                message: `CARD_SERVICE_URL must be an http or https address, got "${value}"`,
             });
         }
     });

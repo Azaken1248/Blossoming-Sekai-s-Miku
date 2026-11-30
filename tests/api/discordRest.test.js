@@ -1,7 +1,7 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { avatarUrl, createDiscordRest, readDiscordAuth } from '../../API/discord/rest.ts';
-import { createImageLoader } from '../../API/cards/images.ts';
+import { createImageLoader } from '../../Cards/images.ts';
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status });
 
