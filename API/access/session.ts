@@ -8,6 +8,7 @@ import type { LoginSettings } from './settings.ts';
 export interface SessionUser {
     id: string;
     username: string;
+    avatarUrl?: string | null;
     role: SessionRole;
     loginAt: number;
     checkedAt: number;

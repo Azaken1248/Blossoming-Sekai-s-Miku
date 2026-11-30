@@ -63,7 +63,14 @@ interface FlowParts {
 const startSession = async (req: Request, deps: AuthDependencies, identity: DiscordIdentity, role: SessionRole) => {
     const live = await regenerated(req);
     const now = deps.now();
-    live.user = { id: identity.id, username: identity.username, role, loginAt: now, checkedAt: now };
+    live.user = {
+        id: identity.id,
+        username: identity.username,
+        avatarUrl: identity.avatarUrl,
+        role,
+        loginAt: now,
+        checkedAt: now,
+    };
     live.csrf = newToken();
     await saved(live);
     logger.info({ event: 'auth.login', userId: identity.id, role });
@@ -137,6 +144,7 @@ const createAccountRoutes = (deps: AuthDependencies, settings: LoginSettings) =>
         sendData(res, {
             id: viewer.id,
             username: user.username,
+            avatarUrl: user.avatarUrl ?? null,
             role: viewer.role,
             csrfToken: sessionOf(req)?.csrf,
             visibility: await deps.visibility(viewer.id),
