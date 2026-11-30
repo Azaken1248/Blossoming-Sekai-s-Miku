@@ -6,6 +6,8 @@ export interface DomainErrorDetails {
     CONFIG_MISSING_ROLE: undefined;
     CUSTOM_DURATION_REQUIRED: undefined;
     CUSTOM_FIELDS_NOT_ALLOWED: undefined;
+    HIATUS_REQUEST_DECIDED: undefined;
+    HIATUS_REQUEST_NOT_FOUND: undefined;
     MEMBER_ALREADY_DEBOARDED: undefined;
     MEMBER_DEBOARDED: undefined;
     MEMBER_NOT_FOUND: undefined;
@@ -16,6 +18,7 @@ export interface DomainErrorDetails {
     NOT_ON_HIATUS: undefined;
     REASON_REQUIRED: undefined;
     ROLE_MISSING: { readonly roleName: string };
+    ROLE_NAME_UNKNOWN: { readonly roleName: string };
     ROLE_UNKNOWN: { readonly roleCategoryId: string };
     TASK_AMBIGUOUS: { readonly tasks: readonly Pick<Task, 'taskName' | 'taskType' | 'roleName'>[] };
     TASK_CHANGED: undefined;

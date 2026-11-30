@@ -174,6 +174,16 @@ pm2 start bot.js --name miku
 | `/ping`   | Check bot response time        | Everyone   | `/ping`   |
 | `/uptime` | Check bot uptime               | Everyone   | `/uptime` |
 
+### How commands behave
+
+- Commands exist only in the server set by `GUILD_ID`. On start the bot compares its definitions with what Discord holds and only re-registers when they differ (`commands.unchanged` otherwise). Any commands left registered globally from older versions are removed.
+- The `role` and `task` options of `/assign` and `/bulkassign` are suggestions as you type. On `/assign` the member's own crew roles come first, marked "(their role)"; typing searches the rest. The task list follows the chosen role, plus Custom. Typed values are still checked when the command runs.
+- Permission is checked from the member data Discord sends with the command, before anything is posted. A refusal is a private reply only the person who asked can see; approval messages are never edited by a refusal.
+- `/profile`, `/tasks`, `/history` and `/checkfree` can be used once every 10 seconds per member, `/card` once every 30. Managers and owners are not held back. A repeat inside the window gets a private "try again in N s".
+- Long lists (`/strike list`, `/tasks`, `/checkfree`) are split at Discord's limits: 1024 characters per field, 25 fields and 6000 characters per message, extra messages sent as follow-ups.
+- Approve and Deny buttons stop working 14 days after the request was posted; pressing one then removes them.
+- If the approval channel cannot be reached, a submission, extension or hiatus request is refused to the member instead of being lost. Failed direct messages are logged as `dm.failed` and named in the moderator's reply.
+
 ## Features
 
 ### Task Assignment System
@@ -237,7 +247,7 @@ Every setting comes from the root `.env` and is checked when a process starts. A
 | `MONGO_URI`                             | bot, API, backup | Required. `mongodb://` or `mongodb+srv://`                                                                                          |
 | `NODE_ENV`                              | all              | `development` (default), `test` or `production`                                                                                     |
 | `BOT_TOKEN`                             | bot, API         | Required by the bot. The API uses it for names, avatars and roles                                                                   |
-| `GUILD_ID`                              | API              | The server whose members and roles the API shows. Without it, only avatars                                                          |
+| `GUILD_ID`                              | bot, API         | Required by the bot: commands are registered to this server only. The API uses it for members and roles; without it, only avatars   |
 | `API_KEY`                               | API              | Protects the write endpoints. Required when `NODE_ENV=production`; 32 characters or more recommended                                |
 | `PORT`, `HOST`                          | API              | Default `3000` and `127.0.0.1`, so only the same machine, such as a Cloudflare Tunnel, can reach it                                 |
 | `CORS_ORIGINS`                          | API              | Comma-separated. Default `https://sekai.azaken.com`                                                                                 |
@@ -416,6 +426,12 @@ See [PERMISSIONS.md](PERMISSIONS.md) for detailed permission documentation.
 - Hiatus status
 - Join date
 - Associated assignments (referenced)
+
+### Hiatus Request Schema
+
+- Member, reason and the channel the request was made in
+- When it was requested
+- Status (pending, approved, denied), who decided and when; a request is decided once
 
 ### Assignment Schema
 

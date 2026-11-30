@@ -72,3 +72,18 @@ export interface ReminderThresholds {
     readonly MEDIUM_TASK: ReminderThreshold;
     readonly LONG_TASK: Omit<ReminderThreshold, 'duration'>;
 }
+
+export const HIATUS_REQUEST_STATUSES = ['pending', 'approved', 'denied'] as const;
+
+export type HiatusRequestStatus = (typeof HIATUS_REQUEST_STATUSES)[number];
+
+export type HiatusDecision = 'approve' | 'deny';
+
+export interface HiatusRequest {
+    readonly id: string;
+    readonly discordId: string;
+    readonly reason: string;
+    readonly channelId: string | null;
+    readonly requestedAt: Date;
+    readonly status: HiatusRequestStatus;
+}

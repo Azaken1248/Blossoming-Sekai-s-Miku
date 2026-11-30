@@ -1,11 +1,10 @@
+import { guarded } from '../guard.ts';
 import type { CommandInteraction } from '../ports.ts';
 import { help } from '../views/help.ts';
 import { CHECKING, ping, uptime } from '../views/status.ts';
 
-export const handleHelp = async (interaction: CommandInteraction) => {
-    await interaction.deferReply();
-    return interaction.editReply(help());
-};
+export const handleHelp = (interaction: CommandInteraction) =>
+    guarded(interaction, 'help', () => Promise.resolve(help()));
 
 export const handlePing = async (interaction: CommandInteraction) => {
     await interaction.deferReply();
@@ -13,7 +12,5 @@ export const handlePing = async (interaction: CommandInteraction) => {
     return interaction.editReply(ping(sent.createdTimestamp - interaction.createdTimestamp));
 };
 
-export const handleUptime = async (interaction: CommandInteraction) => {
-    await interaction.deferReply();
-    return interaction.editReply(uptime(interaction.client.uptime));
-};
+export const handleUptime = (interaction: CommandInteraction) =>
+    guarded(interaction, 'uptime', () => Promise.resolve(uptime(interaction.client.uptime)));

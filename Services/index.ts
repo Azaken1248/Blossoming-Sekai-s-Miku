@@ -3,7 +3,7 @@ import { REMINDER_THRESHOLDS } from '../Config/roleTable.ts';
 import { readVariable } from '../Config/variables.ts';
 import * as analyticsRecords from '../Utils/DBUtils/analyticsRecords.ts';
 import * as apiRecords from '../Utils/DBUtils/apiRecords.ts';
-import { audit, DEFAULT_DEBOARDED_MESSAGE, members, tasks } from '../Utils/DBUtils/index.ts';
+import { audit, DEFAULT_DEBOARDED_MESSAGE, hiatusRequests, members, tasks } from '../Utils/DBUtils/index.ts';
 import { createAnalyticsService } from './analyticsService.ts';
 import { createApprovalService } from './approvalService.ts';
 import { createAuditService } from './auditService.ts';
@@ -31,7 +31,7 @@ export const cardService = createCardService({
     baseUrl: readVariable('CARD_SERVICE_URL'),
 });
 export const extensionService = createExtensionService({ tasks, members, rules });
-export const hiatusService = createHiatusService({ members, rules, clock, audit });
+export const hiatusService = createHiatusService({ members, requests: hiatusRequests, rules, clock, audit });
 export const memberService = createMemberService({ members, defaultFarewell: DEFAULT_DEBOARDED_MESSAGE, audit });
 export const recordService = createRecordService({ records: apiRecords, rules, clock, audit });
 export const reminderService = createReminderService({ tasks, members, thresholds: REMINDER_THRESHOLDS, audit });

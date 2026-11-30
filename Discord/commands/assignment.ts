@@ -1,6 +1,6 @@
 import { assignmentService } from '../../Services/index.ts';
 import { cleanText, TEXT_LIMITS } from '../../Utils/domain/text.ts';
-import { guardCommand } from '../guard.ts';
+import { EPHEMERAL, guarded, noteOverride, turnAway } from '../guard.ts';
 import { logAction } from '../notifier.ts';
 import type { CommandInteraction } from '../ports.ts';
 import { rememberBulkAssign } from '../components/bulkAssign.ts';
@@ -37,11 +37,8 @@ const assign = async (interaction: CommandInteraction) => {
     return assigned(task, target.id);
 };
 
-export const handleAssign = async (interaction: CommandInteraction) => {
-    await interaction.deferReply();
-    const refusal = await guardCommand(interaction, 'assign');
-    return interaction.editReply(refusal ?? (await assign(interaction)));
-};
+export const handleAssign = (interaction: CommandInteraction) =>
+    guarded(interaction, 'assign', () => assign(interaction));
 
 const removeTask = async (interaction: CommandInteraction) => {
     const target = interaction.options.getUser('user', true);
@@ -55,11 +52,8 @@ const removeTask = async (interaction: CommandInteraction) => {
     return removed(title, target.id);
 };
 
-export const handleRemoveTask = async (interaction: CommandInteraction) => {
-    await interaction.deferReply();
-    const refusal = await guardCommand(interaction, 'removetask');
-    return interaction.editReply(refusal ?? (await removeTask(interaction)));
-};
+export const handleRemoveTask = (interaction: CommandInteraction) =>
+    guarded(interaction, 'removetask', () => removeTask(interaction));
 
 const bulkOptions = ({ options }: CommandInteraction): AssignOptions => ({
     roleName: options.getString('role', true),
@@ -71,8 +65,9 @@ const bulkOptions = ({ options }: CommandInteraction): AssignOptions => ({
 });
 
 export const handleBulkAssign = async (interaction: CommandInteraction) => {
-    const refusal = await guardCommand(interaction, 'bulkassign');
-    if (refusal) return interaction.reply({ ...refusal, flags: 64 });
+    const away = await turnAway(interaction, 'bulkassign', interaction.user.id);
+    if (away) return interaction.reply({ ...away, flags: EPHEMERAL });
+    await noteOverride(interaction, 'bulkassign', interaction.user.id);
     const request = bulkOptions(interaction);
     await interaction.reply(bulkPicker(rememberBulkAssign(interaction.user.id, request), request));
     return undefined;

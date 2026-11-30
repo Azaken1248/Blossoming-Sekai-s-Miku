@@ -1,6 +1,6 @@
 import { memberService, strikeService } from '../../Services/index.ts';
 import { cleanText, TEXT_LIMITS } from '../../Utils/domain/text.ts';
-import { guardCommand } from '../guard.ts';
+import { guarded } from '../guard.ts';
 import { checkDemotion, logAction } from '../notifier.ts';
 import type { CommandInteraction } from '../ports.ts';
 import * as membership from '../views/members.ts';
@@ -18,11 +18,8 @@ const onboard = async (interaction: CommandInteraction) => {
     return restored ? membership.restored(target.id, count) : membership.welcomed(target.id, count);
 };
 
-export const handleOnboard = async (interaction: CommandInteraction) => {
-    await interaction.deferReply();
-    const refusal = await guardCommand(interaction, 'onboard');
-    return interaction.editReply(refusal ?? (await onboard(interaction)));
-};
+export const handleOnboard = (interaction: CommandInteraction) =>
+    guarded(interaction, 'onboard', () => onboard(interaction));
 
 const deboard = async (interaction: CommandInteraction) => {
     const target = interaction.options.getUser('user', true);
@@ -39,19 +36,16 @@ const deboard = async (interaction: CommandInteraction) => {
     return membership.deboarded(target.id, statusMessage);
 };
 
-export const handleDeboard = async (interaction: CommandInteraction) => {
-    await interaction.deferReply();
-    const refusal = await guardCommand(interaction, 'deboard');
-    return interaction.editReply(refusal ?? (await deboard(interaction)));
-};
+export const handleDeboard = (interaction: CommandInteraction) =>
+    guarded(interaction, 'deboard', () => deboard(interaction));
 
 const addStrike = async (interaction: CommandInteraction) => {
     const target = interaction.options.getUser('user', true);
     const reason = cleanText(interaction.options.getString('reason'), TEXT_LIMITS.reason);
     const { strikes: count } = await strikeService.add({ discordId: target.id, username: target.username }, reason);
     await logAction(interaction.guild, strikes.strikeAddedLog(target.id, reason), interaction.user);
-    await checkDemotion(interaction.guild, target.id, count);
-    return strikes.strikeAdded(target.id, reason, count);
+    const { dmFailed } = await checkDemotion(interaction.guild, target.id, count);
+    return strikes.strikeAdded(target.id, reason, count, dmFailed);
 };
 
 const removeStrike = async (interaction: CommandInteraction) => {
@@ -81,12 +75,8 @@ const changeStrikes = async (interaction: CommandInteraction, subcommand: string
     }
 };
 
-export const handleStrike = async (interaction: CommandInteraction) => {
-    await interaction.deferReply();
-    const refusal = await guardCommand(interaction, 'strike');
-    if (refusal) return interaction.editReply(refusal);
-    const subcommand = interaction.options.getSubcommand();
-    return interaction.editReply(
-        subcommand === 'list' ? await listStrikes() : await changeStrikes(interaction, subcommand),
-    );
-};
+export const handleStrike = (interaction: CommandInteraction) =>
+    guarded(interaction, 'strike', () => {
+        const subcommand = interaction.options.getSubcommand();
+        return subcommand === 'list' ? listStrikes() : changeStrikes(interaction, subcommand);
+    });

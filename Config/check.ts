@@ -11,7 +11,7 @@ interface Needs {
 
 export const NEEDS: Readonly<Record<ProcessKind, Needs>> = {
     bot: {
-        required: ['MONGO_URI', 'BOT_TOKEN'],
+        required: ['MONGO_URI', 'BOT_TOKEN', 'GUILD_ID'],
         optional: ['NODE_ENV', 'LOG_LEVEL', 'SENTRY_DSN', 'CARD_SERVICE_URL', 'BOT_HEALTH_PORT'],
         guild: true,
     },

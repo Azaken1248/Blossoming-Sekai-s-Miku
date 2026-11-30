@@ -10,8 +10,10 @@ export const ASSIGN_REFUSALS: Wording = {
         '❌ duration_days and extension_days are only for Custom tasks. For standard tasks, duration is automatically set based on the task type.',
     MEMBER_NOT_IN_GUILD: () => '❌ User not found in server.',
     ROLE_MISSING: ({ roleName }) => `❌ User doesn't have the '${roleName}' role.`,
+    ROLE_NAME_UNKNOWN: ({ roleName }) =>
+        `❌ There is no role called '${roleName}'. Start typing in the role option and pick one from the list~`,
     TASK_TYPE_INVALID: ({ taskType, roleName, validTasks }) =>
-        `❌ Task type '${taskType}' is not valid for role '${roleName}'.\nValid tasks: ${validTasks.join(', ')}`,
+        `❌ Task type '${taskType}' is not valid for role '${roleName}'.\nValid tasks: ${validTasks.join(', ')}\nPick the role first, then the task list shows only that role's tasks~`,
 };
 
 export const assignedLog = (task: Task, targetId: string): string =>
@@ -73,8 +75,15 @@ export interface BulkFailure {
     readonly reason: string;
 }
 
-export const bulkResult = (assignedCount: number, failures: readonly BulkFailure[]) => {
+export const bulkResult = (
+    assignedCount: number,
+    failures: readonly BulkFailure[],
+    undelivered: readonly string[] = [],
+) => {
     let content = `✅ **Bulk Assign Complete!**\n\nSuccessfully assigned to ${String(assignedCount)} user(s).`;
+    if (undelivered.length > 0) {
+        content += `\n📭 Could not DM ${String(undelivered.length)} of them: ${undelivered.map((id) => `<@${id}>`).join(', ')}`;
+    }
     if (failures.length > 0) {
         content +=
             `\n\n⚠️ **Failed for ${String(failures.length)} user(s):**\n` +

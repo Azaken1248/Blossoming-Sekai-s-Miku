@@ -1,5 +1,6 @@
 import { memberService } from '../../Services/index.ts';
 import { logger } from '../../Runtime/logger.ts';
+import { guarded } from '../guard.ts';
 import type { AvatarUser, CommandInteraction } from '../ports.ts';
 import * as view from '../views/availability.ts';
 import { isDomainError } from '../views/refusals.ts';
@@ -22,7 +23,5 @@ const checkFree = async (target: AvatarUser | null) => {
     }
 };
 
-export const handleCheckFree = async (interaction: CommandInteraction) => {
-    await interaction.deferReply();
-    return interaction.editReply(await checkFree(interaction.options.getUser('user')));
-};
+export const handleCheckFree = (interaction: CommandInteraction) =>
+    guarded(interaction, 'checkfree', () => checkFree(interaction.options.getUser('user')));

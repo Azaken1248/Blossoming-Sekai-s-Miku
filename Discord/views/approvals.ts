@@ -10,6 +10,12 @@ export const closed = ({ embeds }: Embeds, content: string) => ({ content, embed
 
 export const TASK_NOT_FOUND = { content: '❌ Task not found.' };
 export const ALREADY_RESOLVED = '⚠️ That task has already been resolved.';
+export const HIATUS_ALREADY_DECIDED = '⚠️ That hiatus request has already been decided.';
+export const HIATUS_REQUEST_GONE = '⚠️ That hiatus request no longer exists.';
+
+export const BUTTON_EXPIRED = {
+    content: '⌛ This request is more than 14 days old, so its buttons have expired. Please ask for a fresh request~ ♪',
+};
 
 export const EXTENSION_REFUSALS: Partial<Record<string, string>> = {
     ALREADY_EXTENDED: '⚠️ That task has already used all of its extensions.',

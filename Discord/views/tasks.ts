@@ -1,7 +1,7 @@
 import { EmbedBuilder } from 'discord.js';
 import { taskTitle } from '../../Utils/domain/assignments.ts';
 import type { Member, Task } from '../../Utils/domain/model.ts';
-import { unix } from './format.ts';
+import { clip, FIELD_LIMIT, paged, unix } from './format.ts';
 import type { Wording } from './refusals.ts';
 
 export const tasksRefusals = (targetId: string): Wording => ({
@@ -20,14 +20,15 @@ const taskField = (task: Task, onHiatus: boolean) => {
     const role = task.roleName || 'N/A';
     let value = `**Type:** ${task.taskType}\n**Role:** ${role}\n**Deadline:** ${deadline}${extended}${late}`;
     if (task.description) value += `\n**Description:** ${task.description}`;
-    return { name: taskTitle(task), value, inline: false };
+    return { name: taskTitle(task), value: clip(value, FIELD_LIMIT), inline: false };
 };
 
-export const activeTasks = (member: Member, tasks: readonly Task[]) => {
-    const embed = new EmbedBuilder()
-        .setTitle(`🎶 ${String(member.username)}'s Active Tasks ♪`)
-        .setDescription("Here are all the wonderful things you're working on! Keep up the great work~ ✨")
-        .setColor(0x39c5bb);
-    for (const task of tasks) embed.addFields(taskField(task, member.isOnHiatus));
-    return { embeds: [embed] };
-};
+export const activeTasks = (member: Member, tasks: readonly Task[]) =>
+    paged(
+        () =>
+            new EmbedBuilder()
+                .setTitle(`🎶 ${String(member.username)}'s Active Tasks ♪`)
+                .setDescription("Here are all the wonderful things you're working on! Keep up the great work~ ✨")
+                .setColor(0x39c5bb),
+        tasks.map((task) => taskField(task, member.isOnHiatus)),
+    );

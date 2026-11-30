@@ -2,7 +2,7 @@ import { EmbedBuilder } from 'discord.js';
 import { taskTitle } from '../../Utils/domain/assignments.ts';
 import type { Task } from '../../Utils/domain/model.ts';
 import type { AvatarUser } from '../ports.ts';
-import { chunkLines } from './format.ts';
+import { type Field, listFields, paged } from './format.ts';
 
 export interface FreeMemberView {
     readonly discordId: string;
@@ -62,22 +62,20 @@ export const EVERYONE_BUSY = {
 const freeLine = ({ discordId, lastTask }: FreeMemberView): string =>
     `• <@${discordId}> - ${lastTask ? `Last: *${taskTitle(lastTask)}*` : 'No prior tasks'}`;
 
-const addChunked = (embed: EmbedBuilder, title: string, members: readonly FreeMemberView[]): void => {
-    chunkLines(members.map(freeLine)).forEach((chunk, index) => {
-        embed.addFields({ name: index === 0 ? title : `${title} (Cont.)`, value: chunk, inline: false });
-    });
-};
-
-export const freeMembers = (active: readonly FreeMemberView[], onHiatus: readonly FreeMemberView[]) => {
-    const embed = new EmbedBuilder()
+const freeFrame = () =>
+    new EmbedBuilder()
         .setTitle('🎵 Available Users')
         .setColor(0x39c5bb)
         .setDescription('Here are the users with no active tasks~ Time to make some music! 🎤')
-        .setTimestamp();
-    addChunked(embed, '✨ Ready for Assignment', active);
-    addChunked(embed, '🏝️ On Hiatus (Free)', onHiatus);
-    embed.setFooter({ text: "Let's create something amazing together! 💫" });
-    return { embeds: [embed] };
+        .setTimestamp()
+        .setFooter({ text: "Let's create something amazing together! 💫" });
+
+export const freeMembers = (active: readonly FreeMemberView[], onHiatus: readonly FreeMemberView[]) => {
+    const fields: Field[] = [
+        ...listFields('✨ Ready for Assignment', active.map(freeLine)),
+        ...listFields('🏝️ On Hiatus (Free)', onHiatus.map(freeLine)),
+    ];
+    return paged(freeFrame, fields);
 };
 
 export const notFound = (targetId: string) => ({

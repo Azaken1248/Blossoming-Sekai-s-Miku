@@ -1,21 +1,29 @@
 import { hiatusService } from '../../Services/index.ts';
 import { cleanText, TEXT_LIMITS } from '../../Utils/domain/text.ts';
-import { guardCommand } from '../guard.ts';
+import { guarded } from '../guard.ts';
 import { logAction, notify, postForApproval } from '../notifier.ts';
 import type { CommandInteraction, UserPort } from '../ports.ts';
 import * as view from '../views/hiatus.ts';
-import { refusalFor } from '../views/refusals.ts';
+import { APPROVAL_UNREACHABLE, refusalFor } from '../views/refusals.ts';
 
 const grant = async (interaction: CommandInteraction, target: UserPort, reason: string) => {
     const { pausedCount } = await hiatusService.start(target.id, reason);
     await logAction(interaction.guild, view.grantedLog(target.id, interaction.user.id, pausedCount), interaction.user);
-    notify(interaction.guild, interaction.channelId, view.grantedNotice(target.id));
+    await notify(interaction.guild, interaction.channelId, view.grantedNotice(target.id));
     return view.granted(target.id, pausedCount);
 };
 
 const askForHiatus = async (interaction: CommandInteraction, reason: string) => {
-    await postForApproval(interaction.guild, view.hiatusReview(interaction.user, reason, interaction.channelId));
-    return view.REQUESTED;
+    const request = await hiatusService.request({
+        discordId: interaction.user.id,
+        reason,
+        channelId: interaction.channelId,
+    });
+    if (await postForApproval(interaction.guild, view.hiatusReview(interaction.user, reason, request.id))) {
+        return view.REQUESTED;
+    }
+    await hiatusService.withdraw(request.id);
+    return APPROVAL_UNREACHABLE;
 };
 
 const hiatus = async (interaction: CommandInteraction, target: UserPort) => {
@@ -24,11 +32,9 @@ const hiatus = async (interaction: CommandInteraction, target: UserPort) => {
     return target.id === interaction.user.id ? askForHiatus(interaction, reason) : grant(interaction, target, reason);
 };
 
-export const handleHiatus = async (interaction: CommandInteraction) => {
-    await interaction.deferReply();
+export const handleHiatus = (interaction: CommandInteraction) => {
     const target = interaction.options.getUser('user') || interaction.user;
-    const refusal = await guardCommand(interaction, 'hiatus', target.id);
-    return interaction.editReply(refusal ?? (await hiatus(interaction, target)));
+    return guarded(interaction, 'hiatus', () => hiatus(interaction, target), target.id);
 };
 
 const endHiatus = async (interaction: CommandInteraction, target: UserPort) => {
@@ -43,9 +49,7 @@ const endHiatus = async (interaction: CommandInteraction, target: UserPort) => {
     return view.ended(target.id, restored.length, skipped);
 };
 
-export const handleEndHiatus = async (interaction: CommandInteraction) => {
-    await interaction.deferReply();
+export const handleEndHiatus = (interaction: CommandInteraction) => {
     const target = interaction.options.getUser('user') || interaction.user;
-    const refusal = await guardCommand(interaction, 'endhiatus', target.id);
-    return interaction.editReply(refusal ?? (await endHiatus(interaction, target)));
+    return guarded(interaction, 'endhiatus', () => endHiatus(interaction, target), target.id);
 };

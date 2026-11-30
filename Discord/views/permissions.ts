@@ -25,6 +25,12 @@ export const commandDenial = (command: CommandName): Reply => ({
     content: COMMAND_DENIALS[command] ?? "You don't have permission to do that.",
 });
 
+export const SERVER_ONLY: Reply = { content: 'Please use my commands inside the server~ ♪' };
+
+export const coolingDown = (command: CommandName, seconds: number): Reply => ({
+    content: `⏳ Give me a moment~ You can use \`/${command}\` again in ${String(seconds)}s. ♪`,
+});
+
 export const notOnboarded = (command: CommandName, self: boolean): Reply => ({
     content: command === 'hiatus' && self ? NOT_ONBOARDED_FOR_OWN_HIATUS : NOT_ONBOARDED,
 });

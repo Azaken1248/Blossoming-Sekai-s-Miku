@@ -81,9 +81,10 @@ export const planAssignment = (
     if (!isCustom && (durationDays || extensionDays)) throw new DomainError('CUSTOM_FIELDS_NOT_ALLOWED');
 
     const named = rulesNamed(rules, roleName);
-    const held = named.filter(([roleId]) => roleIds.includes(roleId));
     const [first] = named;
-    if (!first || held.length === 0) throw new DomainError('ROLE_MISSING', { roleName });
+    if (!first) throw new DomainError('ROLE_NAME_UNKNOWN', { roleName });
+    const held = named.filter(([roleId]) => roleIds.includes(roleId));
+    if (held.length === 0) throw new DomainError('ROLE_MISSING', { roleName });
 
     for (const [roleCategoryId, rule] of held) {
         const duration = isCustom ? customDuration : durationOf(rule, taskType);
