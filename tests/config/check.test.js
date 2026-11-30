@@ -199,7 +199,7 @@ describe('checkConfig script', () => {
     const script = path.resolve(import.meta.dirname, '../../scripts/checkConfig.js');
     const clean = (extra) => {
         const env = { ...process.env, ...extra };
-        for (const name of ['MONGO_URI', 'BOT_TOKEN', 'BACKUP_DIR', 'API_KEY', 'NODE_ENV']) {
+        for (const name of ['MONGO_URI', 'BOT_TOKEN', 'GUILD_ID', 'BACKUP_DIR', 'API_KEY', 'NODE_ENV']) {
             if (!(name in extra)) env[name] = '';
         }
         return env;
@@ -209,7 +209,13 @@ describe('checkConfig script', () => {
         const cwd = await mkdtemp(path.join(os.tmpdir(), 'sekai-check-'));
         const { stdout } = await run(process.execPath, [script], {
             cwd,
-            env: clean({ ...GUILD_ENV, MONGO_URI, BOT_TOKEN: SECRET, BACKUP_DIR: '/backups' }),
+            env: clean({
+                ...GUILD_ENV,
+                MONGO_URI,
+                BOT_TOKEN: SECRET,
+                GUILD_ID: '100000000000000001',
+                BACKUP_DIR: '/backups',
+            }),
         });
         assert.match(stdout, /^Checking .*\.env\nbot: ok\napi: ok\nbackup: ok\n$/);
         await rm(cwd, { recursive: true });
@@ -220,7 +226,13 @@ describe('checkConfig script', () => {
         await assert.rejects(
             run(process.execPath, [script], {
                 cwd,
-                env: clean({ ...GUILD_ENV, MONGO_URI: `postgres://${SECRET}`, BOT_TOKEN: SECRET, BACKUP_DIR: '/b' }),
+                env: clean({
+                    ...GUILD_ENV,
+                    MONGO_URI: `postgres://${SECRET}`,
+                    BOT_TOKEN: SECRET,
+                    GUILD_ID: '100000000000000001',
+                    BACKUP_DIR: '/b',
+                }),
             }),
             (error) => {
                 assert.equal(error.code, 1);

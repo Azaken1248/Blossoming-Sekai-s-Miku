@@ -100,6 +100,7 @@ describe('the bot process', () => {
         const bot = boot('bot.js', {
             MONGO_URI: database.uri,
             BOT_TOKEN: 'smoke-test-token-that-discord-refuses',
+            GUILD_ID: '100000000000000001',
             BOT_HEALTH_PORT: String(await freePort()),
         });
         const code = await bot.exited;
