@@ -109,6 +109,15 @@ describe('role and task suggestions', () => {
         t.assert.snapshot(state.world.take());
     });
 
+    test('a role outside the crew, such as Bot Dev, is marked as theirs too', async (t) => {
+        const [botDev] = Object.entries(config.RULES).find(([, rule]) => rule.name === 'BOT DEV');
+        const dev = state.world.createUser({ id: '100000000000000009', username: 'dev.one' });
+        state.world.addMember(dev, { roles: [botDev, ROLE.VA] });
+        await run(state, suggest('assign', state.cast.owner, ['role', ''], { user: dev }));
+        const [{ payload }] = state.world.take();
+        t.assert.snapshot(JSON.parse(payload.content).slice(0, 3));
+    });
+
     test('typing narrows the roles, and a member outside the server gets no own roles', async (t) => {
         const { owner, stranger, va } = state.cast;
         await run(state, suggest('assign', owner, ['role', 'ix'], { user: va }));

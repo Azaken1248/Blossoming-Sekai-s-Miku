@@ -1901,6 +1901,23 @@ exports[`role and task suggestions > /bulkassign lists every role alphabetically
 ]
 `;
 
+exports[`role and task suggestions > a role outside the crew, such as Bot Dev, is marked as theirs too 1`] = `
+[
+  {
+    "name": "Bot Dev (their role)",
+    "value": "BOT DEV"
+  },
+  {
+    "name": "VA (their role)",
+    "value": "VA"
+  },
+  {
+    "name": "Composer",
+    "value": "composer"
+  }
+]
+`;
+
 exports[`role and task suggestions > a suggestion that cannot be sent is logged and goes no further 1`] = `
 {
   "discord": [],

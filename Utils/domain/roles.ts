@@ -11,3 +11,6 @@ export const crewRoleNames = (
     heldCrewRoles(roleIds, crewRoleIds)
         .map((roleId) => rules[roleId]?.name)
         .filter((name): name is string => name !== undefined && name !== '');
+
+export const heldRoleNames = (roleIds: readonly string[], rules: Readonly<Partial<RoleRules>>): string[] =>
+    crewRoleNames(roleIds, Object.keys(rules), rules);

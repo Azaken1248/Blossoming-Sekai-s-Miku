@@ -177,7 +177,7 @@ pm2 start bot.js --name miku
 ### How commands behave
 
 - Commands exist only in the server set by `GUILD_ID`. On start the bot compares its definitions with what Discord holds and only re-registers when they differ (`commands.unchanged` otherwise). Any commands left registered globally from older versions are removed.
-- The `role` and `task` options of `/assign` and `/bulkassign` are suggestions as you type. On `/assign` the member's own crew roles come first, marked "(their role)"; typing searches the rest. The task list follows the chosen role, plus Custom. Typed values are still checked when the command runs.
+- The `role` and `task` options of `/assign` and `/bulkassign` are suggestions as you type. On `/assign` every role from the role table the member holds (Bot Dev included) comes first, marked "(their role)"; typing searches the rest. The task list follows the chosen role, plus Custom. Typed values are still checked when the command runs.
 - Permission is checked from the member data Discord sends with the command, before anything is posted. A refusal is a private reply only the person who asked can see; approval messages are never edited by a refusal.
 - `/profile`, `/tasks`, `/history` and `/checkfree` can be used once every 10 seconds per member, `/card` once every 30. Managers and owners are not held back. A repeat inside the window gets a private "try again in N s".
 - Long lists (`/strike list`, `/tasks`, `/checkfree`) are split at Discord's limits: 1024 characters per field, 25 fields and 6000 characters per message, extra messages sent as follow-ups.
