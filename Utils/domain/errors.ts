@@ -2,6 +2,7 @@ import type { Task } from './model.ts';
 
 export interface DomainErrorDetails {
     ALREADY_EXTENDED: undefined;
+    API_KEY_NOT_FOUND: undefined;
     CARD_NOT_FOUND: undefined;
     CONFIG_MISSING_ROLE: undefined;
     CUSTOM_DURATION_REQUIRED: undefined;

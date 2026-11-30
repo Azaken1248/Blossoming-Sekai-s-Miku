@@ -8,6 +8,7 @@ export type PermissionLevel = 'anyone' | 'selfOrOwner' | 'managerOrOwner' | 'own
 export interface CommandPolicy {
     readonly permission: PermissionLevel;
     readonly requiresOnboarding?: boolean;
+    readonly crewOnly?: boolean;
 }
 
 export interface AccessConfig {
@@ -32,8 +33,9 @@ export const COMMAND_POLICY = {
     extension: { permission: 'selfOrOwner', requiresOnboarding: true },
     hiatus: { permission: 'selfOrOwner', requiresOnboarding: true },
     endhiatus: { permission: 'selfOrOwner', requiresOnboarding: true },
-    profile: { permission: 'anyone' },
-    card: { permission: 'anyone' },
+    profile: { permission: 'anyone', crewOnly: true },
+    card: { permission: 'anyone', crewOnly: true },
+    visibility: { permission: 'anyone', requiresOnboarding: true },
     tasks: { permission: 'anyone' },
     history: { permission: 'anyone' },
     checkfree: { permission: 'anyone' },

@@ -7,10 +7,14 @@ import {
     readHost,
     readLimit,
     readPort,
+    readSessionDays,
 } from './parsers.ts';
+import { READ_MODES } from '../Utils/domain/access.ts';
 import { isSnowflake } from '../Utils/domain/ids.ts';
 
 export const MUST_BE_SET = 'must be set';
+
+export const MIN_SESSION_SECRET = 32;
 
 export const snowflake = z
     .string({ error: (issue) => (issue.input === undefined ? MUST_BE_SET : undefined) })
@@ -59,7 +63,16 @@ export const VARIABLES = {
         .optional(),
     BOT_TOKEN: text,
     GUILD_ID: snowflake.optional(),
-    API_KEY: text,
+    READ_ACCESS: z.enum(READ_MODES).default('public'),
+    SESSION_DAYS: parsedBy(readSessionDays),
+    SESSION_SECRET: z
+        .string()
+        .trim()
+        .min(MIN_SESSION_SECRET, { error: `must be at least ${String(MIN_SESSION_SECRET)} characters` })
+        .optional(),
+    DISCORD_CLIENT_ID: snowflake.optional(),
+    DISCORD_CLIENT_SECRET: text,
+    API_PUBLIC_URL: httpUrl,
     PORT: parsedBy((raw) => readPort(raw)),
     HOST: parsedBy(readHost),
     CORS_ORIGINS: z.string().optional(),
@@ -85,6 +98,10 @@ export const RENAMED: Readonly<Record<string, VariableName>> = {
     DISCORD_TOKEN: 'BOT_TOKEN',
     DISCORD_GUILD_ID: 'GUILD_ID',
     SERVER_GUILD_ID: 'GUILD_ID',
+};
+
+export const RETIRED: Readonly<Record<string, string>> = {
+    API_KEY: 'is no longer read; API keys are stored in the database, create one with npm run keys -- create',
 };
 
 export const rawValue = (env: NodeJS.ProcessEnv, name: string): string | undefined => {

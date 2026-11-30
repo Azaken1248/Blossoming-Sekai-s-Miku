@@ -1,12 +1,15 @@
 import mongoose from 'mongoose';
+import ApiKey from '../../DB/Schemas/apiKey.ts';
 import Assignment from '../../DB/Schemas/assignment.ts';
 import AuditEvent from '../../DB/Schemas/auditEvent.ts';
 import HiatusRequest from '../../DB/Schemas/hiatusRequest.ts';
 import User, { DEFAULT_DEBOARDED_MESSAGE } from '../../DB/Schemas/user.ts';
 import { currentContext } from '../../Runtime/context.ts';
+import { createApiKeyRepository } from './apiKeys.ts';
 import { createAuditTrail } from './auditTrail.ts';
 import { createHiatusRequestRepository } from './hiatusRequests.ts';
 import { createMemberRepository } from './memberRepository.ts';
+import { createVisibilityRecords } from './memberVisibility.ts';
 import { createTaskRepository } from './taskRepository.ts';
 import { createTransactionRunner } from './transaction.ts';
 
@@ -26,4 +29,6 @@ export const audit = createAuditTrail({
     context: currentContext,
 });
 export const hiatusRequests = createHiatusRequestRepository({ requests: HiatusRequest, clock: dependencies.clock });
+export const apiKeys = createApiKeyRepository({ keys: ApiKey, clock: dependencies.clock });
+export const visibility = createVisibilityRecords({ members: User });
 export { DEFAULT_DEBOARDED_MESSAGE };

@@ -2,10 +2,11 @@ import { cleanText, TEXT_LIMITS } from './text.ts';
 
 export type AuditActor =
     | { readonly kind: 'member'; readonly id: string }
-    | { readonly kind: 'api' }
-    | { readonly kind: 'system'; readonly name: 'scheduler' };
+    | { readonly kind: 'api'; readonly id: string; readonly name: string }
+    | { readonly kind: 'system'; readonly name: 'scheduler' | 'cli' };
 
-export type AuditVia = 'slash' | 'component' | 'api' | 'scheduler';
+export const AUDIT_VIAS = ['slash', 'component', 'api', 'scheduler', 'cli'] as const;
+export type AuditVia = (typeof AUDIT_VIAS)[number];
 
 export type AuditAction =
     | 'strike.added'
@@ -26,13 +27,13 @@ export type AuditAction =
     | 'hiatus.started'
     | 'hiatus.denied'
     | 'hiatus.ended'
-    | 'admin.override';
+    | 'admin.override'
+    | 'apikey.created'
+    | 'apikey.revoked';
 
-export interface AuditTarget {
-    readonly discordId: string;
-    readonly taskId?: string;
-    readonly taskTitle?: string;
-}
+export type AuditTarget =
+    | { readonly discordId: string; readonly taskId?: string; readonly taskTitle?: string }
+    | { readonly keyId: string; readonly keyName: string };
 
 export interface AuditEntry {
     readonly action: AuditAction;
@@ -62,7 +63,10 @@ export const actorFrom = (context: Context): { readonly actor: AuditActor; reado
         return { actor: { kind: 'member', id: context['userId'] }, via: context['customId'] ? 'component' : 'slash' };
     }
     if (context['runId']) return { actor: { kind: 'system', name: 'scheduler' }, via: 'scheduler' };
-    if (context['requestId']) return { actor: { kind: 'api' }, via: 'api' };
+    if (context['cli']) return { actor: { kind: 'system', name: 'cli' }, via: 'cli' };
+    if (context['requestId'] && context['keyId'] && context['keyName']) {
+        return { actor: { kind: 'api', id: context['keyId'], name: context['keyName'] }, via: 'api' };
+    }
     throw new AuditActorMissing();
 };
 

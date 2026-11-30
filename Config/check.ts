@@ -1,7 +1,7 @@
 import { readGuildSettings } from './guildSettings.ts';
-import { RENAMED, rawValue, VARIABLES, type VariableName } from './variables.ts';
+import { RENAMED, RETIRED, rawValue, VARIABLES, type VariableName } from './variables.ts';
 
-export type ProcessKind = 'bot' | 'api' | 'backup';
+export type ProcessKind = 'bot' | 'api' | 'backup' | 'keys';
 
 interface Needs {
     readonly required: readonly VariableName[];
@@ -21,7 +21,6 @@ export const NEEDS: Readonly<Record<ProcessKind, Needs>> = {
             'NODE_ENV',
             'LOG_LEVEL',
             'SENTRY_DSN',
-            'API_KEY',
             'BOT_TOKEN',
             'GUILD_ID',
             'PORT',
@@ -30,12 +29,23 @@ export const NEEDS: Readonly<Record<ProcessKind, Needs>> = {
             'FRONTEND_URL',
             'RATE_LIMIT_READS',
             'RATE_LIMIT_WRITES',
+            'READ_ACCESS',
+            'SESSION_DAYS',
+            'SESSION_SECRET',
+            'DISCORD_CLIENT_ID',
+            'DISCORD_CLIENT_SECRET',
+            'API_PUBLIC_URL',
         ],
         guild: true,
     },
     backup: {
         required: ['MONGO_URI', 'BACKUP_DIR'],
         optional: ['NODE_ENV', 'LOG_LEVEL', 'SENTRY_DSN'],
+        guild: false,
+    },
+    keys: {
+        required: ['MONGO_URI'],
+        optional: ['NODE_ENV', 'LOG_LEVEL'],
         guild: false,
     },
 };
@@ -53,9 +63,33 @@ const variableProblems = (names: readonly VariableName[], required: boolean, env
         return parsed.success ? [] : parsed.error.issues.map((issue) => `${name}: ${issue.message}`);
     });
 
-const productionProblems = (kind: ProcessKind, env: NodeJS.ProcessEnv): string[] =>
-    kind === 'api' && rawValue(env, 'NODE_ENV') === 'production' && rawValue(env, 'API_KEY') === undefined
-        ? ['API_KEY: must be set when NODE_ENV is production']
+export const LOGIN_VARIABLES: readonly VariableName[] = [
+    'DISCORD_CLIENT_ID',
+    'DISCORD_CLIENT_SECRET',
+    'SESSION_SECRET',
+    'API_PUBLIC_URL',
+];
+
+const GATED_VARIABLES: readonly VariableName[] = [...LOGIN_VARIABLES, 'BOT_TOKEN', 'GUILD_ID'];
+
+const missing = (names: readonly VariableName[], env: NodeJS.ProcessEnv) =>
+    names.filter((name) => rawValue(env, name) === undefined);
+
+const loginProblems = (kind: ProcessKind, env: NodeJS.ProcessEnv): string[] => {
+    if (kind !== 'api') return [];
+    if (rawValue(env, 'READ_ACCESS') === 'gated') {
+        return missing(GATED_VARIABLES, env).map((name) => `${name}: must be set when READ_ACCESS is gated`);
+    }
+    const unset = missing(LOGIN_VARIABLES, env);
+    if (unset.length === 0 || unset.length === LOGIN_VARIABLES.length) return [];
+    return unset.map((name) => `${name}: must be set with the other login settings (${LOGIN_VARIABLES.join(', ')})`);
+};
+
+export const findConfigWarnings = (kind: ProcessKind, env: NodeJS.ProcessEnv = process.env): string[] =>
+    kind === 'api'
+        ? Object.entries(RETIRED)
+              .filter(([name]) => rawValue(env, name) !== undefined)
+              .map(([name, note]) => `${name}: ${note}`)
         : [];
 
 export const findConfigProblems = (kind: ProcessKind, env: NodeJS.ProcessEnv = process.env): string[] => {
@@ -64,7 +98,7 @@ export const findConfigProblems = (kind: ProcessKind, env: NodeJS.ProcessEnv = p
         ...renamedProblems(env),
         ...variableProblems(required, true, env),
         ...variableProblems(optional, false, env),
-        ...productionProblems(kind, env),
+        ...loginProblems(kind, env),
         ...(guild ? readGuildSettings(env).problems : []),
     ];
 };
