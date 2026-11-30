@@ -15,7 +15,7 @@ import { DomainError } from '../../Utils/domain/errors.ts';
 import { ConfigError } from '../../Utils/domain/extensions.ts';
 import { TASK_STATUS } from '../../Utils/domain/model.ts';
 import { dueReminder } from '../../Utils/domain/reminders.ts';
-import { crewRoleNames, heldCrewRoles } from '../../Utils/domain/roles.ts';
+import { crewRoleNames, heldCrewRoles, heldRoleNames } from '../../Utils/domain/roles.ts';
 
 const NOW = new Date('2026-06-15T12:00:00.000Z');
 const at = (offset) => new Date(NOW.getTime() + offset);
@@ -197,6 +197,18 @@ describe('crew roles', () => {
 
     test('are named when the rule has a name', () => {
         assert.deepEqual(crewRoleNames(['unknown', 'nameless', 'ed', 'va1'], CREW, rules), ['VA', 'Editor']);
+    });
+});
+
+describe('held roles', () => {
+    test('are every named role in the table the member holds, crew or not', () => {
+        const rules = {
+            va: { name: 'VA', tasks: {} },
+            bot: { name: 'BOT DEV', tasks: {} },
+            nameless: { name: '', tasks: {} },
+        };
+        assert.deepEqual(heldRoleNames(['bot', 'other', 'nameless', 'va'], rules), ['VA', 'BOT DEV']);
+        assert.deepEqual(heldRoleNames([], rules), []);
     });
 });
 
