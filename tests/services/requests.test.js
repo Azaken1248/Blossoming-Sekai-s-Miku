@@ -8,26 +8,60 @@ import { DAY, WEEK } from '../../Utils/domain/durations.ts';
 import { at, clock, RULES, fakes, task, member, profile, refuses } from './fakes.js';
 import { fakeAudit } from '../support/audit.js';
 
+const opened = (created = true) =>
+    fakes({
+        open: (request) => ({ request: { id: `r-${request.taskId}`, ...request }, created }),
+        withdraw: undefined,
+    });
+
 describe('submissions', () => {
-    const service = (found) => {
+    const service = (found, created = true) => {
         const tasks = fakes({ setSubmissionChannel: undefined });
         const members = fakes({ findProfile: found });
-        return { calls: tasks.calls, ...createSubmissionService({ tasks: tasks.port, members: members.port }) };
+        const requests = opened(created);
+        return {
+            calls: tasks.calls,
+            requested: requests.calls,
+            ...createSubmissionService({ tasks: tasks.port, members: members.port, requests: requests.port }),
+        };
     };
     const named = task('a', { taskName: 'Intro', taskType: 'story' });
     const late = task('b', { status: 'LATE' });
     const done = task('c', { status: 'COMPLETED', taskName: 'Done' });
 
-    test('sends the only open task and remembers the channel', async () => {
+    test('sends the only open task, remembers the channel and stores the request', async () => {
         const run = service(profile(late, done));
-        assert.deepEqual(await run.request({ discordId: '1', channelId: '7' }), { kind: 'request', task: late });
+        assert.deepEqual(await run.request({ discordId: '1', requestedBy: '9', channelId: '7' }), {
+            kind: 'request',
+            task: late,
+            requestId: 'r-b',
+            created: true,
+        });
         assert.deepEqual(run.calls, [['setSubmissionChannel', 'b', '7']]);
+        assert.deepEqual(run.requested, [
+            [
+                'open',
+                { kind: 'submission', taskId: 'b', discordId: '1', requestedBy: '9', reason: null, channelId: '7' },
+            ],
+        ]);
     });
 
     test('leaves the channel alone when there is none', async () => {
         const run = service(profile(late));
-        await run.request({ discordId: '1', channelId: null });
+        await run.request({ discordId: '1', requestedBy: '1', channelId: null });
+        await run.request({ discordId: '1', requestedBy: '1' });
         assert.deepEqual(run.calls, []);
+        assert.deepEqual(
+            run.requested.map(([, request]) => request.channelId),
+            [null, null],
+        );
+    });
+
+    test('withdraws a request it created when the approval could not be posted, and only then', async () => {
+        const run = service(profile(late));
+        await run.withdraw({ requestId: 'r-b', created: true });
+        await run.withdraw({ requestId: 'r-old', created: false });
+        assert.deepEqual(run.requested, [['withdraw', 'r-b']]);
     });
 
     test('offers a choice of open tasks without changing anything', async () => {
@@ -60,24 +94,46 @@ describe('submissions', () => {
 });
 
 describe('extensions', () => {
-    const service = (found) => {
+    const service = (found, created = true) => {
         const tasks = fakes({ setSubmissionChannel: undefined });
         const members = fakes({ findProfile: found });
+        const requests = opened(created);
         return {
             calls: tasks.calls,
-            ...createExtensionService({ tasks: tasks.port, members: members.port, rules: () => RULES }),
+            requested: requests.calls,
+            ...createExtensionService({
+                tasks: tasks.port,
+                members: members.port,
+                rules: () => RULES,
+                requests: requests.port,
+            }),
         };
     };
-    const ask = (found, extra = {}) => service(found).request({ discordId: '1', reason: 'busy', ...extra });
+    const ask = (found, extra = {}) =>
+        service(found).request({ discordId: '1', requestedBy: '1', reason: 'busy', ...extra });
 
-    test('answers with the task and its length, and remembers the channel', async () => {
-        const run = service(profile(task('a')));
-        const outcome = await run.request({ discordId: '1', reason: 'busy', channelId: '7' });
-        assert.deepEqual(outcome, { task: task('a'), extensionMs: WEEK });
+    test('answers with the task and its length, remembers the channel and stores the request', async () => {
+        const run = service(profile(task('a')), false);
+        const outcome = await run.request({ discordId: '1', requestedBy: '9', reason: 'busy', channelId: '7' });
+        assert.deepEqual(outcome, { task: task('a'), extensionMs: WEEK, requestId: 'r-a', created: false });
         assert.deepEqual(run.calls, [['setSubmissionChannel', 'a', '7']]);
+        assert.deepEqual(run.requested, [
+            [
+                'open',
+                { kind: 'extension', taskId: 'a', discordId: '1', requestedBy: '9', reason: 'busy', channelId: '7' },
+            ],
+        ]);
         const quiet = service(profile(task('a', { customExtension: DAY })));
-        assert.equal((await quiet.request({ discordId: '1', reason: 'busy' })).extensionMs, DAY);
+        assert.equal((await quiet.request({ discordId: '1', requestedBy: '1', reason: 'busy' })).extensionMs, DAY);
         assert.deepEqual(quiet.calls, []);
+        assert.equal(quiet.requested[0][1].channelId, null);
+    });
+
+    test('withdraws a request it created when the approval could not be posted, and only then', async () => {
+        const run = service(profile(task('a')));
+        await run.withdraw({ requestId: 'r-a', created: true });
+        await run.withdraw({ requestId: 'r-old', created: false });
+        assert.deepEqual(run.requested, [['withdraw', 'r-a']]);
     });
 
     test('matches a name in any case, but a type exactly', async () => {
@@ -110,7 +166,7 @@ describe('extensions', () => {
 
     test('reports an unknown role and stores nothing', async () => {
         const run = service(profile(task('a', { roleCategoryId: 'gone' })));
-        await assert.rejects(run.request({ discordId: '1', reason: 'busy', channelId: '7' }), {
+        await assert.rejects(run.request({ discordId: '1', requestedBy: '1', reason: 'busy', channelId: '7' }), {
             name: 'ConfigError',
             code: 'CONFIG_MISSING_ROLE',
         });

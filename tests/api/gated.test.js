@@ -34,9 +34,10 @@ const pending = async (discordId) => {
 const listed = async (caller) => (await caller.get('/api/v1/users').expect(200)).body.data.map((u) => u.discordId);
 
 describe('gated reads', () => {
-    test('show a logged-out visitor public profiles only, and ask them to log in for the rest', async () => {
+    test('show a logged-out visitor public profiles only, with no search, and ask them to log in for the rest', async () => {
         const visitor = request(app);
-        assert.deepEqual(await listed(visitor), [SHARER]);
+        const search = await visitor.get('/api/v1/users');
+        assert.deepEqual([search.status, search.body.code], [401, 'LOGIN_REQUIRED']);
         await visitor.get(`/api/v1/users/${SHARER}`).expect(200);
         await visitor.get(`/api/v1/users/${SHARER}/summary`).expect(200);
         for (const path of [
@@ -57,12 +58,21 @@ describe('gated reads', () => {
         }
     });
 
-    test('show a member their own profile and public ones, but not staff pages', async () => {
+    test('let a member search everyone and open their own and public profiles, but not staff pages', async () => {
         await pending(MEMBER);
         await pending(SHARER);
-        await User.create({ discordId: OUTSIDER, username: 'hidden', joinedAt: new Date('2026-01-03') });
+        await User.create({ discordId: OUTSIDER, username: 'hidden', joinedAt: new Date('2026-01-03'), strikes: 2 });
         const { agent } = await logIn(MEMBER);
-        assert.deepEqual(await listed(agent), [SHARER, MEMBER]);
+        const rows = (await agent.get('/api/v1/users').expect(200)).body.data;
+        assert.deepEqual(
+            rows.map((row) => [row.discordId, row.profileVisibility, 'strikes' in row]),
+            [
+                [OUTSIDER, 'private', false],
+                [SHARER, 'public', true],
+                [MEMBER, 'private', true],
+            ],
+        );
+        assert.deepEqual(Object.keys(rows[0]).sort(), ['avatarUrl', 'discordId', 'profileVisibility', 'username']);
         await agent.get(`/api/v1/users/${MEMBER}`).expect(200);
         await agent.get(`/api/v1/assignments/pending/${MEMBER}`).expect(200);
         await agent.get(`/api/v1/assignments/pending/${SHARER}`).expect(200);
@@ -74,7 +84,7 @@ describe('gated reads', () => {
         assert.deepEqual([old.status, old.body], [403, { error: 'Forbidden' }]);
     });
 
-    test('show staff and read keys everything; a key without read sees only public profiles', async () => {
+    test('show staff and read keys everything; a key without read sees only public profiles, with no search', async () => {
         await User.create({ discordId: OUTSIDER, username: 'hidden', joinedAt: new Date('2026-01-03') });
         const { agent } = await logIn(STAFF);
         assert.deepEqual(await listed(agent), [OUTSIDER, SHARER, MEMBER]);
@@ -87,10 +97,27 @@ describe('gated reads', () => {
         await keyed('/api/v1/assignments/overdue').expect(200);
         const writer = await issueKey(['write'], 'writer');
         const writeOnly = (path) => request(app).get(path).set('x-api-key', writer.token);
-        assert.deepEqual(await listed({ get: writeOnly }), [SHARER]);
+        const unsearched = await writeOnly('/api/v1/users');
+        assert.deepEqual([unsearched.status, unsearched.body.code], [403, 'SCOPE_MISSING']);
         await writeOnly(`/api/v1/users/${SHARER}`).expect(200);
         const refused = await writeOnly('/api/v1/analytics/users');
         assert.deepEqual([refused.status, refused.body.title], [403, 'This key does not have the read scope']);
+    });
+
+    test('guard a member stats, tasks, requests and history like the profile itself', async () => {
+        await User.create({ discordId: OUTSIDER, username: 'hidden', joinedAt: new Date('2026-01-03') });
+        const parts = ['stats', 'tasks', 'requests', 'history'];
+        for (const part of parts) {
+            const visitor = await request(app).get(`/api/v1/users/${MEMBER}/${part}`);
+            assert.deepEqual([visitor.status, visitor.body.code], [401, 'LOGIN_REQUIRED'], part);
+            await request(app).get(`/api/v1/users/${SHARER}/${part}`).expect(200);
+        }
+        const { agent } = await logIn(MEMBER);
+        for (const part of parts) {
+            await agent.get(`/api/v1/users/${MEMBER}/${part}`).expect(200);
+            const other = await agent.get(`/api/v1/users/${OUTSIDER}/${part}`);
+            assert.deepEqual([other.status, other.body.code], [403, 'PROFILE_PRIVATE'], part);
+        }
     });
 
     test('ask a logged-out visitor to log in for a member who does not exist, as for a private one', async () => {

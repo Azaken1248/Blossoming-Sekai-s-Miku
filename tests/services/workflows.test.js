@@ -13,10 +13,18 @@ describe('approvals', () => {
         const tasks = fakes(answers);
         const members = fakes({ findByDiscordId: before });
         const audit = fakeAudit();
+        const requests = fakes({ decide: null });
         return {
             calls: tasks.calls,
+            decided: requests.calls,
             entries: audit.entries,
-            ...createApprovalService({ tasks: tasks.port, members: members.port, rules: () => RULES, audit }),
+            ...createApprovalService({
+                tasks: tasks.port,
+                members: members.port,
+                rules: () => RULES,
+                audit,
+                requests: requests.port,
+            }),
         };
     };
     const target = { discordId: '1', taskId: 'a', taskTitle: 'skit' };
@@ -30,27 +38,32 @@ describe('approvals', () => {
 
     test('completes a submission, reports the strikes left, and records the approval', async () => {
         const run = service({ completeAndForgive: { task: task('a'), strikes: 1 } });
-        assert.deepEqual(await run.approveSubmission(task('a')), { strikes: 1 });
+        assert.deepEqual(await run.approveSubmission(task('a'), '9'), { strikes: 1 });
         assert.deepEqual(run.calls, [['completeAndForgive', 'a']]);
+        assert.deepEqual(run.decided, [['decide', 'submission', 'a', 'approve', '9']]);
         assert.deepEqual(run.entries, [{ action: 'submission.approved', target }]);
     });
 
     test('records a forgiven strike, but not for a member with no record', async () => {
         const forgiven = service({ completeAndForgive: { task: task('a'), strikes: 0 } });
-        await forgiven.approveSubmission(task('a'));
+        await forgiven.approveSubmission(task('a'), '9');
         assert.deepEqual(forgiven.entries, [
             { action: 'submission.approved', target },
             { action: 'strike.forgiven', target, change: { strikes: { from: 1, to: 0 } } },
         ]);
         const unknown = service({ completeAndForgive: { task: task('a'), strikes: 0 } }, null);
-        await unknown.approveSubmission(task('a'));
+        await unknown.approveSubmission(task('a'), '9');
         assert.deepEqual(unknown.entries, [{ action: 'submission.approved', target }]);
     });
 
     test('records denied submissions and extensions', async () => {
         const run = service({});
-        await run.denySubmission(task('a'));
-        await run.denyExtension(task('a'));
+        await run.denySubmission(task('a'), '9');
+        await run.denyExtension(task('a'), '8');
+        assert.deepEqual(run.decided, [
+            ['decide', 'submission', 'a', 'deny', '9'],
+            ['decide', 'extension', 'a', 'deny', '8'],
+        ]);
         assert.deepEqual(run.entries, [
             { action: 'submission.denied', target },
             { action: 'extension.denied', target },
@@ -58,14 +71,17 @@ describe('approvals', () => {
     });
 
     test('refuses a submission that was already resolved', async () => {
-        await refuses(service({ completeAndForgive: null }).approveSubmission(task('a')), 'TASK_RESOLVED');
+        const run = service({ completeAndForgive: null });
+        await refuses(run.approveSubmission(task('a'), '9'), 'TASK_RESOLVED');
+        assert.deepEqual(run.decided, []);
     });
 
     test('extends by the role window, only if the task is as the approver saw it, and returns the new deadline', async () => {
         const run = service({ extend: task('a', { deadline: at(WEEK) }) });
         const seen = task('a', { deadline: at(0) });
-        assert.deepEqual(await run.approveExtension(seen), { extensionMs: WEEK, deadline: at(WEEK) });
+        assert.deepEqual(await run.approveExtension(seen, '9'), { extensionMs: WEEK, deadline: at(WEEK) });
         assert.deepEqual(run.calls, [['extend', 'a', WEEK, seen]]);
+        assert.deepEqual(run.decided, [['decide', 'extension', 'a', 'approve', '9']]);
         assert.deepEqual(run.entries, [
             { action: 'extension.approved', target, change: { deadline: { from: at(0), to: at(WEEK) } } },
         ]);
@@ -73,7 +89,8 @@ describe('approvals', () => {
 
     test('hands a role with no window to the store as not a number, which the store rejects', async () => {
         const run = service({ extend: () => Promise.reject(new Error('INVALID_EXTENSION')) });
-        await assert.rejects(run.approveExtension(task('a', { roleCategoryId: 'bare' })), /INVALID_EXTENSION/);
+        await assert.rejects(run.approveExtension(task('a', { roleCategoryId: 'bare' }), '9'), /INVALID_EXTENSION/);
+        assert.deepEqual(run.decided, []);
         assert.equal(run.calls.length, 1);
         assert.ok(Number.isNaN(run.calls[0][2]));
     });

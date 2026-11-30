@@ -60,6 +60,8 @@ export const useCharacterisation = (name) => {
         state.User = (await import('../../DB/Schemas/user.ts')).default;
         state.Assignment = (await import('../../DB/Schemas/assignment.ts')).default;
         state.HiatusRequest = (await import('../../DB/Schemas/hiatusRequest.ts')).default;
+        state.TaskRequest = (await import('../../DB/Schemas/taskRequest.ts')).default;
+        await state.TaskRequest.init();
         state.cooldowns = (await import('../../Discord/guard.ts')).cooldowns;
     });
 
@@ -151,7 +153,13 @@ const dumpDatabase = async (state) => {
         .sort({ discordUserId: 1, assignedAt: 1, taskName: 1, taskType: 1 })
         .lean();
     const hiatusRequests = await state.HiatusRequest.find({}).sort({ requestedAt: 1, _id: 1 }).lean();
-    const dump = hiatusRequests.length > 0 ? { users, assignments, hiatusRequests } : { users, assignments };
+    const taskRequests = await state.TaskRequest.find({}).sort({ requestedAt: 1, kind: 1, _id: 1 }).lean();
+    const dump = {
+        users,
+        assignments,
+        ...(hiatusRequests.length > 0 ? { hiatusRequests } : {}),
+        ...(taskRequests.length > 0 ? { taskRequests } : {}),
+    };
     return JSON.parse(JSON.stringify(JSON.parse(JSON.stringify(dump)), sortKeys));
 };
 

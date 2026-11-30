@@ -4830,9 +4830,22 @@ exports[`unexpected failures > a submit picker that fails after deferring edits 
         "userId": "<id 2>"
       }
     ],
-    "users": [
+    "taskRequests": [
       {
         "_id": "<id 3>",
+        "channelId": "700000000000000001",
+        "discordId": "100000000000000003",
+        "kind": "submission",
+        "reason": null,
+        "requestedAt": "2026-06-15T12:00:00.000Z",
+        "requestedBy": "100000000000000003",
+        "status": "pending",
+        "taskId": "<id 1>"
+      }
+    ],
+    "users": [
+      {
+        "_id": "<id 4>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -4847,7 +4860,7 @@ exports[`unexpected failures > a submit picker that fails after deferring edits 
         "username": "owner.one"
       },
       {
-        "_id": "<id 4>",
+        "_id": "<id 5>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -4879,7 +4892,7 @@ exports[`unexpected failures > a submit picker that fails after deferring edits 
         "username": "va.one"
       },
       {
-        "_id": "<id 5>",
+        "_id": "<id 6>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -4894,7 +4907,7 @@ exports[`unexpected failures > a submit picker that fails after deferring edits 
         "username": "editor.one"
       },
       {
-        "_id": "<id 6>",
+        "_id": "<id 7>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,

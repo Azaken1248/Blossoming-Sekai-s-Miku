@@ -244,9 +244,22 @@ exports[`/extension > quotes a custom extension when the task has one 1`] = `
         "userId": "<id 2>"
       }
     ],
-    "users": [
+    "taskRequests": [
       {
         "_id": "<id 3>",
+        "channelId": "700000000000000001",
+        "discordId": "100000000000000003",
+        "kind": "extension",
+        "reason": "Sick",
+        "requestedAt": "2026-06-15T12:00:00.000Z",
+        "requestedBy": "100000000000000001",
+        "status": "pending",
+        "taskId": "<id 1>"
+      }
+    ],
+    "users": [
+      {
+        "_id": "<id 4>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -261,7 +274,7 @@ exports[`/extension > quotes a custom extension when the task has one 1`] = `
         "username": "owner.one"
       },
       {
-        "_id": "<id 4>",
+        "_id": "<id 5>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -293,7 +306,7 @@ exports[`/extension > quotes a custom extension when the task has one 1`] = `
         "username": "va.one"
       },
       {
-        "_id": "<id 5>",
+        "_id": "<id 6>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -308,7 +321,7 @@ exports[`/extension > quotes a custom extension when the task has one 1`] = `
         "username": "editor.one"
       },
       {
-        "_id": "<id 6>",
+        "_id": "<id 7>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -428,9 +441,22 @@ exports[`/extension > quotes the editor story window for an editor story task 1`
         "userId": "<id 2>"
       }
     ],
-    "users": [
+    "taskRequests": [
       {
         "_id": "<id 3>",
+        "channelId": "700000000000000001",
+        "discordId": "100000000000000004",
+        "kind": "extension",
+        "reason": "Render queue",
+        "requestedAt": "2026-06-15T12:00:00.000Z",
+        "requestedBy": "100000000000000004",
+        "status": "pending",
+        "taskId": "<id 1>"
+      }
+    ],
+    "users": [
+      {
+        "_id": "<id 4>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -445,7 +471,7 @@ exports[`/extension > quotes the editor story window for an editor story task 1`
         "username": "owner.one"
       },
       {
-        "_id": "<id 4>",
+        "_id": "<id 5>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -460,7 +486,7 @@ exports[`/extension > quotes the editor story window for an editor story task 1`
         "username": "manager.one"
       },
       {
-        "_id": "<id 5>",
+        "_id": "<id 6>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -492,7 +518,7 @@ exports[`/extension > quotes the editor story window for an editor story task 1`
         "username": "editor.one"
       },
       {
-        "_id": "<id 6>",
+        "_id": "<id 7>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -1536,9 +1562,22 @@ exports[`/extension > sends a request for the role extension length 1`] = `
         "userId": "<id 2>"
       }
     ],
-    "users": [
+    "taskRequests": [
       {
         "_id": "<id 3>",
+        "channelId": "700000000000000001",
+        "discordId": "100000000000000003",
+        "kind": "extension",
+        "reason": "Exams this week",
+        "requestedAt": "2026-06-15T12:00:00.000Z",
+        "requestedBy": "100000000000000003",
+        "status": "pending",
+        "taskId": "<id 1>"
+      }
+    ],
+    "users": [
+      {
+        "_id": "<id 4>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -1553,7 +1592,7 @@ exports[`/extension > sends a request for the role extension length 1`] = `
         "username": "owner.one"
       },
       {
-        "_id": "<id 4>",
+        "_id": "<id 5>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -1585,7 +1624,7 @@ exports[`/extension > sends a request for the role extension length 1`] = `
         "username": "va.one"
       },
       {
-        "_id": "<id 5>",
+        "_id": "<id 6>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -1600,7 +1639,7 @@ exports[`/extension > sends a request for the role extension length 1`] = `
         "username": "editor.one"
       },
       {
-        "_id": "<id 6>",
+        "_id": "<id 7>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -1710,9 +1749,22 @@ exports[`/submit > lets an owner submit for someone else 1`] = `
         "userId": "<id 2>"
       }
     ],
-    "users": [
+    "taskRequests": [
       {
         "_id": "<id 3>",
+        "channelId": "700000000000000001",
+        "discordId": "100000000000000003",
+        "kind": "submission",
+        "reason": null,
+        "requestedAt": "2026-06-15T12:00:00.000Z",
+        "requestedBy": "100000000000000001",
+        "status": "pending",
+        "taskId": "<id 1>"
+      }
+    ],
+    "users": [
+      {
+        "_id": "<id 4>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -1727,7 +1779,7 @@ exports[`/submit > lets an owner submit for someone else 1`] = `
         "username": "owner.one"
       },
       {
-        "_id": "<id 4>",
+        "_id": "<id 5>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -1759,7 +1811,7 @@ exports[`/submit > lets an owner submit for someone else 1`] = `
         "username": "va.one"
       },
       {
-        "_id": "<id 5>",
+        "_id": "<id 6>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -1774,7 +1826,7 @@ exports[`/submit > lets an owner submit for someone else 1`] = `
         "username": "editor.one"
       },
       {
-        "_id": "<id 6>",
+        "_id": "<id 7>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -2708,9 +2760,22 @@ exports[`/submit > sends a late task with its original deadline 1`] = `
         "userId": "<id 2>"
       }
     ],
-    "users": [
+    "taskRequests": [
       {
         "_id": "<id 3>",
+        "channelId": "700000000000000001",
+        "discordId": "100000000000000003",
+        "kind": "submission",
+        "reason": null,
+        "requestedAt": "2026-06-15T12:00:00.000Z",
+        "requestedBy": "100000000000000003",
+        "status": "pending",
+        "taskId": "<id 1>"
+      }
+    ],
+    "users": [
+      {
+        "_id": "<id 4>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -2725,7 +2790,7 @@ exports[`/submit > sends a late task with its original deadline 1`] = `
         "username": "owner.one"
       },
       {
-        "_id": "<id 4>",
+        "_id": "<id 5>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -2757,7 +2822,7 @@ exports[`/submit > sends a late task with its original deadline 1`] = `
         "username": "va.one"
       },
       {
-        "_id": "<id 5>",
+        "_id": "<id 6>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -2772,7 +2837,7 @@ exports[`/submit > sends a late task with its original deadline 1`] = `
         "username": "editor.one"
       },
       {
-        "_id": "<id 6>",
+        "_id": "<id 7>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -2902,9 +2967,22 @@ exports[`/submit > sends a task chosen by name, case-insensitively 1`] = `
         "userId": "<id 2>"
       }
     ],
-    "users": [
+    "taskRequests": [
       {
         "_id": "<id 4>",
+        "channelId": "700000000000000001",
+        "discordId": "100000000000000003",
+        "kind": "submission",
+        "reason": null,
+        "requestedAt": "2026-06-15T12:00:00.000Z",
+        "requestedBy": "100000000000000003",
+        "status": "pending",
+        "taskId": "<id 1>"
+      }
+    ],
+    "users": [
+      {
+        "_id": "<id 5>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -2919,7 +2997,7 @@ exports[`/submit > sends a task chosen by name, case-insensitively 1`] = `
         "username": "owner.one"
       },
       {
-        "_id": "<id 5>",
+        "_id": "<id 6>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -2952,7 +3030,7 @@ exports[`/submit > sends a task chosen by name, case-insensitively 1`] = `
         "username": "va.one"
       },
       {
-        "_id": "<id 6>",
+        "_id": "<id 7>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -2967,7 +3045,7 @@ exports[`/submit > sends a task chosen by name, case-insensitively 1`] = `
         "username": "editor.one"
       },
       {
-        "_id": "<id 7>",
+        "_id": "<id 8>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -3082,9 +3160,22 @@ exports[`/submit > sends the only pending task for review 1`] = `
         "userId": "<id 2>"
       }
     ],
-    "users": [
+    "taskRequests": [
       {
         "_id": "<id 3>",
+        "channelId": "700000000000000001",
+        "discordId": "100000000000000003",
+        "kind": "submission",
+        "reason": null,
+        "requestedAt": "2026-06-15T12:00:00.000Z",
+        "requestedBy": "100000000000000003",
+        "status": "pending",
+        "taskId": "<id 1>"
+      }
+    ],
+    "users": [
+      {
+        "_id": "<id 4>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -3099,7 +3190,7 @@ exports[`/submit > sends the only pending task for review 1`] = `
         "username": "owner.one"
       },
       {
-        "_id": "<id 4>",
+        "_id": "<id 5>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -3131,7 +3222,7 @@ exports[`/submit > sends the only pending task for review 1`] = `
         "username": "va.one"
       },
       {
-        "_id": "<id 5>",
+        "_id": "<id 6>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -3146,7 +3237,7 @@ exports[`/submit > sends the only pending task for review 1`] = `
         "username": "editor.one"
       },
       {
-        "_id": "<id 6>",
+        "_id": "<id 7>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -3536,9 +3627,33 @@ exports[`submit picker > sends each picked task for review and counts the ones t
         "userId": "<id 3>"
       }
     ],
-    "users": [
+    "taskRequests": [
       {
         "_id": "<id 4>",
+        "channelId": "700000000000000001",
+        "discordId": "100000000000000003",
+        "kind": "submission",
+        "reason": null,
+        "requestedAt": "2026-06-15T12:00:00.000Z",
+        "requestedBy": "100000000000000003",
+        "status": "pending",
+        "taskId": "<id 1>"
+      },
+      {
+        "_id": "<id 5>",
+        "channelId": "700000000000000001",
+        "discordId": "100000000000000003",
+        "kind": "submission",
+        "reason": null,
+        "requestedAt": "2026-06-15T12:00:00.000Z",
+        "requestedBy": "100000000000000003",
+        "status": "pending",
+        "taskId": "<id 2>"
+      }
+    ],
+    "users": [
+      {
+        "_id": "<id 6>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -3553,7 +3668,7 @@ exports[`submit picker > sends each picked task for review and counts the ones t
         "username": "owner.one"
       },
       {
-        "_id": "<id 5>",
+        "_id": "<id 7>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -3586,7 +3701,7 @@ exports[`submit picker > sends each picked task for review and counts the ones t
         "username": "va.one"
       },
       {
-        "_id": "<id 6>",
+        "_id": "<id 8>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -3601,7 +3716,7 @@ exports[`submit picker > sends each picked task for review and counts the ones t
         "username": "editor.one"
       },
       {
-        "_id": "<id 7>",
+        "_id": "<id 9>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
