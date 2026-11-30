@@ -59,6 +59,8 @@ export const useCharacterisation = (name) => {
         state.bot = await loadBot(state.world);
         state.User = (await import('../../DB/Schemas/user.ts')).default;
         state.Assignment = (await import('../../DB/Schemas/assignment.ts')).default;
+        state.HiatusRequest = (await import('../../DB/Schemas/hiatusRequest.ts')).default;
+        state.cooldowns = (await import('../../Discord/guard.ts')).cooldowns;
     });
 
     beforeEach(async () => {
@@ -66,6 +68,7 @@ export const useCharacterisation = (name) => {
         await state.database.reset();
         state.timers.length = 0;
         state.bot.logs.clear();
+        state.cooldowns.clear();
         state.cast = buildCast(state.world);
         await seedMembers(state);
     });
@@ -147,7 +150,9 @@ const dumpDatabase = async (state) => {
     const assignments = await state.Assignment.find({}, { __v: 0 })
         .sort({ discordUserId: 1, assignedAt: 1, taskName: 1, taskType: 1 })
         .lean();
-    return JSON.parse(JSON.stringify(JSON.parse(JSON.stringify({ users, assignments })), sortKeys));
+    const hiatusRequests = await state.HiatusRequest.find({}).sort({ requestedAt: 1, _id: 1 }).lean();
+    const dump = hiatusRequests.length > 0 ? { users, assignments, hiatusRequests } : { users, assignments };
+    return JSON.parse(JSON.stringify(JSON.parse(JSON.stringify(dump)), sortKeys));
 };
 
 export const recording = async (state, extra = {}) => {

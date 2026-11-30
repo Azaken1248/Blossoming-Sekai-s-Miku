@@ -508,15 +508,11 @@ exports[`/assign > refuses a member who is not an owner 1`] = `
 {
   "discord": [
     {
-      "kind": "deferReply",
-      "target": "100000000000000003",
-      "payload": null
-    },
-    {
-      "kind": "editReply",
+      "kind": "reply",
       "target": "100000000000000003",
       "payload": {
-        "content": "Sorry, but only owners can assign tasks! If you need something assigned, reach out to them~ ♪"
+        "content": "Sorry, but only owners can assign tasks! If you need something assigned, reach out to them~ ♪",
+        "flags": 64
       }
     }
   ],
@@ -804,7 +800,7 @@ exports[`/assign > refuses a task type the role does not have 1`] = `
       "kind": "editReply",
       "target": "100000000000000001",
       "payload": {
-        "content": "❌ Task type 'full_cover' is not valid for role 'VA'.\\nValid tasks: skit, story, joke_cover"
+        "content": "❌ Task type 'full_cover' is not valid for role 'VA'.\\nValid tasks: skit, story, joke_cover\\nPick the role first, then the task list shows only that role's tasks~"
       }
     }
   ],
@@ -1937,15 +1933,11 @@ exports[`/removetask > refuses a member who is not a manager or owner 1`] = `
 {
   "discord": [
     {
-      "kind": "deferReply",
-      "target": "100000000000000003",
-      "payload": null
-    },
-    {
-      "kind": "editReply",
+      "kind": "reply",
       "target": "100000000000000003",
       "payload": {
-        "content": "Only managers and owners can remove tasks! If a task needs to be removed, ask an owner or manager~ ♪"
+        "content": "Only managers and owners can remove tasks! If a task needs to be removed, ask an owner or manager~ ♪",
+        "flags": 64
       }
     }
   ],

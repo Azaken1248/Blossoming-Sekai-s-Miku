@@ -440,6 +440,9 @@ exports[`/checkfree > lists free members, split into active and on hiatus 1`] = 
             "color": 3786171,
             "description": "Here are the users with no active tasks~ Time to make some music! 🎤",
             "timestamp": "2026-06-15T12:00:00.000Z",
+            "footer": {
+              "text": "Let's create something amazing together! 💫"
+            },
             "fields": [
               {
                 "name": "✨ Ready for Assignment",
@@ -451,10 +454,7 @@ exports[`/checkfree > lists free members, split into active and on hiatus 1`] = 
                 "value": "• <@100000000000000006> - No prior tasks\\n",
                 "inline": false
               }
-            ],
-            "footer": {
-              "text": "Let's create something amazing together! 💫"
-            }
+            ]
           }
         ]
       }
@@ -1480,6 +1480,9 @@ exports[`/checkfree > splits a long list across several fields 1`] = `
             "color": 3786171,
             "description": "Here are the users with no active tasks~ Time to make some music! 🎤",
             "timestamp": "2026-06-15T12:00:00.000Z",
+            "footer": {
+              "text": "Let's create something amazing together! 💫"
+            },
             "fields": [
               {
                 "name": "✨ Ready for Assignment",
@@ -1491,10 +1494,7 @@ exports[`/checkfree > splits a long list across several fields 1`] = `
                 "value": "• <@200000000000000000> - No prior tasks\\n• <@200000000000000002> - No prior tasks\\n• <@200000000000000004> - No prior tasks\\n• <@200000000000000006> - No prior tasks\\n• <@200000000000000008> - No prior tasks\\n• <@200000000000000010> - No prior tasks\\n• <@200000000000000012> - No prior tasks\\n• <@200000000000000014> - No prior tasks\\n• <@200000000000000016> - No prior tasks\\n• <@200000000000000018> - No prior tasks\\n• <@200000000000000020> - No prior tasks\\n• <@200000000000000022> - No prior tasks\\n• <@200000000000000024> - No prior tasks\\n• <@200000000000000026> - No prior tasks\\n• <@200000000000000028> - No prior tasks\\n",
                 "inline": false
               }
-            ],
-            "footer": {
-              "text": "Let's create something amazing together! 💫"
-            }
+            ]
           }
         ]
       }
@@ -2224,15 +2224,11 @@ exports[`/endhiatus > refuses ending someone else’s hiatus without being an ow
 {
   "discord": [
     {
-      "kind": "deferReply",
-      "target": "100000000000000002",
-      "payload": null
-    },
-    {
-      "kind": "editReply",
+      "kind": "reply",
       "target": "100000000000000002",
       "payload": {
-        "content": "You can only end your own hiatus! If someone else is ready to return, they should let us know themselves~ ♪"
+        "content": "You can only end your own hiatus! If someone else is ready to return, they should let us know themselves~ ♪",
+        "flags": 64
       }
     }
   ],
@@ -2972,15 +2968,11 @@ exports[`/hiatus > refuses granting hiatus to someone else without being an owne
 {
   "discord": [
     {
-      "kind": "deferReply",
-      "target": "100000000000000002",
-      "payload": null
-    },
-    {
-      "kind": "editReply",
+      "kind": "reply",
       "target": "100000000000000002",
       "payload": {
-        "content": "Only owners can grant hiatus directly to other users! Normal users can request their own hiatus~ ♪"
+        "content": "Only owners can grant hiatus directly to other users! Normal users can request their own hiatus~ ♪",
+        "flags": 64
       }
     }
   ],
@@ -3194,10 +3186,7 @@ exports[`/hiatus > sends a self request for approval 1`] = `
                 "inline": false
               }
             ],
-            "timestamp": "2026-06-15T12:00:00.000Z",
-            "footer": {
-              "text": "Channel: 700000000000000001"
-            }
+            "timestamp": "2026-06-15T12:00:00.000Z"
           }
         ],
         "components": [
@@ -3206,13 +3195,13 @@ exports[`/hiatus > sends a self request for approval 1`] = `
             "components": [
               {
                 "type": 2,
-                "custom_id": "hiatus_approve_100000000000000003",
+                "custom_id": "hiatus_approve_<id 1>",
                 "label": "Approve",
                 "style": 3
               },
               {
                 "type": 2,
-                "custom_id": "hiatus_deny_100000000000000003",
+                "custom_id": "hiatus_deny_<id 1>",
                 "label": "Deny",
                 "style": 4
               }
@@ -3233,9 +3222,19 @@ exports[`/hiatus > sends a self request for approval 1`] = `
   "timers": [],
   "database": {
     "assignments": [],
-    "users": [
+    "hiatusRequests": [
       {
         "_id": "<id 1>",
+        "channelId": "700000000000000001",
+        "discordId": "100000000000000003",
+        "reason": "Exams",
+        "requestedAt": "2026-06-15T12:00:00.000Z",
+        "status": "pending"
+      }
+    ],
+    "users": [
+      {
+        "_id": "<id 2>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -3249,7 +3248,7 @@ exports[`/hiatus > sends a self request for approval 1`] = `
         "username": "owner.one"
       },
       {
-        "_id": "<id 2>",
+        "_id": "<id 3>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -3263,7 +3262,7 @@ exports[`/hiatus > sends a self request for approval 1`] = `
         "username": "manager.one"
       },
       {
-        "_id": "<id 3>",
+        "_id": "<id 4>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -3277,7 +3276,7 @@ exports[`/hiatus > sends a self request for approval 1`] = `
         "username": "va.one"
       },
       {
-        "_id": "<id 4>",
+        "_id": "<id 5>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -3291,7 +3290,7 @@ exports[`/hiatus > sends a self request for approval 1`] = `
         "username": "editor.one"
       },
       {
-        "_id": "<id 5>",
+        "_id": "<id 6>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -3343,10 +3342,7 @@ exports[`/hiatus > treats naming yourself as a self request 1`] = `
                 "inline": false
               }
             ],
-            "timestamp": "2026-06-15T12:00:00.000Z",
-            "footer": {
-              "text": "Channel: 700000000000000001"
-            }
+            "timestamp": "2026-06-15T12:00:00.000Z"
           }
         ],
         "components": [
@@ -3355,13 +3351,13 @@ exports[`/hiatus > treats naming yourself as a self request 1`] = `
             "components": [
               {
                 "type": 2,
-                "custom_id": "hiatus_approve_100000000000000001",
+                "custom_id": "hiatus_approve_<id 1>",
                 "label": "Approve",
                 "style": 3
               },
               {
                 "type": 2,
-                "custom_id": "hiatus_deny_100000000000000001",
+                "custom_id": "hiatus_deny_<id 1>",
                 "label": "Deny",
                 "style": 4
               }
@@ -3382,9 +3378,19 @@ exports[`/hiatus > treats naming yourself as a self request 1`] = `
   "timers": [],
   "database": {
     "assignments": [],
-    "users": [
+    "hiatusRequests": [
       {
         "_id": "<id 1>",
+        "channelId": "700000000000000001",
+        "discordId": "100000000000000001",
+        "reason": "Trip",
+        "requestedAt": "2026-06-15T12:00:00.000Z",
+        "status": "pending"
+      }
+    ],
+    "users": [
+      {
+        "_id": "<id 2>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -3398,7 +3404,7 @@ exports[`/hiatus > treats naming yourself as a self request 1`] = `
         "username": "owner.one"
       },
       {
-        "_id": "<id 2>",
+        "_id": "<id 3>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -3412,7 +3418,7 @@ exports[`/hiatus > treats naming yourself as a self request 1`] = `
         "username": "manager.one"
       },
       {
-        "_id": "<id 3>",
+        "_id": "<id 4>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -3426,7 +3432,7 @@ exports[`/hiatus > treats naming yourself as a self request 1`] = `
         "username": "va.one"
       },
       {
-        "_id": "<id 4>",
+        "_id": "<id 5>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -3440,7 +3446,7 @@ exports[`/hiatus > treats naming yourself as a self request 1`] = `
         "username": "editor.one"
       },
       {
-        "_id": "<id 5>",
+        "_id": "<id 6>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -3980,15 +3986,11 @@ exports[`/onboard and /deboard > refuses deboarding by a non-owner 1`] = `
 {
   "discord": [
     {
-      "kind": "deferReply",
-      "target": "100000000000000002",
-      "payload": null
-    },
-    {
-      "kind": "editReply",
+      "kind": "reply",
       "target": "100000000000000002",
       "payload": {
-        "content": "Only owners can deboard users. If someone needs to take a break, ask an owner to help~ ♪"
+        "content": "Only owners can deboard users. If someone needs to take a break, ask an owner to help~ ♪",
+        "flags": 64
       }
     }
   ],
@@ -4076,15 +4078,11 @@ exports[`/onboard and /deboard > refuses onboarding by a non-owner 1`] = `
 {
   "discord": [
     {
-      "kind": "deferReply",
-      "target": "100000000000000002",
-      "payload": null
-    },
-    {
-      "kind": "editReply",
+      "kind": "reply",
       "target": "100000000000000002",
       "payload": {
-        "content": "Only owners can onboard new users! If someone needs to join, ask an owner to help them get started~ ♪"
+        "content": "Only owners can onboard new users! If someone needs to join, ask an owner to help them get started~ ♪",
+        "flags": 64
       }
     }
   ],
@@ -6671,11 +6669,18 @@ exports[`/strike > lists members with strikes 1`] = `
           {
             "title": "⚠️ active Strikes List",
             "color": 16739179,
-            "description": "Here is the list of users with active strikes.\\nLet's do our best to clear them!\\n\\n• <@100000000000000003>: **2** strike(s)\\n• <@100000000000000004>: **1** strike(s)",
+            "description": "Here is the list of users with active strikes.\\nLet's do our best to clear them!",
             "footer": {
               "text": "Keep doing your best everyone! ♪"
             },
-            "timestamp": "2026-06-15T12:00:00.000Z"
+            "timestamp": "2026-06-15T12:00:00.000Z",
+            "fields": [
+              {
+                "name": "Members",
+                "value": "• <@100000000000000003>: **2** strike(s)\\n• <@100000000000000004>: **1** strike(s)\\n",
+                "inline": false
+              }
+            ]
           }
         ]
       }
@@ -6981,15 +6986,11 @@ exports[`/strike > refuses a member who is not a manager or owner 1`] = `
 {
   "discord": [
     {
-      "kind": "deferReply",
-      "target": "100000000000000003",
-      "payload": null
-    },
-    {
-      "kind": "editReply",
+      "kind": "reply",
       "target": "100000000000000003",
       "payload": {
-        "content": "Strike management is handled by managers and owners! If there's an issue, please reach out to them~ ♪"
+        "content": "Strike management is handled by managers and owners! If there's an issue, please reach out to them~ ♪",
+        "flags": 64
       }
     }
   ],

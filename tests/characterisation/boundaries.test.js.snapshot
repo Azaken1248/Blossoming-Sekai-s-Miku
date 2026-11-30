@@ -274,16 +274,16 @@ exports[`limits and options > /checkfree keeps a hiatus list of exactly 1024 cha
             "color": 3786171,
             "description": "Here are the users with no active tasks~ Time to make some music! 🎤",
             "timestamp": "2026-06-15T12:00:00.000Z",
+            "footer": {
+              "text": "Let's create something amazing together! 💫"
+            },
             "fields": [
               {
                 "name": "🏝️ On Hiatus (Free)",
                 "value": "• <@300000000000000000> - No prior tasks\\n• <@300000000000000001> - No prior tasks\\n• <@300000000000000002> - No prior tasks\\n• <@300000000000000003> - No prior tasks\\n• <@300000000000000004> - No prior tasks\\n• <@300000000000000005> - No prior tasks\\n• <@300000000000000006> - No prior tasks\\n• <@300000000000000007> - No prior tasks\\n• <@300000000000000008> - No prior tasks\\n• <@300000000000000009> - No prior tasks\\n• <@300000000000000010> - No prior tasks\\n• <@300000000000000011> - No prior tasks\\n• <@300000000000000012> - No prior tasks\\n• <@300000000000000013> - No prior tasks\\n• <@300000000000000014> - No prior tasks\\n• <@300000000000000015> - No prior tasks\\n• <@300000000000000016> - No prior tasks\\n• <@300000000000000017> - No prior tasks\\n• <@300000000000000018> - No prior tasks\\n• <@300000000000000019> - No prior tasks\\n• <@300000000000000020> - No prior tasks\\n• <@300000000000000021> - No prior tasks\\n• <@300000000000000022> - No prior tasks\\n• <@300000000000000099> - Last: *xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx*\\n",
                 "inline": false
               }
-            ],
-            "footer": {
-              "text": "Let's create something amazing together! 💫"
-            }
+            ]
           }
         ]
       }
@@ -682,16 +682,16 @@ exports[`limits and options > /checkfree keeps an active list of exactly 1024 ch
             "color": 3786171,
             "description": "Here are the users with no active tasks~ Time to make some music! 🎤",
             "timestamp": "2026-06-15T12:00:00.000Z",
+            "footer": {
+              "text": "Let's create something amazing together! 💫"
+            },
             "fields": [
               {
                 "name": "✨ Ready for Assignment",
                 "value": "• <@300000000000000000> - No prior tasks\\n• <@300000000000000001> - No prior tasks\\n• <@300000000000000002> - No prior tasks\\n• <@300000000000000003> - No prior tasks\\n• <@300000000000000004> - No prior tasks\\n• <@300000000000000005> - No prior tasks\\n• <@300000000000000006> - No prior tasks\\n• <@300000000000000007> - No prior tasks\\n• <@300000000000000008> - No prior tasks\\n• <@300000000000000009> - No prior tasks\\n• <@300000000000000010> - No prior tasks\\n• <@300000000000000011> - No prior tasks\\n• <@300000000000000012> - No prior tasks\\n• <@300000000000000013> - No prior tasks\\n• <@300000000000000014> - No prior tasks\\n• <@300000000000000015> - No prior tasks\\n• <@300000000000000016> - No prior tasks\\n• <@300000000000000017> - No prior tasks\\n• <@300000000000000018> - No prior tasks\\n• <@300000000000000019> - No prior tasks\\n• <@300000000000000020> - No prior tasks\\n• <@300000000000000021> - No prior tasks\\n• <@300000000000000022> - No prior tasks\\n• <@300000000000000099> - Last: *xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx*\\n",
                 "inline": false
               }
-            ],
-            "footer": {
-              "text": "Let's create something amazing together! 💫"
-            }
+            ]
           }
         ]
       }
@@ -1094,6 +1094,9 @@ exports[`limits and options > /checkfree splits a hiatus list of 1025 characters
             "color": 3786171,
             "description": "Here are the users with no active tasks~ Time to make some music! 🎤",
             "timestamp": "2026-06-15T12:00:00.000Z",
+            "footer": {
+              "text": "Let's create something amazing together! 💫"
+            },
             "fields": [
               {
                 "name": "🏝️ On Hiatus (Free)",
@@ -1105,10 +1108,7 @@ exports[`limits and options > /checkfree splits a hiatus list of 1025 characters
                 "value": "• <@300000000000000099> - Last: *xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx*\\n",
                 "inline": false
               }
-            ],
-            "footer": {
-              "text": "Let's create something amazing together! 💫"
-            }
+            ]
           }
         ]
       }
@@ -1511,6 +1511,9 @@ exports[`limits and options > /checkfree splits an active list of 1025 character
             "color": 3786171,
             "description": "Here are the users with no active tasks~ Time to make some music! 🎤",
             "timestamp": "2026-06-15T12:00:00.000Z",
+            "footer": {
+              "text": "Let's create something amazing together! 💫"
+            },
             "fields": [
               {
                 "name": "✨ Ready for Assignment",
@@ -1522,10 +1525,7 @@ exports[`limits and options > /checkfree splits an active list of 1025 character
                 "value": "• <@300000000000000099> - Last: *xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx*\\n",
                 "inline": false
               }
-            ],
-            "footer": {
-              "text": "Let's create something amazing together! 💫"
-            }
+            ]
           }
         ]
       }
@@ -1918,6 +1918,9 @@ exports[`limits and options > /checkfree splits both the active and the hiatus l
             "color": 3786171,
             "description": "Here are the users with no active tasks~ Time to make some music! 🎤",
             "timestamp": "2026-06-15T12:00:00.000Z",
+            "footer": {
+              "text": "Let's create something amazing together! 💫"
+            },
             "fields": [
               {
                 "name": "✨ Ready for Assignment",
@@ -1939,10 +1942,7 @@ exports[`limits and options > /checkfree splits both the active and the hiatus l
                 "value": "• <@200000000000000048> - No prior tasks\\n• <@200000000000000050> - No prior tasks\\n• <@200000000000000052> - No prior tasks\\n• <@200000000000000054> - No prior tasks\\n• <@200000000000000056> - No prior tasks\\n• <@200000000000000058> - No prior tasks\\n",
                 "inline": false
               }
-            ],
-            "footer": {
-              "text": "Let's create something amazing together! 💫"
-            }
+            ]
           }
         ]
       }
@@ -4540,6 +4540,9 @@ exports[`tasks without a name > /checkfree lists unnamed last tasks for active a
             "color": 3786171,
             "description": "Here are the users with no active tasks~ Time to make some music! 🎤",
             "timestamp": "2026-06-15T12:00:00.000Z",
+            "footer": {
+              "text": "Let's create something amazing together! 💫"
+            },
             "fields": [
               {
                 "name": "✨ Ready for Assignment",
@@ -4551,10 +4554,7 @@ exports[`tasks without a name > /checkfree lists unnamed last tasks for active a
                 "value": "• <@100000000000000006> - Last: *short_cover*\\n",
                 "inline": false
               }
-            ],
-            "footer": {
-              "text": "Let's create something amazing together! 💫"
-            }
+            ]
           }
         ]
       }

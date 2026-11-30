@@ -35,7 +35,7 @@ export class DiscordWorld extends EventEmitter {
         this.roles = new Collection();
         this.guild = this.createGuild();
         this.client = {
-            user: this.createUser({ id: '900000000000000001', username: 'miku', bot: true }),
+            user: this.createUser({ id: '1449394728863924354', username: 'miku', bot: true }),
             uptime: 0,
             guilds: { cache: new Collection([[this.guild.id, this.guild]]) },
             ws: { ping: 42 },
@@ -207,6 +207,7 @@ export class DiscordWorld extends EventEmitter {
             users = [],
             message = null,
             dm = false,
+            focused = null,
         },
     ) {
         const channel = this.channels.first();
@@ -232,6 +233,7 @@ export class DiscordWorld extends EventEmitter {
             isButton: () => kind === 'button',
             isStringSelectMenu: () => kind === 'stringSelect',
             isUserSelectMenu: () => kind === 'userSelect',
+            isAutocomplete: () => kind === 'autocomplete',
             isRepliable: () => true,
             options: {
                 getUser: (name) => options[name] ?? null,
@@ -241,6 +243,11 @@ export class DiscordWorld extends EventEmitter {
                 getNumber: (name) => options[name] ?? null,
                 getBoolean: (name) => options[name] ?? null,
                 getSubcommand: () => subcommand,
+                get: (name) => (options[name] === undefined ? null : { value: options[name]?.id ?? options[name] }),
+                getFocused: () => focused,
+            },
+            respond: async (choices) => {
+                this.record('autocomplete', user.id, { content: JSON.stringify(choices) });
             },
             deferReply: async (opts) => {
                 if (interaction.deferred || interaction.replied) throw new Error('InteractionAlreadyReplied');
@@ -281,8 +288,21 @@ export class DiscordWorld extends EventEmitter {
         return this.interaction('command', { user, commandName, subcommand, options, dm });
     }
 
-    button(customId, { user, message = { embeds: [] } }) {
-        return this.interaction('button', { user, customId, message });
+    button(customId, { user, message = {} }) {
+        const posted = {
+            embeds: [],
+            createdTimestamp: this.clock(),
+            edit: async (next) => {
+                this.record('messageEdit', 'approval', next);
+                return posted;
+            },
+            ...message,
+        };
+        return this.interaction('button', { user, customId, message: posted });
+    }
+
+    autocomplete(commandName, { user, options = {}, focused }) {
+        return this.interaction('autocomplete', { user, commandName, options, focused });
     }
 
     stringSelect(customId, { user, values }) {

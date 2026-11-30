@@ -12,7 +12,7 @@ import { captureLogs } from '../support/logs.js';
 
 const MONGO_URI = 'mongodb://127.0.0.1:27017/sekai';
 const SECRET = 's'.repeat(40);
-const BOT = { ...GUILD_ENV, MONGO_URI, BOT_TOKEN: SECRET };
+const BOT = { ...GUILD_ENV, MONGO_URI, BOT_TOKEN: SECRET, GUILD_ID: '100000000000000001' };
 const API = { ...GUILD_ENV, MONGO_URI, NODE_ENV: 'production', API_KEY: SECRET, PORT: '2019' };
 const BACKUP = { MONGO_URI, BACKUP_DIR: '/backups' };
 
@@ -29,7 +29,7 @@ describe('findConfigProblems', () => {
         assert.deepEqual(findConfigProblems('api', { ...API, NODE_ENV: 'development', API_KEY: '' }), []);
         assert.deepEqual(NEEDS, {
             bot: {
-                required: ['MONGO_URI', 'BOT_TOKEN'],
+                required: ['MONGO_URI', 'BOT_TOKEN', 'GUILD_ID'],
                 optional: ['NODE_ENV', 'LOG_LEVEL', 'SENTRY_DSN', 'CARD_SERVICE_URL', 'BOT_HEALTH_PORT'],
                 guild: true,
             },
@@ -71,6 +71,7 @@ describe('findConfigProblems', () => {
         assert.deepEqual(findConfigProblems('bot', {}), [
             'MONGO_URI: must be set',
             'BOT_TOKEN: must be set',
+            'GUILD_ID: must be set',
             'LOG_CHANNEL_ID: must be set',
             'REMINDER_CHANNEL_ID: must be set',
             'APPROVAL_CHANNEL_ID: must be set',

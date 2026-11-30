@@ -834,15 +834,11 @@ exports[`/extension > refuses asking for someone else without being an owner 1`]
 {
   "discord": [
     {
-      "kind": "deferReply",
-      "target": "100000000000000003",
-      "payload": null
-    },
-    {
-      "kind": "editReply",
+      "kind": "reply",
       "target": "100000000000000003",
       "payload": {
-        "content": "You can only request extensions for your own tasks! If someone else needs help, they should ask directly~ ♪"
+        "content": "You can only request extensions for your own tasks! If someone else needs help, they should ask directly~ ♪",
+        "flags": 64
       }
     }
   ],
@@ -2094,15 +2090,11 @@ exports[`/submit > refuses submitting for someone else without being an owner 1`
 {
   "discord": [
     {
-      "kind": "deferReply",
-      "target": "100000000000000003",
-      "payload": null
-    },
-    {
-      "kind": "editReply",
+      "kind": "reply",
       "target": "100000000000000003",
       "payload": {
-        "content": "I appreciate the help, but you can only submit your own tasks! ♪"
+        "content": "I appreciate the help, but you can only submit your own tasks! ♪",
+        "flags": 64
       }
     }
   ],

@@ -125,9 +125,64 @@ describe('hiatus', () => {
         return {
             calls,
             entries: audit.entries,
-            ...createHiatusService({ members: port, rules: () => RULES, clock, audit }),
+            ...createHiatusService({ members: port, requests: port, rules: () => RULES, clock, audit }),
         };
     };
+
+    const request = (extra = {}) => ({
+        id: 'r1',
+        discordId: '1',
+        reason: 'exams',
+        channelId: '7',
+        requestedAt: at(0),
+        status: 'pending',
+        ...extra,
+    });
+
+    test('opens, finds and withdraws a request through the store', async () => {
+        const run = service({ open: request(), find: request(), discard: undefined });
+        assert.deepEqual(await run.request({ discordId: '1', reason: 'exams', channelId: '7' }), request());
+        assert.deepEqual(await run.findRequest('r1'), request());
+        await run.withdraw('r1');
+        assert.deepEqual(run.calls, [
+            ['open', { discordId: '1', reason: 'exams', channelId: '7' }],
+            ['find', 'r1'],
+            ['discard', 'r1'],
+        ]);
+        assert.deepEqual(run.entries, []);
+    });
+
+    test('approving a request starts the hiatus and records it with the reason given', async () => {
+        const run = service({ decide: request({ status: 'approved' }), startHiatus: 2 });
+        assert.deepEqual(await run.decide('r1', 'approve', '9'), {
+            request: request({ status: 'approved' }),
+            pausedCount: 2,
+        });
+        assert.deepEqual(run.calls, [
+            ['decide', 'r1', 'approve', '9'],
+            ['startHiatus', '1'],
+        ]);
+        assert.deepEqual(run.entries, [
+            { action: 'hiatus.started', target: { discordId: '1' }, reason: 'exams', change: { pausedTasks: 2 } },
+        ]);
+    });
+
+    test('denying a request records it and pauses nothing', async () => {
+        const run = service({ decide: request({ status: 'denied' }), startHiatus: 5 });
+        assert.deepEqual(await run.decide('r1', 'deny', '9'), {
+            request: request({ status: 'denied' }),
+            pausedCount: 0,
+        });
+        assert.deepEqual(run.calls, [['decide', 'r1', 'deny', '9']]);
+        assert.deepEqual(run.entries, [{ action: 'hiatus.denied', target: { discordId: '1' }, reason: 'exams' }]);
+    });
+
+    test('refuses a request already decided, or one that is gone, recording nothing', async () => {
+        const decided = service({ decide: null, find: request({ status: 'approved' }) });
+        await refuses(decided.decide('r1', 'approve', '9'), 'HIATUS_REQUEST_DECIDED');
+        assert.deepEqual(decided.entries, []);
+        await refuses(service({ decide: null, find: null }).decide('r1', 'deny', '9'), 'HIATUS_REQUEST_NOT_FOUND');
+    });
 
     test('starts, reports how many tasks were paused, and records it', async () => {
         const run = service({ startHiatus: 3 });

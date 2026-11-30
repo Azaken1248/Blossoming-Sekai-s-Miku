@@ -17,7 +17,25 @@ describe('startup', () => {
         t.assert.snapshot({ registered, ...(await recording(state)) });
     });
 
+    test('registers to the server only, and only when the definitions changed', async (t) => {
+        const { registered } = state.bot;
+        registered.clear();
+        const globalRoute = `/applications/${state.world.client.user.id}/commands`;
+        registered.set(globalRoute, [{ name: 'old' }, { name: 'older' }]);
+        await startUp();
+        const first = state.bot.restCalls.map(({ route, body }) => [route, body.body.length]);
+        await startUp();
+        const second = state.bot.restCalls.map(({ route }) => route);
+        t.assert.snapshot({
+            first,
+            second,
+            globalLeft: registered.get(globalRoute),
+            events: state.bot.logs.events().filter((event) => event.startsWith('commands.')),
+        });
+    });
+
     test('carries on when command registration fails', async (t) => {
+        state.bot.registered.clear();
         const restCalls = state.bot.restCalls;
         const original = restCalls.push;
         restCalls.push = () => {
