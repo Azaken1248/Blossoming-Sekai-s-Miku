@@ -13,7 +13,7 @@ describe('/profile', () => {
     });
 
     test('reports a member with no record', async (t) => {
-        await run(state, command('profile', state.cast.newcomer));
+        await run(state, command('profile', state.cast.owner, { user: state.cast.newcomer }));
         t.assert.snapshot(await recording(state));
     });
 
@@ -32,7 +32,7 @@ describe('/profile', () => {
     test('shows a deboarded member with nothing completed', async (t) => {
         const { va } = state.cast;
         await setUser(state, va, { isDeboarded: true, deboarded_at: new Date(NOW - DAY) });
-        await run(state, command('profile', va));
+        await run(state, command('profile', state.cast.owner, { user: va }));
         t.assert.snapshot(await recording(state));
     });
 
@@ -91,7 +91,7 @@ describe('/card', () => {
             deboarded_statusMessage: 'Graduated',
         });
         const fetch = t.mock.method(globalThis, 'fetch', async () => new Response('unused'));
-        await run(state, command('card', va));
+        await run(state, command('card', state.cast.owner, { user: va }));
         t.assert.snapshot({ ...(await recording(state)), fetchCalls: fetch.mock.callCount() });
     });
 
@@ -107,7 +107,7 @@ describe('/card', () => {
 
     test('reports a card the service does not have', async (t) => {
         t.mock.method(globalThis, 'fetch', async () => new Response('missing', { status: 404 }));
-        await run(state, command('card', state.cast.newcomer));
+        await run(state, command('card', state.cast.owner, { user: state.cast.newcomer }));
         t.assert.snapshot(await recording(state));
     });
 

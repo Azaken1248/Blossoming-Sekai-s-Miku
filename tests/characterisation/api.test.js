@@ -4,10 +4,11 @@ import { startDatabase } from '../support/database.js';
 import { hideNonces, steady } from '../support/apiRecording.js';
 import { withAudit } from '../support/audit.js';
 import { captureLogs } from '../support/logs.js';
+import { issueKey, RECORDED_KEY_ID } from '../support/keys.js';
 
 const NOW = Date.parse('2026-06-15T12:00:00.000Z');
 const DAY = 24 * 60 * 60 * 1000;
-const KEY = 'k'.repeat(40);
+let KEY;
 const MEMBER = '100000000000000003';
 const OTHER = '100000000000000004';
 const MISSING_ID = '0123456789abcdef01234567';
@@ -29,7 +30,6 @@ let Assignment;
 
 before(async () => {
     for (const name of DISCORD_VARIABLES) Reflect.deleteProperty(process.env, name);
-    process.env.API_KEY = KEY;
     mock.timers.enable({ apis: ['Date'], now: NOW });
     mock.method(globalThis, 'fetch', async () => {
         throw new Error('the API must not call out in this test');
@@ -42,6 +42,7 @@ before(async () => {
 
 beforeEach(async () => {
     await database.reset();
+    KEY = (await issueKey(undefined, undefined, RECORDED_KEY_ID)).token;
     await User.create({ discordId: MEMBER, username: 'va.one', joinedAt: new Date('2026-01-10') });
     await User.create({ discordId: OTHER, username: 'editor.one', joinedAt: new Date('2026-01-11'), strikes: 3 });
 });

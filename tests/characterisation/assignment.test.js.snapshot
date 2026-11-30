@@ -57,6 +57,7 @@ exports[`/assign > assigns a custom task with its own extension length 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -71,6 +72,7 @@ exports[`/assign > assigns a custom task with its own extension length 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -87,6 +89,7 @@ exports[`/assign > assigns a custom task with its own extension length 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -101,6 +104,7 @@ exports[`/assign > assigns a custom task with its own extension length 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -115,6 +119,7 @@ exports[`/assign > assigns a custom task with its own extension length 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -207,6 +212,7 @@ exports[`/assign > assigns a standard task and creates the member record when mi
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -221,6 +227,7 @@ exports[`/assign > assigns a standard task and creates the member record when mi
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -235,6 +242,7 @@ exports[`/assign > assigns a standard task and creates the member record when mi
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -249,6 +257,7 @@ exports[`/assign > assigns a standard task and creates the member record when mi
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -265,6 +274,7 @@ exports[`/assign > assigns a standard task and creates the member record when mi
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-06-15T12:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "new.one"
@@ -279,6 +289,7 @@ exports[`/assign > assigns a standard task and creates the member record when mi
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -343,6 +354,7 @@ exports[`/assign > refuses a custom task for a role the target lacks 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -357,6 +369,7 @@ exports[`/assign > refuses a custom task for a role the target lacks 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -371,6 +384,7 @@ exports[`/assign > refuses a custom task for a role the target lacks 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -385,6 +399,7 @@ exports[`/assign > refuses a custom task for a role the target lacks 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -399,6 +414,7 @@ exports[`/assign > refuses a custom task for a role the target lacks 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -439,6 +455,7 @@ exports[`/assign > refuses a custom task without duration_days 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -453,6 +470,7 @@ exports[`/assign > refuses a custom task without duration_days 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -467,6 +485,7 @@ exports[`/assign > refuses a custom task without duration_days 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -481,6 +500,7 @@ exports[`/assign > refuses a custom task without duration_days 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -495,6 +515,7 @@ exports[`/assign > refuses a custom task without duration_days 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -531,6 +552,7 @@ exports[`/assign > refuses a member who is not an owner 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -545,6 +567,7 @@ exports[`/assign > refuses a member who is not an owner 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -559,6 +582,7 @@ exports[`/assign > refuses a member who is not an owner 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -573,6 +597,7 @@ exports[`/assign > refuses a member who is not an owner 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -587,6 +612,7 @@ exports[`/assign > refuses a member who is not an owner 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -627,6 +653,7 @@ exports[`/assign > refuses a standard task for a role the target lacks 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -641,6 +668,7 @@ exports[`/assign > refuses a standard task for a role the target lacks 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -655,6 +683,7 @@ exports[`/assign > refuses a standard task for a role the target lacks 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -669,6 +698,7 @@ exports[`/assign > refuses a standard task for a role the target lacks 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -683,6 +713,7 @@ exports[`/assign > refuses a standard task for a role the target lacks 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -723,6 +754,7 @@ exports[`/assign > refuses a target who is not in the server 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -737,6 +769,7 @@ exports[`/assign > refuses a target who is not in the server 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -751,6 +784,7 @@ exports[`/assign > refuses a target who is not in the server 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -765,6 +799,7 @@ exports[`/assign > refuses a target who is not in the server 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -779,6 +814,7 @@ exports[`/assign > refuses a target who is not in the server 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -819,6 +855,7 @@ exports[`/assign > refuses a task type the role does not have 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -833,6 +870,7 @@ exports[`/assign > refuses a task type the role does not have 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -847,6 +885,7 @@ exports[`/assign > refuses a task type the role does not have 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -861,6 +900,7 @@ exports[`/assign > refuses a task type the role does not have 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -875,6 +915,7 @@ exports[`/assign > refuses a task type the role does not have 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -915,6 +956,7 @@ exports[`/assign > refuses duration_days on a standard task 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -929,6 +971,7 @@ exports[`/assign > refuses duration_days on a standard task 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -943,6 +986,7 @@ exports[`/assign > refuses duration_days on a standard task 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -957,6 +1001,7 @@ exports[`/assign > refuses duration_days on a standard task 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -971,6 +1016,7 @@ exports[`/assign > refuses duration_days on a standard task 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -998,6 +1044,7 @@ exports[`/bulkassign > ignores a user picker it does not own 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -1012,6 +1059,7 @@ exports[`/bulkassign > ignores a user picker it does not own 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -1026,6 +1074,7 @@ exports[`/bulkassign > ignores a user picker it does not own 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -1040,6 +1089,7 @@ exports[`/bulkassign > ignores a user picker it does not own 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -1054,6 +1104,7 @@ exports[`/bulkassign > ignores a user picker it does not own 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -1110,6 +1161,7 @@ exports[`/bulkassign > offers a user picker, then assigns to each selected membe
           "isDeboarded": false,
           "isOnHiatus": false,
           "joinedAt": "2026-01-10T00:00:00.000Z",
+          "profileVisibility": "private",
           "roles": [],
           "strikes": 0,
           "username": "owner.one"
@@ -1124,6 +1176,7 @@ exports[`/bulkassign > offers a user picker, then assigns to each selected membe
           "isDeboarded": false,
           "isOnHiatus": false,
           "joinedAt": "2026-01-10T00:00:00.000Z",
+          "profileVisibility": "private",
           "roles": [],
           "strikes": 0,
           "username": "manager.one"
@@ -1138,6 +1191,7 @@ exports[`/bulkassign > offers a user picker, then assigns to each selected membe
           "isDeboarded": false,
           "isOnHiatus": false,
           "joinedAt": "2026-01-10T00:00:00.000Z",
+          "profileVisibility": "private",
           "roles": [],
           "strikes": 0,
           "username": "va.one"
@@ -1152,6 +1206,7 @@ exports[`/bulkassign > offers a user picker, then assigns to each selected membe
           "isDeboarded": false,
           "isOnHiatus": false,
           "joinedAt": "2026-01-10T00:00:00.000Z",
+          "profileVisibility": "private",
           "roles": [],
           "strikes": 0,
           "username": "editor.one"
@@ -1166,6 +1221,7 @@ exports[`/bulkassign > offers a user picker, then assigns to each selected membe
           "isDeboarded": false,
           "isOnHiatus": false,
           "joinedAt": "2026-01-10T00:00:00.000Z",
+          "profileVisibility": "private",
           "roles": [],
           "strikes": 0,
           "username": "quiet.one"
@@ -1271,6 +1327,7 @@ exports[`/bulkassign > offers a user picker, then assigns to each selected membe
           "isDeboarded": false,
           "isOnHiatus": false,
           "joinedAt": "2026-01-10T00:00:00.000Z",
+          "profileVisibility": "private",
           "roles": [],
           "strikes": 0,
           "username": "owner.one"
@@ -1285,6 +1342,7 @@ exports[`/bulkassign > offers a user picker, then assigns to each selected membe
           "isDeboarded": false,
           "isOnHiatus": false,
           "joinedAt": "2026-01-10T00:00:00.000Z",
+          "profileVisibility": "private",
           "roles": [],
           "strikes": 0,
           "username": "manager.one"
@@ -1301,6 +1359,7 @@ exports[`/bulkassign > offers a user picker, then assigns to each selected membe
           "isDeboarded": false,
           "isOnHiatus": false,
           "joinedAt": "2026-01-10T00:00:00.000Z",
+          "profileVisibility": "private",
           "roles": [],
           "strikes": 0,
           "username": "va.one"
@@ -1317,6 +1376,7 @@ exports[`/bulkassign > offers a user picker, then assigns to each selected membe
           "isDeboarded": false,
           "isOnHiatus": false,
           "joinedAt": "2026-01-10T00:00:00.000Z",
+          "profileVisibility": "private",
           "roles": [],
           "strikes": 0,
           "username": "editor.one"
@@ -1331,6 +1391,7 @@ exports[`/bulkassign > offers a user picker, then assigns to each selected membe
           "isDeboarded": false,
           "isOnHiatus": false,
           "joinedAt": "2026-01-10T00:00:00.000Z",
+          "profileVisibility": "private",
           "roles": [],
           "strikes": 0,
           "username": "quiet.one"
@@ -1414,6 +1475,7 @@ exports[`/bulkassign > refuses a member who is not an owner 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -1428,6 +1490,7 @@ exports[`/bulkassign > refuses a member who is not an owner 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -1442,6 +1505,7 @@ exports[`/bulkassign > refuses a member who is not an owner 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -1456,6 +1520,7 @@ exports[`/bulkassign > refuses a member who is not an owner 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -1470,6 +1535,7 @@ exports[`/bulkassign > refuses a member who is not an owner 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -1516,6 +1582,7 @@ exports[`/bulkassign > refuses a selection from someone other than the owner who
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -1530,6 +1597,7 @@ exports[`/bulkassign > refuses a selection from someone other than the owner who
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -1544,6 +1612,7 @@ exports[`/bulkassign > refuses a selection from someone other than the owner who
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -1558,6 +1627,7 @@ exports[`/bulkassign > refuses a selection from someone other than the owner who
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -1572,6 +1642,7 @@ exports[`/bulkassign > refuses a selection from someone other than the owner who
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -1618,6 +1689,7 @@ exports[`/bulkassign > reports an empty selection 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -1632,6 +1704,7 @@ exports[`/bulkassign > reports an empty selection 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -1646,6 +1719,7 @@ exports[`/bulkassign > reports an empty selection 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -1660,6 +1734,7 @@ exports[`/bulkassign > reports an empty selection 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -1674,6 +1749,7 @@ exports[`/bulkassign > reports an empty selection 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -1715,6 +1791,7 @@ exports[`/bulkassign > reports an expired session 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -1729,6 +1806,7 @@ exports[`/bulkassign > reports an expired session 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -1743,6 +1821,7 @@ exports[`/bulkassign > reports an expired session 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -1757,6 +1836,7 @@ exports[`/bulkassign > reports an expired session 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -1771,6 +1851,7 @@ exports[`/bulkassign > reports an expired session 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -1838,6 +1919,7 @@ exports[`/bulkassign > treats a finished bulk assign as expired when the menu is
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -1852,6 +1934,7 @@ exports[`/bulkassign > treats a finished bulk assign as expired when the menu is
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -1868,6 +1951,7 @@ exports[`/bulkassign > treats a finished bulk assign as expired when the menu is
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -1882,6 +1966,7 @@ exports[`/bulkassign > treats a finished bulk assign as expired when the menu is
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -1896,6 +1981,7 @@ exports[`/bulkassign > treats a finished bulk assign as expired when the menu is
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -1977,6 +2063,7 @@ exports[`/removetask > refuses a member who is not a manager or owner 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -1991,6 +2078,7 @@ exports[`/removetask > refuses a member who is not a manager or owner 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -2007,6 +2095,7 @@ exports[`/removetask > refuses a member who is not a manager or owner 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -2021,6 +2110,7 @@ exports[`/removetask > refuses a member who is not a manager or owner 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -2035,6 +2125,7 @@ exports[`/removetask > refuses a member who is not a manager or owner 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -2096,6 +2187,7 @@ exports[`/removetask > refuses to remove a completed task 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -2110,6 +2202,7 @@ exports[`/removetask > refuses to remove a completed task 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -2126,6 +2219,7 @@ exports[`/removetask > refuses to remove a completed task 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -2140,6 +2234,7 @@ exports[`/removetask > refuses to remove a completed task 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -2154,6 +2249,7 @@ exports[`/removetask > refuses to remove a completed task 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -2201,6 +2297,7 @@ exports[`/removetask > removes a pending task by type 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -2215,6 +2312,7 @@ exports[`/removetask > removes a pending task by type 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -2229,6 +2327,7 @@ exports[`/removetask > removes a pending task by type 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -2243,6 +2342,7 @@ exports[`/removetask > removes a pending task by type 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -2257,6 +2357,7 @@ exports[`/removetask > removes a pending task by type 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -2316,6 +2417,7 @@ exports[`/removetask > reports a task that does not exist 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -2330,6 +2432,7 @@ exports[`/removetask > reports a task that does not exist 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -2344,6 +2447,7 @@ exports[`/removetask > reports a task that does not exist 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -2358,6 +2462,7 @@ exports[`/removetask > reports a task that does not exist 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -2372,6 +2477,7 @@ exports[`/removetask > reports a task that does not exist 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -2471,6 +2577,7 @@ exports[`/tasks > lists pending and late tasks with their details 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -2485,6 +2592,7 @@ exports[`/tasks > lists pending and late tasks with their details 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -2499,6 +2607,7 @@ exports[`/tasks > lists pending and late tasks with their details 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -2516,6 +2625,7 @@ exports[`/tasks > lists pending and late tasks with their details 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -2530,6 +2640,7 @@ exports[`/tasks > lists pending and late tasks with their details 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -2570,6 +2681,7 @@ exports[`/tasks > reports a deboarded member 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -2584,6 +2696,7 @@ exports[`/tasks > reports a deboarded member 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -2598,6 +2711,7 @@ exports[`/tasks > reports a deboarded member 1`] = `
         "isDeboarded": true,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -2612,6 +2726,7 @@ exports[`/tasks > reports a deboarded member 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -2626,6 +2741,7 @@ exports[`/tasks > reports a deboarded member 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -2666,6 +2782,7 @@ exports[`/tasks > reports a member with no record 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -2680,6 +2797,7 @@ exports[`/tasks > reports a member with no record 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -2694,6 +2812,7 @@ exports[`/tasks > reports a member with no record 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -2708,6 +2827,7 @@ exports[`/tasks > reports a member with no record 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -2722,6 +2842,7 @@ exports[`/tasks > reports a member with no record 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -2762,6 +2883,7 @@ exports[`/tasks > reports a member with no tasks 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -2776,6 +2898,7 @@ exports[`/tasks > reports a member with no tasks 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -2790,6 +2913,7 @@ exports[`/tasks > reports a member with no tasks 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -2804,6 +2928,7 @@ exports[`/tasks > reports a member with no tasks 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -2818,6 +2943,7 @@ exports[`/tasks > reports a member with no tasks 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -2879,6 +3005,7 @@ exports[`/tasks > reports a member with only finished tasks 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -2893,6 +3020,7 @@ exports[`/tasks > reports a member with only finished tasks 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -2909,6 +3037,7 @@ exports[`/tasks > reports a member with only finished tasks 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -2923,6 +3052,7 @@ exports[`/tasks > reports a member with only finished tasks 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -2937,6 +3067,7 @@ exports[`/tasks > reports a member with only finished tasks 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"
@@ -3011,6 +3142,7 @@ exports[`/tasks > shows N/A deadlines for a member on hiatus 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "owner.one"
@@ -3025,6 +3157,7 @@ exports[`/tasks > shows N/A deadlines for a member on hiatus 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "manager.one"
@@ -3041,6 +3174,7 @@ exports[`/tasks > shows N/A deadlines for a member on hiatus 1`] = `
         "isDeboarded": false,
         "isOnHiatus": true,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "va.one"
@@ -3055,6 +3189,7 @@ exports[`/tasks > shows N/A deadlines for a member on hiatus 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "editor.one"
@@ -3069,6 +3204,7 @@ exports[`/tasks > shows N/A deadlines for a member on hiatus 1`] = `
         "isDeboarded": false,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
         "username": "quiet.one"

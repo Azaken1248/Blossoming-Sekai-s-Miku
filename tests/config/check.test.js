@@ -5,7 +5,14 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
-import { ConfigInvalidError, findConfigProblems, NEEDS, requireValidConfig } from '../../Config/check.ts';
+import {
+    ConfigInvalidError,
+    findConfigProblems,
+    findConfigWarnings,
+    LOGIN_VARIABLES,
+    NEEDS,
+    requireValidConfig,
+} from '../../Config/check.ts';
 import { startOrExit } from '../../Config/start.ts';
 import { GUILD_ENV } from './settings.js';
 import { captureLogs } from '../support/logs.js';
@@ -13,7 +20,13 @@ import { captureLogs } from '../support/logs.js';
 const MONGO_URI = 'mongodb://127.0.0.1:27017/sekai';
 const SECRET = 's'.repeat(40);
 const BOT = { ...GUILD_ENV, MONGO_URI, BOT_TOKEN: SECRET, GUILD_ID: '100000000000000001' };
-const API = { ...GUILD_ENV, MONGO_URI, NODE_ENV: 'production', API_KEY: SECRET, PORT: '2019' };
+const API = { ...GUILD_ENV, MONGO_URI, NODE_ENV: 'production', PORT: '2019' };
+const LOGIN = {
+    DISCORD_CLIENT_ID: '100000000000000002',
+    DISCORD_CLIENT_SECRET: SECRET,
+    SESSION_SECRET: SECRET,
+    API_PUBLIC_URL: 'https://sekaiapi.azaken.com',
+};
 const BACKUP = { MONGO_URI, BACKUP_DIR: '/backups' };
 
 describe('findConfigProblems', () => {
@@ -26,7 +39,8 @@ describe('findConfigProblems', () => {
     test('each process asks only for what it uses', () => {
         assert.deepEqual(findConfigProblems('backup', { ...BACKUP, PORT: 'x', BOT_TOKEN: '' }), []);
         assert.deepEqual(findConfigProblems('bot', { ...BOT, PORT: 'x' }), []);
-        assert.deepEqual(findConfigProblems('api', { ...API, NODE_ENV: 'development', API_KEY: '' }), []);
+        assert.deepEqual(findConfigProblems('api', { ...API, NODE_ENV: 'development' }), []);
+        assert.deepEqual(findConfigProblems('keys', { MONGO_URI, BOT_TOKEN: '', PORT: 'x' }), []);
         assert.deepEqual(NEEDS, {
             bot: {
                 required: ['MONGO_URI', 'BOT_TOKEN', 'GUILD_ID'],
@@ -39,7 +53,6 @@ describe('findConfigProblems', () => {
                     'NODE_ENV',
                     'LOG_LEVEL',
                     'SENTRY_DSN',
-                    'API_KEY',
                     'BOT_TOKEN',
                     'GUILD_ID',
                     'PORT',
@@ -48,12 +61,23 @@ describe('findConfigProblems', () => {
                     'FRONTEND_URL',
                     'RATE_LIMIT_READS',
                     'RATE_LIMIT_WRITES',
+                    'READ_ACCESS',
+                    'SESSION_DAYS',
+                    'SESSION_SECRET',
+                    'DISCORD_CLIENT_ID',
+                    'DISCORD_CLIENT_SECRET',
+                    'API_PUBLIC_URL',
                 ],
                 guild: true,
             },
             backup: {
                 required: ['MONGO_URI', 'BACKUP_DIR'],
                 optional: ['NODE_ENV', 'LOG_LEVEL', 'SENTRY_DSN'],
+                guild: false,
+            },
+            keys: {
+                required: ['MONGO_URI'],
+                optional: ['NODE_ENV', 'LOG_LEVEL'],
                 guild: false,
             },
         });
@@ -108,12 +132,44 @@ describe('findConfigProblems', () => {
         assert.equal(problems, 'MONGO_URI: must be a mongodb:// or mongodb+srv:// address');
     });
 
-    test('the API needs a key in production', () => {
-        assert.deepEqual(findConfigProblems('api', { ...API, API_KEY: ' ' }), [
-            'API_KEY: must be set when NODE_ENV is production',
+    test('login needs all four of its settings, or none', () => {
+        assert.deepEqual(LOGIN_VARIABLES, [
+            'DISCORD_CLIENT_ID',
+            'DISCORD_CLIENT_SECRET',
+            'SESSION_SECRET',
+            'API_PUBLIC_URL',
         ]);
-        assert.deepEqual(findConfigProblems('bot', { ...BOT, NODE_ENV: 'production' }), []);
-        assert.deepEqual(findConfigProblems('backup', { ...BACKUP, NODE_ENV: 'production' }), []);
+        assert.deepEqual(findConfigProblems('api', { ...API, ...LOGIN }), []);
+        const together = '(DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET, SESSION_SECRET, API_PUBLIC_URL)';
+        assert.deepEqual(findConfigProblems('api', { ...API, ...LOGIN, SESSION_SECRET: ' ', API_PUBLIC_URL: '' }), [
+            `SESSION_SECRET: must be set with the other login settings ${together}`,
+            `API_PUBLIC_URL: must be set with the other login settings ${together}`,
+        ]);
+        assert.deepEqual(findConfigProblems('bot', { ...BOT, DISCORD_CLIENT_ID: '100000000000000002' }), []);
+    });
+
+    test('gated reads need login and the bot token to check members', () => {
+        assert.deepEqual(findConfigProblems('api', { ...API, READ_ACCESS: 'gated' }), [
+            'DISCORD_CLIENT_ID: must be set when READ_ACCESS is gated',
+            'DISCORD_CLIENT_SECRET: must be set when READ_ACCESS is gated',
+            'SESSION_SECRET: must be set when READ_ACCESS is gated',
+            'API_PUBLIC_URL: must be set when READ_ACCESS is gated',
+            'BOT_TOKEN: must be set when READ_ACCESS is gated',
+            'GUILD_ID: must be set when READ_ACCESS is gated',
+        ]);
+        const ready = { ...API, ...LOGIN, READ_ACCESS: 'gated', BOT_TOKEN: SECRET, GUILD_ID: '100000000000000001' };
+        assert.deepEqual(findConfigProblems('api', ready), []);
+        assert.deepEqual(findConfigProblems('backup', { ...BACKUP, READ_ACCESS: 'gated' }), []);
+    });
+
+    test('warns that API_KEY is no longer read, without failing', () => {
+        const retired =
+            'API_KEY: is no longer read; API keys are stored in the database, create one with npm run keys -- create';
+        assert.deepEqual(findConfigWarnings('api', { ...API, API_KEY: SECRET }), [retired]);
+        assert.deepEqual(findConfigProblems('api', { ...API, API_KEY: SECRET }), []);
+        assert.deepEqual(findConfigWarnings('api', { ...API, API_KEY: ' ' }), []);
+        assert.deepEqual(findConfigWarnings('bot', { ...BOT, API_KEY: SECRET }), []);
+        assert.ok(Array.isArray(findConfigWarnings('api')));
     });
 
     test('names the old variable and its replacement', () => {
@@ -161,8 +217,22 @@ describe('requireValidConfig', () => {
 describe('startOrExit', () => {
     test('carries on when the config is valid', (t) => {
         const exit = t.mock.method(process, 'exit', () => {});
+        const logs = captureLogs(t);
         startOrExit('backup', BACKUP);
         assert.equal(exit.mock.callCount(), 0);
+        assert.deepEqual(logs.lines, []);
+    });
+
+    test('warns about a retired setting and carries on', (t) => {
+        const exit = t.mock.method(process, 'exit', () => {});
+        const logs = captureLogs(t);
+        startOrExit('api', { ...API, API_KEY: SECRET });
+        assert.equal(exit.mock.callCount(), 0);
+        assert.deepEqual(
+            logs.lines.map(({ level, event, warnings }) => [level, event, warnings.length]),
+            [['warn', 'config.retired', 1]],
+        );
+        assert.ok(!JSON.stringify(logs.lines).includes(SECRET));
     });
 
     test('prints the problems and exits with status 1', (t) => {
@@ -199,7 +269,8 @@ describe('checkConfig script', () => {
     const script = path.resolve(import.meta.dirname, '../../scripts/checkConfig.js');
     const clean = (extra) => {
         const env = { ...process.env, ...extra };
-        for (const name of ['MONGO_URI', 'BOT_TOKEN', 'GUILD_ID', 'BACKUP_DIR', 'API_KEY', 'NODE_ENV']) {
+        const cleared = ['MONGO_URI', 'BOT_TOKEN', 'GUILD_ID', 'BACKUP_DIR', 'API_KEY', 'NODE_ENV', 'READ_ACCESS'];
+        for (const name of [...cleared, ...LOGIN_VARIABLES]) {
             if (!(name in extra)) env[name] = '';
         }
         return env;
@@ -217,7 +288,25 @@ describe('checkConfig script', () => {
                 BACKUP_DIR: '/backups',
             }),
         });
-        assert.match(stdout, /^Checking .*\.env\nbot: ok\napi: ok\nbackup: ok\n$/);
+        assert.match(stdout, /^Checking .*\.env\nbot: ok\napi: ok\nbackup: ok\nkeys: ok\n$/);
+        await rm(cwd, { recursive: true });
+    });
+
+    test('prints a retired setting as a warning and still exits 0', async () => {
+        const cwd = await mkdtemp(path.join(os.tmpdir(), 'sekai-check-'));
+        const { stdout } = await run(process.execPath, [script], {
+            cwd,
+            env: clean({
+                ...GUILD_ENV,
+                MONGO_URI,
+                BOT_TOKEN: SECRET,
+                GUILD_ID: '100000000000000001',
+                BACKUP_DIR: '/backups',
+                API_KEY: SECRET,
+            }),
+        });
+        assert.match(stdout, /\napi: warning - API_KEY: is no longer read; .*\napi: ok\n/);
+        assert.ok(!stdout.includes(SECRET));
         await rm(cwd, { recursive: true });
     });
 

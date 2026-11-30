@@ -66,7 +66,6 @@ describe('the API process', () => {
             MONGO_URI: database.uri,
             PORT: String(port),
             HOST: '127.0.0.1',
-            API_KEY: 'k'.repeat(40),
         });
         await api.until('startup.ready');
         assert.deepEqual(api.events().slice(0, 3), ['startup.begin', 'db.connected', 'startup.ready']);
@@ -111,5 +110,43 @@ describe('the bot process', () => {
             ['startup.login_failed'],
         );
         assert.ok(!JSON.stringify(bot.lines).includes('smoke-test-token'));
+    });
+});
+
+describe('npm run keys', () => {
+    const keys = (...args) =>
+        new Promise((resolve) => {
+            const child = spawn(process.execPath, [path.join(root, 'scripts/apiKeys.js'), ...args], {
+                cwd: root,
+                env: { ...process.env, MONGO_URI: database.uri, LOG_LEVEL: 'silent', SENTRY_DSN: '' },
+                stdio: ['ignore', 'pipe', 'pipe'],
+            });
+            let out = '';
+            let err = '';
+            child.stdout.on('data', (chunk) => {
+                out += chunk;
+            });
+            child.stderr.on('data', (chunk) => {
+                err += chunk;
+            });
+            child.on('exit', (code) => resolve({ code, out, err }));
+        });
+
+    test('creates, lists and revokes a key against the database', { timeout: 60_000 }, async () => {
+        const created = await keys('create', '--name', 'smoke', '--scopes', 'read');
+        assert.equal(created.code, 0, created.err);
+        const [, id] = /^Created key ([0-9a-f]{24}) {2}smoke {2}read/m.exec(created.out);
+        assert.match(created.out, new RegExp(`^miku_${id}_[A-Za-z0-9_-]{43}$`, 'm'));
+        const listed = await keys('list');
+        assert.match(
+            listed.out,
+            new RegExp(`^${id} {2}smoke {2}read {2}created [0-9-]{10} {2}last used never {2}active$`, 'm'),
+        );
+        assert.ok(!listed.out.includes('miku_'));
+        const revoked = await keys('revoke', id);
+        assert.equal(revoked.code, 0);
+        assert.match(revoked.out, /revoked \d{4}-\d{2}-\d{2}$/m);
+        const again = await keys('revoke', id);
+        assert.deepEqual([again.code, again.err.trim()], [1, 'No active key has that id.']);
     });
 });

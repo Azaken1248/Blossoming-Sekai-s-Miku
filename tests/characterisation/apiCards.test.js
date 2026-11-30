@@ -120,13 +120,13 @@ describe('other pages', () => {
         });
         return request(world.app)
             .post(`/api/assignments/${'a'.repeat(24)}/extend`)
-            .set('x-api-key', 'k'.repeat(40))
+            .set('x-api-key', world.key)
             .send({ extensionHours: 24 });
     });
     scenario('an extension for an id that is not an ObjectId', () =>
         request(world.app)
             .post('/api/assignments/not-an-id/extend')
-            .set('x-api-key', 'k'.repeat(40))
+            .set('x-api-key', world.key)
             .send({ extensionHours: 24 }),
     );
 });

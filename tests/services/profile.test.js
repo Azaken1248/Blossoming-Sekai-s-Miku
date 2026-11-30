@@ -46,11 +46,12 @@ describe('roster page', () => {
         ];
         const { calls, service } = setUp({ users });
         assert.equal(ROSTER_SORT, '-joinedAt');
-        const page = await service.rosterPage({ search: 'x', limit: 1, cursor: 'c' });
+        const scope = { kind: 'public', alsoId: '9' };
+        const page = await service.rosterPage({ search: 'x', limit: 1, cursor: 'c', scope });
         assert.deepEqual(page.data, [{ ...users[0], storedRoles: ['VA'], actualRoles: ['VA'] }]);
         assert.deepEqual(decodeCursor('-joinedAt', page.next), ['j1', 'a']);
         assert.deepEqual(calls, [
-            ['pageUsers', { search: 'x', page: { sort: '-joinedAt', limit: 1, cursor: 'c' } }],
+            ['pageUsers', { search: 'x', page: { sort: '-joinedAt', limit: 1, cursor: 'c' }, scope }],
             ['everyone'],
         ]);
     });

@@ -360,3 +360,35 @@ describe('approval button edge cases', () => {
         t.assert.snapshot(await recording(state));
     });
 });
+
+describe('profiles are for the crew', () => {
+    test('someone who is not onboarded is told politely that /profile and /card are for the crew', async (t) => {
+        const { newcomer } = state.cast;
+        await run(state, command('profile', newcomer));
+        await run(state, command('card', newcomer));
+        t.assert.snapshot(await recording(state));
+    });
+
+    test('managers and owners use them without a record of their own', async (t) => {
+        const { owner, va } = state.cast;
+        await setUser(state, owner, { isDeboarded: true });
+        await run(state, command('profile', owner, { user: va }));
+        t.assert.snapshot(await recording(state));
+    });
+});
+
+describe('/visibility', () => {
+    test('shows a member their setting, private to start with, and changes it', async (t) => {
+        const { va } = state.cast;
+        await run(state, command('visibility', va));
+        await run(state, command('visibility', va, { setting: 'public' }));
+        await run(state, command('visibility', va));
+        await run(state, command('visibility', va, { setting: 'private' }));
+        t.assert.snapshot(await recording(state));
+    });
+
+    test('is only for onboarded members', async (t) => {
+        await run(state, command('visibility', state.cast.newcomer, { setting: 'public' }));
+        t.assert.snapshot(await recording(state));
+    });
+});

@@ -38,6 +38,28 @@ test('logs the failure and exits with status 1 when the connection fails', async
     );
 });
 
+test('hands out the driver client once the connection is up', async () => {
+    const { EventEmitter } = await import('node:events');
+    const client = { name: 'driver' };
+    const connection = Object.assign(new EventEmitter(), {
+        readyState: mongoose.ConnectionStates.connecting,
+        getClient: () => client,
+    });
+    const { connectedClient } = await import('../DB/db.js');
+    const waiting = connectedClient(connection);
+    let settled = false;
+    waiting.then(() => {
+        settled = true;
+    });
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.equal(settled, false);
+    connection.emit('connected');
+    assert.equal(await waiting, client);
+    connection.readyState = mongoose.ConnectionStates.connected;
+    assert.equal(await connectedClient(connection), client);
+    assert.equal(typeof connectedClient, 'function');
+});
+
 test('reports whether the connection is up, and disconnects', async (t) => {
     assert.equal(isDatabaseConnected(), false);
     const disconnect = t.mock.method(mongoose, 'disconnect', async () => {});
