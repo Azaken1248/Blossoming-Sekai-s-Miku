@@ -61,6 +61,7 @@ blossoming-sekai's-miku/
 ├── ops/glitchtip/          # Compose file for the self-hosted GlitchTip
 ├── PERMISSIONS.md          # Who may run which command
 │
+├── Cards/                  # the ID card, drawn to PNG with sharp for /card and the API; fonts.conf
 ├── API/                    # Express API: no schemas or data layer, only Services
 │   ├── api.js              # Entry point (pm2 runs this); starts server.ts
 │   ├── app.ts              # Middleware and routes
@@ -259,7 +260,6 @@ Every setting comes from the root `.env` and is checked when a process starts. A
 | `CORS_ORIGINS`                               | API              | Comma-separated. Default `https://sekai.azaken.com`                                                                                              |
 | `FRONTEND_URL`                               | API              | Where share links send people. Default `https://sekai.azaken.com`                                                                                |
 | `RATE_LIMIT_READS`, `RATE_LIMIT_WRITES`      | API              | Requests per client every 5 minutes; default 300 and 30. The API trusts the forwarded address only from a proxy on the same machine              |
-| `CARD_SERVICE_URL`                           | bot              | Default `https://sekaicard.azaken.com`                                                                                                           |
 | `BACKUP_DIR`, `BACKUP_RETENTION_DAYS`        | backup           | See [Backups](#backups)                                                                                                                          |
 | `LOG_LEVEL`                                  | all              | `info` (default), or `fatal`, `error`, `warn`, `debug`, `trace`, `silent`. `debug` adds one line per task in each scheduler run                  |
 | `SENTRY_DSN`                                 | all              | A GlitchTip project's DSN. Blank turns error reports off                                                                                         |
@@ -287,6 +287,12 @@ pm2 runs both processes from `ecosystem.config.cjs`, on the Node that runs `pm2 
 ```bash
 nvm use 26 && pm2 start ecosystem.config.cjs && pm2 save
 ```
+
+The config also sets `FONTCONFIG_FILE` to `Cards/fonts.conf`, so cards are drawn with the bundled Inter and JetBrains Mono fonts (from `@expo-google-fonts`) plus the system fonts for anything else, such as Japanese names. A process started another way sets it itself on Linux. After changing the config, apply it with `pm2 startOrReload ecosystem.config.cjs --update-env`.
+
+### Cards
+
+`/card` and `GET /api/v1/users/:discordId/card.png` draw the same ID card in Miku, from the database and the server: name, avatar, flair, status, strikes, Miku's quote, every server role that fits, the top three work roles, tasks done and the join date. A drawn card is kept by a hash of what it shows (200 at most) and avatars for 10 minutes, so a repeat costs nothing; the API also sends an `ETag` and answers `304` when it has not changed. Inside Discord, privacy does not apply. `CARD_SERVICE_URL` is no longer read and `check:config` warns if it is still set.
 
 Each process checks its settings, connects to MongoDB, and only then listens (API) or logs in to Discord (bot). On SIGINT or SIGTERM it stops taking work, waits up to 10 s for what is in flight (requests, the scheduler run), closes Discord, the health server and MongoDB, then exits 0. A second signal, or the deadline, exits 1. pm2 waits 12 s before killing.
 

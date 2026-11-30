@@ -1,8 +1,10 @@
-import { crewRoleIdsOf, guildSettings, rulesOf } from '../../Config/guildSettings.ts';
+import { crewRoleIdsOf, guildSettings, roleNamesOf, rulesOf } from '../../Config/guildSettings.ts';
 import { logger } from '../../Runtime/logger.ts';
-import { cardService, memberService } from '../../Services/index.ts';
+import { bindProfileService, cardService, memberService } from '../../Services/index.ts';
+import { describeMember } from '../../Utils/domain/description.ts';
 import { crewRoleNames } from '../../Utils/domain/roles.ts';
 import { guarded, roleIdsOf } from '../guard.ts';
+import { guildLookupOf } from '../guildLookup.ts';
 import type { AvatarUser, CommandInteraction, GuildPort } from '../ports.ts';
 import { CARD_FAILED, CARD_NOT_FOUND, deboardedCard, memberCard } from '../views/card.ts';
 import { deboardedProfile, memberProfile, mikuProfile, PROFILE_REFUSALS } from '../views/profile.ts';
@@ -36,9 +38,16 @@ export const handleProfile = (interaction: CommandInteraction) =>
         profile(targetOf(interaction), interaction.guild, interaction.client.user.id),
     );
 
-const card = async (target: AvatarUser) => {
+const factsIn = (guild: GuildPort) =>
+    bindProfileService({
+        guild: guildLookupOf(guild),
+        roleName: (stored) => roleNamesOf(guildSettings.current()).get(stored),
+        describe: describeMember,
+    }).card;
+
+const card = async (target: AvatarUser, guild: GuildPort) => {
     try {
-        const found = await cardService.get(target.id);
+        const found = await cardService.get(target.id, factsIn(guild));
         return found.kind === 'deboarded' ? deboardedCard(target, found.member) : memberCard(target, found.image);
     } catch (error) {
         if (isDomainError(error, 'CARD_NOT_FOUND')) return CARD_NOT_FOUND;
@@ -48,7 +57,7 @@ const card = async (target: AvatarUser) => {
 };
 
 export const handleCard = (interaction: CommandInteraction) =>
-    guarded(interaction, 'card', () => card(targetOf(interaction)));
+    guarded(interaction, 'card', () => card(targetOf(interaction), interaction.guild));
 
 const tasks = async (target: AvatarUser) => {
     try {

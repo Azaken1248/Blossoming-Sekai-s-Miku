@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import type { RequestHandler, Response } from 'express';
 import helmet from 'helmet';
-import { IMAGE_HOSTS } from './cards/images.ts';
+import { IMAGE_HOSTS } from '../Cards/images.ts';
 import { PAGE_FONTS, type PageFonts } from './views/fonts.ts';
 
 export const HSTS_MAX_AGE = 63_072_000;

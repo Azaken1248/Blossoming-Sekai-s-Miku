@@ -1,4 +1,10 @@
-import type { DescriptionFacts } from '../../Services/profileService.ts';
+export interface DescriptionFacts {
+    readonly username: string;
+    readonly strikes: number;
+    readonly isOnHiatus: boolean;
+    readonly tasksCompleted: number;
+    readonly topTaskRoles: readonly string[];
+}
 
 const SUPERSTAR_TASKS = 15;
 const STRUGGLING_STRIKES = 2;

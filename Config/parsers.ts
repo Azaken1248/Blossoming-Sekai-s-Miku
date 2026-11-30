@@ -5,7 +5,6 @@ export const DEFAULT_BOT_HEALTH_PORT = 2020;
 export const DEFAULT_HOST = '127.0.0.1';
 export const DEFAULT_READS = 300;
 export const DEFAULT_WRITES = 30;
-export const DEFAULT_CARD_SERVICE_URL = 'https://sekaicard.azaken.com';
 export const DEFAULT_SESSION_DAYS = 30;
 export const MAX_SESSION_DAYS = 365;
 
@@ -35,16 +34,6 @@ export const readLimit = (raw: string | undefined, fallback: number, name: strin
     if (!Number.isInteger(value) || value < 1)
         throw new RangeError(`${name} must be a whole number above 0, got "${raw}"`);
     return value;
-};
-
-export const readCardServiceUrl = (raw: string | undefined): string => {
-    const value = raw?.trim();
-    if (!value) return DEFAULT_CARD_SERVICE_URL;
-    const url = URL.parse(value);
-    if (url === null || !['http:', 'https:'].includes(url.protocol)) {
-        throw new RangeError(`CARD_SERVICE_URL must be an http or https address, got "${value}"`);
-    }
-    return value.endsWith('/') ? value.slice(0, -1) : value;
 };
 
 export const readSessionDays = (raw: string | undefined): number => {

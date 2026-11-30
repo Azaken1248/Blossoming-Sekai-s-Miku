@@ -7,6 +7,7 @@ const shared = {
     exp_backoff_restart_delay: 1_000,
     autorestart: true,
     merge_logs: true,
+    env: { FONTCONFIG_FILE: path.join(__dirname, 'Cards', 'fonts.conf') },
 };
 
 module.exports = {

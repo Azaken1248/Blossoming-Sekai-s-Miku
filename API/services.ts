@@ -1,7 +1,7 @@
 import { guildSettings, roleNamesOf } from '../Config/guildSettings.ts';
 import { bindProfileService } from '../Services/index.ts';
 import { guildLookup } from './discord/guild.ts';
-import { describeMember } from './views/description.ts';
+import { describeMember } from '../Utils/domain/description.ts';
 
 export const profileService = bindProfileService({
     guild: guildLookup,

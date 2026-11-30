@@ -1,5 +1,6 @@
 import { pickRoles, tallyTasks, type TaskRole } from '../Utils/domain/profile.ts';
 import { pageFrom, type PageRequest } from '../Utils/domain/cursor.ts';
+import type { DescriptionFacts } from '../Utils/domain/description.ts';
 
 export interface GuildPerson {
     readonly displayName: string | null;
@@ -38,13 +39,7 @@ export interface ProfileRecords {
     readonly taskRoles: (discordId: string) => Promise<TaskRole[]>;
 }
 
-export interface DescriptionFacts {
-    readonly username: string;
-    readonly strikes: number;
-    readonly isOnHiatus: boolean;
-    readonly tasksCompleted: number;
-    readonly topTaskRoles: readonly string[];
-}
+export type { DescriptionFacts } from '../Utils/domain/description.ts';
 
 interface Dependencies {
     readonly records: ProfileRecords;
@@ -54,7 +49,6 @@ interface Dependencies {
 }
 
 const SUMMARY_TASK_ROLES = 3;
-const CARD_TASK_ROLES = 2;
 
 type RosterOptions = Parameters<ProfileRecords['listUsers']>[0];
 
@@ -161,20 +155,40 @@ const summaryWith =
         };
     };
 
-const cardWith = (records: ProfileRecords, lookUp: LookUp, descriptionOf: Describer) => async (discordId: string) => {
-    const member = await records.storedMember(discordId);
-    if (!member) return null;
-    const { tally, actualRoles, username, avatarUrl } = await lookUp(member, CARD_TASK_ROLES);
-    return {
-        member,
-        username,
-        avatarUrl,
-        serverRoles: actualRoles.slice(0, CARD_TASK_ROLES),
-        workRoles: tally.topTaskRoles,
-        tasksCompleted: tally.tasksCompleted,
-        description: descriptionOf(member, username, tally.tasksCompleted, tally.topTaskRoles),
+export interface CardFacts {
+    readonly discordId: string;
+    readonly username: string;
+    readonly avatarUrl: string | null;
+    readonly isOnHiatus: boolean;
+    readonly isDeboarded: boolean;
+    readonly strikes: number;
+    readonly joinedAt: unknown;
+    readonly description: string;
+    readonly serverRoles: readonly string[];
+    readonly workRoles: readonly string[];
+    readonly tasksCompleted: number;
+}
+
+const cardWith =
+    (records: ProfileRecords, lookUp: LookUp, descriptionOf: Describer) =>
+    async (discordId: string): Promise<CardFacts | null> => {
+        const member = await records.storedMember(discordId);
+        if (!member) return null;
+        const { tally, actualRoles, username, avatarUrl } = await lookUp(member, SUMMARY_TASK_ROLES);
+        return {
+            discordId: member.discordId,
+            username,
+            avatarUrl: avatarUrl || null,
+            isOnHiatus: Boolean(member.isOnHiatus),
+            isDeboarded: Boolean(member['isDeboarded']),
+            strikes: member.strikes || 0,
+            joinedAt: member['joinedAt'] ?? null,
+            description: descriptionOf(member, username, tally.tasksCompleted, tally.topTaskRoles),
+            serverRoles: actualRoles,
+            workRoles: tally.topTaskRoles,
+            tasksCompleted: tally.tasksCompleted,
+        };
     };
-};
 
 export const createProfileService = (dependencies: Dependencies) => {
     const { records } = dependencies;
