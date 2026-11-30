@@ -61,6 +61,7 @@ describe('logging in with Discord', () => {
             {
                 id: MEMBER,
                 username: 'Member One',
+                avatarUrl: `https://cdn.discordapp.com/avatars/${MEMBER}/a_hash.gif?size=512`,
                 role: 'member',
                 csrfToken: 'string',
                 visibility: 'private',
@@ -76,7 +77,10 @@ describe('logging in with Discord', () => {
     test('signs a manager in as staff even without a member record', async () => {
         const { agent } = await logIn(STAFF);
         const me = await agent.get('/auth/me').expect(200);
-        assert.deepEqual([me.body.data.role, me.body.data.visibility, me.body.data.username], ['staff', null, 'user3']);
+        assert.deepEqual(
+            [me.body.data.role, me.body.data.visibility, me.body.data.username, me.body.data.avatarUrl],
+            ['staff', null, 'user3', null],
+        );
     });
 
     test('sends anywhere but a plain path on the site back to the home page', async () => {

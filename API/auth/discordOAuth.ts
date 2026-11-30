@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { isSnowflake } from '../../Utils/domain/ids.ts';
+import { avatarUrl } from '../discord/rest.ts';
 import type { LoginSettings } from '../access/settings.ts';
 
 const DISCORD = 'https://discord.com';
@@ -10,6 +11,7 @@ type Fetch = (url: string, init: RequestInit) => Promise<Response>;
 export interface DiscordIdentity {
     readonly id: string;
     readonly username: string;
+    readonly avatarUrl: string | null;
 }
 
 const tokenShape = z.object({ access_token: z.string().min(1) });
@@ -17,6 +19,7 @@ const userShape = z.object({
     id: z.string().refine(isSnowflake),
     username: z.string().min(1),
     global_name: z.string().nullish(),
+    avatar: z.string().nullish(),
 });
 
 type Credentials = Pick<LoginSettings, 'clientId' | 'clientSecret' | 'callbackUrl'>;
@@ -58,7 +61,13 @@ export const createDiscordOAuth = (fetch: Fetch) => {
                 signal: AbortSignal.timeout(TIMEOUT_MS),
             });
             const user = await readJson(response, userShape);
-            return user ? { id: user.id, username: user.global_name || user.username } : null;
+            return user
+                ? {
+                      id: user.id,
+                      username: user.global_name || user.username,
+                      avatarUrl: avatarUrl(user.id, user.avatar),
+                  }
+                : null;
         },
     };
 };

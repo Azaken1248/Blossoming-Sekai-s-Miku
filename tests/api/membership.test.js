@@ -85,9 +85,13 @@ describe('Discord OAuth', () => {
     test('exchanges the code with the app credentials, then reads who logged in', async () => {
         const { client, calls } = oauth([
             json(200, { access_token: 'at' }),
-            json(200, { id: ID, username: 'va', global_name: 'VA One' }),
+            json(200, { id: ID, username: 'va', global_name: 'VA One', avatar: 'hash' }),
         ]);
-        assert.deepEqual(await client.identify(credentials, 'the-code'), { id: ID, username: 'VA One' });
+        assert.deepEqual(await client.identify(credentials, 'the-code'), {
+            id: ID,
+            username: 'VA One',
+            avatarUrl: `https://cdn.discordapp.com/avatars/${ID}/hash.png?size=512`,
+        });
         const [[tokenUrl, token], [meUrl, me]] = calls;
         assert.equal(tokenUrl, 'https://discord.com/api/v10/oauth2/token');
         assert.equal(token.method, 'POST');
@@ -109,7 +113,7 @@ describe('Discord OAuth', () => {
             json(200, { access_token: 'at' }),
             json(200, { id: ID, username: 'va', global_name: null }),
         ]);
-        assert.deepEqual(await plain.client.identify(credentials, 'c'), { id: ID, username: 'va' });
+        assert.deepEqual(await plain.client.identify(credentials, 'c'), { id: ID, username: 'va', avatarUrl: null });
         const cases = [
             [json(401, {})],
             [json(200, { token: 'x' })],

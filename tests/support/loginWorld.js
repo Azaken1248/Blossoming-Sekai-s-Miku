@@ -43,7 +43,12 @@ export const fakeDiscord = async (url, init = {}) => {
     if (pathname === '/api/v10/users/@me') {
         if (discord.userThrows) throw new Error('discord down');
         const id = init.headers.Authorization.replace('Bearer at-', '');
-        return json(200, { id, username: `user${id.slice(-1)}`, global_name: id === MEMBER ? 'Member One' : null });
+        return json(200, {
+            id,
+            username: `user${id.slice(-1)}`,
+            global_name: id === MEMBER ? 'Member One' : null,
+            avatar: id === MEMBER ? 'a_hash' : null,
+        });
     }
     if (pathname === `/api/v10/guilds/${GUILD}/members`) {
         return json(
