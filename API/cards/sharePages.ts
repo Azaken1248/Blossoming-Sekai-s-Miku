@@ -55,6 +55,32 @@ export const redirectPage = (user: ShareUser, frontendUrl: string, nonce: string
     return html;
 };
 
+export const privatePage = (discordId: string, frontendUrl: string, nonce: string): string => {
+    const profileUrl = escapeHtml(`${frontendUrl}/profile/${encodeURIComponent(discordId)}`);
+    return `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>A private Sekai profile</title>
+    <meta property="og:title" content="🌸 A private Sekai profile" />
+    <meta property="og:type" content="profile" />
+    <meta property="og:description" content="This member keeps their profile private." />
+    <meta name="theme-color" content="#94e2d5">
+    <meta name="twitter:card" content="summary">
+    <meta http-equiv="refresh" content="0; url=${profileUrl}" />
+    <style nonce="${nonce}">
+        body { background-color: #1e1e2e; color: #cdd6f4; font-family: ${PAGE_FONTS.body}; text-align: center; padding: 50px; }
+        a { color: #94e2d5; }
+    </style>
+</head>
+<body>
+    <h2>This profile is private.</h2>
+    <p><a href="${profileUrl}">Open it on the site</a> if you are allowed to see it.</p>
+</body>
+</html>
+`;
+};
+
 export const sharePage = (user: ShareUser, baseUrl: string, frontendUrl: string, nonce: string): string => {
     const cardImageUrl = `${baseUrl}/api/v1/users/${encodeURIComponent(user.discordId)}/card.png`;
     const sharePageUrl = `${baseUrl}/share/user/${encodeURIComponent(user.discordId)}`;

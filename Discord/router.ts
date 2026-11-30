@@ -8,6 +8,7 @@ import { handleEndHiatus, handleHiatus } from './commands/hiatus.ts';
 import { handleHistory } from './commands/history.ts';
 import { handleDeboard, handleOnboard, handleStrike } from './commands/members.ts';
 import { handleCard, handleProfile, handleTasks } from './commands/profile.ts';
+import { handleVisibility } from './commands/visibility.ts';
 import { handleHelp, handlePing, handleUptime } from './commands/status.ts';
 import { handleExtension, handleSubmit } from './commands/submission.ts';
 import { handleApprovalButton, ownsButton } from './components/approvals.ts';
@@ -34,6 +35,7 @@ export const COMMANDS: Readonly<Record<CommandName, CommandHandler>> = {
     extension: handleExtension,
     profile: handleProfile,
     card: handleCard,
+    visibility: handleVisibility,
     strike: handleStrike,
     onboard: handleOnboard,
     deboard: handleDeboard,

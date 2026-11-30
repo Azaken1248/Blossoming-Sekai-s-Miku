@@ -3,6 +3,12 @@ import cors from 'cors';
 
 import userRoutes from './routes/users.ts';
 import assignmentRoutes from './routes/assignments.ts';
+import { identify, login, sessionWrite } from './access/index.ts';
+import { visibilityService } from '../Services/index.ts';
+import { membershipOf } from './access/membership.ts';
+import { sessions } from './access/session.ts';
+import { discordOAuth } from './auth/discordOAuth.ts';
+import { createAuthRoutes } from './auth/routes.ts';
 import { getProfileCardSvg, getSharePage } from './controllers/cardController.ts';
 import { buildCorsOptions } from './corsPolicy.ts';
 import { readVariable } from '../Config/variables.ts';
@@ -26,6 +32,20 @@ app.get('/health/ready', ready());
 app.use(requestLog);
 app.use(cors(buildCorsOptions()));
 app.use(rateLimiters({ reads: readVariable('RATE_LIMIT_READS'), writes: readVariable('RATE_LIMIT_WRITES') }));
+app.use(sessions(login));
+app.use(identify);
+
+app.use(
+    '/auth',
+    createAuthRoutes({
+        settings: login,
+        oauth: discordOAuth,
+        membership: membershipOf,
+        visibility: (discordId) => visibilityService.of(discordId),
+        sessionWrite,
+        now: () => Date.now(),
+    }),
+);
 
 app.use('/api/v1', v1, problemHandler);
 app.use('/api/users', deprecated, userRoutes);

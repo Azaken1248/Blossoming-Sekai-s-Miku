@@ -1,3 +1,4 @@
+import { VISIBILITIES } from '../../Utils/domain/access.ts';
 import { z } from 'zod';
 import { snowflake } from '../../Config/variables.ts';
 import { MAX_SEARCH_LENGTH } from '../../Utils/domain/search.ts';
@@ -21,6 +22,8 @@ export const taskParams = z.object({ taskId: z.string().regex(/^[0-9a-f]{24}$/, 
 export const memberListQuery = pageQuery(DEFAULT_PAGE).extend({
     search: z.string().trim().max(MAX_SEARCH_LENGTH).default(''),
 });
+
+export const visibilityBody = z.object({ visibility: z.enum(VISIBILITIES) });
 
 export const newMemberBody = z.object({
     discordId: snowflake,

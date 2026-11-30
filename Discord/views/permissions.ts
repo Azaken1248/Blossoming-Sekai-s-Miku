@@ -18,8 +18,10 @@ const COMMAND_DENIALS: Partial<Record<CommandName, string>> = {
 };
 
 const NOT_ONBOARDED = 'Looks like this user needs to be onboarded first! Ask an owner to help~ ♪';
-const NOT_ONBOARDED_FOR_OWN_HIATUS =
-    'You need to be onboarded before requesting a hiatus! Talk to an owner to get started~ ♪';
+const NOT_ONBOARDED_FOR_SELF: Partial<Record<CommandName, string>> = {
+    hiatus: 'You need to be onboarded before requesting a hiatus! Talk to an owner to get started~ ♪',
+    visibility: 'You need to be onboarded before you have a website profile! Talk to an owner to get started~ ♪',
+};
 
 export const commandDenial = (command: CommandName): Reply => ({
     content: COMMAND_DENIALS[command] ?? "You don't have permission to do that.",
@@ -31,8 +33,12 @@ export const coolingDown = (command: CommandName, seconds: number): Reply => ({
     content: `⏳ Give me a moment~ You can use \`/${command}\` again in ${String(seconds)}s. ♪`,
 });
 
+export const crewOnly = (command: CommandName): Reply => ({
+    content: `Sorry, \`/${command}\` is just for onboarded Blossoming Sekai crew! If you'd like to join in, an owner can get you onboarded~ ♪`,
+});
+
 export const notOnboarded = (command: CommandName, self: boolean): Reply => ({
-    content: command === 'hiatus' && self ? NOT_ONBOARDED_FOR_OWN_HIATUS : NOT_ONBOARDED,
+    content: (self ? NOT_ONBOARDED_FOR_SELF[command] : undefined) ?? NOT_ONBOARDED,
 });
 
 type TaskAction = Exclude<ApprovalAction, 'hiatus'>;

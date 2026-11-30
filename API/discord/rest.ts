@@ -24,6 +24,13 @@ interface DiscordRole {
     readonly name: string;
 }
 
+export type MemberStatus =
+    | { readonly state: 'found'; readonly member: GuildMember }
+    | { readonly state: 'absent' }
+    | { readonly state: 'unknown' };
+
+const NOT_FOUND = 404;
+
 export interface DiscordAuth {
     readonly botToken: string | undefined;
     readonly guildId: string | undefined;
@@ -128,6 +135,13 @@ export const createDiscordRest = ({ fetch, now }: { readonly fetch: Fetch; reado
         members: createMemberDirectory(transport),
         user: async (discordId: string, botToken: string) =>
             isSnowflake(discordId) ? transport.json<DiscordUser>(`/users/${discordId}`, botToken) : null,
+        memberStatus: async (guildId: string, discordId: string, botToken: string): Promise<MemberStatus> => {
+            if (!isSnowflake(discordId) || !isSnowflake(guildId)) return { state: 'absent' };
+            const response = await transport.call(`/guilds/${guildId}/members/${discordId}`, botToken);
+            if (response.status === NOT_FOUND) return { state: 'absent' };
+            if (!response.ok) return { state: 'unknown' };
+            return { state: 'found', member: (await response.json()) as GuildMember };
+        },
         member: async (guildId: string, discordId: string, botToken: string) =>
             isSnowflake(discordId) && isSnowflake(guildId)
                 ? transport.json<GuildMember>(`/guilds/${guildId}/members/${discordId}`, botToken)

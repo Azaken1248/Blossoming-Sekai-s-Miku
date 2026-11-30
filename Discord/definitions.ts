@@ -82,6 +82,16 @@ const OTHER_COMMANDS = [
             o.setName('user').setDescription('User (leave blank for your own card)').setRequired(false),
         ),
     new SlashCommandBuilder()
+        .setName('visibility')
+        .setDescription('See or change who can view your profile on the website')
+        .addStringOption((o) =>
+            o
+                .setName('setting')
+                .setDescription('Leave blank to see your current setting')
+                .addChoices({ name: 'Public', value: 'public' }, { name: 'Private', value: 'private' })
+                .setRequired(false),
+        ),
+    new SlashCommandBuilder()
         .setName('strike')
         .setDescription('Manage strikes')
         .addSubcommand((s) => s.setName('list').setDescription('List all users with strikes'))

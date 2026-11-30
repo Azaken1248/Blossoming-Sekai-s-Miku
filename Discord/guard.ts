@@ -9,10 +9,10 @@ import {
     type Actor,
     type ApprovalAction,
     type CommandName,
-    type PermissionLevel,
+    type CommandPolicy,
 } from '../Utils/permissions.ts';
 import type { Asker, CommandInteraction, GuildPort, InteractionMember, MemberPort, Payload } from './ports.ts';
-import { commandDenial, coolingDown, notOnboarded, type Reply, SERVER_ONLY } from './views/permissions.ts';
+import { commandDenial, coolingDown, crewOnly, notOnboarded, type Reply, SERVER_ONLY } from './views/permissions.ts';
 
 export const EPHEMERAL = 64;
 
@@ -37,12 +37,17 @@ export const turnAway = async (asker: Asker, command: CommandName, targetId: str
     if (!place.guild) return SERVER_ONLY;
     const actor = await actorOf(asker);
     const granted = permissions();
-    const level = COMMAND_POLICY[command].permission;
-    if (!granted.hasPermission(actor, level, { actorId: asker.user.id, targetId })) {
+    const policy: CommandPolicy = COMMAND_POLICY[command];
+    if (!granted.hasPermission(actor, policy.permission, { actorId: asker.user.id, targetId })) {
         logger.info({ event: 'command.denied' });
         return commandDenial(command);
     }
-    const wait = granted.isManagerOrOwner(actor) ? 0 : cooldowns.wait(asker.user.id, command);
+    const staff = granted.isManagerOrOwner(actor);
+    if (policy.crewOnly && !staff && !(await memberService.isOnboarded(asker.user.id))) {
+        logger.info({ event: 'command.crew_only' });
+        return crewOnly(command);
+    }
+    const wait = staff ? 0 : cooldowns.wait(asker.user.id, command);
     if (wait > 0) {
         logger.info({ event: 'command.cooling_down', waitMs: wait });
         return coolingDown(command, secondsLeft(wait));
@@ -58,7 +63,7 @@ export const noteOverride = async (asker: Asker, command: CommandName, targetId:
 };
 
 export const admit = async (asker: Asker, command: CommandName, targetId: string): Promise<Reply | null> => {
-    const policy: { permission: PermissionLevel; requiresOnboarding?: boolean } = COMMAND_POLICY[command];
+    const policy: CommandPolicy = COMMAND_POLICY[command];
     await noteOverride(asker, command, targetId);
     if (policy.requiresOnboarding && !(await memberService.isOnboarded(targetId))) {
         return notOnboarded(command, targetId === asker.user.id);
