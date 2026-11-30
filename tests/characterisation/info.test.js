@@ -93,7 +93,7 @@ describe('/history', () => {
         t.assert.snapshot(state.world.take());
     });
 
-    test('a page asked for after every task was removed keeps the old embed', async (t) => {
+    test('a page asked for after every task was removed says so and disables both buttons', async (t) => {
         const { va } = state.cast;
         for (let index = 0; index < 6; index += 1) {
             await seedTask(state, va, { taskName: `Skit ${index}`, assignedAt: new Date(NOW - (index + 1) * DAY) });
@@ -104,6 +104,42 @@ describe('/history', () => {
         await state.Assignment.deleteMany({});
         await collect(collector, state.world.button('history_next', { user: va }));
         t.assert.snapshot(state.world.take());
+    });
+
+    test('a pager whose message is gone when it times out leaves it alone', async (t) => {
+        const { va } = state.cast;
+        for (let index = 0; index < 6; index += 1) {
+            await seedTask(state, va, { taskName: `Skit ${index}`, assignedAt: new Date(NOW - (index + 1) * DAY) });
+        }
+        const interaction = command('history', va);
+        const reply = await interaction.fetchReply();
+        reply.edit = async () => {
+            throw new Error('Unknown Message');
+        };
+        await run(state, interaction);
+        state.world.take();
+        state.world.collectors[0].stop('time');
+        await new Promise((resolve) => setImmediate(resolve));
+        t.assert.snapshot({ discord: state.world.take(), errors: state.bot.logs.errors() });
+    });
+
+    test('a page past the end after tasks were removed shows the last page that is left', async (t) => {
+        const { va } = state.cast;
+        for (let index = 0; index < 11; index += 1) {
+            await seedTask(state, va, { taskName: `Skit ${index}`, assignedAt: new Date(NOW - (index + 1) * DAY) });
+        }
+        await run(state, command('history', va));
+        state.world.take();
+        const [collector] = state.world.collectors;
+        await collect(collector, state.world.button('history_next', { user: va }));
+        state.world.take();
+        await state.Assignment.deleteMany({
+            taskName: { $in: ['Skit 4', 'Skit 5', 'Skit 6', 'Skit 7', 'Skit 8', 'Skit 9'] },
+        });
+        await collect(collector, state.world.button('history_next', { user: va }));
+        const afterRemoval = state.world.take();
+        await collect(collector, state.world.button('history_prev', { user: va }));
+        t.assert.snapshot({ afterRemoval, previous: state.world.take() });
     });
 });
 

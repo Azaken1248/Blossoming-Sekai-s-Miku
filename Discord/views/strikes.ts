@@ -1,6 +1,7 @@
 import { EmbedBuilder } from 'discord.js';
 import type { Member } from '../../Utils/domain/model.ts';
 import { MAX_STRIKES, formatStrikes } from '../../Utils/domain/strikes.ts';
+import { listFields, paged } from './format.ts';
 import type { Reply } from './permissions.ts';
 import type { Wording } from './refusals.ts';
 
@@ -11,10 +12,11 @@ export const strikeRefusals = (targetId: string): Wording => ({
 export const strikeAddedLog = (targetId: string, reason: string | null): string =>
     `⚡ Added strike to <@${targetId}>. Reason: ${String(reason)}`;
 
-export const strikeAdded = (targetId: string, reason: string | null, strikes: number): Reply => {
+export const strikeAdded = (targetId: string, reason: string | null, strikes: number, dmFailed = false): Reply => {
     const capped = strikes >= MAX_STRIKES ? `\n*(already at the maximum of ${String(MAX_STRIKES)})*` : '';
+    const undelivered = dmFailed ? `\n📭 I couldn't DM <@${targetId}> about losing their crew roles.` : '';
     return {
-        content: `⛔ Strike added to <@${targetId}>.\nReason: **${String(reason)}**\nTotal: **${formatStrikes(strikes)}**${capped}`,
+        content: `⛔ Strike added to <@${targetId}>.\nReason: **${String(reason)}**\nTotal: **${formatStrikes(strikes)}**${capped}${undelivered}`,
     };
 };
 
@@ -31,20 +33,19 @@ export const NO_STRIKES = {
     content: '✨ Wonderful news! No one currently has any strikes. Everyone is doing amazing work! ♪',
 };
 
-export const strikeList = (members: readonly Member[]) => {
-    const description = members
-        .map((member) => `• <@${member.discordId}>: **${String(member.strikes)}** strike(s)`)
-        .join('\n');
-    return {
-        embeds: [
-            new EmbedBuilder()
-                .setTitle('⚠️ active Strikes List')
-                .setColor(0xff6b6b)
-                .setDescription(
-                    `Here is the list of users with active strikes.\nLet's do our best to clear them!\n\n${description}`,
-                )
-                .setFooter({ text: 'Keep doing your best everyone! ♪' })
-                .setTimestamp(),
-        ],
-    };
-};
+const strikeFrame = () =>
+    new EmbedBuilder()
+        .setTitle('⚠️ active Strikes List')
+        .setColor(0xff6b6b)
+        .setDescription(`Here is the list of users with active strikes.\nLet's do our best to clear them!`)
+        .setFooter({ text: 'Keep doing your best everyone! ♪' })
+        .setTimestamp();
+
+export const strikeList = (members: readonly Member[]) =>
+    paged(
+        strikeFrame,
+        listFields(
+            'Members',
+            members.map((member) => `• <@${member.discordId}>: **${String(member.strikes)}** strike(s)`),
+        ),
+    );

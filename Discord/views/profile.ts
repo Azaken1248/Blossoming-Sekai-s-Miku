@@ -3,7 +3,7 @@ import { taskTitle } from '../../Utils/domain/assignments.ts';
 import type { Member, Task } from '../../Utils/domain/model.ts';
 import { MAX_STRIKES, formatStrikes } from '../../Utils/domain/strikes.ts';
 import type { AvatarUser } from '../ports.ts';
-import { localDate, unix } from './format.ts';
+import { clip, EMBED_LIMITS, localDate, unix } from './format.ts';
 
 export interface ProfileView {
     readonly member: Member;
@@ -51,7 +51,7 @@ export const PROFILE_REFUSALS = { MEMBER_NOT_FOUND: () => 'User not found.' };
 
 export const deboardedProfile = (user: AvatarUser, { member, completed }: ProfileView) => {
     const embed = new EmbedBuilder()
-        .setTitle(`✨ ${member.deboardedMessage}`)
+        .setTitle(clip(`✨ ${member.deboardedMessage}`, EMBED_LIMITS.title))
         .setThumbnail(avatar(user))
         .setColor(0xb9e2f0)
         .setDescription(`This member's adventure in our SEKAI has come to an end, but their legacy remains~ 🌸`)

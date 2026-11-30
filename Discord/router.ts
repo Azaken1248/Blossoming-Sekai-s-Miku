@@ -11,9 +11,11 @@ import { handleCard, handleProfile, handleTasks } from './commands/profile.ts';
 import { handleHelp, handlePing, handleUptime } from './commands/status.ts';
 import { handleExtension, handleSubmit } from './commands/submission.ts';
 import { handleApprovalButton, ownsButton } from './components/approvals.ts';
+import { handleAutocomplete } from './components/autocomplete.ts';
 import { BULK_ASSIGN_PREFIX, handleBulkAssignPick } from './components/bulkAssign.ts';
 import { handleTaskPick, TASK_PICK_PREFIX } from './components/taskPick.ts';
 import type {
+    AutocompleteInteraction,
     ButtonInteraction,
     CommandInteraction,
     ComponentInteraction,
@@ -52,6 +54,7 @@ export interface IncomingInteraction {
     isButton(): this is ButtonInteraction;
     isStringSelectMenu(): this is TaskPickInteraction;
     isUserSelectMenu(): this is PeoplePickInteraction;
+    isAutocomplete(): this is AutocompleteInteraction;
 }
 
 const reportCommandFailure = async (interaction: CommandInteraction) => {
@@ -109,7 +112,17 @@ const routePick = async <Pick extends ComponentInteraction>(
     });
 };
 
+const routeAutocomplete = (interaction: AutocompleteInteraction): Promise<void> =>
+    withContext({ command: interaction.commandName }, async () => {
+        try {
+            await handleAutocomplete(interaction);
+        } catch (err) {
+            logger.warn({ event: 'autocomplete.failed', err });
+        }
+    });
+
 const route = async (interaction: IncomingInteraction): Promise<void> => {
+    if (interaction.isAutocomplete()) await routeAutocomplete(interaction);
     if (interaction.isChatInputCommand()) await routeCommand(interaction);
     if (interaction.isButton() && ownsButton(interaction.customId)) await handleApprovalButton(interaction);
     if (interaction.isStringSelectMenu()) await routePick(interaction, 'select', TASK_PICK_PREFIX, handleTaskPick);

@@ -1,48 +1,18 @@
 import { SlashCommandBuilder, type SlashCommandOptionsOnlyBuilder } from 'discord.js';
 import { TEXT_LIMITS } from '../Utils/domain/text.ts';
-import type { RoleRules } from '../Utils/domain/model.ts';
 import { MAX_SEARCH_LENGTH } from '../Utils/domain/search.ts';
 
-const formatChoice = (str: string): string => {
-    return str.replace(/_/g, ' ').replace(/\b\w/g, (l: string) => l.toUpperCase());
-};
+export const ROLE_HINTS = {
+    assign: "Role: the member's own roles come first; type to search the others",
+    bulkassign: 'Role: type to search every role',
+} as const;
 
-const getRoleChoices = (rules: RoleRules) => {
-    return Object.values(rules).map((rule) => ({
-        name: formatChoice(rule.name === 'BOT DEV' ? 'Bot Dev' : rule.name),
-        value: rule.name,
-    }));
-};
+export const TASK_HINT = 'Task type for the chosen role (or Custom); type to search';
 
-const getTaskChoices = (rules: RoleRules) => {
-    const allTasks = new Set<string>();
-    Object.values(rules).forEach((rule) => {
-        Object.keys(rule.tasks).forEach((task) => allTasks.add(task));
-    });
-    allTasks.add('custom');
-
-    return Array.from(allTasks).map((task) => ({
-        name: formatChoice(task),
-        value: task,
-    }));
-};
-
-const withTaskOptions = (command: SlashCommandBuilder | SlashCommandOptionsOnlyBuilder, rules: RoleRules) =>
+const withTaskOptions = (command: SlashCommandBuilder | SlashCommandOptionsOnlyBuilder, roleHint: string) =>
     command
-        .addStringOption((o) =>
-            o
-                .setName('role')
-                .setDescription('Role')
-                .setRequired(true)
-                .addChoices(...getRoleChoices(rules)),
-        )
-        .addStringOption((o) =>
-            o
-                .setName('task')
-                .setDescription('Task type')
-                .setRequired(true)
-                .addChoices(...getTaskChoices(rules)),
-        )
+        .addStringOption((o) => o.setName('role').setDescription(roleHint).setRequired(true).setAutocomplete(true))
+        .addStringOption((o) => o.setName('task').setDescription(TASK_HINT).setRequired(true).setAutocomplete(true))
         .addStringOption((o) =>
             o.setName('name').setDescription('Task name').setRequired(false).setMaxLength(TEXT_LIMITS.taskName),
         )
@@ -68,20 +38,18 @@ const withTaskOptions = (command: SlashCommandBuilder | SlashCommandOptionsOnlyB
                 .setMinValue(1),
         );
 
-const assignCommand = (rules: RoleRules) =>
-    withTaskOptions(
-        new SlashCommandBuilder()
-            .setName('assign')
-            .setDescription('Assign task')
-            .addUserOption((o) => o.setName('user').setDescription('User').setRequired(true)),
-        rules,
-    );
+const assignCommand = withTaskOptions(
+    new SlashCommandBuilder()
+        .setName('assign')
+        .setDescription('Assign task')
+        .addUserOption((o) => o.setName('user').setDescription('User').setRequired(true)),
+    ROLE_HINTS.assign,
+);
 
-const bulkAssignCommand = (rules: RoleRules) =>
-    withTaskOptions(
-        new SlashCommandBuilder().setName('bulkassign').setDescription('Assign task to multiple users'),
-        rules,
-    );
+const bulkAssignCommand = withTaskOptions(
+    new SlashCommandBuilder().setName('bulkassign').setDescription('Assign task to multiple users'),
+    ROLE_HINTS.bulkassign,
+);
 
 const OTHER_COMMANDS = [
     new SlashCommandBuilder()
@@ -200,5 +168,4 @@ const OTHER_COMMANDS = [
     new SlashCommandBuilder().setName('uptime').setDescription('Check how long the bot has been running'),
 ];
 
-export const commandDefinitions = (rules: RoleRules) =>
-    [assignCommand(rules), bulkAssignCommand(rules), ...OTHER_COMMANDS].map((c) => c.toJSON());
+export const commandDefinitions = () => [assignCommand, bulkAssignCommand, ...OTHER_COMMANDS].map((c) => c.toJSON());

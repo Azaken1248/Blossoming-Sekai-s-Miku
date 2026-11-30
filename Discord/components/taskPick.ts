@@ -1,6 +1,6 @@
 import { submissionService } from '../../Services/index.ts';
 import type { SubmissionOutcome } from '../../Services/submissionService.ts';
-import { guardTaskPick } from '../guard.ts';
+import { EPHEMERAL, noteOverride, turnAway } from '../guard.ts';
 import { postForApproval } from '../notifier.ts';
 import type { TaskPickInteraction } from '../ports.ts';
 import { refusalFor } from '../views/refusals.ts';
@@ -8,27 +8,29 @@ import { picksSubmitted, SUBMIT_REFUSALS, submissionReview } from '../views/subm
 
 export const TASK_PICK_PREFIX = 'submit_select_';
 
-const submitPicked = async (interaction: TaskPickInteraction, discordId: string, taskId: string) => {
+type Sent = 'sent' | 'refused' | 'unreachable';
+
+const submitPicked = async (interaction: TaskPickInteraction, discordId: string, taskId: string): Promise<Sent> => {
+    let task;
     try {
         const outcome = await submissionService.request({ discordId, taskId, channelId: interaction.channelId });
-        const { task } = outcome as Extract<SubmissionOutcome, { kind: 'request' }>;
-        await postForApproval(interaction.guild, submissionReview(discordId, task));
-        return true;
+        ({ task } = outcome as Extract<SubmissionOutcome, { kind: 'request' }>);
     } catch (error) {
         refusalFor(error, SUBMIT_REFUSALS);
-        return false;
+        return 'refused';
     }
+    return (await postForApproval(interaction.guild, submissionReview(discordId, task))) ? 'sent' : 'unreachable';
 };
 
 export const handleTaskPick = async (interaction: TaskPickInteraction) => {
     const [, , targetUserId = ''] = interaction.customId.split('_');
-    const refusal = await guardTaskPick(interaction, targetUserId);
-    if (refusal) return interaction.reply({ ...refusal, flags: 64 });
+    const away = await turnAway(interaction, 'submit', targetUserId);
+    if (away) return interaction.reply({ ...away, flags: EPHEMERAL });
 
     await interaction.deferUpdate();
-    let sent = 0;
-    for (const taskId of interaction.values) {
-        if (await submitPicked(interaction, targetUserId, taskId)) sent++;
-    }
-    return interaction.editReply(picksSubmitted(sent));
+    await noteOverride(interaction, 'submit', targetUserId);
+    const results: Sent[] = [];
+    for (const taskId of interaction.values) results.push(await submitPicked(interaction, targetUserId, taskId));
+    const count = (kind: Sent) => results.filter((result) => result === kind).length;
+    return interaction.editReply(picksSubmitted(count('sent'), count('unreachable')));
 };

@@ -670,24 +670,15 @@ exports[`commands used in a DM > /assign from a DM 1`] = `
 {
   "discord": [
     {
-      "kind": "deferReply",
-      "target": "100000000000000001",
-      "payload": null
-    },
-    {
-      "kind": "editReply",
+      "kind": "reply",
       "target": "100000000000000001",
       "payload": {
-        "content": "❌ Something went wrong running that command."
+        "content": "Please use my commands inside the server~ ♪",
+        "flags": 64
       }
     }
   ],
-  "errors": [
-    [
-      "command.failed",
-      "TypeError: Cannot read properties of null (reading 'members')"
-    ]
-  ],
+  "errors": [],
   "timers": [],
   "database": {
     "assignments": [],
@@ -774,17 +765,12 @@ exports[`commands used in a DM > /bulkassign from a DM 1`] = `
       "kind": "reply",
       "target": "100000000000000001",
       "payload": {
-        "content": "❌ Something went wrong running that command.",
+        "content": "Please use my commands inside the server~ ♪",
         "flags": 64
       }
     }
   ],
-  "errors": [
-    [
-      "command.failed",
-      "TypeError: Cannot read properties of null (reading 'members')"
-    ]
-  ],
+  "errors": [],
   "timers": [],
   "database": {
     "assignments": [],
@@ -868,15 +854,11 @@ exports[`commands used in a DM > /card from a DM 1`] = `
 {
   "discord": [
     {
-      "kind": "deferReply",
-      "target": "100000000000000001",
-      "payload": null
-    },
-    {
-      "kind": "editReply",
+      "kind": "reply",
       "target": "100000000000000001",
       "payload": {
-        "content": "Card not found. Have you joined the Sekai?"
+        "content": "Please use my commands inside the server~ ♪",
+        "flags": 64
       }
     }
   ],
@@ -964,32 +946,11 @@ exports[`commands used in a DM > /checkfree from a DM 1`] = `
 {
   "discord": [
     {
-      "kind": "deferReply",
-      "target": "100000000000000001",
-      "payload": null
-    },
-    {
-      "kind": "editReply",
+      "kind": "reply",
       "target": "100000000000000001",
       "payload": {
-        "embeds": [
-          {
-            "title": "🎵 Available Users",
-            "color": 3786171,
-            "description": "Here are the users with no active tasks~ Time to make some music! 🎤",
-            "timestamp": "2026-06-15T12:00:00.000Z",
-            "fields": [
-              {
-                "name": "✨ Ready for Assignment",
-                "value": "• <@100000000000000001> - No prior tasks\\n• <@100000000000000002> - No prior tasks\\n• <@100000000000000003> - No prior tasks\\n• <@100000000000000004> - No prior tasks\\n• <@100000000000000006> - No prior tasks\\n",
-                "inline": false
-              }
-            ],
-            "footer": {
-              "text": "Let's create something amazing together! 💫"
-            }
-          }
-        ]
+        "content": "Please use my commands inside the server~ ♪",
+        "flags": 64
       }
     }
   ],
@@ -1077,24 +1038,15 @@ exports[`commands used in a DM > /deboard from a DM 1`] = `
 {
   "discord": [
     {
-      "kind": "deferReply",
-      "target": "100000000000000001",
-      "payload": null
-    },
-    {
-      "kind": "editReply",
+      "kind": "reply",
       "target": "100000000000000001",
       "payload": {
-        "content": "❌ Something went wrong running that command."
+        "content": "Please use my commands inside the server~ ♪",
+        "flags": 64
       }
     }
   ],
-  "errors": [
-    [
-      "command.failed",
-      "TypeError: Cannot read properties of null (reading 'members')"
-    ]
-  ],
+  "errors": [],
   "timers": [],
   "database": {
     "assignments": [],
@@ -1178,24 +1130,15 @@ exports[`commands used in a DM > /endhiatus from a DM 1`] = `
 {
   "discord": [
     {
-      "kind": "deferReply",
-      "target": "100000000000000001",
-      "payload": null
-    },
-    {
-      "kind": "editReply",
+      "kind": "reply",
       "target": "100000000000000001",
       "payload": {
-        "content": "❌ Something went wrong running that command."
+        "content": "Please use my commands inside the server~ ♪",
+        "flags": 64
       }
     }
   ],
-  "errors": [
-    [
-      "command.failed",
-      "TypeError: Cannot read properties of null (reading 'members')"
-    ]
-  ],
+  "errors": [],
   "timers": [],
   "database": {
     "assignments": [],
@@ -1279,24 +1222,15 @@ exports[`commands used in a DM > /extension from a DM 1`] = `
 {
   "discord": [
     {
-      "kind": "deferReply",
-      "target": "100000000000000001",
-      "payload": null
-    },
-    {
-      "kind": "editReply",
+      "kind": "reply",
       "target": "100000000000000001",
       "payload": {
-        "content": "❌ Something went wrong running that command."
+        "content": "Please use my commands inside the server~ ♪",
+        "flags": 64
       }
     }
   ],
-  "errors": [
-    [
-      "command.failed",
-      "TypeError: Cannot read properties of null (reading 'members')"
-    ]
-  ],
+  "errors": [],
   "timers": [],
   "database": {
     "assignments": [],
@@ -1380,49 +1314,11 @@ exports[`commands used in a DM > /help from a DM 1`] = `
 {
   "discord": [
     {
-      "kind": "deferReply",
-      "target": "100000000000000001",
-      "payload": null
-    },
-    {
-      "kind": "editReply",
+      "kind": "reply",
       "target": "100000000000000001",
       "payload": {
-        "embeds": [
-          {
-            "title": "🎤 Miku's Command Guide ♪",
-            "color": 3786171,
-            "description": "Yahallo~! ✨ I'm here to help make our SEKAI amazing! Here are all the ways we can work together~ Let's create something wonderful! ♪\\n\\n🎵 Use \`/\` to see every command",
-            "timestamp": "2026-06-15T12:00:00.000Z",
-            "fields": [
-              {
-                "name": "✨ Task Management",
-                "value": "\`/assign\` - Assign tasks (supports Custom tasks with duration_days & extension_days!)\\n\`/submit\` - Submit your amazing work! (needs approval~)\\n\`/extension\` - Need more time? Request with a reason (requires approval)\\n\`/tasks\` - See all your current assignments\\n\`/checkfree\` - See who is available or check a specific user! ♪",
-                "inline": false
-              },
-              {
-                "name": "🌟 User Management",
-                "value": "\`/onboard\` - Welcome new crew members!\\n\`/profile\` - Check your stats and achievements~\\n\`/card\` - View your ID card (like the website card!) or \`/card @user\` for someone else\\n\`/strike add/remove\` - Manage strikes (add requires reason)\\n\`/hiatus\` - Request a break with reason (needs approval)\\n\`/endhiatus\` - Come back from hiatus (leave blank for yourself!)",
-                "inline": false
-              },
-              {
-                "name": "📚 History & Tracking",
-                "value": "\`/history\` - View complete task history with filters\\n🔍 Filters: user, task name, status (PENDING/COMPLETED/LATE), role",
-                "inline": false
-              },
-              {
-                "name": "🔔 Special Features",
-                "value": "• **Custom Tasks**: Use \`task:Custom\` with \`duration_days\` & optional \`extension_days\`\\n• **Smart Reminders**: Get notified before deadlines!\\n• **Hiatus System**: Tasks pause during hiatus, fresh deadlines on return\\n• **Approval System**: Submissions, extensions, and hiatus need staff approval",
-                "inline": false
-              },
-              {
-                "name": "💡 Tips for Success~",
-                "value": "• Always specify which task when submitting if you have multiple!\\n• Extensions can only be used once per task\\n• Tasks on hiatus show \\"N/A\\" for deadline\\n• Reminders are sent at configured intervals\\n• Completing tasks removes a strike - keep up the good work! ♪",
-                "inline": false
-              }
-            ]
-          }
-        ]
+        "content": "Please use my commands inside the server~ ♪",
+        "flags": 64
       }
     }
   ],
@@ -1510,24 +1406,15 @@ exports[`commands used in a DM > /hiatus from a DM 1`] = `
 {
   "discord": [
     {
-      "kind": "deferReply",
-      "target": "100000000000000001",
-      "payload": null
-    },
-    {
-      "kind": "editReply",
+      "kind": "reply",
       "target": "100000000000000001",
       "payload": {
-        "content": "❌ Something went wrong running that command."
+        "content": "Please use my commands inside the server~ ♪",
+        "flags": 64
       }
     }
   ],
-  "errors": [
-    [
-      "command.failed",
-      "TypeError: Cannot read properties of null (reading 'members')"
-    ]
-  ],
+  "errors": [],
   "timers": [],
   "database": {
     "assignments": [],
@@ -1611,16 +1498,11 @@ exports[`commands used in a DM > /history from a DM 1`] = `
 {
   "discord": [
     {
-      "kind": "deferReply",
-      "target": "100000000000000001",
-      "payload": null
-    },
-    {
-      "kind": "editReply",
+      "kind": "reply",
       "target": "100000000000000001",
       "payload": {
-        "content": "No tasks found matching the criteria.",
-        "components": []
+        "content": "Please use my commands inside the server~ ♪",
+        "flags": 64
       }
     }
   ],
@@ -1708,24 +1590,15 @@ exports[`commands used in a DM > /onboard from a DM 1`] = `
 {
   "discord": [
     {
-      "kind": "deferReply",
-      "target": "100000000000000001",
-      "payload": null
-    },
-    {
-      "kind": "editReply",
+      "kind": "reply",
       "target": "100000000000000001",
       "payload": {
-        "content": "❌ Something went wrong running that command."
+        "content": "Please use my commands inside the server~ ♪",
+        "flags": 64
       }
     }
   ],
-  "errors": [
-    [
-      "command.failed",
-      "TypeError: Cannot read properties of null (reading 'members')"
-    ]
-  ],
+  "errors": [],
   "timers": [],
   "database": {
     "assignments": [],
@@ -1934,49 +1807,11 @@ exports[`commands used in a DM > /profile from a DM 1`] = `
 {
   "discord": [
     {
-      "kind": "deferReply",
-      "target": "100000000000000001",
-      "payload": null
-    },
-    {
-      "kind": "editReply",
+      "kind": "reply",
       "target": "100000000000000001",
       "payload": {
-        "embeds": [
-          {
-            "title": "🌟 owner.one's Profile ♪",
-            "thumbnail": {
-              "url": "https://cdn.discordapp.com/embed/avatars/5.png"
-            },
-            "color": 9024762,
-            "footer": {
-              "text": "🎵 Part of our SEKAI since 1/10/2026"
-            },
-            "timestamp": "2026-06-15T12:00:00.000Z",
-            "fields": [
-              {
-                "name": "Status",
-                "value": "✅ Active",
-                "inline": true
-              },
-              {
-                "name": "Strikes",
-                "value": "⚡ **0/3**",
-                "inline": true
-              },
-              {
-                "name": "Total Tasks",
-                "value": "📊 0",
-                "inline": true
-              },
-              {
-                "name": "Task Statistics",
-                "value": "✅ Completed: **0**\\n🗒️ Pending: **0**\\n❌ Late: **0**",
-                "inline": false
-              }
-            ]
-          }
-        ]
+        "content": "Please use my commands inside the server~ ♪",
+        "flags": 64
       }
     }
   ],
@@ -2064,24 +1899,15 @@ exports[`commands used in a DM > /removetask from a DM 1`] = `
 {
   "discord": [
     {
-      "kind": "deferReply",
-      "target": "100000000000000001",
-      "payload": null
-    },
-    {
-      "kind": "editReply",
+      "kind": "reply",
       "target": "100000000000000001",
       "payload": {
-        "content": "❌ Something went wrong running that command."
+        "content": "Please use my commands inside the server~ ♪",
+        "flags": 64
       }
     }
   ],
-  "errors": [
-    [
-      "command.failed",
-      "TypeError: Cannot read properties of null (reading 'members')"
-    ]
-  ],
+  "errors": [],
   "timers": [],
   "database": {
     "assignments": [],
@@ -2165,24 +1991,15 @@ exports[`commands used in a DM > /strike add from a DM 1`] = `
 {
   "discord": [
     {
-      "kind": "deferReply",
-      "target": "100000000000000001",
-      "payload": null
-    },
-    {
-      "kind": "editReply",
+      "kind": "reply",
       "target": "100000000000000001",
       "payload": {
-        "content": "❌ Something went wrong running that command."
+        "content": "Please use my commands inside the server~ ♪",
+        "flags": 64
       }
     }
   ],
-  "errors": [
-    [
-      "command.failed",
-      "TypeError: Cannot read properties of null (reading 'members')"
-    ]
-  ],
+  "errors": [],
   "timers": [],
   "database": {
     "assignments": [],
@@ -2266,24 +2083,15 @@ exports[`commands used in a DM > /strike list from a DM 1`] = `
 {
   "discord": [
     {
-      "kind": "deferReply",
-      "target": "100000000000000001",
-      "payload": null
-    },
-    {
-      "kind": "editReply",
+      "kind": "reply",
       "target": "100000000000000001",
       "payload": {
-        "content": "❌ Something went wrong running that command."
+        "content": "Please use my commands inside the server~ ♪",
+        "flags": 64
       }
     }
   ],
-  "errors": [
-    [
-      "command.failed",
-      "TypeError: Cannot read properties of null (reading 'members')"
-    ]
-  ],
+  "errors": [],
   "timers": [],
   "database": {
     "assignments": [],
@@ -2367,24 +2175,15 @@ exports[`commands used in a DM > /strike remove from a DM 1`] = `
 {
   "discord": [
     {
-      "kind": "deferReply",
-      "target": "100000000000000001",
-      "payload": null
-    },
-    {
-      "kind": "editReply",
+      "kind": "reply",
       "target": "100000000000000001",
       "payload": {
-        "content": "❌ Something went wrong running that command."
+        "content": "Please use my commands inside the server~ ♪",
+        "flags": 64
       }
     }
   ],
-  "errors": [
-    [
-      "command.failed",
-      "TypeError: Cannot read properties of null (reading 'members')"
-    ]
-  ],
+  "errors": [],
   "timers": [],
   "database": {
     "assignments": [],
@@ -2468,24 +2267,15 @@ exports[`commands used in a DM > /submit from a DM 1`] = `
 {
   "discord": [
     {
-      "kind": "deferReply",
-      "target": "100000000000000001",
-      "payload": null
-    },
-    {
-      "kind": "editReply",
+      "kind": "reply",
       "target": "100000000000000001",
       "payload": {
-        "content": "❌ Something went wrong running that command."
+        "content": "Please use my commands inside the server~ ♪",
+        "flags": 64
       }
     }
   ],
-  "errors": [
-    [
-      "command.failed",
-      "TypeError: Cannot read properties of null (reading 'members')"
-    ]
-  ],
+  "errors": [],
   "timers": [],
   "database": {
     "assignments": [
@@ -2592,15 +2382,11 @@ exports[`commands used in a DM > /tasks from a DM 1`] = `
 {
   "discord": [
     {
-      "kind": "deferReply",
-      "target": "100000000000000001",
-      "payload": null
-    },
-    {
-      "kind": "editReply",
+      "kind": "reply",
       "target": "100000000000000001",
       "payload": {
-        "content": "<@100000000000000001> has no tasks."
+        "content": "Please use my commands inside the server~ ♪",
+        "flags": 64
       }
     }
   ],
@@ -2688,37 +2474,11 @@ exports[`commands used in a DM > /uptime from a DM 1`] = `
 {
   "discord": [
     {
-      "kind": "deferReply",
-      "target": "100000000000000001",
-      "payload": null
-    },
-    {
-      "kind": "editReply",
+      "kind": "reply",
       "target": "100000000000000001",
       "payload": {
-        "embeds": [
-          {
-            "title": "🎵 How Long Have I Been Here?",
-            "color": 3786171,
-            "description": "I've been working hard for this SEKAI! Let's keep the momentum going~",
-            "fields": [
-              {
-                "name": "Time Online",
-                "value": "**0** days, **0** hours, **0** minutes",
-                "inline": false
-              },
-              {
-                "name": "Status",
-                "value": "💚 Running strong!",
-                "inline": false
-              }
-            ],
-            "footer": {
-              "text": "Always here to support everyone's creative journey!"
-            },
-            "timestamp": "2026-06-15T12:00:00.000Z"
-          }
-        ]
+        "content": "Please use my commands inside the server~ ♪",
+        "flags": 64
       }
     }
   ],
@@ -4349,13 +4109,7 @@ exports[`unexpected failures > a button whose interaction expired before deferri
 
 exports[`unexpected failures > a command error that cannot be reported is logged 1`] = `
 {
-  "discord": [
-    {
-      "kind": "deferReply",
-      "target": "100000000000000007",
-      "payload": null
-    }
-  ],
+  "discord": [],
   "errors": [
     [
       "command.failed",

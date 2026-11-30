@@ -18,7 +18,7 @@ export const granted = (targetId: string, pausedCount: number): Reply => ({
 
 const FOOTER_CHANNEL = /Channel: (\d+)/;
 
-export const hiatusReview = (target: UserPort, reason: string, channelId: string | null) => {
+export const hiatusReview = (target: UserPort, reason: string, requestId: string) => {
     const embed = new EmbedBuilder()
         .setTitle('🏖️ Hiatus Request ♪')
         .setColor(0x39c5bb)
@@ -29,8 +29,7 @@ export const hiatusReview = (target: UserPort, reason: string, channelId: string
             { name: 'Reason', value: reason, inline: false },
         )
         .setTimestamp();
-    if (channelId) embed.setFooter({ text: `Channel: ${channelId}` });
-    return { embeds: [embed], components: [decisionRow('hiatus', target.id)] };
+    return { embeds: [embed], components: [decisionRow('hiatus', requestId)] };
 };
 
 export const requestChannelOf = (footerText: string | undefined): string | undefined =>

@@ -2,15 +2,11 @@ exports[`button failures > a button pressed by someone who left the server repor
 {
   "discord": [
     {
-      "kind": "deferUpdate",
-      "target": "100000000000000007",
-      "payload": null
-    },
-    {
-      "kind": "editReply",
+      "kind": "reply",
       "target": "100000000000000007",
       "payload": {
-        "content": "❌ Error processing request."
+        "content": "❌ Error processing request.",
+        "flags": 64
       }
     }
   ],
@@ -955,15 +951,11 @@ exports[`extension buttons > refuse approval by someone who is not a manager or 
 {
   "discord": [
     {
-      "kind": "deferUpdate",
-      "target": "100000000000000004",
-      "payload": null
-    },
-    {
-      "kind": "editReply",
+      "kind": "reply",
       "target": "100000000000000004",
       "payload": {
-        "content": "Extension approvals are handled by managers and owners! Thanks for checking though~ ♪"
+        "content": "Extension approvals are handled by managers and owners! Thanks for checking though~ ♪",
+        "flags": 64
       }
     }
   ],
@@ -1074,15 +1066,11 @@ exports[`extension buttons > refuse denial by someone who is not a manager or ow
 {
   "discord": [
     {
-      "kind": "deferUpdate",
-      "target": "100000000000000003",
-      "payload": null
-    },
-    {
-      "kind": "editReply",
+      "kind": "reply",
       "target": "100000000000000003",
       "payload": {
-        "content": "Extension decisions are handled by managers and owners! Thanks for checking though~ ♪"
+        "content": "Extension decisions are handled by managers and owners! Thanks for checking though~ ♪",
+        "flags": 64
       }
     }
   ],
@@ -1880,15 +1868,11 @@ exports[`hiatus buttons > refuse someone who is not a manager or owner 1`] = `
 {
   "discord": [
     {
-      "kind": "deferUpdate",
-      "target": "100000000000000004",
-      "payload": null
-    },
-    {
-      "kind": "editReply",
+      "kind": "reply",
       "target": "100000000000000004",
       "payload": {
-        "content": "Hiatus requests are handled by managers and owners! Thanks for looking out for everyone though~ ♪"
+        "content": "Hiatus requests are handled by managers and owners! Thanks for looking out for everyone though~ ♪",
+        "flags": 64
       }
     }
   ],
@@ -2742,15 +2726,11 @@ exports[`submission buttons > refuse approval by a non-owner 1`] = `
 {
   "discord": [
     {
-      "kind": "deferUpdate",
-      "target": "100000000000000002",
-      "payload": null
-    },
-    {
-      "kind": "editReply",
+      "kind": "reply",
       "target": "100000000000000002",
       "payload": {
-        "content": "Thanks for checking, but only owners can approve submissions! ♪"
+        "content": "Thanks for checking, but only owners can approve submissions! ♪",
+        "flags": 64
       }
     }
   ],
@@ -2861,15 +2841,11 @@ exports[`submission buttons > refuse denial by a non-owner 1`] = `
 {
   "discord": [
     {
-      "kind": "deferUpdate",
-      "target": "100000000000000002",
-      "payload": null
-    },
-    {
-      "kind": "editReply",
+      "kind": "reply",
       "target": "100000000000000002",
       "payload": {
-        "content": "Thanks for checking, but only owners can deny submissions! ♪"
+        "content": "Thanks for checking, but only owners can deny submissions! ♪",
+        "flags": 64
       }
     }
   ],

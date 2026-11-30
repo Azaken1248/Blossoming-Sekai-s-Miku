@@ -6,45 +6,72 @@ import { shouldDemote } from '../Utils/domain/strikes.ts';
 import type { GuildPort, Payload, Sendable, UserPort } from './ports.ts';
 import { demotionDm, demotionLog, logLine } from './views/notifier.ts';
 
-export const channelOf = (guild: GuildPort, channelId: string): Sendable | undefined =>
-    guild.channels.cache.get(channelId);
-
-export const logAction = async (guild: GuildPort, content: string, executorUser: UserPort): Promise<void> => {
-    const logChannelId = guildSettings.current().channels.log;
-    const channel = channelOf(guild, logChannelId);
-    if (channel) {
-        const timestamp = new Date().toLocaleTimeString();
-        await channel.send(logLine(timestamp, executorUser.username, content)).catch((err: unknown) => {
-            logger.error({ event: 'log_channel.send_failed', channelId: logChannelId, err });
-        });
-    } else {
-        logger.warn({ event: 'log_channel.missing', channelId: logChannelId });
+export const resolveChannel = async (guild: GuildPort, channelId: string): Promise<Sendable | null> => {
+    const cached = guild.channels.cache.get(channelId);
+    if (cached) return cached;
+    try {
+        return await guild.channels.fetch(channelId);
+    } catch (err) {
+        logger.warn({ event: 'channel.unreachable', channelId, err });
+        return null;
     }
 };
 
-export const postForApproval = async (guild: GuildPort, payload: Payload): Promise<void> => {
-    const channel = channelOf(guild, guildSettings.current().channels.approval);
-    if (channel) await channel.send(payload);
+const deliver = async (guild: GuildPort, channelId: string, payload: Payload): Promise<boolean> => {
+    const channel = await resolveChannel(guild, channelId);
+    if (!channel) return false;
+    try {
+        await channel.send(payload);
+        return true;
+    } catch (err) {
+        logger.error({ event: 'channel.send_failed', channelId, err });
+        return false;
+    }
 };
 
-export const notify = (guild: GuildPort, channelId: string | null | undefined, content: string): void => {
-    if (!channelId) return;
-    const channel = channelOf(guild, channelId);
-    if (channel) void channel.send(content);
+export const directMessage = async (member: Sendable & { readonly id: string }, payload: Payload): Promise<boolean> => {
+    try {
+        await member.send(payload);
+        return true;
+    } catch (err) {
+        logger.warn({ event: 'dm.failed', memberId: member.id, err });
+        return false;
+    }
 };
 
-export const notifyLog = (guild: GuildPort, content: string): void => {
+export const logAction = async (guild: GuildPort, content: string, executorUser: UserPort): Promise<void> => {
+    const timestamp = new Date().toLocaleTimeString();
+    await deliver(guild, guildSettings.current().channels.log, logLine(timestamp, executorUser.username, content));
+};
+
+export const postForApproval = (guild: GuildPort, payload: Payload): Promise<boolean> =>
+    deliver(guild, guildSettings.current().channels.approval, payload);
+
+export const notify = async (
+    guild: GuildPort,
+    channelId: string | null | undefined,
+    content: string,
+): Promise<void> => {
+    if (channelId) await deliver(guild, channelId, content);
+};
+
+export const notifyLog = (guild: GuildPort, content: string): Promise<void> =>
     notify(guild, guildSettings.current().channels.log, content);
-};
 
-export const checkDemotion = async (guild: GuildPort, discordId: string, currentStrikes: number): Promise<void> => {
-    if (!shouldDemote(currentStrikes)) return;
+export interface Demotion {
+    readonly dmFailed: boolean;
+}
+
+const KEPT: Demotion = { dmFailed: false };
+
+export const checkDemotion = async (guild: GuildPort, discordId: string, currentStrikes: number): Promise<Demotion> => {
+    if (!shouldDemote(currentStrikes)) return KEPT;
 
     const member = await guild.members.fetch(discordId).catch(() => null);
-    if (!member) return;
+    if (!member) return KEPT;
 
     const crewRoles = heldCrewRoles([...member.roles.cache.keys()], crewRoleIdsOf(guildSettings.current()));
-    if (crewRoles.length === 0) return;
+    if (crewRoles.length === 0) return KEPT;
 
     const removed = await member.roles.remove(crewRoles).then(
         () => true,
@@ -57,6 +84,7 @@ export const checkDemotion = async (guild: GuildPort, discordId: string, current
             change: { removedRoles: crewRoles, strikes: currentStrikes },
         });
     }
-    await member.send(demotionDm).catch(() => {});
-    notifyLog(guild, demotionLog(discordId));
+    const delivered = await directMessage(member, demotionDm);
+    await notifyLog(guild, demotionLog(discordId));
+    return { dmFailed: !delivered };
 };

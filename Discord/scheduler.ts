@@ -8,7 +8,7 @@ import { reminderService } from '../Services/index.ts';
 import type { OverdueSkip } from '../Services/reminderService.ts';
 import { DAY, MINUTE } from '../Utils/domain/durations.ts';
 import type { ReminderType, Task } from '../Utils/domain/model.ts';
-import { channelOf, checkDemotion } from './notifier.ts';
+import { checkDemotion, resolveChannel } from './notifier.ts';
 import type { GuildPort } from './ports.ts';
 import { deadlineMissed, reminder } from './views/scheduler.ts';
 
@@ -44,7 +44,7 @@ const logPending = async (): Promise<void> => {
 
 const sendReminder = async (guild: GuildPort, tally: RunTally, task: Task, reminderType: ReminderType) => {
     const channelId = guildSettings.current().channels.reminder;
-    const channel = channelOf(guild, channelId);
+    const channel = await resolveChannel(guild, channelId);
     if (!channel) {
         tally.reminders.channelMissing += 1;
         logger.warn({ event: 'scheduler.channel_missing', channel: 'reminder', channelId, taskId: task.id });
@@ -70,7 +70,7 @@ const announceOverdue = async (guild: GuildPort, tally: RunTally, task: Task, st
     tally.overdue.struck += 1;
     logger.debug({ event: 'scheduler.task_late', taskId: task.id, memberId: task.discordUserId, strikes });
     const channelId = guildSettings.current().channels.log;
-    const channel = channelOf(guild, channelId);
+    const channel = await resolveChannel(guild, channelId);
     if (channel) await channel.send(deadlineMissed(task, strikes));
     else {
         tally.overdue.channelMissing += 1;

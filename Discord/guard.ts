@@ -1,5 +1,7 @@
 import { accessOf, guildSettings } from '../Config/guildSettings.ts';
+import { logger } from '../Runtime/logger.ts';
 import { auditService, memberService } from '../Services/index.ts';
+import { COOLDOWN_MS, createCooldowns, secondsLeft } from '../Utils/domain/cooldowns.ts';
 import {
     APPROVAL_POLICY,
     COMMAND_POLICY,
@@ -7,60 +9,102 @@ import {
     type Actor,
     type ApprovalAction,
     type CommandName,
-    type CommandPolicy,
     type PermissionLevel,
 } from '../Utils/permissions.ts';
-import type { Asker, MemberPort } from './ports.ts';
-import { commandDenial, notOnboarded, type Reply } from './views/permissions.ts';
+import type { Asker, CommandInteraction, GuildPort, InteractionMember, MemberPort, Payload } from './ports.ts';
+import { commandDenial, coolingDown, notOnboarded, type Reply, SERVER_ONLY } from './views/permissions.ts';
+
+export const EPHEMERAL = 64;
+
+export const cooldowns = createCooldowns(COOLDOWN_MS, () => Date.now());
 
 const permissions = () => createPermissions(accessOf(guildSettings.current()));
 
 export const roleIdsOf = (member: MemberPort): string[] => [...member.roles.cache.keys()];
 
-const actorOf = async ({ user, guild }: Asker): Promise<Actor> => {
-    const member = await guild.members.fetch(user.id);
-    return { id: member.id, roleIds: roleIdsOf(member) };
-};
+const rolesOf = ({ roles }: InteractionMember): string[] => ('cache' in roles ? [...roles.cache.keys()] : [...roles]);
+
+const actorOf = async ({ user, guild, member }: Asker): Promise<Actor> => ({
+    id: user.id,
+    roleIds: member ? rolesOf(member) : roleIdsOf(await guild.members.fetch(user.id)),
+});
 
 const recordOverride = (targetId: string, used: string): Promise<void> =>
     auditService.record({ action: 'admin.override', target: { discordId: targetId }, change: { used } });
 
-const permits = async (asker: Asker, level: PermissionLevel, targetId: string, used: string): Promise<boolean> => {
+export const turnAway = async (asker: Asker, command: CommandName, targetId: string): Promise<Reply | null> => {
+    const place: { readonly guild: GuildPort | null } = asker;
+    if (!place.guild) return SERVER_ONLY;
     const actor = await actorOf(asker);
-    const context = { actorId: asker.user.id, targetId };
     const granted = permissions();
-    if (!granted.hasPermission(actor, level, context)) return false;
-    if (granted.onlyAsAdmin(actor, level, context)) await recordOverride(targetId, used);
-    return true;
-};
-
-export const guardCommand = async (
-    asker: Asker,
-    command: CommandName,
-    targetId: string = asker.user.id,
-): Promise<Reply | null> => {
-    const policy: CommandPolicy = COMMAND_POLICY[command];
-    if (policy.permission !== 'anyone' && !(await permits(asker, policy.permission, targetId, command))) {
+    const level = COMMAND_POLICY[command].permission;
+    if (!granted.hasPermission(actor, level, { actorId: asker.user.id, targetId })) {
+        logger.info({ event: 'command.denied' });
         return commandDenial(command);
     }
+    const wait = granted.isManagerOrOwner(actor) ? 0 : cooldowns.wait(asker.user.id, command);
+    if (wait > 0) {
+        logger.info({ event: 'command.cooling_down', waitMs: wait });
+        return coolingDown(command, secondsLeft(wait));
+    }
+    return null;
+};
+
+export const noteOverride = async (asker: Asker, command: CommandName, targetId: string): Promise<void> => {
+    const actor = await actorOf(asker);
+    if (permissions().onlyAsAdmin(actor, COMMAND_POLICY[command].permission, { actorId: asker.user.id, targetId })) {
+        await recordOverride(targetId, command);
+    }
+};
+
+export const admit = async (asker: Asker, command: CommandName, targetId: string): Promise<Reply | null> => {
+    const policy: { permission: PermissionLevel; requiresOnboarding?: boolean } = COMMAND_POLICY[command];
+    await noteOverride(asker, command, targetId);
     if (policy.requiresOnboarding && !(await memberService.isOnboarded(targetId))) {
         return notOnboarded(command, targetId === asker.user.id);
     }
     return null;
 };
 
-export const guardTaskPick = async (asker: Asker, targetId: string): Promise<Reply | null> =>
-    (await permits(asker, COMMAND_POLICY.submit.permission, targetId, 'submit')) ? null : commandDenial('submit');
+export type Answer = Payload | readonly Payload[];
 
-export type Allows = (action: ApprovalAction, targetId: string) => Promise<boolean>;
+const isList = (answer: Answer): answer is readonly Payload[] => Array.isArray(answer);
 
-export const approvalAccess = async (asker: Asker): Promise<Allows> => {
+const messagesOf = (answer: Answer): readonly Payload[] => (isList(answer) ? answer : [answer]);
+
+export const sendAnswer = async (interaction: CommandInteraction, answer: Answer): Promise<void> => {
+    const [first = '', ...rest] = messagesOf(answer);
+    await interaction.editReply(first);
+    for (const more of rest) await interaction.followUp(more);
+};
+
+export const guarded = async (
+    interaction: CommandInteraction,
+    command: CommandName,
+    work: () => Promise<Answer>,
+    targetId: string = interaction.user.id,
+): Promise<void> => {
+    const away = await turnAway(interaction, command, targetId);
+    if (away) {
+        await interaction.reply({ ...away, flags: EPHEMERAL });
+        return;
+    }
+    await interaction.deferReply();
+    const refusal = await admit(interaction, command, targetId);
+    await sendAnswer(interaction, refusal ?? (await work()));
+};
+
+export const approvalAccess = async (asker: Asker) => {
     const actor = await actorOf(asker);
     const granted = permissions();
-    return async (action, targetId) => {
-        const level = APPROVAL_POLICY[action].permission;
-        if (!granted.hasPermission(actor, level)) return false;
-        if (granted.onlyAsAdmin(actor, level)) await recordOverride(targetId, `${action} decision`);
-        return true;
+    return {
+        allows: (action: ApprovalAction): boolean => granted.hasPermission(actor, APPROVAL_POLICY[action].permission),
+        vouch: async (action: ApprovalAction, targetId: string): Promise<void> => {
+            if (granted.onlyAsAdmin(actor, APPROVAL_POLICY[action].permission)) {
+                await recordOverride(targetId, `${action} decision`);
+            }
+        },
     };
 };
+
+export type ApprovalAccess = Awaited<ReturnType<typeof approvalAccess>>;

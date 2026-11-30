@@ -14,6 +14,7 @@ import { IDLE_SCHEDULER, type Scheduler, type SchedulerClient, schedulerHealthy,
 const exit = (code: number) => process.exit(code);
 
 startReporting('bot');
+const guildId = requiredVariable('GUILD_ID');
 const shutdown = createShutdown({ logger, exit, flush: () => flushReports(2000) });
 onSignals(shutdown);
 onCrash(createCrashHandler({ logger, report: reportError, flush: flushReports, exit }));
@@ -45,7 +46,7 @@ shutdown.add({ name: 'database', run: disconnectDB });
 
 client.once('clientReady', async (ready) => {
     logger.info({ event: 'discord.ready', botUserId: ready.user.id });
-    await registerCommands(ready.user.id);
+    await registerCommands(ready.user.id, guildId);
     scheduler = await startScheduler(ready as unknown as SchedulerClient);
     logger.info({ event: 'startup.ready' });
 });

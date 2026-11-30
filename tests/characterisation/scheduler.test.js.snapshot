@@ -1249,7 +1249,7 @@ exports[`startup > registers every slash command, runs the scheduler once and sc
 {
   "registered": [
     {
-      "route": "/applications/900000000000000001/commands",
+      "route": "/applications/1449394728863924354/guilds/800000000000000001/commands",
       "body": {
         "body": [
           {
@@ -1261,99 +1261,17 @@ exports[`startup > registers every slash command, runs the scheduler once and sc
                 "type": 6
               },
               {
+                "autocomplete": true,
                 "type": 3,
-                "choices": [
-                  {
-                    "name": "VA",
-                    "value": "VA"
-                  },
-                  {
-                    "name": "SVA",
-                    "value": "SVA"
-                  },
-                  {
-                    "name": "Translyricist",
-                    "value": "translyricist"
-                  },
-                  {
-                    "name": "Lyricist",
-                    "value": "lyricist"
-                  },
-                  {
-                    "name": "Composer",
-                    "value": "composer"
-                  },
-                  {
-                    "name": "Editor",
-                    "value": "editor"
-                  },
-                  {
-                    "name": "Mixer",
-                    "value": "mixer"
-                  },
-                  {
-                    "name": "Bot Dev",
-                    "value": "BOT DEV"
-                  }
-                ],
                 "name": "role",
-                "description": "Role",
+                "description": "Role: the member's own roles come first; type to search the others",
                 "required": true
               },
               {
+                "autocomplete": true,
                 "type": 3,
-                "choices": [
-                  {
-                    "name": "Skit",
-                    "value": "skit"
-                  },
-                  {
-                    "name": "Story",
-                    "value": "story"
-                  },
-                  {
-                    "name": "Joke Cover",
-                    "value": "joke_cover"
-                  },
-                  {
-                    "name": "Short Cover",
-                    "value": "short_cover"
-                  },
-                  {
-                    "name": "Full Cover",
-                    "value": "full_cover"
-                  },
-                  {
-                    "name": "Short Song",
-                    "value": "short_song"
-                  },
-                  {
-                    "name": "Long Song",
-                    "value": "long_song"
-                  },
-                  {
-                    "name": "Color Mv",
-                    "value": "color_mv"
-                  },
-                  {
-                    "name": "2d Mv",
-                    "value": "2d_mv"
-                  },
-                  {
-                    "name": "Bot Feature",
-                    "value": "bot_feature"
-                  },
-                  {
-                    "name": "Bug Fix",
-                    "value": "bug_fix"
-                  },
-                  {
-                    "name": "Custom",
-                    "value": "custom"
-                  }
-                ],
                 "name": "task",
-                "description": "Task type",
+                "description": "Task type for the chosen role (or Custom); type to search",
                 "required": true
               },
               {
@@ -1392,99 +1310,17 @@ exports[`startup > registers every slash command, runs the scheduler once and sc
           {
             "options": [
               {
+                "autocomplete": true,
                 "type": 3,
-                "choices": [
-                  {
-                    "name": "VA",
-                    "value": "VA"
-                  },
-                  {
-                    "name": "SVA",
-                    "value": "SVA"
-                  },
-                  {
-                    "name": "Translyricist",
-                    "value": "translyricist"
-                  },
-                  {
-                    "name": "Lyricist",
-                    "value": "lyricist"
-                  },
-                  {
-                    "name": "Composer",
-                    "value": "composer"
-                  },
-                  {
-                    "name": "Editor",
-                    "value": "editor"
-                  },
-                  {
-                    "name": "Mixer",
-                    "value": "mixer"
-                  },
-                  {
-                    "name": "Bot Dev",
-                    "value": "BOT DEV"
-                  }
-                ],
                 "name": "role",
-                "description": "Role",
+                "description": "Role: type to search every role",
                 "required": true
               },
               {
+                "autocomplete": true,
                 "type": 3,
-                "choices": [
-                  {
-                    "name": "Skit",
-                    "value": "skit"
-                  },
-                  {
-                    "name": "Story",
-                    "value": "story"
-                  },
-                  {
-                    "name": "Joke Cover",
-                    "value": "joke_cover"
-                  },
-                  {
-                    "name": "Short Cover",
-                    "value": "short_cover"
-                  },
-                  {
-                    "name": "Full Cover",
-                    "value": "full_cover"
-                  },
-                  {
-                    "name": "Short Song",
-                    "value": "short_song"
-                  },
-                  {
-                    "name": "Long Song",
-                    "value": "long_song"
-                  },
-                  {
-                    "name": "Color Mv",
-                    "value": "color_mv"
-                  },
-                  {
-                    "name": "2d Mv",
-                    "value": "2d_mv"
-                  },
-                  {
-                    "name": "Bot Feature",
-                    "value": "bot_feature"
-                  },
-                  {
-                    "name": "Bug Fix",
-                    "value": "bug_fix"
-                  },
-                  {
-                    "name": "Custom",
-                    "value": "custom"
-                  }
-                ],
                 "name": "task",
-                "description": "Task type",
+                "description": "Task type for the chosen role (or Custom); type to search",
                 "required": true
               },
               {
@@ -1904,5 +1740,27 @@ exports[`startup > registers every slash command, runs the scheduler once and sc
       }
     ]
   }
+}
+`;
+
+exports[`startup > registers to the server only, and only when the definitions changed 1`] = `
+{
+  "first": [
+    [
+      "/applications/1449394728863924354/commands",
+      0
+    ],
+    [
+      "/applications/1449394728863924354/guilds/800000000000000001/commands",
+      18
+    ]
+  ],
+  "second": [],
+  "globalLeft": [],
+  "events": [
+    "commands.global_cleared",
+    "commands.registered",
+    "commands.unchanged"
+  ]
 }
 `;

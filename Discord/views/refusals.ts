@@ -14,5 +14,10 @@ export const refusalFor = (error: unknown, wording: Wording): Reply => {
     return { content: word(refused.details, refused) };
 };
 
+export const APPROVAL_UNREACHABLE: Reply = {
+    content:
+        "⚠️ I couldn't reach the approval channel, so your request was not sent. Please try again in a little while, or let a manager know~",
+};
+
 export const isDomainError = (error: unknown, code: DomainErrorCode): boolean =>
     error instanceof DomainError && error.code === code;

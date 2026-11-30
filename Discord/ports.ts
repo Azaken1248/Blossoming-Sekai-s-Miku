@@ -12,9 +12,19 @@ export interface MemberPort extends Sendable {
     };
 }
 
+export interface InteractionMember {
+    readonly roles: readonly string[] | { readonly cache: { keys(): IterableIterator<string> } };
+}
+
 export interface GuildPort {
-    readonly channels: { readonly cache: { get(id: string): Sendable | undefined } };
-    readonly members: { fetch(id: string): Promise<MemberPort> };
+    readonly channels: {
+        readonly cache: { get(id: string): Sendable | undefined };
+        fetch(id: string): Promise<Sendable | null>;
+    };
+    readonly members: {
+        readonly cache?: { get(id: string): MemberPort | undefined };
+        fetch(id: string): Promise<MemberPort>;
+    };
 }
 
 export interface UserPort {
@@ -32,6 +42,7 @@ export interface DirectUser extends UserPort, Sendable {}
 export interface Asker {
     readonly user: UserPort;
     readonly guild: GuildPort;
+    readonly member?: InteractionMember | null;
 }
 
 export interface PageClick {
@@ -75,10 +86,11 @@ export interface CommandInteraction extends Asker, Replyable {
     readonly user: AvatarUser;
     readonly channelId: string;
     readonly createdTimestamp: number;
-    readonly client: { readonly uptime: number };
+    readonly client: { readonly uptime: number; readonly user: { readonly id: string } };
     readonly options: CommandOptions;
     deferReply(): Promise<unknown>;
     editReply(payload: Payload): Promise<SentReply>;
+    followUp(payload: Payload): Promise<unknown>;
 }
 
 export interface ComponentInteraction extends Asker, Replyable {
@@ -96,6 +108,28 @@ export interface PeoplePickInteraction extends ComponentInteraction {
     readonly users: ReadonlyMap<string, DirectUser>;
 }
 
+export interface ApprovalMessage {
+    readonly createdTimestamp: number;
+    readonly embeds: readonly { readonly footer?: { readonly text?: string } | null }[];
+    edit(payload: Payload): Promise<unknown>;
+}
+
 export interface ButtonInteraction extends ComponentInteraction {
-    readonly message: { readonly embeds: readonly { readonly footer?: { readonly text?: string } | null }[] };
+    readonly message: ApprovalMessage;
+}
+
+export interface FocusedOption {
+    readonly name: string;
+    readonly value: string;
+}
+
+export interface AutocompleteInteraction {
+    readonly commandName: string;
+    readonly guild: GuildPort | null;
+    readonly options: {
+        getFocused(full: true): FocusedOption;
+        getString(name: string): string | null;
+        get(name: string): { readonly value?: unknown } | null;
+    };
+    respond(choices: readonly { readonly name: string; readonly value: string }[]): Promise<unknown>;
 }

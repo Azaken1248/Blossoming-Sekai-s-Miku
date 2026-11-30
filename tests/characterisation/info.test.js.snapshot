@@ -19,7 +19,7 @@ exports[`/help, /ping and /uptime > /help lists the commands 1`] = `
             "fields": [
               {
                 "name": "✨ Task Management",
-                "value": "\`/assign\` - Assign tasks (supports Custom tasks with duration_days & extension_days!)\\n\`/submit\` - Submit your amazing work! (needs approval~)\\n\`/extension\` - Need more time? Request with a reason (requires approval)\\n\`/tasks\` - See all your current assignments\\n\`/checkfree\` - See who is available or check a specific user! ♪",
+                "value": "\`/assign\` - Assign tasks (supports Custom tasks with duration_days & extension_days!)\\n↳ Pick the role, then the task, from the suggestions: the member's own roles come first, and typing searches the rest\\n\`/submit\` - Submit your amazing work! (needs approval~)\\n\`/extension\` - Need more time? Request with a reason (requires approval)\\n\`/tasks\` - See all your current assignments\\n\`/checkfree\` - See who is available or check a specific user! ♪",
                 "inline": false
               },
               {
@@ -39,7 +39,7 @@ exports[`/help, /ping and /uptime > /help lists the commands 1`] = `
               },
               {
                 "name": "💡 Tips for Success~",
-                "value": "• Always specify which task when submitting if you have multiple!\\n• Extensions can only be used once per task\\n• Tasks on hiatus show \\"N/A\\" for deadline\\n• Reminders are sent at configured intervals\\n• Completing tasks removes a strike - keep up the good work! ♪",
+                "value": "• Always specify which task when submitting if you have multiple!\\n• Each task can use up to 2 extensions\\n• Tasks on hiatus show \\"N/A\\" for deadline\\n• Reminders are sent at configured intervals\\n• \`/profile\`, \`/tasks\`, \`/history\`, \`/checkfree\` and \`/card\` have a short cooldown between uses\\n• Completing tasks removes a strike - keep up the good work! ♪",
                 "inline": false
               }
             ]
@@ -371,7 +371,7 @@ exports[`/help, /ping and /uptime > /uptime reports days, hours and minutes 1`] 
 }
 `;
 
-exports[`/history > a page asked for after every task was removed keeps the old embed 1`] = `
+exports[`/history > a page asked for after every task was removed says so and disables both buttons 1`] = `
 [
   {
     "kind": "deferUpdate",
@@ -382,6 +382,8 @@ exports[`/history > a page asked for after every task was removed keeps the old 
     "kind": "editReply",
     "target": "100000000000000003",
     "payload": {
+      "content": "No tasks found matching the criteria.",
+      "embeds": [],
       "components": [
         {
           "type": 1,
@@ -391,14 +393,14 @@ exports[`/history > a page asked for after every task was removed keeps the old 
               "custom_id": "history_prev",
               "label": "Previous",
               "style": 1,
-              "disabled": false
+              "disabled": true
             },
             {
               "type": 2,
               "custom_id": "history_next",
               "label": "Next",
               "style": 1,
-              "disabled": false
+              "disabled": true
             }
           ]
         }
@@ -406,6 +408,160 @@ exports[`/history > a page asked for after every task was removed keeps the old 
     }
   }
 ]
+`;
+
+exports[`/history > a page past the end after tasks were removed shows the last page that is left 1`] = `
+{
+  "afterRemoval": [
+    {
+      "kind": "deferUpdate",
+      "target": "100000000000000003",
+      "payload": null
+    },
+    {
+      "kind": "editReply",
+      "target": "100000000000000003",
+      "payload": {
+        "embeds": [
+          {
+            "title": "📚 Task History ♪",
+            "color": 3786171,
+            "footer": {
+              "text": "🎵 Page 1/1 | Total: 5 amazing task(s)!"
+            },
+            "timestamp": "2026-06-15T12:00:00.000Z",
+            "fields": [
+              {
+                "name": "🗒️ Skit 0",
+                "value": "**User:** va.one\\n**Role:** VA\\n**Type:** skit\\n**Status:** PENDING\\n**Assigned:** 6/14/2026, 12:00:00 PM\\n**Deadline:** <t:1782475200:F>",
+                "inline": false
+              },
+              {
+                "name": "🗒️ Skit 1",
+                "value": "**User:** va.one\\n**Role:** VA\\n**Type:** skit\\n**Status:** PENDING\\n**Assigned:** 6/13/2026, 12:00:00 PM\\n**Deadline:** <t:1782475200:F>",
+                "inline": false
+              },
+              {
+                "name": "🗒️ Skit 2",
+                "value": "**User:** va.one\\n**Role:** VA\\n**Type:** skit\\n**Status:** PENDING\\n**Assigned:** 6/12/2026, 12:00:00 PM\\n**Deadline:** <t:1782475200:F>",
+                "inline": false
+              },
+              {
+                "name": "🗒️ Skit 3",
+                "value": "**User:** va.one\\n**Role:** VA\\n**Type:** skit\\n**Status:** PENDING\\n**Assigned:** 6/11/2026, 12:00:00 PM\\n**Deadline:** <t:1782475200:F>",
+                "inline": false
+              },
+              {
+                "name": "🗒️ Skit 10",
+                "value": "**User:** va.one\\n**Role:** VA\\n**Type:** skit\\n**Status:** PENDING\\n**Assigned:** 6/4/2026, 12:00:00 PM\\n**Deadline:** <t:1782475200:F>",
+                "inline": false
+              }
+            ]
+          }
+        ],
+        "components": [
+          {
+            "type": 1,
+            "components": [
+              {
+                "type": 2,
+                "custom_id": "history_prev",
+                "label": "Previous",
+                "style": 1,
+                "disabled": true
+              },
+              {
+                "type": 2,
+                "custom_id": "history_next",
+                "label": "Next",
+                "style": 1,
+                "disabled": true
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "previous": [
+    {
+      "kind": "deferUpdate",
+      "target": "100000000000000003",
+      "payload": null
+    },
+    {
+      "kind": "editReply",
+      "target": "100000000000000003",
+      "payload": {
+        "embeds": [
+          {
+            "title": "📚 Task History ♪",
+            "color": 3786171,
+            "footer": {
+              "text": "🎵 Page 1/1 | Total: 5 amazing task(s)!"
+            },
+            "timestamp": "2026-06-15T12:00:00.000Z",
+            "fields": [
+              {
+                "name": "🗒️ Skit 0",
+                "value": "**User:** va.one\\n**Role:** VA\\n**Type:** skit\\n**Status:** PENDING\\n**Assigned:** 6/14/2026, 12:00:00 PM\\n**Deadline:** <t:1782475200:F>",
+                "inline": false
+              },
+              {
+                "name": "🗒️ Skit 1",
+                "value": "**User:** va.one\\n**Role:** VA\\n**Type:** skit\\n**Status:** PENDING\\n**Assigned:** 6/13/2026, 12:00:00 PM\\n**Deadline:** <t:1782475200:F>",
+                "inline": false
+              },
+              {
+                "name": "🗒️ Skit 2",
+                "value": "**User:** va.one\\n**Role:** VA\\n**Type:** skit\\n**Status:** PENDING\\n**Assigned:** 6/12/2026, 12:00:00 PM\\n**Deadline:** <t:1782475200:F>",
+                "inline": false
+              },
+              {
+                "name": "🗒️ Skit 3",
+                "value": "**User:** va.one\\n**Role:** VA\\n**Type:** skit\\n**Status:** PENDING\\n**Assigned:** 6/11/2026, 12:00:00 PM\\n**Deadline:** <t:1782475200:F>",
+                "inline": false
+              },
+              {
+                "name": "🗒️ Skit 10",
+                "value": "**User:** va.one\\n**Role:** VA\\n**Type:** skit\\n**Status:** PENDING\\n**Assigned:** 6/4/2026, 12:00:00 PM\\n**Deadline:** <t:1782475200:F>",
+                "inline": false
+              }
+            ]
+          }
+        ],
+        "components": [
+          {
+            "type": 1,
+            "components": [
+              {
+                "type": 2,
+                "custom_id": "history_prev",
+                "label": "Previous",
+                "style": 1,
+                "disabled": true
+              },
+              {
+                "type": 2,
+                "custom_id": "history_next",
+                "label": "Next",
+                "style": 1,
+                "disabled": true
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
+`;
+
+exports[`/history > a pager whose message is gone when it times out leaves it alone 1`] = `
+{
+  "discord": [],
+  "errors": []
+}
 `;
 
 exports[`/history > matches task text literally 1`] = `
@@ -1863,15 +2019,11 @@ exports[`failures > a command that throws tells the member something went wrong 
 {
   "discord": [
     {
-      "kind": "deferReply",
-      "target": "100000000000000007",
-      "payload": null
-    },
-    {
-      "kind": "editReply",
+      "kind": "reply",
       "target": "100000000000000007",
       "payload": {
-        "content": "❌ Something went wrong running that command."
+        "content": "❌ Something went wrong running that command.",
+        "flags": 64
       }
     }
   ],

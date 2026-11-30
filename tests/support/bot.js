@@ -38,13 +38,20 @@ export const loadBot = async (world, { silent = true, login = (token) => Promise
         }
     }
 
+    const registered = new Map();
+
     class FakeREST {
         setToken() {
             return this;
         }
 
+        get(route) {
+            return Promise.resolve(registered.get(route) ?? []);
+        }
+
         put(route, body) {
             restCalls.push({ route, body });
+            registered.set(route, body.body);
             return Promise.resolve([]);
         }
     }
@@ -58,12 +65,14 @@ export const loadBot = async (world, { silent = true, login = (token) => Promise
 
     process.env.MONGO_URI ??= 'mongodb://127.0.0.1:27017/sekai_bot_test';
     process.env.BOT_TOKEN ??= 'test-bot-token';
+    process.env.GUILD_ID ??= world.guild.id;
     process.env.BOT_HEALTH_PORT ??= '0';
     await import('../../bot.js');
 
     return {
         handlers,
         restCalls,
+        registered,
         logs,
         emit: (event, ...args) => handlers.on.get(event)(...args),
         ready: () => handlers.once.get('clientReady')(world.client),

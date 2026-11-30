@@ -66,8 +66,12 @@ export const submitted = (task: Task): Reply => ({
     content: `✅ Yay! Your submission for **${taskTitle(task)}** has been sent for review! Keep up the amazing work~ ♪`,
 });
 
-export const picksSubmitted = (count: number) => ({
-    content: `✅ Successfully sent ${String(count)} task(s) for review! Keep up the amazing work~ ♪`,
+export const picksSubmitted = (count: number, unreachable = 0) => ({
+    content:
+        `✅ Successfully sent ${String(count)} task(s) for review! Keep up the amazing work~ ♪` +
+        (unreachable > 0
+            ? `\n⚠️ ${String(unreachable)} could not reach the approval channel and were not sent. Please try those again in a little while.`
+            : ''),
     embeds: [],
     components: [],
 });

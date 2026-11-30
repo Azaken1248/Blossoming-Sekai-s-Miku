@@ -133,7 +133,11 @@ describe('planning an assignment', () => {
     test('the member must hold a role with that name', () => {
         refuses({ taskType: 'skit', roleIds: ['ed'] }, 'ROLE_MISSING', { roleName: 'VA' });
         refuses({ taskType: 'custom', durationDays: 1, roleIds: [] }, 'ROLE_MISSING', { roleName: 'VA' });
-        refuses({ taskType: 'skit', roleName: 'Nope' }, 'ROLE_MISSING', { roleName: 'Nope' });
+    });
+
+    test('a role name typed instead of picked must exist', () => {
+        refuses({ taskType: 'skit', roleName: 'Nope' }, 'ROLE_NAME_UNKNOWN', { roleName: 'Nope' });
+        refuses({ taskType: 'skit', roleName: 'va' }, 'ROLE_NAME_UNKNOWN', { roleName: 'va' });
     });
 
     test('the role must have that task type; the valid ones come from the first role of that name', () => {

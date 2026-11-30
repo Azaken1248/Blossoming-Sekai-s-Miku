@@ -1,4 +1,5 @@
 import { EmbedBuilder } from 'discord.js';
+import { MAX_EXTENSIONS_PER_TASK } from '../../Utils/domain/extensions.ts';
 
 export const help = () => {
     const embed = new EmbedBuilder()
@@ -11,7 +12,7 @@ export const help = () => {
 
     embed.addFields({
         name: '✨ Task Management',
-        value: '`/assign` - Assign tasks (supports Custom tasks with duration_days & extension_days!)\n`/submit` - Submit your amazing work! (needs approval~)\n`/extension` - Need more time? Request with a reason (requires approval)\n`/tasks` - See all your current assignments\n`/checkfree` - See who is available or check a specific user! ♪',
+        value: "`/assign` - Assign tasks (supports Custom tasks with duration_days & extension_days!)\n↳ Pick the role, then the task, from the suggestions: the member's own roles come first, and typing searches the rest\n`/submit` - Submit your amazing work! (needs approval~)\n`/extension` - Need more time? Request with a reason (requires approval)\n`/tasks` - See all your current assignments\n`/checkfree` - See who is available or check a specific user! ♪",
         inline: false,
     });
 
@@ -35,7 +36,7 @@ export const help = () => {
 
     embed.addFields({
         name: '💡 Tips for Success~',
-        value: '• Always specify which task when submitting if you have multiple!\n• Extensions can only be used once per task\n• Tasks on hiatus show "N/A" for deadline\n• Reminders are sent at configured intervals\n• Completing tasks removes a strike - keep up the good work! ♪',
+        value: `• Always specify which task when submitting if you have multiple!\n• Each task can use up to ${String(MAX_EXTENSIONS_PER_TASK)} extensions\n• Tasks on hiatus show "N/A" for deadline\n• Reminders are sent at configured intervals\n• \`/profile\`, \`/tasks\`, \`/history\`, \`/checkfree\` and \`/card\` have a short cooldown between uses\n• Completing tasks removes a strike - keep up the good work! ♪`,
         inline: false,
     });
 

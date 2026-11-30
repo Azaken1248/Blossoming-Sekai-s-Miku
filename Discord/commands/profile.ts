@@ -2,28 +2,25 @@ import { crewRoleIdsOf, guildSettings, rulesOf } from '../../Config/guildSetting
 import { logger } from '../../Runtime/logger.ts';
 import { cardService, memberService } from '../../Services/index.ts';
 import { crewRoleNames } from '../../Utils/domain/roles.ts';
-import { roleIdsOf } from '../guard.ts';
+import { guarded, roleIdsOf } from '../guard.ts';
 import type { AvatarUser, CommandInteraction, GuildPort } from '../ports.ts';
 import { CARD_FAILED, CARD_NOT_FOUND, deboardedCard, memberCard } from '../views/card.ts';
 import { deboardedProfile, memberProfile, mikuProfile, PROFILE_REFUSALS } from '../views/profile.ts';
 import { isDomainError, refusalFor } from '../views/refusals.ts';
 import { activeTasks, tasksRefusals } from '../views/tasks.ts';
 
-const MIKU_USER_ID = '1449394728863924354';
-
 const targetOf = (interaction: CommandInteraction): AvatarUser =>
     interaction.options.getUser('user') || interaction.user;
 
-const crewRolesOf = async (guild: GuildPort | null, discordId: string): Promise<string[]> => {
-    if (!guild) return [];
+const crewRolesOf = async (guild: GuildPort, discordId: string): Promise<string[]> => {
     const member = await guild.members.fetch(discordId).catch(() => null);
     if (!member) return [];
     const settings = guildSettings.current();
     return crewRoleNames(roleIdsOf(member), crewRoleIdsOf(settings), rulesOf(settings));
 };
 
-const profile = async (target: AvatarUser, guild: GuildPort | null) => {
-    if (target.id === MIKU_USER_ID) return mikuProfile(target);
+const profile = async (target: AvatarUser, guild: GuildPort, mikuId: string) => {
+    if (target.id === mikuId) return mikuProfile(target);
     let summary;
     try {
         summary = await memberService.profile(target.id);
@@ -34,10 +31,10 @@ const profile = async (target: AvatarUser, guild: GuildPort | null) => {
     return memberProfile(target, summary, await crewRolesOf(guild, target.id));
 };
 
-export const handleProfile = async (interaction: CommandInteraction) => {
-    await interaction.deferReply();
-    return interaction.editReply(await profile(targetOf(interaction), interaction.guild));
-};
+export const handleProfile = (interaction: CommandInteraction) =>
+    guarded(interaction, 'profile', () =>
+        profile(targetOf(interaction), interaction.guild, interaction.client.user.id),
+    );
 
 const card = async (target: AvatarUser) => {
     try {
@@ -50,10 +47,8 @@ const card = async (target: AvatarUser) => {
     }
 };
 
-export const handleCard = async (interaction: CommandInteraction) => {
-    await interaction.deferReply();
-    return interaction.editReply(await card(targetOf(interaction)));
-};
+export const handleCard = (interaction: CommandInteraction) =>
+    guarded(interaction, 'card', () => card(targetOf(interaction)));
 
 const tasks = async (target: AvatarUser) => {
     try {
@@ -64,7 +59,5 @@ const tasks = async (target: AvatarUser) => {
     }
 };
 
-export const handleTasks = async (interaction: CommandInteraction) => {
-    await interaction.deferReply();
-    return interaction.editReply(await tasks(targetOf(interaction)));
-};
+export const handleTasks = (interaction: CommandInteraction) =>
+    guarded(interaction, 'tasks', () => tasks(targetOf(interaction)));

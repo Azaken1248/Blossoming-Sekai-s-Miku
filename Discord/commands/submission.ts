@@ -1,11 +1,11 @@
 import { extensionService, submissionService } from '../../Services/index.ts';
 import { cleanText, TEXT_LIMITS } from '../../Utils/domain/text.ts';
 import { logger } from '../../Runtime/logger.ts';
-import { guardCommand } from '../guard.ts';
+import { guarded } from '../guard.ts';
 import { postForApproval } from '../notifier.ts';
 import type { CommandInteraction } from '../ports.ts';
 import { EXTENSION_REFUSALS, extensionRequested, extensionReview } from '../views/extension.ts';
-import { isDomainError, refusalFor } from '../views/refusals.ts';
+import { APPROVAL_UNREACHABLE, isDomainError, refusalFor } from '../views/refusals.ts';
 import { SUBMIT_REFUSALS, submissionReview, submitted, taskPicker } from '../views/submission.ts';
 
 const targetOf = (interaction: CommandInteraction) => interaction.options.getUser('user') || interaction.user;
@@ -19,15 +19,13 @@ const submit = async (interaction: CommandInteraction, discordId: string) => {
         return refusalFor(error, SUBMIT_REFUSALS);
     }
     if (outcome.kind === 'choose') return taskPicker(discordId, outcome.tasks);
-    await postForApproval(interaction.guild, submissionReview(discordId, outcome.task));
-    return submitted(outcome.task);
+    const posted = await postForApproval(interaction.guild, submissionReview(discordId, outcome.task));
+    return posted ? submitted(outcome.task) : APPROVAL_UNREACHABLE;
 };
 
-export const handleSubmit = async (interaction: CommandInteraction) => {
-    await interaction.deferReply();
+export const handleSubmit = (interaction: CommandInteraction) => {
     const target = targetOf(interaction);
-    const refusal = await guardCommand(interaction, 'submit', target.id);
-    return interaction.editReply(refusal ?? (await submit(interaction, target.id)));
+    return guarded(interaction, 'submit', () => submit(interaction, target.id), target.id);
 };
 
 const requestExtension = async (interaction: CommandInteraction, discordId: string) => {
@@ -43,13 +41,11 @@ const requestExtension = async (interaction: CommandInteraction, discordId: stri
         return refusalFor(error, EXTENSION_REFUSALS);
     }
     const { task, extensionMs } = outcome;
-    await postForApproval(interaction.guild, extensionReview(discordId, task, extensionMs, reason));
-    return extensionRequested(task);
+    const posted = await postForApproval(interaction.guild, extensionReview(discordId, task, extensionMs, reason));
+    return posted ? extensionRequested(task) : APPROVAL_UNREACHABLE;
 };
 
-export const handleExtension = async (interaction: CommandInteraction) => {
-    await interaction.deferReply();
+export const handleExtension = (interaction: CommandInteraction) => {
     const target = targetOf(interaction);
-    const refusal = await guardCommand(interaction, 'extension', target.id);
-    return interaction.editReply(refusal ?? (await requestExtension(interaction, target.id)));
+    return guarded(interaction, 'extension', () => requestExtension(interaction, target.id), target.id);
 };

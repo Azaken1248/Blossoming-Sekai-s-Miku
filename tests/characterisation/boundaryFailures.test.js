@@ -258,6 +258,7 @@ describe('unexpected failures', () => {
         interaction.editReply = async () => {
             throw unknownInteraction();
         };
+        interaction.reply = interaction.editReply;
         await run(state, interaction);
         t.assert.snapshot(await recording(state));
     });

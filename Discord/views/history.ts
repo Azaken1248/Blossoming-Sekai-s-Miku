@@ -1,7 +1,7 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder } from 'discord.js';
 import { taskTitle } from '../../Utils/domain/assignments.ts';
 import type { Member, Task } from '../../Utils/domain/model.ts';
-import { unix } from './format.ts';
+import { clip, FIELD_LIMIT, unix } from './format.ts';
 
 export interface HistoryFilterView {
     readonly targetUser: { readonly username: string } | null;
@@ -40,7 +40,7 @@ const historyField = (task: HistoryPageView['tasks'][number]) => {
     const extended = task.hasExtended ? ' [Extended]' : '';
     let value = `**User:** ${task.member?.username || 'Unknown'}\n**Role:** ${task.roleName}\n**Type:** ${task.taskType}\n**Status:** ${task.status}${extended}\n**Assigned:** ${new Date(task.assignedAt).toLocaleString()}\n**Deadline:** <t:${String(unix(task.deadline))}:F>`;
     if (task.description) value += `\n**Description:** ${task.description}`;
-    return { name: `${icon} ${taskTitle(task)}`, value, inline: false };
+    return { name: `${icon} ${taskTitle(task)}`, value: clip(value, FIELD_LIMIT), inline: false };
 };
 
 export const historyEmbed = (filters: HistoryFilterView, { tasks, page, totalPages, total }: HistoryPageView) => {

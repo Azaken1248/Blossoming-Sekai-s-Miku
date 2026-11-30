@@ -60,7 +60,7 @@ test('evaluates every permission level and denies unknown ones', () => {
 });
 
 test('every registered slash command has exactly one policy and one handler', () => {
-    const registered = commandDefinitions(config.RULES)
+    const registered = commandDefinitions()
         .map((definition) => definition.name)
         .sort();
     assert.deepEqual(Object.keys(COMMAND_POLICY).sort(), registered);
