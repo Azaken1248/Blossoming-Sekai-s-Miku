@@ -1,4 +1,6 @@
 import { VISIBILITIES } from '../../Utils/domain/access.ts';
+import { HISTORY_TYPES } from '../../Utils/domain/history.ts';
+import { TASK_STATUS } from '../../Utils/domain/model.ts';
 import { z } from 'zod';
 import { snowflake } from '../../Config/variables.ts';
 import { MAX_SEARCH_LENGTH } from '../../Utils/domain/search.ts';
@@ -24,6 +26,14 @@ export const memberListQuery = pageQuery(DEFAULT_PAGE).extend({
 });
 
 export const visibilityBody = z.object({ visibility: z.enum(VISIBILITIES) });
+
+export const memberTasksQuery = pageQuery(DEFAULT_PAGE).extend({
+    status: z.enum(Object.values(TASK_STATUS)).optional(),
+});
+
+export const historyQuery = pageQuery(DEFAULT_PAGE).extend({
+    type: z.enum(HISTORY_TYPES).default('all'),
+});
 
 export const newMemberBody = z.object({
     discordId: snowflake,

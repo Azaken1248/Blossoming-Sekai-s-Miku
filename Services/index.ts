@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { guildSettings, rulesOf } from '../Config/guildSettings.ts';
 import { REMINDER_THRESHOLDS } from '../Config/roleTable.ts';
 import { readVariable } from '../Config/variables.ts';
+import * as activityRecords from '../Utils/DBUtils/activityRecords.ts';
 import * as analyticsRecords from '../Utils/DBUtils/analyticsRecords.ts';
 import * as apiRecords from '../Utils/DBUtils/apiRecords.ts';
 import {
@@ -10,9 +11,11 @@ import {
     DEFAULT_DEBOARDED_MESSAGE,
     hiatusRequests,
     members,
+    taskRequests,
     tasks,
     visibility,
 } from '../Utils/DBUtils/index.ts';
+import { createActivityService } from './activityService.ts';
 import { createAnalyticsService } from './analyticsService.ts';
 import { createApiKeyService } from './apiKeyService.ts';
 import { createApprovalService } from './approvalService.ts';
@@ -33,13 +36,14 @@ const rules = () => rulesOf(guildSettings.current());
 const clock = { now: () => new Date() };
 const KEY_SECRET_BYTES = 32;
 
+export const activityService = createActivityService({ records: activityRecords, clock });
 export const analyticsService = createAnalyticsService({ records: analyticsRecords });
 export const apiKeyService = createApiKeyService({
     keys: apiKeys,
     audit,
     secret: () => randomBytes(KEY_SECRET_BYTES).toString('base64url'),
 });
-export const approvalService = createApprovalService({ tasks, members, rules, audit });
+export const approvalService = createApprovalService({ tasks, members, rules, audit, requests: taskRequests });
 export const auditService = createAuditService({ audit });
 export const assignmentService = createAssignmentService({ tasks, members, rules, clock, audit });
 export const cardService = createCardService({
@@ -47,13 +51,13 @@ export const cardService = createCardService({
     fetch: (url) => globalThis.fetch(url),
     baseUrl: readVariable('CARD_SERVICE_URL'),
 });
-export const extensionService = createExtensionService({ tasks, members, rules });
+export const extensionService = createExtensionService({ tasks, members, rules, requests: taskRequests });
 export const hiatusService = createHiatusService({ members, requests: hiatusRequests, rules, clock, audit });
 export const memberService = createMemberService({ members, defaultFarewell: DEFAULT_DEBOARDED_MESSAGE, audit });
 export const recordService = createRecordService({ records: apiRecords, rules, clock, audit });
 export const reminderService = createReminderService({ tasks, members, thresholds: REMINDER_THRESHOLDS, audit });
 export const strikeService = createStrikeService({ members, audit });
-export const submissionService = createSubmissionService({ tasks, members });
+export const submissionService = createSubmissionService({ tasks, members, requests: taskRequests });
 export const visibilityService = createVisibilityService({ records: visibility });
 
 type ProfilePorts = Omit<Parameters<typeof createProfileService>[0], 'records'>;

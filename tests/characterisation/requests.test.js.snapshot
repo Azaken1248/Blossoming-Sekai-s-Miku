@@ -1,0 +1,683 @@
+exports[`submission and extension requests are stored > a request for a task picked from the menu is withdrawn when the approval cannot be posted 1`] = `
+{
+  "discord": [
+    {
+      "kind": "deferUpdate",
+      "target": "100000000000000003",
+      "payload": null
+    },
+    {
+      "kind": "editReply",
+      "target": "100000000000000003",
+      "payload": {
+        "content": "✅ Successfully sent 0 task(s) for review! Keep up the amazing work~ ♪\\n⚠️ 1 could not reach the approval channel and were not sent. Please try those again in a little while.",
+        "embeds": [],
+        "components": []
+      }
+    }
+  ],
+  "errors": [],
+  "timers": [],
+  "database": {
+    "assignments": [
+      {
+        "_id": "<id 1>",
+        "assignedAt": "2026-06-12T12:00:00.000Z",
+        "completedAt": null,
+        "customExtension": null,
+        "deadline": "2026-06-26T12:00:00.000Z",
+        "description": "",
+        "discordUserId": "100000000000000003",
+        "extensionCount": 0,
+        "finalReminderSent": false,
+        "firstReminderSent": false,
+        "hasExtended": false,
+        "roleCategoryId": "1449411540351713503",
+        "roleName": "VA",
+        "status": "PENDING",
+        "submissionChannelId": "700000000000000001",
+        "taskName": "First",
+        "taskType": "skit",
+        "userId": "<id 2>"
+      },
+      {
+        "_id": "<id 3>",
+        "assignedAt": "2026-06-12T12:00:00.000Z",
+        "completedAt": null,
+        "customExtension": null,
+        "deadline": "2026-06-26T12:00:00.000Z",
+        "description": "",
+        "discordUserId": "100000000000000003",
+        "extensionCount": 0,
+        "finalReminderSent": false,
+        "firstReminderSent": false,
+        "hasExtended": false,
+        "roleCategoryId": "1449411540351713503",
+        "roleName": "VA",
+        "status": "PENDING",
+        "submissionChannelId": null,
+        "taskName": "Second",
+        "taskType": "skit",
+        "userId": "<id 2>"
+      }
+    ],
+    "users": [
+      {
+        "_id": "<id 4>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000001",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "owner.one"
+      },
+      {
+        "_id": "<id 5>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000002",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "manager.one"
+      },
+      {
+        "_id": "<id 2>",
+        "assignments": [
+          "<id 1>",
+          "<id 3>"
+        ],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000003",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "va.one"
+      },
+      {
+        "_id": "<id 6>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000004",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "editor.one"
+      },
+      {
+        "_id": "<id 7>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000006",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "quiet.one"
+      }
+    ]
+  }
+}
+`;
+
+exports[`submission and extension requests are stored > a submission is stored when asked, once however often it is asked, and approved by who pressed 1`] = `
+{
+  "discord": [
+    {
+      "kind": "deferReply",
+      "target": "100000000000000003",
+      "payload": null
+    },
+    {
+      "kind": "channelSend",
+      "target": "1450576609127043284",
+      "payload": {
+        "embeds": [
+          {
+            "title": "✨ Submission Ready for Review! ♪",
+            "color": 3786171,
+            "description": "Yay! <@100000000000000003> has finished their task and it's ready to shine! Let's take a look at this amazing work~ 🎉",
+            "fields": [
+              {
+                "name": "Task",
+                "value": "Morning skit",
+                "inline": true
+              },
+              {
+                "name": "Role",
+                "value": "VA",
+                "inline": true
+              },
+              {
+                "name": "Type",
+                "value": "skit",
+                "inline": true
+              }
+            ],
+            "timestamp": "2026-06-15T12:00:00.000Z"
+          }
+        ],
+        "components": [
+          {
+            "type": 1,
+            "components": [
+              {
+                "type": 2,
+                "custom_id": "submit_approve_<id 1>",
+                "label": "Approve",
+                "style": 3
+              },
+              {
+                "type": 2,
+                "custom_id": "submit_deny_<id 1>",
+                "label": "Deny",
+                "style": 4
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "editReply",
+      "target": "100000000000000003",
+      "payload": {
+        "content": "✅ Yay! Your submission for **Morning skit** has been sent for review! Keep up the amazing work~ ♪"
+      }
+    },
+    {
+      "kind": "deferReply",
+      "target": "100000000000000003",
+      "payload": null
+    },
+    {
+      "kind": "channelSend",
+      "target": "1450576609127043284",
+      "payload": {
+        "embeds": [
+          {
+            "title": "✨ Submission Ready for Review! ♪",
+            "color": 3786171,
+            "description": "Yay! <@100000000000000003> has finished their task and it's ready to shine! Let's take a look at this amazing work~ 🎉",
+            "fields": [
+              {
+                "name": "Task",
+                "value": "Morning skit",
+                "inline": true
+              },
+              {
+                "name": "Role",
+                "value": "VA",
+                "inline": true
+              },
+              {
+                "name": "Type",
+                "value": "skit",
+                "inline": true
+              }
+            ],
+            "timestamp": "2026-06-15T12:00:00.000Z"
+          }
+        ],
+        "components": [
+          {
+            "type": 1,
+            "components": [
+              {
+                "type": 2,
+                "custom_id": "submit_approve_<id 1>",
+                "label": "Approve",
+                "style": 3
+              },
+              {
+                "type": 2,
+                "custom_id": "submit_deny_<id 1>",
+                "label": "Deny",
+                "style": 4
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "editReply",
+      "target": "100000000000000003",
+      "payload": {
+        "content": "✅ Yay! Your submission for **Morning skit** has been sent for review! Keep up the amazing work~ ♪"
+      }
+    },
+    {
+      "kind": "deferUpdate",
+      "target": "100000000000000001",
+      "payload": null
+    },
+    {
+      "kind": "editReply",
+      "target": "100000000000000001",
+      "payload": {
+        "content": "✅ Submission approved by <@100000000000000001>",
+        "embeds": [],
+        "components": []
+      }
+    },
+    {
+      "kind": "channelSend",
+      "target": "700000000000000001",
+      "payload": {
+        "content": "✨ Congratulations <@100000000000000003>! Your submission for **Morning skit** has been approved! Amazing work~ ♪"
+      }
+    },
+    {
+      "kind": "channelSend",
+      "target": "1449396640044810531",
+      "payload": {
+        "content": "✅ **Morning skit** completed by <@100000000000000003>! Amazing work~ Strike removed. Current: 0/3 ♪"
+      }
+    }
+  ],
+  "errors": [],
+  "timers": [],
+  "database": {
+    "assignments": [
+      {
+        "_id": "<id 1>",
+        "assignedAt": "2026-06-12T12:00:00.000Z",
+        "completedAt": "2026-06-15T12:00:00.000Z",
+        "customExtension": null,
+        "deadline": "2026-06-26T12:00:00.000Z",
+        "description": "",
+        "discordUserId": "100000000000000003",
+        "extensionCount": 0,
+        "finalReminderSent": false,
+        "firstReminderSent": false,
+        "hasExtended": false,
+        "roleCategoryId": "1449411540351713503",
+        "roleName": "VA",
+        "status": "COMPLETED",
+        "submissionChannelId": "700000000000000001",
+        "taskName": "Morning skit",
+        "taskType": "skit",
+        "userId": "<id 2>"
+      }
+    ],
+    "taskRequests": [
+      {
+        "_id": "<id 3>",
+        "channelId": "700000000000000001",
+        "decidedAt": "2026-06-15T12:00:00.000Z",
+        "decidedBy": "100000000000000001",
+        "discordId": "100000000000000003",
+        "kind": "submission",
+        "reason": null,
+        "requestedAt": "2026-06-15T12:00:00.000Z",
+        "requestedBy": "100000000000000003",
+        "status": "approved",
+        "taskId": "<id 1>"
+      }
+    ],
+    "users": [
+      {
+        "_id": "<id 4>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000001",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "owner.one"
+      },
+      {
+        "_id": "<id 5>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000002",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "manager.one"
+      },
+      {
+        "_id": "<id 2>",
+        "assignments": [
+          "<id 1>"
+        ],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000003",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "va.one"
+      },
+      {
+        "_id": "<id 6>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000004",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "editor.one"
+      },
+      {
+        "_id": "<id 7>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000006",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "quiet.one"
+      }
+    ]
+  },
+  "audit": [
+    {
+      "at": "2026-06-15T12:00:00.000Z",
+      "action": "submission.approved",
+      "actor": {
+        "kind": "member",
+        "id": "100000000000000001"
+      },
+      "via": "component",
+      "target": {
+        "discordId": "100000000000000003",
+        "taskId": "<id 1>",
+        "taskTitle": "Morning skit"
+      },
+      "context": {
+        "customId": "submit_approve_<id 1>"
+      }
+    }
+  ]
+}
+`;
+
+exports[`submission and extension requests are stored > an extension is stored with its reason and denied by who pressed 1`] = `
+{
+  "discord": [
+    {
+      "kind": "deferReply",
+      "target": "100000000000000003",
+      "payload": null
+    },
+    {
+      "kind": "channelSend",
+      "target": "1450576609127043284",
+      "payload": {
+        "embeds": [
+          {
+            "title": "🌸 Extension Request ♪",
+            "color": 3786171,
+            "description": "<@100000000000000003> needs a bit more time to make something truly special! Everyone deserves the time to do their best~ ✨",
+            "fields": [
+              {
+                "name": "Task",
+                "value": "Evening skit",
+                "inline": true
+              },
+              {
+                "name": "Role",
+                "value": "VA",
+                "inline": true
+              },
+              {
+                "name": "Extension",
+                "value": "7 days",
+                "inline": true
+              },
+              {
+                "name": "Current Deadline",
+                "value": "<t:1782475200:F>",
+                "inline": false
+              },
+              {
+                "name": "Reason",
+                "value": "Exams this week",
+                "inline": false
+              }
+            ],
+            "timestamp": "2026-06-15T12:00:00.000Z"
+          }
+        ],
+        "components": [
+          {
+            "type": 1,
+            "components": [
+              {
+                "type": 2,
+                "custom_id": "extension_approve_<id 1>",
+                "label": "Approve",
+                "style": 3
+              },
+              {
+                "type": 2,
+                "custom_id": "extension_deny_<id 1>",
+                "label": "Deny",
+                "style": 4
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "editReply",
+      "target": "100000000000000003",
+      "payload": {
+        "content": "✅ Extension request sent for **Evening skit**! Don't worry, everyone needs extra time sometimes~ ♪"
+      }
+    },
+    {
+      "kind": "deferUpdate",
+      "target": "100000000000000002",
+      "payload": null
+    },
+    {
+      "kind": "editReply",
+      "target": "100000000000000002",
+      "payload": {
+        "content": "❌ Extension denied by <@100000000000000002>",
+        "embeds": [],
+        "components": []
+      }
+    },
+    {
+      "kind": "channelSend",
+      "target": "700000000000000001",
+      "payload": {
+        "content": "<@100000000000000003> Your extension request for **Evening skit** was not approved. Please check with staff for feedback! 💖"
+      }
+    }
+  ],
+  "errors": [],
+  "timers": [],
+  "database": {
+    "assignments": [
+      {
+        "_id": "<id 1>",
+        "assignedAt": "2026-06-12T12:00:00.000Z",
+        "completedAt": null,
+        "customExtension": null,
+        "deadline": "2026-06-26T12:00:00.000Z",
+        "description": "",
+        "discordUserId": "100000000000000003",
+        "extensionCount": 0,
+        "finalReminderSent": false,
+        "firstReminderSent": false,
+        "hasExtended": false,
+        "roleCategoryId": "1449411540351713503",
+        "roleName": "VA",
+        "status": "PENDING",
+        "submissionChannelId": "700000000000000001",
+        "taskName": "Evening skit",
+        "taskType": "skit",
+        "userId": "<id 2>"
+      }
+    ],
+    "taskRequests": [
+      {
+        "_id": "<id 3>",
+        "channelId": "700000000000000001",
+        "decidedAt": "2026-06-15T12:00:00.000Z",
+        "decidedBy": "100000000000000002",
+        "discordId": "100000000000000003",
+        "kind": "extension",
+        "reason": "Exams this week",
+        "requestedAt": "2026-06-15T12:00:00.000Z",
+        "requestedBy": "100000000000000003",
+        "status": "denied",
+        "taskId": "<id 1>"
+      }
+    ],
+    "users": [
+      {
+        "_id": "<id 4>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000001",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "owner.one"
+      },
+      {
+        "_id": "<id 5>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000002",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "manager.one"
+      },
+      {
+        "_id": "<id 2>",
+        "assignments": [
+          "<id 1>"
+        ],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000003",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "va.one"
+      },
+      {
+        "_id": "<id 6>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000004",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "editor.one"
+      },
+      {
+        "_id": "<id 7>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000006",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "quiet.one"
+      }
+    ]
+  },
+  "audit": [
+    {
+      "at": "2026-06-15T12:00:00.000Z",
+      "action": "extension.denied",
+      "actor": {
+        "kind": "member",
+        "id": "100000000000000002"
+      },
+      "via": "component",
+      "target": {
+        "discordId": "100000000000000003",
+        "taskId": "<id 1>",
+        "taskTitle": "Evening skit"
+      },
+      "context": {
+        "customId": "extension_deny_<id 1>"
+      }
+    }
+  ]
+}
+`;

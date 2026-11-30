@@ -440,6 +440,12 @@ See [PERMISSIONS.md](PERMISSIONS.md) for detailed permission documentation.
 - When it was requested
 - Status (pending, approved, denied), who decided and when; a request is decided once
 
+### Task Request Schema
+
+- A submission or extension request: the task, the member, who asked (an owner may ask for a member), the reason (extensions) and the channel
+- When it was asked; status pending, approved or denied, who decided and when
+- At most one pending request per task and kind; asking again while one is pending reuses it. A request whose approval message could not be posted is withdrawn. Stored from 2026-12 on; older requests were never stored
+
 ### API Key Schema
 
 - Name and scopes (`read`, `write`)
@@ -470,6 +476,10 @@ See [PERMISSIONS.md](PERMISSIONS.md) for detailed permission documentation.
 | `POST /api/v1/users` _key_                                   | Create a member (`discordId`, `username`)                                                                                                                                                                                      |
 | `GET /api/v1/users/:discordId`                               | A member with their tasks                                                                                                                                                                                                      |
 | `GET /api/v1/users/:discordId/summary`                       | Profile summary used by the web app                                                                                                                                                                                            |
+| `GET /api/v1/users/:discordId/stats`                         | Totals (open, overdue, completed on time and late, excused), on-time rate, extensions used, completions per month for the last 12 months and per role                                                                          |
+| `GET /api/v1/users/:discordId/tasks?status&limit&cursor`     | The member's tasks, newest first                                                                                                                                                                                               |
+| `GET /api/v1/users/:discordId/requests`                      | The latest 50 submission, extension and hiatus requests, newest first, each `open`, `closed` (its task finished), `expired` (past the 14 days its buttons work), `approved` or `denied`                                        |
+| `GET /api/v1/users/:discordId/history?type&limit&cursor`     | Audit rows about the member, latest first; `type` is `all`, `strikes`, `hiatus`, `tasks` or `membership`. Who made each change is not shown                                                                                    |
 | `GET /api/v1/users/:discordId/card.png`                      | The ID card image. A missing member gets 404, a failed render 500, both with the placeholder picture                                                                                                                           |
 | `GET /api/v1/users/:discordId/share`                         | Link preview page that redirects to the web profile                                                                                                                                                                            |
 | `POST /api/v1/users/:discordId/strikes/add`, `/remove` _key_ | Change an existing member's strikes                                                                                                                                                                                            |
@@ -516,11 +526,11 @@ A key is `miku_<id>_<secret>`; only a SHA-256 hash of the secret is stored. Crea
 
 **Reads.** With `READ_ACCESS=public` (the default) every read is open, as before. With `READ_ACCESS=gated`:
 
-| Read                                                   | Logged out       | Member                     | Manager, owner, admin, `read` key |
-| ------------------------------------------------------ | ---------------- | -------------------------- | --------------------------------- |
-| A profile, its summary, pending task, card, share page | public ones only | their own and public ones  | all                               |
-| The member list                                        | public ones only | themselves and public ones | all                               |
-| Overdue tasks, analytics, every read on the old paths  | no               | no                         | yes                               |
+| Read                                                                                    | Logged out       | Member                                                                              | Manager, owner, admin, `read` key |
+| --------------------------------------------------------------------------------------- | ---------------- | ----------------------------------------------------------------------------------- | --------------------------------- |
+| A profile, its summary, stats, tasks, requests, history, pending task, card, share page | public ones only | their own and public ones                                                           | all                               |
+| The member list (search)                                                                | no               | everyone; a private profile's row has only id, name, avatar and `profileVisibility` | all                               |
+| Overdue tasks, analytics, every read on the old paths                                   | no               | no                                                                                  | yes                               |
 
 A refusal is 401 `LOGIN_REQUIRED` when no one is logged in, and 403 `PROFILE_PRIVATE`, `STAFF_ONLY` or `SCOPE_MISSING` otherwise. A private profile's card and share link show a plain "private profile" picture and page instead, so a link preview never shows the details. Members choose with `/visibility` or on the website; profiles start private. Cards of a profile seen only because of who is logged in are sent `Cache-Control: private, no-store`.
 

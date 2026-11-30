@@ -1,9 +1,16 @@
 import express from 'express';
-import { analyticsService, recordService, strikeService, visibilityService } from '../../Services/index.ts';
-import { rosterScope, type Viewer } from '../../Utils/domain/access.ts';
+import {
+    activityService,
+    analyticsService,
+    recordService,
+    strikeService,
+    visibilityService,
+} from '../../Services/index.ts';
+import { rosterRow, rosterView, type Viewer } from '../../Utils/domain/access.ts';
 import { HOUR } from '../../Utils/domain/durations.ts';
 import { getCardImage, getRedirectPage } from '../controllers/cardController.ts';
 import { reads, sessionWrite } from '../access/index.ts';
+import { refuse, REFUSALS } from '../access/refusals.ts';
 import { readMode } from '../access/settings.ts';
 import { viewerOf } from '../access/viewer.ts';
 import { readJson } from '../body.ts';
@@ -16,8 +23,10 @@ import {
     ANALYTICS_MEMBERS_DEFAULT,
     ANALYTICS_TASKS_DEFAULT,
     extensionBody,
+    historyQuery,
     memberListQuery,
     memberParams,
+    memberTasksQuery,
     newMemberBody,
     newTaskBody,
     pageQuery,
@@ -32,9 +41,15 @@ const members = express.Router();
 
 members.get(
     '/',
-    endpoint({ query: memberListQuery }, async ({ query }, res) => {
-        const scope = rosterScope(readMode(), viewerOf(res));
-        sendPage(res, await profileService.rosterPage({ ...query, scope }), query.limit);
+    endpoint({ query: memberListQuery }, async ({ query }, res, req) => {
+        const viewer = viewerOf(res);
+        const view = rosterView(readMode(), viewer);
+        if (view === 'login' || view === 'forbidden') {
+            refuse(req, res, view === 'login' ? REFUSALS.login : REFUSALS.readScope);
+            return;
+        }
+        const { data, next } = await profileService.rosterPage(query);
+        sendPage(res, { data: data.map((row) => rosterRow(row, view, viewer)), next }, query.limit);
     }),
 );
 
@@ -63,6 +78,48 @@ members.get(
         const summary = await profileService.summary(params.discordId);
         if (!summary) throw notFound('Member');
         sendData(res, summary);
+    }),
+);
+
+const existing = async (discordId: string): Promise<void> => {
+    if (!(await profileService.storedMember(discordId))) throw notFound('Member');
+};
+
+members.get(
+    '/:discordId/stats',
+    reads.profile('discordId'),
+    endpoint({ params: memberParams }, async ({ params }, res) => {
+        await existing(params.discordId);
+        sendData(res, await activityService.stats(params.discordId));
+    }),
+);
+
+members.get(
+    '/:discordId/tasks',
+    reads.profile('discordId'),
+    endpoint({ params: memberParams, query: memberTasksQuery }, async ({ params, query }, res) => {
+        await existing(params.discordId);
+        const { status, ...page } = query;
+        sendPage(res, await activityService.tasksPage(params.discordId, status, page), query.limit);
+    }),
+);
+
+members.get(
+    '/:discordId/requests',
+    reads.profile('discordId'),
+    endpoint({ params: memberParams }, async ({ params }, res) => {
+        await existing(params.discordId);
+        sendData(res, await activityService.requests(params.discordId));
+    }),
+);
+
+members.get(
+    '/:discordId/history',
+    reads.profile('discordId'),
+    endpoint({ params: memberParams, query: historyQuery }, async ({ params, query }, res) => {
+        await existing(params.discordId);
+        const { type, ...page } = query;
+        sendPage(res, await activityService.historyPage(params.discordId, type, page), query.limit);
     }),
 );
 

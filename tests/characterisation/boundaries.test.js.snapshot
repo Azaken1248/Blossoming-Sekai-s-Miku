@@ -3140,9 +3140,22 @@ exports[`limits and options > /extension quotes the editor MV window for an MV t
         "userId": "<id 2>"
       }
     ],
-    "users": [
+    "taskRequests": [
       {
         "_id": "<id 3>",
+        "channelId": "700000000000000001",
+        "discordId": "100000000000000004",
+        "kind": "extension",
+        "reason": "Render queue",
+        "requestedAt": "2026-06-15T12:00:00.000Z",
+        "requestedBy": "100000000000000004",
+        "status": "pending",
+        "taskId": "<id 1>"
+      }
+    ],
+    "users": [
+      {
+        "_id": "<id 4>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -3157,7 +3170,7 @@ exports[`limits and options > /extension quotes the editor MV window for an MV t
         "username": "owner.one"
       },
       {
-        "_id": "<id 4>",
+        "_id": "<id 5>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -3172,7 +3185,7 @@ exports[`limits and options > /extension quotes the editor MV window for an MV t
         "username": "manager.one"
       },
       {
-        "_id": "<id 5>",
+        "_id": "<id 6>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -3204,7 +3217,7 @@ exports[`limits and options > /extension quotes the editor MV window for an MV t
         "username": "editor.one"
       },
       {
-        "_id": "<id 6>",
+        "_id": "<id 7>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -5808,9 +5821,22 @@ exports[`tasks without a name > /submit sends an unnamed task for review under i
         "userId": "<id 2>"
       }
     ],
-    "users": [
+    "taskRequests": [
       {
         "_id": "<id 3>",
+        "channelId": "700000000000000001",
+        "discordId": "100000000000000003",
+        "kind": "submission",
+        "reason": null,
+        "requestedAt": "2026-06-15T12:00:00.000Z",
+        "requestedBy": "100000000000000003",
+        "status": "pending",
+        "taskId": "<id 1>"
+      }
+    ],
+    "users": [
+      {
+        "_id": "<id 4>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -5825,7 +5851,7 @@ exports[`tasks without a name > /submit sends an unnamed task for review under i
         "username": "owner.one"
       },
       {
-        "_id": "<id 4>",
+        "_id": "<id 5>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -5857,7 +5883,7 @@ exports[`tasks without a name > /submit sends an unnamed task for review under i
         "username": "va.one"
       },
       {
-        "_id": "<id 5>",
+        "_id": "<id 6>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,
@@ -5872,7 +5898,7 @@ exports[`tasks without a name > /submit sends an unnamed task for review under i
         "username": "editor.one"
       },
       {
-        "_id": "<id 6>",
+        "_id": "<id 7>",
         "assignments": [],
         "cardImage": null,
         "deboarded_at": null,

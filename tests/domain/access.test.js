@@ -8,7 +8,8 @@ import {
     READ_MODES,
     readVerdict,
     RECHECK_MS,
-    rosterScope,
+    rosterRow,
+    rosterView,
     safeReturnPath,
     seesEverything,
     sessionExpired,
@@ -90,13 +91,34 @@ describe('access', () => {
         ]);
     });
 
-    test('the member list holds what the viewer may see', () => {
-        assert.deepEqual(rosterScope('public', ANONYMOUS), { kind: 'all' });
-        assert.deepEqual(rosterScope('gated', staff), { kind: 'all' });
-        assert.deepEqual(rosterScope('gated', key(['read'])), { kind: 'all' });
-        assert.deepEqual(rosterScope('gated', key(['write'])), { kind: 'public', alsoId: null });
-        assert.deepEqual(rosterScope('gated', ANONYMOUS), { kind: 'public', alsoId: null });
-        assert.deepEqual(rosterScope('gated', member), { kind: 'public', alsoId: OWN });
+    test('members search everyone, staff and read keys see full rows, and the rest are turned away', () => {
+        assert.equal(rosterView('public', ANONYMOUS), 'full');
+        assert.equal(rosterView('gated', staff), 'full');
+        assert.equal(rosterView('gated', key(['read'])), 'full');
+        assert.equal(rosterView('gated', member), 'search');
+        assert.equal(rosterView('gated', ANONYMOUS), 'login');
+        assert.equal(rosterView('gated', key(['write'])), 'forbidden');
+    });
+
+    test('a search row of a private profile carries only who it is', () => {
+        const row = { discordId: OTHER, username: 'va', avatarUrl: 'a.png', strikes: 2, isOnHiatus: true };
+        const trimmed = { discordId: OTHER, username: 'va', avatarUrl: 'a.png', profileVisibility: 'private' };
+        assert.deepEqual(rosterRow(row, 'search', member), trimmed);
+        assert.deepEqual(rosterRow({ ...row, profileVisibility: 'private' }, 'search', member), trimmed);
+        assert.deepEqual(rosterRow({ ...row, profileVisibility: 'public' }, 'search', member), {
+            ...row,
+            profileVisibility: 'public',
+        });
+        assert.deepEqual(rosterRow({ ...row, discordId: OWN }, 'search', member), {
+            ...row,
+            discordId: OWN,
+            profileVisibility: 'private',
+        });
+        assert.deepEqual(rosterRow(row, 'full', staff), { ...row, profileVisibility: 'private' });
+        assert.deepEqual(rosterRow(row, 'search', ANONYMOUS), trimmed);
+        assert.deepEqual(rosterRow(row, 'search', key(['read'])), trimmed);
+        assert.deepEqual(rosterRow(row, 'search', { kind: 'key', id: OTHER, name: 'x', scopes: [] }), trimmed);
+        assert.deepEqual(rosterRow(row, 'full', ANONYMOUS), { ...row, profileVisibility: 'private' });
     });
 
     test('staff log in as staff, onboarded members as members, anyone else not at all', () => {
