@@ -20,7 +20,7 @@ const matching = (typed: string) => {
 
 const alphabetical = (names: Iterable<string>): string[] => [...new Set(names)].sort((a, b) => a.localeCompare(b));
 
-export const roleChoices = (rules: RoleRules, typed: string, held: readonly string[] = []): Choice[] => {
+export const roleChoices = (rules: RoleRules, typed: string, held: readonly string[]): Choice[] => {
     const names = alphabetical(Object.values(rules).map((rule) => rule.name));
     const own = names.filter((name) => held.includes(name));
     const others = names.filter((name) => !held.includes(name));

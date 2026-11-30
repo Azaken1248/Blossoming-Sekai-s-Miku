@@ -32,15 +32,15 @@ describe('role choices', () => {
             { name: 'Editor', value: 'editor' },
         ]);
         assert.equal(OWN_ROLE_MARK, ' (their role)');
-        assert.deepEqual(values(roleChoices(RULES, '')), ['BOT DEV', 'editor', 'VA']);
+        assert.deepEqual(values(roleChoices(RULES, '', [])), ['BOT DEV', 'editor', 'VA']);
         assert.deepEqual(values(roleChoices(RULES, '', ['editor', 'VA'])), ['editor', 'VA', 'BOT DEV']);
     });
 
     test('match what is typed against the name or the value, ignoring case and spaces around it', () => {
-        assert.deepEqual(values(roleChoices(RULES, ' EDI ')), ['editor']);
-        assert.deepEqual(values(roleChoices(RULES, 'bot d')), ['BOT DEV']);
+        assert.deepEqual(values(roleChoices(RULES, ' EDI ', [])), ['editor']);
+        assert.deepEqual(values(roleChoices(RULES, 'bot d', [])), ['BOT DEV']);
         assert.deepEqual(values(roleChoices(RULES, 'heir', ['VA'])), ['VA']);
-        assert.deepEqual(values(roleChoices(RULES, 'zz')), []);
+        assert.deepEqual(values(roleChoices(RULES, 'zz', [])), []);
     });
 
     test('stop at the 25 Discord allows', () => {
@@ -50,7 +50,7 @@ describe('role choices', () => {
                 { name: `role ${String(index + 10)}`, tasks: {} },
             ]),
         );
-        const choices = roleChoices(many, '');
+        const choices = roleChoices(many, '', []);
         assert.equal(MAX_CHOICES, 25);
         assert.equal(choices.length, 25);
         assert.equal(choices[24].value, 'role 34');
@@ -77,6 +77,7 @@ describe('task choices', () => {
     test('match what is typed, and stop at 25', () => {
         assert.deepEqual(values(taskChoices(RULES, 'VA', 'cov')), ['joke_cover']);
         assert.deepEqual(values(taskChoices(RULES, 'VA', 'CUST')), ['custom']);
+        assert.deepEqual(values(taskChoices(RULES, 'VA', 'e_c')), ['joke_cover']);
         const tasks = Object.fromEntries(Array.from({ length: 30 }, (_, index) => [`t${String(index + 10)}`, 1]));
         const choices = taskChoices({ big: { name: 'Big', tasks } }, 'Big', '');
         assert.equal(choices.length, 25);
