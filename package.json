@@ -23,6 +23,7 @@
   "main": "bot.js",
   "files": [
     "API/",
+    "Cards/",
     "Config/",
     "DB/",
     "Discord/",
@@ -58,6 +59,8 @@
     "mutation": "stryker run"
   },
   "dependencies": {
+    "@expo-google-fonts/inter": "0.4.2",
+    "@expo-google-fonts/jetbrains-mono": "0.4.1",
     "@sentry/node": "11.20.0",
     "connect-mongo": "6.0.0",
     "cors": "2.8.6",

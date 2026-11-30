@@ -1,6 +1,6 @@
 import { MAX_STRIKES } from '../../Utils/domain/strikes.ts';
 import { PAGE_FONTS } from '../views/fonts.ts';
-import { escapeHtml } from './text.ts';
+import { escapeHtml } from '../../Cards/text.ts';
 
 export interface ShareUser {
     readonly discordId: string;

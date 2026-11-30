@@ -11,6 +11,7 @@ const DISCORD = ['^discord\\.js$', 'Only the Discord layer uses discord.js.'];
 const EXPRESS = ['^express$', 'Only the API uses Express.'];
 const DATA_LAYER = ['(^|/)DBUtils/', 'Discord and the API go through Services, not the data layer.'];
 const APP_LAYERS = ['(^|/)(API|Discord|Services|DB)/', 'The app layers read Config; Config reads none of them.'];
+const CARD_LAYERS = ['(^|/)(API|Discord|Services|DB)/', 'Cards only draw; they read none of the app layers.'];
 
 const layer = (files, banned) => ({
     files,
@@ -110,6 +111,7 @@ export default tseslint.config(
     },
     layer(['API/**'], [SCHEMAS, MONGOOSE, DISCORD, DATA_LAYER]),
     layer(['Config/**'], [SCHEMAS, MONGOOSE, DISCORD, EXPRESS, DATA_LAYER, APP_LAYERS]),
+    layer(['Cards/**'], [SCHEMAS, MONGOOSE, DISCORD, EXPRESS, DATA_LAYER, CARD_LAYERS]),
     layer(['DB/**', 'Utils/DBUtils/**', 'Utils/Backup/**', 'scripts/**', 'tools/**'], [DISCORD, EXPRESS]),
     ...(process.env['LINT_EXEMPTIONS'] === 'ignore' ? [] : overrides(exemptions)),
 );

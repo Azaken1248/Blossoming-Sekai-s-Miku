@@ -1,0 +1,623 @@
+exports[`/card > draws a card without the avatar when it cannot be fetched 1`] = `
+{
+  "discord": [
+    {
+      "kind": "deferReply",
+      "target": "100000000000000003",
+      "payload": null
+    },
+    {
+      "kind": "editReply",
+      "target": "100000000000000003",
+      "payload": {
+        "embeds": [
+          {
+            "title": "Card for va.one",
+            "color": 3786171,
+            "image": {
+              "url": "attachment://card.png"
+            },
+            "footer": {
+              "text": "ID: 100000000000000003"
+            },
+            "timestamp": "2026-06-15T12:00:00.000Z"
+          }
+        ],
+        "files": [
+          {
+            "name": "card.png",
+            "sha256": "ea80334363eed145"
+          }
+        ]
+      }
+    }
+  ],
+  "errors": [],
+  "timers": [],
+  "database": {
+    "assignments": [],
+    "users": [
+      {
+        "_id": "<id 1>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000001",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "owner.one"
+      },
+      {
+        "_id": "<id 2>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000002",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "manager.one"
+      },
+      {
+        "_id": "<id 3>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000003",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "va.one"
+      },
+      {
+        "_id": "<id 4>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000004",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "editor.one"
+      },
+      {
+        "_id": "<id 5>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000006",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "quiet.one"
+      }
+    ]
+  },
+  "renders": 1
+}
+`;
+
+exports[`/card > draws the card in Miku from the database and the server 1`] = `
+{
+  "discord": [
+    {
+      "kind": "deferReply",
+      "target": "100000000000000001",
+      "payload": null
+    },
+    {
+      "kind": "editReply",
+      "target": "100000000000000001",
+      "payload": {
+        "embeds": [
+          {
+            "title": "Card for va.one",
+            "color": 3786171,
+            "image": {
+              "url": "attachment://card.png"
+            },
+            "footer": {
+              "text": "ID: 100000000000000003"
+            },
+            "timestamp": "2026-06-15T12:00:00.000Z"
+          }
+        ],
+        "files": [
+          {
+            "name": "card.png",
+            "sha256": "ea80334363eed145"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deferReply",
+      "target": "100000000000000001",
+      "payload": null
+    },
+    {
+      "kind": "editReply",
+      "target": "100000000000000001",
+      "payload": {
+        "embeds": [
+          {
+            "title": "Card for editor.one",
+            "color": 3786171,
+            "image": {
+              "url": "attachment://card.png"
+            },
+            "footer": {
+              "text": "ID: 100000000000000004"
+            },
+            "timestamp": "2026-06-15T12:00:00.000Z"
+          }
+        ],
+        "files": [
+          {
+            "name": "card.png",
+            "sha256": "ea80334363eed145"
+          }
+        ]
+      }
+    }
+  ],
+  "errors": [],
+  "timers": [],
+  "database": {
+    "assignments": [
+      {
+        "_id": "<id 1>",
+        "assignedAt": "2026-06-12T12:00:00.000Z",
+        "completedAt": null,
+        "customExtension": null,
+        "deadline": "2026-06-26T12:00:00.000Z",
+        "description": "",
+        "discordUserId": "100000000000000003",
+        "extensionCount": 0,
+        "finalReminderSent": false,
+        "firstReminderSent": false,
+        "hasExtended": false,
+        "roleCategoryId": "1449411540351713503",
+        "roleName": "VA",
+        "status": "COMPLETED",
+        "submissionChannelId": null,
+        "taskName": "Old skit",
+        "taskType": "skit",
+        "userId": "<id 2>"
+      }
+    ],
+    "users": [
+      {
+        "_id": "<id 3>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000001",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "owner.one"
+      },
+      {
+        "_id": "<id 4>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000002",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "manager.one"
+      },
+      {
+        "_id": "<id 2>",
+        "assignments": [
+          "<id 1>"
+        ],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000003",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [
+          "1449411540351713503"
+        ],
+        "strikes": 1,
+        "username": "va.one"
+      },
+      {
+        "_id": "<id 5>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000004",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "editor.one"
+      },
+      {
+        "_id": "<id 6>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000006",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "quiet.one"
+      }
+    ]
+  },
+  "fetched": [
+    "https://cdn.discordapp.com/embed/avatars/1.png",
+    "https://cdn.discordapp.com/embed/avatars/2.png"
+  ],
+  "renders": [
+    "<?xml version=\\"1.0\\" encoding=\\"UTF-8\\"?>\\n<svg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"900\\" height=\\"870\\" viewBox=\\"0 0 450 435\\" role=\\"img\\">\\n    <defs>\\n        <radialGradient id=\\"glow\\" cx=\\"0.5\\" cy=\\"0.5\\" r=\\"0.5\\">\\n            <stop offset=\\"0%\\" stop-color=\\"#94e2d5\\" stop-opacity=\\"0.15\\"/>\\n            <stop offset=\\"100%\\" stop-color=\\"#94e2d5\\" stop-opacity=\\"0\\"/>\\n        </radialGradient>\\n        <clipPath id=\\"avatarClip\\"><rect x=\\"24\\" y=\\"24\\" width=\\"75\\" height=\\"75\\" rx=\\"12\\" /></clipPath>\\n    </defs>\\n    <style>\\n        .title { font-family: 'Inter', sans-serif; font-size: 22.4px; font-weight: 800; fill: #cdd6f4; }\\n        .subtitle { font-family: 'JetBrains Mono', monospace; font-size: 13px; fill: #a6adc8; }\\n        .badge { font-family: 'Inter', sans-serif; font-size: 11.2px; font-weight: 700; }\\n        .quote { font-family: 'Inter', sans-serif; font-size: 14px; fill: #cdd6f4; }\\n        .label { font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 700; fill: #a6adc8; letter-spacing: 0.5px; }\\n        .chip { font-family: 'Inter', sans-serif; font-size: 12px; fill: #cdd6f4; }\\n        .value { font-family: 'JetBrains Mono', monospace; font-size: 19.2px; font-weight: 800; }\\n        .footer { font-family: 'JetBrains Mono', monospace; font-size: 10.4px; font-weight: 700; fill: #585b70; letter-spacing: 0.5px; }\\n    </style>\\n    <rect x=\\"1\\" y=\\"1\\" width=\\"448\\" height=\\"433\\" fill=\\"#313244\\" rx=\\"15\\" />\\n    <rect x=\\"1\\" y=\\"1\\" width=\\"448\\" height=\\"433\\" fill=\\"none\\" stroke=\\"#45475a\\" stroke-width=\\"2\\" rx=\\"15\\" />\\n    <circle cx=\\"400\\" cy=\\"20\\" r=\\"100\\" fill=\\"url(#glow)\\" />\\n    <image x=\\"366\\" y=\\"14\\" width=\\"60\\" height=\\"60\\" href=\\"<image/png 6b7a60506771 1860728>\\" opacity=\\"0.8\\" />\\n    <rect x=\\"24\\" y=\\"24\\" width=\\"75\\" height=\\"75\\" rx=\\"12\\" fill=\\"#181825\\" />\\n    <image x=\\"24\\" y=\\"24\\" width=\\"75\\" height=\\"75\\" href=\\"<image/png 97358e672a34 8>\\" clip-path=\\"url(#avatarClip)\\" preserveAspectRatio=\\"xMidYMid slice\\" />\\n    <rect x=\\"24\\" y=\\"24\\" width=\\"75\\" height=\\"75\\" rx=\\"12\\" fill=\\"none\\" stroke=\\"#94e2d5\\" stroke-width=\\"2\\" />\\n    <text x=\\"115\\" y=\\"44\\" class=\\"title\\">va.one</text>\\n    <text x=\\"115\\" y=\\"65\\" class=\\"subtitle\\">@100000000000000003</text>\\n    <rect x=\\"115\\" y=\\"78\\" width=\\"56\\" height=\\"20\\" rx=\\"10\\" fill=\\"#a6e3a1\\" fill-opacity=\\"1\\" stroke=\\"#a6e3a1\\" stroke-width=\\"1\\" />\\n    <text x=\\"143\\" y=\\"92\\" class=\\"badge\\" fill=\\"#11111b\\" text-anchor=\\"middle\\">Active</text>\\n    <rect x=\\"177\\" y=\\"78\\" width=\\"69\\" height=\\"20\\" rx=\\"10\\" fill=\\"#f38ba8\\" fill-opacity=\\"1\\" stroke=\\"#f38ba8\\" stroke-width=\\"1\\" />\\n    <text x=\\"211.5\\" y=\\"92\\" class=\\"badge\\" fill=\\"#11111b\\" text-anchor=\\"middle\\">1 Strike</text>\\n    <rect x=\\"24\\" y=\\"122\\" width=\\"402\\" height=\\"48\\" rx=\\"8\\" fill=\\"#181825\\" stroke=\\"#f5c2e7\\" stroke-dasharray=\\"4 4\\" stroke-width=\\"1\\" />\\n    <text x=\\"36\\" y=\\"142\\" fill=\\"#f5c2e7\\" font-size=\\"20\\" font-family=\\"'Inter', serif\\" font-weight=\\"900\\">“</text>\\n    <text x=\\"52\\" y=\\"142\\" class=\\"quote\\">va.one shines brightest as a VA creator! Miku</text>\\n    <text x=\\"52\\" y=\\"160\\" class=\\"quote\\">adores your dedication~</text>\\n    <text x=\\"24\\" y=\\"198\\" class=\\"label\\">SERVER ROLES</text>\\n    <rect x=\\"24\\" y=\\"207\\" width=\\"34\\" height=\\"22\\" rx=\\"11\\" fill=\\"#45475a\\" stroke=\\"#585b70\\" stroke-width=\\"1\\" />\\n    <text x=\\"41\\" y=\\"222.5\\" class=\\"chip\\" text-anchor=\\"middle\\">VA</text>\\n    <text x=\\"24\\" y=\\"258\\" class=\\"label\\">WORK TAGS</text>\\n    <rect x=\\"24\\" y=\\"267\\" width=\\"34\\" height=\\"22\\" rx=\\"11\\" fill=\\"#45475a\\" stroke=\\"#585b70\\" stroke-width=\\"1\\" />\\n    <text x=\\"41\\" y=\\"282.5\\" class=\\"chip\\" text-anchor=\\"middle\\">VA</text>\\n    <rect x=\\"24\\" y=\\"306\\" width=\\"195\\" height=\\"68\\" rx=\\"8\\" fill=\\"#181825\\" stroke=\\"#45475a\\" stroke-width=\\"1\\" />\\n    <text x=\\"40\\" y=\\"331\\" class=\\"label\\">TASKS DONE</text>\\n    <text x=\\"40\\" y=\\"359\\" class=\\"value\\" fill=\\"#94e2d5\\">1</text>\\n    <rect x=\\"231\\" y=\\"306\\" width=\\"195\\" height=\\"68\\" rx=\\"8\\" fill=\\"#181825\\" stroke=\\"#45475a\\" stroke-width=\\"1\\" />\\n    <text x=\\"247\\" y=\\"331\\" class=\\"label\\">JOINED DATE</text>\\n    <text x=\\"247\\" y=\\"359\\" class=\\"value\\" fill=\\"#89dceb\\">1/10/2026</text>\\n    <line x1=\\"24\\" y1=\\"398\\" x2=\\"426\\" y2=\\"398\\" stroke=\\"#45475a\\" stroke-width=\\"1\\" />\\n    <text x=\\"24\\" y=\\"419\\" class=\\"footer\\">SEKAI ANALYTICS CENTER</text>\\n    <text x=\\"426\\" y=\\"419\\" class=\\"footer\\" text-anchor=\\"end\\">BLOSSOMING SEKAI'S MIKU</text>\\n</svg>",
+    "<?xml version=\\"1.0\\" encoding=\\"UTF-8\\"?>\\n<svg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"900\\" height=\\"870\\" viewBox=\\"0 0 450 435\\" role=\\"img\\">\\n    <defs>\\n        <radialGradient id=\\"glow\\" cx=\\"0.5\\" cy=\\"0.5\\" r=\\"0.5\\">\\n            <stop offset=\\"0%\\" stop-color=\\"#94e2d5\\" stop-opacity=\\"0.15\\"/>\\n            <stop offset=\\"100%\\" stop-color=\\"#94e2d5\\" stop-opacity=\\"0\\"/>\\n        </radialGradient>\\n        <clipPath id=\\"avatarClip\\"><rect x=\\"24\\" y=\\"24\\" width=\\"75\\" height=\\"75\\" rx=\\"12\\" /></clipPath>\\n    </defs>\\n    <style>\\n        .title { font-family: 'Inter', sans-serif; font-size: 22.4px; font-weight: 800; fill: #cdd6f4; }\\n        .subtitle { font-family: 'JetBrains Mono', monospace; font-size: 13px; fill: #a6adc8; }\\n        .badge { font-family: 'Inter', sans-serif; font-size: 11.2px; font-weight: 700; }\\n        .quote { font-family: 'Inter', sans-serif; font-size: 14px; fill: #cdd6f4; }\\n        .label { font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 700; fill: #a6adc8; letter-spacing: 0.5px; }\\n        .chip { font-family: 'Inter', sans-serif; font-size: 12px; fill: #cdd6f4; }\\n        .value { font-family: 'JetBrains Mono', monospace; font-size: 19.2px; font-weight: 800; }\\n        .footer { font-family: 'JetBrains Mono', monospace; font-size: 10.4px; font-weight: 700; fill: #585b70; letter-spacing: 0.5px; }\\n    </style>\\n    <rect x=\\"1\\" y=\\"1\\" width=\\"448\\" height=\\"433\\" fill=\\"#313244\\" rx=\\"15\\" />\\n    <rect x=\\"1\\" y=\\"1\\" width=\\"448\\" height=\\"433\\" fill=\\"none\\" stroke=\\"#45475a\\" stroke-width=\\"2\\" rx=\\"15\\" />\\n    <circle cx=\\"400\\" cy=\\"20\\" r=\\"100\\" fill=\\"url(#glow)\\" />\\n    <image x=\\"366\\" y=\\"14\\" width=\\"60\\" height=\\"60\\" href=\\"<image/png 6b7a60506771 1860728>\\" opacity=\\"0.8\\" />\\n    <rect x=\\"24\\" y=\\"24\\" width=\\"75\\" height=\\"75\\" rx=\\"12\\" fill=\\"#181825\\" />\\n    <image x=\\"24\\" y=\\"24\\" width=\\"75\\" height=\\"75\\" href=\\"<image/png 97358e672a34 8>\\" clip-path=\\"url(#avatarClip)\\" preserveAspectRatio=\\"xMidYMid slice\\" />\\n    <rect x=\\"24\\" y=\\"24\\" width=\\"75\\" height=\\"75\\" rx=\\"12\\" fill=\\"none\\" stroke=\\"#94e2d5\\" stroke-width=\\"2\\" />\\n    <text x=\\"115\\" y=\\"44\\" class=\\"title\\">editor.one</text>\\n    <text x=\\"115\\" y=\\"65\\" class=\\"subtitle\\">@100000000000000004</text>\\n    <rect x=\\"115\\" y=\\"78\\" width=\\"56\\" height=\\"20\\" rx=\\"10\\" fill=\\"#a6e3a1\\" fill-opacity=\\"1\\" stroke=\\"#a6e3a1\\" stroke-width=\\"1\\" />\\n    <text x=\\"143\\" y=\\"92\\" class=\\"badge\\" fill=\\"#11111b\\" text-anchor=\\"middle\\">Active</text>\\n    <rect x=\\"177\\" y=\\"78\\" width=\\"95\\" height=\\"20\\" rx=\\"10\\" fill=\\"#a6adc8\\" fill-opacity=\\"1\\" stroke=\\"#a6adc8\\" stroke-width=\\"1\\" />\\n    <text x=\\"224.5\\" y=\\"92\\" class=\\"badge\\" fill=\\"#11111b\\" text-anchor=\\"middle\\">Clean Record</text>\\n    <rect x=\\"24\\" y=\\"122\\" width=\\"402\\" height=\\"48\\" rx=\\"8\\" fill=\\"#181825\\" stroke=\\"#f5c2e7\\" stroke-dasharray=\\"4 4\\" stroke-width=\\"1\\" />\\n    <text x=\\"36\\" y=\\"142\\" fill=\\"#f5c2e7\\" font-size=\\"20\\" font-family=\\"'Inter', serif\\" font-weight=\\"900\\">“</text>\\n    <text x=\\"52\\" y=\\"142\\" class=\\"quote\\">editor.one is growing brighter every day! Miku</text>\\n    <text x=\\"52\\" y=\\"160\\" class=\\"quote\\">can&apos;t wait to see what magic you&apos;ll create~</text>\\n    <text x=\\"24\\" y=\\"198\\" class=\\"label\\">SERVER ROLES</text>\\n    <rect x=\\"24\\" y=\\"207\\" width=\\"61\\" height=\\"22\\" rx=\\"11\\" fill=\\"#45475a\\" stroke=\\"#585b70\\" stroke-width=\\"1\\" />\\n    <text x=\\"54.5\\" y=\\"222.5\\" class=\\"chip\\" text-anchor=\\"middle\\">editor</text>\\n    <rect x=\\"91\\" y=\\"207\\" width=\\"34\\" height=\\"22\\" rx=\\"11\\" fill=\\"#45475a\\" stroke=\\"#585b70\\" stroke-width=\\"1\\" />\\n    <text x=\\"108\\" y=\\"222.5\\" class=\\"chip\\" text-anchor=\\"middle\\">VA</text>\\n    <text x=\\"24\\" y=\\"258\\" class=\\"label\\">WORK TAGS</text>\\n    <rect x=\\"24\\" y=\\"267\\" width=\\"27\\" height=\\"22\\" rx=\\"11\\" fill=\\"#45475a\\" stroke=\\"#585b70\\" stroke-width=\\"1\\" />\\n    <text x=\\"37.5\\" y=\\"282.5\\" class=\\"chip\\" text-anchor=\\"middle\\">-</text>\\n    <rect x=\\"24\\" y=\\"306\\" width=\\"195\\" height=\\"68\\" rx=\\"8\\" fill=\\"#181825\\" stroke=\\"#45475a\\" stroke-width=\\"1\\" />\\n    <text x=\\"40\\" y=\\"331\\" class=\\"label\\">TASKS DONE</text>\\n    <text x=\\"40\\" y=\\"359\\" class=\\"value\\" fill=\\"#94e2d5\\">0</text>\\n    <rect x=\\"231\\" y=\\"306\\" width=\\"195\\" height=\\"68\\" rx=\\"8\\" fill=\\"#181825\\" stroke=\\"#45475a\\" stroke-width=\\"1\\" />\\n    <text x=\\"247\\" y=\\"331\\" class=\\"label\\">JOINED DATE</text>\\n    <text x=\\"247\\" y=\\"359\\" class=\\"value\\" fill=\\"#89dceb\\">1/10/2026</text>\\n    <line x1=\\"24\\" y1=\\"398\\" x2=\\"426\\" y2=\\"398\\" stroke=\\"#45475a\\" stroke-width=\\"1\\" />\\n    <text x=\\"24\\" y=\\"419\\" class=\\"footer\\">SEKAI ANALYTICS CENTER</text>\\n    <text x=\\"426\\" y=\\"419\\" class=\\"footer\\" text-anchor=\\"end\\">BLOSSOMING SEKAI'S MIKU</text>\\n</svg>"
+  ]
+}
+`;
+
+exports[`/card > reports a card that could not be drawn 1`] = `
+{
+  "discord": [
+    {
+      "kind": "deferReply",
+      "target": "100000000000000001",
+      "payload": null
+    },
+    {
+      "kind": "editReply",
+      "target": "100000000000000001",
+      "payload": {
+        "content": "Failed to load card. Please try again."
+      }
+    }
+  ],
+  "errors": [
+    [
+      "card.failed",
+      "Error: render failed"
+    ]
+  ],
+  "timers": [],
+  "database": {
+    "assignments": [],
+    "users": [
+      {
+        "_id": "<id 1>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000001",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "owner.one"
+      },
+      {
+        "_id": "<id 2>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000002",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "manager.one"
+      },
+      {
+        "_id": "<id 3>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000003",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "va.one"
+      },
+      {
+        "_id": "<id 4>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000004",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "editor.one"
+      },
+      {
+        "_id": "<id 5>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000006",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "quiet.one"
+      }
+    ]
+  }
+}
+`;
+
+exports[`/card > reports a member with no record 1`] = `
+{
+  "discord": [
+    {
+      "kind": "deferReply",
+      "target": "100000000000000001",
+      "payload": null
+    },
+    {
+      "kind": "editReply",
+      "target": "100000000000000001",
+      "payload": {
+        "content": "Card not found. Have you joined the Sekai?"
+      }
+    }
+  ],
+  "errors": [],
+  "timers": [],
+  "database": {
+    "assignments": [],
+    "users": [
+      {
+        "_id": "<id 1>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000001",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "owner.one"
+      },
+      {
+        "_id": "<id 2>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000002",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "manager.one"
+      },
+      {
+        "_id": "<id 3>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000003",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "va.one"
+      },
+      {
+        "_id": "<id 4>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000004",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "editor.one"
+      },
+      {
+        "_id": "<id 5>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000006",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "quiet.one"
+      }
+    ]
+  }
+}
+`;
+
+exports[`/card > shows an archived card for a deboarded member 1`] = `
+{
+  "discord": [
+    {
+      "kind": "deferReply",
+      "target": "100000000000000001",
+      "payload": null
+    },
+    {
+      "kind": "editReply",
+      "target": "100000000000000001",
+      "payload": {
+        "embeds": [
+          {
+            "title": "✨ Graduated",
+            "color": 12182256,
+            "description": "This member has completed their journey in the SEKAI~ 🌸",
+            "thumbnail": {
+              "url": "https://cdn.discordapp.com/embed/avatars/1.png"
+            },
+            "footer": {
+              "text": "Deboarded: 6/14/2026"
+            },
+            "timestamp": "2026-06-15T12:00:00.000Z"
+          }
+        ]
+      }
+    }
+  ],
+  "errors": [],
+  "timers": [],
+  "database": {
+    "assignments": [],
+    "users": [
+      {
+        "_id": "<id 1>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000001",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "owner.one"
+      },
+      {
+        "_id": "<id 2>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000002",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "manager.one"
+      },
+      {
+        "_id": "<id 3>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": "2026-06-14T12:00:00.000Z",
+        "deboarded_statusMessage": "Graduated",
+        "discordId": "100000000000000003",
+        "isDeboarded": true,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "va.one"
+      },
+      {
+        "_id": "<id 4>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000004",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "editor.one"
+      },
+      {
+        "_id": "<id 5>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000006",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "quiet.one"
+      }
+    ]
+  },
+  "fetchCalls": 0
+}
+`;

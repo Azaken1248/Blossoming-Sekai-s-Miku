@@ -12,7 +12,9 @@ import {
     LOGIN_VARIABLES,
     NEEDS,
     requireValidConfig,
+    RETIRED,
 } from '../../Config/check.ts';
+import { processEnvironment } from '../../Config/environment.ts';
 import { startOrExit } from '../../Config/start.ts';
 import { GUILD_ENV } from './settings.js';
 import { captureLogs } from '../support/logs.js';
@@ -44,7 +46,7 @@ describe('findConfigProblems', () => {
         assert.deepEqual(NEEDS, {
             bot: {
                 required: ['MONGO_URI', 'BOT_TOKEN', 'GUILD_ID'],
-                optional: ['NODE_ENV', 'LOG_LEVEL', 'SENTRY_DSN', 'CARD_SERVICE_URL', 'BOT_HEALTH_PORT'],
+                optional: ['NODE_ENV', 'LOG_LEVEL', 'SENTRY_DSN', 'BOT_HEALTH_PORT'],
                 guild: true,
             },
             api: {
@@ -169,6 +171,11 @@ describe('findConfigProblems', () => {
         assert.deepEqual(findConfigProblems('api', { ...API, API_KEY: SECRET }), []);
         assert.deepEqual(findConfigWarnings('api', { ...API, API_KEY: ' ' }), []);
         assert.deepEqual(findConfigWarnings('bot', { ...BOT, API_KEY: SECRET }), []);
+        assert.deepEqual(findConfigWarnings('bot', { ...BOT, CARD_SERVICE_URL: 'https://sekaicard.azaken.com' }), [
+            'CARD_SERVICE_URL: is no longer read; Miku draws /card itself',
+        ]);
+        assert.deepEqual(findConfigWarnings('api', { ...API, CARD_SERVICE_URL: 'x' }), []);
+        assert.deepEqual(RETIRED.CARD_SERVICE_URL, { by: 'bot', note: 'is no longer read; Miku draws /card itself' });
         assert.ok(Array.isArray(findConfigWarnings('api')));
     });
 
@@ -333,5 +340,11 @@ describe('checkConfig script', () => {
             },
         );
         await rm(cwd, { recursive: true });
+    });
+});
+
+describe('processEnvironment', () => {
+    test('is the environment of this process', () => {
+        assert.equal(processEnvironment(), process.env);
     });
 });

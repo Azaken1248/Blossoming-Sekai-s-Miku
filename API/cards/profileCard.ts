@@ -1,4 +1,4 @@
-import { escapeXml } from './text.ts';
+import { escapeXml } from '../../Cards/text.ts';
 
 export interface ProfileCardUser {
     readonly discordId: string;

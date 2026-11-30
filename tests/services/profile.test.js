@@ -154,25 +154,49 @@ describe('card', () => {
         assert.equal(await service.card('1'), null);
     });
 
-    test('two server roles and two work roles', async () => {
-        const member = { discordId: '1', username: 'one', roles: ['A', 'B', 'C'] };
-        const tasks = [{ roleName: 'x' }, { roleName: 'y' }, { roleName: 'z' }, { status: 'COMPLETED', roleName: 'x' }];
+    test('every server role, the top three work roles, and the facts the card draws', async () => {
+        const member = {
+            discordId: '1',
+            username: 'one',
+            roles: ['A', 'B', 'C'],
+            strikes: 2,
+            isOnHiatus: true,
+            isDeboarded: true,
+            joinedAt: 'j',
+        };
+        const tasks = [
+            { roleName: 'x' },
+            { roleName: 'y' },
+            { roleName: 'z' },
+            { roleName: 'w' },
+            { status: 'COMPLETED', roleName: 'x' },
+        ];
         const { service } = setUp({ member, tasks, avatar: 'discord' });
         assert.deepEqual(await service.card('1'), {
-            member,
+            discordId: '1',
             username: 'one',
             avatarUrl: 'discord',
-            serverRoles: ['A', 'B'],
-            workRoles: ['x', 'y'],
+            isOnHiatus: true,
+            isDeboarded: true,
+            strikes: 2,
+            joinedAt: 'j',
+            serverRoles: ['A', 'B', 'C'],
+            workRoles: ['x', 'y', 'z'],
             tasksCompleted: 1,
             description: JSON.stringify({
                 username: 'one',
-                strikes: 0,
-                isOnHiatus: false,
+                strikes: 2,
+                isOnHiatus: true,
                 tasksCompleted: 1,
-                topTaskRoles: ['x', 'y'],
+                topTaskRoles: ['x', 'y', 'z'],
             }),
         });
+        const plain = setUp({ member: { discordId: '2' }, tasks: [] });
+        const facts = await plain.service.card('2');
+        assert.deepEqual(
+            [facts.avatarUrl, facts.isOnHiatus, facts.isDeboarded, facts.strikes, facts.joinedAt],
+            [null, false, false, 0, null],
+        );
     });
 });
 

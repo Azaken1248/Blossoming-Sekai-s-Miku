@@ -3,7 +3,6 @@ import {
     DEFAULT_BOT_HEALTH_PORT,
     DEFAULT_READS,
     DEFAULT_WRITES,
-    readCardServiceUrl,
     readHost,
     readLimit,
     readPort,
@@ -79,7 +78,6 @@ export const VARIABLES = {
     FRONTEND_URL: httpUrl,
     RATE_LIMIT_READS: parsedBy((raw) => readLimit(raw, DEFAULT_READS, 'RATE_LIMIT_READS')),
     RATE_LIMIT_WRITES: parsedBy((raw) => readLimit(raw, DEFAULT_WRITES, 'RATE_LIMIT_WRITES')),
-    CARD_SERVICE_URL: parsedBy(readCardServiceUrl),
     BACKUP_DIR: text,
     LOG_LEVEL: z
         .string()
@@ -98,10 +96,6 @@ export const RENAMED: Readonly<Record<string, VariableName>> = {
     DISCORD_TOKEN: 'BOT_TOKEN',
     DISCORD_GUILD_ID: 'GUILD_ID',
     SERVER_GUILD_ID: 'GUILD_ID',
-};
-
-export const RETIRED: Readonly<Record<string, string>> = {
-    API_KEY: 'is no longer read; API keys are stored in the database, create one with npm run keys -- create',
 };
 
 export const rawValue = (env: NodeJS.ProcessEnv, name: string): string | undefined => {

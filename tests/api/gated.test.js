@@ -174,6 +174,16 @@ describe('share links and cards of a private profile', () => {
         }
     });
 
+    test('answer a repeat request for an unchanged card with 304', async () => {
+        const first = await request(app).get(`/api/v1/users/${SHARER}/card.png`).expect(200);
+        assert.match(first.headers.etag, /^"[0-9a-f]{32}"$/);
+        const again = await request(app)
+            .get(`/api/v1/users/${SHARER}/card.png`)
+            .set('if-none-match', first.headers.etag);
+        assert.deepEqual([again.status, again.headers.etag], [304, first.headers.etag]);
+        await request(app).get(`/api/v1/users/${SHARER}/card.png`).set('if-none-match', '"other"').expect(200);
+    });
+
     test('still answer a malformed id as not found', async () => {
         await request(app).get('/api/v1/users/not-an-id/card.png').expect(404);
     });

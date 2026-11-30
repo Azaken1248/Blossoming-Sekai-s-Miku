@@ -1,7 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { guildSettings, rulesOf } from '../Config/guildSettings.ts';
 import { REMINDER_THRESHOLDS } from '../Config/roleTable.ts';
-import { readVariable } from '../Config/variables.ts';
 import * as activityRecords from '../Utils/DBUtils/activityRecords.ts';
 import * as analyticsRecords from '../Utils/DBUtils/analyticsRecords.ts';
 import * as apiRecords from '../Utils/DBUtils/apiRecords.ts';
@@ -23,6 +22,7 @@ import { createAuditService } from './auditService.ts';
 import { createProfileService, type ProfileService } from './profileService.ts';
 import { createRecordService } from './recordService.ts';
 import { createAssignmentService } from './assignmentService.ts';
+import { renderCard } from '../Cards/render.ts';
 import { createCardService } from './cardService.ts';
 import { createExtensionService } from './extensionService.ts';
 import { createHiatusService } from './hiatusService.ts';
@@ -46,11 +46,7 @@ export const apiKeyService = createApiKeyService({
 export const approvalService = createApprovalService({ tasks, members, rules, audit, requests: taskRequests });
 export const auditService = createAuditService({ audit });
 export const assignmentService = createAssignmentService({ tasks, members, rules, clock, audit });
-export const cardService = createCardService({
-    members,
-    fetch: (url) => globalThis.fetch(url),
-    baseUrl: readVariable('CARD_SERVICE_URL'),
-});
+export const cardService = createCardService({ members, render: renderCard });
 export const extensionService = createExtensionService({ tasks, members, rules, requests: taskRequests });
 export const hiatusService = createHiatusService({ members, requests: hiatusRequests, rules, clock, audit });
 export const memberService = createMemberService({ members, defaultFarewell: DEFAULT_DEBOARDED_MESSAGE, audit });
@@ -76,3 +72,4 @@ export const bindProfileService = (ports: ProfilePorts): ProfileService =>
     });
 
 export { SearchTooLongError } from '../Utils/DBUtils/searchPattern.ts';
+export type { CardFacts, GuildLookup, GuildPerson } from './profileService.ts';

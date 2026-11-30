@@ -1,4 +1,9 @@
+import { createLru } from './cache.ts';
+
 type Fetch = (url: string) => Promise<Response>;
+
+export const AVATAR_TTL_MS = 10 * 60 * 1000;
+export const AVATARS_KEPT = 500;
 
 export const IMAGE_HOSTS: ReadonlySet<string> = new Set(['cdn.discordapp.com', 'api.dicebear.com']);
 
@@ -22,4 +27,19 @@ export const createImageLoader =
         }
     };
 
+type Load = (url: string) => Promise<string>;
+
+export const createCachedLoader = (load: Load, now: () => number, ttlMs = AVATAR_TTL_MS, kept = AVATARS_KEPT): Load => {
+    const cache = createLru<{ readonly at: number; readonly data: string }>(kept);
+    return async (url) => {
+        const hit = cache.get(url);
+        if (hit && now() - hit.at < ttlMs) return hit.data;
+        const data = await load(url);
+        if (data) cache.set(url, { at: now(), data });
+        return data;
+    };
+};
+
 export const loadImage = createImageLoader((url) => globalThis.fetch(url));
+
+export const loadCachedImage = createCachedLoader(loadImage, () => Date.now());

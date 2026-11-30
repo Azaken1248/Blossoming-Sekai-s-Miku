@@ -1,5 +1,5 @@
 import { readGuildSettings } from './guildSettings.ts';
-import { RENAMED, RETIRED, rawValue, VARIABLES, type VariableName } from './variables.ts';
+import { RENAMED, rawValue, VARIABLES, type VariableName } from './variables.ts';
 
 export type ProcessKind = 'bot' | 'api' | 'backup' | 'keys';
 
@@ -12,7 +12,7 @@ interface Needs {
 export const NEEDS: Readonly<Record<ProcessKind, Needs>> = {
     bot: {
         required: ['MONGO_URI', 'BOT_TOKEN', 'GUILD_ID'],
-        optional: ['NODE_ENV', 'LOG_LEVEL', 'SENTRY_DSN', 'CARD_SERVICE_URL', 'BOT_HEALTH_PORT'],
+        optional: ['NODE_ENV', 'LOG_LEVEL', 'SENTRY_DSN', 'BOT_HEALTH_PORT'],
         guild: true,
     },
     api: {
@@ -85,12 +85,18 @@ const loginProblems = (kind: ProcessKind, env: NodeJS.ProcessEnv): string[] => {
     return unset.map((name) => `${name}: must be set with the other login settings (${LOGIN_VARIABLES.join(', ')})`);
 };
 
+export const RETIRED: Readonly<Record<string, { readonly by: ProcessKind; readonly note: string }>> = {
+    API_KEY: {
+        by: 'api',
+        note: 'is no longer read; API keys are stored in the database, create one with npm run keys -- create',
+    },
+    CARD_SERVICE_URL: { by: 'bot', note: 'is no longer read; Miku draws /card itself' },
+};
+
 export const findConfigWarnings = (kind: ProcessKind, env: NodeJS.ProcessEnv = process.env): string[] =>
-    kind === 'api'
-        ? Object.entries(RETIRED)
-              .filter(([name]) => rawValue(env, name) !== undefined)
-              .map(([name, note]) => `${name}: ${note}`)
-        : [];
+    Object.entries(RETIRED)
+        .filter(([name, { by }]) => by === kind && rawValue(env, name) !== undefined)
+        .map(([name, { note }]) => `${name}: ${note}`);
 
 export const findConfigProblems = (kind: ProcessKind, env: NodeJS.ProcessEnv = process.env): string[] => {
     const { required, optional, guild } = NEEDS[kind];

@@ -4,12 +4,21 @@ export interface Sendable {
     send(payload: Payload): Promise<unknown>;
 }
 
+export interface AvatarOptions {
+    readonly dynamic?: boolean;
+    readonly extension?: 'png';
+    readonly forceStatic?: boolean;
+    readonly size?: number;
+}
+
 export interface MemberPort extends Sendable {
     readonly id: string;
+    readonly displayName?: string;
     readonly roles: {
-        readonly cache: { keys(): IterableIterator<string> };
+        readonly cache: { keys(): IterableIterator<string>; values(): IterableIterator<{ readonly name?: string }> };
         remove(roleIds: readonly string[]): Promise<unknown>;
     };
+    displayAvatarURL?(options: AvatarOptions): string;
 }
 
 export interface InteractionMember {
@@ -34,7 +43,7 @@ export interface UserPort {
 }
 
 export interface AvatarUser extends UserPort {
-    displayAvatarURL(options: { readonly dynamic: boolean; readonly size?: number }): string;
+    displayAvatarURL(options: AvatarOptions): string;
 }
 
 export interface DirectUser extends UserPort, Sendable {}
