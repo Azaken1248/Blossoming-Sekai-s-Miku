@@ -1,7 +1,7 @@
 import { before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import request from 'supertest';
-import { API_POLICY, CARD_SVG_POLICY, HSTS_MAX_AGE, pagePolicy } from '../../API/security.ts';
+import { API_POLICY, HSTS_MAX_AGE, pagePolicy } from '../../API/security.ts';
 import { fontLink, PAGE_FONTS } from '../../API/views/fonts.ts';
 import { landingPage } from '../../API/views/landing.ts';
 
@@ -51,10 +51,6 @@ describe('security headers', () => {
         assert.equal(
             pagePolicy('n'),
             "default-src 'none'; style-src 'nonce-n'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
-        );
-        assert.equal(
-            CARD_SVG_POLICY,
-            "default-src 'none'; img-src data: https://cdn.discordapp.com https://api.dicebear.com; frame-ancestors 'none'",
         );
     });
 

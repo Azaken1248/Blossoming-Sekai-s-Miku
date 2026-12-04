@@ -9,7 +9,7 @@ import { membershipOf } from './access/membership.ts';
 import { sessions } from './access/session.ts';
 import { discordOAuth } from './auth/discordOAuth.ts';
 import { createAuthRoutes } from './auth/routes.ts';
-import { getProfileCardSvg, getSharePage } from './controllers/cardController.ts';
+import { getSharePage } from './controllers/cardController.ts';
 import { buildCorsOptions } from './corsPolicy.ts';
 import { readVariable } from '../Config/variables.ts';
 import { live, ready } from './health.ts';
@@ -51,7 +51,6 @@ app.use('/api/v1', v1, problemHandler);
 app.use('/api/users', deprecated, userRoutes);
 app.use('/api/assignments', deprecated, assignmentRoutes);
 
-app.get('/share/user/:discordId/card.svg', getProfileCardSvg);
 app.get('/share/user/:discordId', getSharePage);
 app.get('/', (_req, res) => {
     sendPage(res, (nonce) => landingPage(nonce));
