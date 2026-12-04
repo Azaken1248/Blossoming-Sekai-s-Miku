@@ -52,39 +52,6 @@ describe('GET /api/users/:discordId/card.png', () => {
     });
 });
 
-describe('GET /share/user/:discordId/card.svg', () => {
-    scenario('draws the summary with two stickers', async (t) => {
-        t.mock.method(Math, 'random', () => 0.25);
-        await world.User.updateOne({ discordId: MEMBER }, { strikes: 2 });
-        await world.seedTasks(MEMBER, [{ status: 'COMPLETED' }, { roleName: 'editor' }]);
-        decorated();
-        return world.get(`/share/user/${MEMBER}/card.svg`);
-    });
-    scenario('uses the stored record when the summary fails', (t) => {
-        t.mock.method(Math, 'random', () => 0.75);
-        t.mock.method(world.Assignment, 'find', () => {
-            throw new Error('summary down');
-        });
-        return world.User.updateOne({ discordId: MEMBER }, { roles: ['Lead', 'Backup', 'Third'] }).then(() =>
-            world.get(`/share/user/${MEMBER}/card.svg`),
-        );
-    });
-    scenario('a stored record with no roles', (t) => {
-        t.mock.method(Math, 'random', () => 0.5);
-        t.mock.method(world.Assignment, 'find', () => {
-            throw new Error('summary down');
-        });
-        return world.get(`/share/user/${LEFT}/card.svg`);
-    });
-    scenario('a missing member', () => world.get('/share/user/999/card.svg'));
-    scenario('a failure', (t) => {
-        t.mock.method(world.User, 'findOne', () => {
-            throw new Error('down');
-        });
-        return world.get(`/share/user/${MEMBER}/card.svg`);
-    });
-});
-
 describe('GET /share/user/:discordId', () => {
     scenario('the share page of a member', async () => {
         await world.User.updateOne({ discordId: MEMBER }, { roles: [VA], isOnHiatus: true, strikes: 1 });

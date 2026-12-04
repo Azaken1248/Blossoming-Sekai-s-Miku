@@ -12,7 +12,25 @@ export interface ShareUser {
     readonly mikuDescription?: string;
 }
 
-export const redirectPage = (user: ShareUser, frontendUrl: string, nonce: string): string => {
+const CARD_WIDTH = 900;
+const CARD_HEIGHT = 870;
+
+const cardImageOf = (baseUrl: string, discordId: string) =>
+    `${baseUrl}/api/v1/users/${encodeURIComponent(discordId)}/card.png`;
+
+const cardImageTags = (baseUrl: string, user: ShareUser): string => {
+    const url = escapeHtml(cardImageOf(baseUrl, user.discordId));
+    const alt = `${user.username || 'Sekai User'}'s Sekai ID card`;
+    return `<meta property="og:image" content="${url}" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="${String(CARD_WIDTH)}" />
+    <meta property="og:image:height" content="${String(CARD_HEIGHT)}" />
+    <meta property="og:image:alt" content="${escapeHtml(alt)}" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="${url}" />`;
+};
+
+export const redirectPage = (user: ShareUser, baseUrl: string, frontendUrl: string, nonce: string): string => {
     const embedColor = (user.strikes ?? 0) > 0 ? '#f38ba8' : '#94e2d5';
     const statusText = user.isOnHiatus ? '💤 On Hiatus' : '✨ Active Member';
     const rolesText = user.roles && user.roles.length ? user.roles.join(', ') : 'Crew Member';
@@ -37,7 +55,7 @@ export const redirectPage = (user: ShareUser, frontendUrl: string, nonce: string
             <meta property="og:type" content="profile" />
             <meta property="og:description" content="Roles: ${safeRoles}&#10;Status: ${safeStatus}&#10;Tasks Completed: ${safeCompleted}&#10;Strikes: ${safeStrikes}/${String(MAX_STRIKES)}" />
             <meta name="theme-color" content="${embedColor}">
-            <meta name="twitter:card" content="summary">
+            ${cardImageTags(baseUrl, user)}
 
             <meta http-equiv="refresh" content="0; url=${escapeHtml(`${FRONTEND_URL}/profile/${safeDiscordId}`)}" />
             <style nonce="${nonce}">
@@ -82,7 +100,7 @@ export const privatePage = (discordId: string, frontendUrl: string, nonce: strin
 };
 
 export const sharePage = (user: ShareUser, baseUrl: string, frontendUrl: string, nonce: string): string => {
-    const cardImageUrl = `${baseUrl}/api/v1/users/${encodeURIComponent(user.discordId)}/card.png`;
+    const cardImageUrl = cardImageOf(baseUrl, user.discordId);
     const sharePageUrl = `${baseUrl}/share/user/${encodeURIComponent(user.discordId)}`;
     const profileWebUrl = `${frontendUrl}/profile/${encodeURIComponent(user.discordId)}`;
     const title = `${user.username || 'Sekai User'} • Blossoming Sekai Profile`;
@@ -99,13 +117,9 @@ export const sharePage = (user: ShareUser, baseUrl: string, frontendUrl: string,
     <meta property="og:title" content="${escapeHtml(title)}" />
     <meta property="og:description" content="${escapeHtml(description)}" />
     <meta property="og:url" content="${escapeHtml(sharePageUrl)}" />
-    <meta property="og:image" content="${escapeHtml(cardImageUrl)}" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta name="twitter:card" content="summary_large_image" />
+    ${cardImageTags(baseUrl, user)}
     <meta name="twitter:title" content="${escapeHtml(title)}" />
     <meta name="twitter:description" content="${escapeHtml(description)}" />
-    <meta name="twitter:image" content="${escapeHtml(cardImageUrl)}" />
     <style nonce="${nonce}">
         body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #1e1e2e; color: #cdd6f4; font-family: ${PAGE_FONTS.body}; }
         .wrap { width: min(900px, 92vw); padding: 24px; border: 1px solid #45475a; border-radius: 18px; background: #313244; }

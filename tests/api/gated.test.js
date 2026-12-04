@@ -145,8 +145,6 @@ describe('share links and cards of a private profile', () => {
             [403, 'no-store', 'image/png'],
         );
         assert.notEqual(png.body.toString(), 'png-bytes');
-        const svg = await visitor.get(`/share/user/${MEMBER}/card.svg`);
-        assert.deepEqual([svg.status, svg.text], [403, 'This profile is private']);
         for (const path of [`/share/user/${MEMBER}`, `/api/v1/users/${MEMBER}/share`, `/api/users/share/${MEMBER}`]) {
             const page = await visitor.get(path);
             assert.equal(page.status, 403, path);
@@ -159,15 +157,12 @@ describe('share links and cards of a private profile', () => {
     test('keep a public profile cacheable, and the owner view of a private one out of shared caches', async () => {
         const shared = await request(app).get(`/api/v1/users/${SHARER}/card.png`).expect(200);
         assert.equal(shared.headers['cache-control'], 'public, max-age=300');
-        const svg = await request(app).get(`/share/user/${SHARER}/card.svg`).expect(200);
-        assert.equal(svg.headers['cache-control'], 'public, max-age=300');
+        await request(app).get(`/share/user/${SHARER}/card.svg`).expect(404);
         const page = await request(app).get(`/share/user/${SHARER}`).expect(200);
         assert.equal(page.headers['cache-control'], undefined);
         const { agent } = await logIn(MEMBER);
         const own = await agent.get(`/api/v1/users/${MEMBER}/card.png`).expect(200);
         assert.equal(own.headers['cache-control'], 'private, no-store');
-        const ownSvg = await agent.get(`/share/user/${MEMBER}/card.svg`).expect(200);
-        assert.equal(ownSvg.headers['cache-control'], 'private, no-store');
         for (const path of [`/share/user/${MEMBER}`, `/api/v1/users/${MEMBER}/share`]) {
             const ownPage = await agent.get(path).expect(200);
             assert.equal(ownPage.headers['cache-control'], 'private, no-store', path);

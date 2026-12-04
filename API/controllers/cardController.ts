@@ -2,10 +2,9 @@ import type { Request, Response } from 'express';
 import { logger } from '../../Runtime/logger.ts';
 import { reportError } from '../../Runtime/report.ts';
 import { renderCard, type RenderedCard } from '../../Cards/render.ts';
-import { drawProfileCard, type ProfileCardUser } from '../cards/profileCard.ts';
 import { privatePage, redirectPage, sharePage, type ShareUser } from '../cards/sharePages.ts';
-import { pickStickers, stickerFile } from '../../Cards/stickers.ts';
-import { CARD_SVG_POLICY, embeddable, sendPage } from '../security.ts';
+import { stickerFile } from '../../Cards/stickers.ts';
+import { embeddable, sendPage } from '../security.ts';
 import { reads } from '../access/index.ts';
 import { frontendUrl } from '../access/settings.ts';
 import { profileService } from '../services.ts';
@@ -71,34 +70,17 @@ export const getCardImage = (req: Request, res: Response): void => {
     );
 };
 
-type ShareSubject = ProfileCardUser & ShareUser;
-
-const shareSubject = async (discordId: string | null): Promise<ShareSubject | null> => {
+const shareSubject = async (discordId: string | null): Promise<ShareUser | null> => {
     if (!discordId) return null;
     const summary = await profileService.summary(discordId).catch((error: unknown) => {
         logger.error({ event: 'api.failed', label: 'share summary', err: error });
         return null;
     });
     const subject = summary ?? (await profileService.storedMember(discordId));
-    return subject as ShareSubject | null;
+    return subject as ShareUser | null;
 };
 
-export const getProfileCardSvg = (req: Request, res: Response): void => {
-    const discordId = discordIdParam(req);
-    unlessPrivate(res, discordId, () => shareSubject(discordId)).then(
-        (user) => {
-            if (user === PRIVATE) return res.status(403).send('This profile is private');
-            if (!user) return res.status(404).send('User not found');
-            const metrics = { tasksCompleted: user.tasksCompleted, topTaskRoles: user.topTaskRoles };
-            embeddable(res);
-            res.setHeader('Content-Security-Policy', CARD_SVG_POLICY);
-            res.setHeader('Content-Type', 'image/svg+xml; charset=utf-8');
-            res.setHeader('Cache-Control', cachePolicy(res));
-            return res.send(drawProfileCard(user, metrics, pickStickers(2)));
-        },
-        () => res.status(500).send('Unable to render card'),
-    );
-};
+const baseUrlOf = (req: Request): string => `${req.protocol}://${String(req.get('host'))}`;
 
 const sendPrivate = (res: Response, discordId: string): void => {
     res.status(403);
@@ -117,9 +99,8 @@ export const getSharePage = (req: Request, res: Response): void => {
                 res.status(404).send('<h1>User not found</h1>');
                 return;
             }
-            const baseUrl = `${req.protocol}://${String(req.get('host'))}`;
             keepPersonal(res);
-            sendPage(res, (nonce) => sharePage(user, baseUrl, frontendUrl(), nonce));
+            sendPage(res, (nonce) => sharePage(user, baseUrlOf(req), frontendUrl(), nonce));
         },
         () => res.status(500).send('<h1>Failed to load share page</h1>'),
     );
@@ -140,7 +121,7 @@ export const getRedirectPage = (req: Request, res: Response): void => {
                 return;
             }
             keepPersonal(res);
-            sendPage(res, (nonce) => redirectPage(user as ShareUser, frontendUrl(), nonce));
+            sendPage(res, (nonce) => redirectPage(user as ShareUser, baseUrlOf(req), frontendUrl(), nonce));
         },
         (error: unknown) => {
             logger.error({ event: 'api.failed', label: 'share page', err: error });

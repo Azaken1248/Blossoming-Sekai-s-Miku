@@ -157,7 +157,7 @@ describe('GET /api/users/:discordId/summary and share pages', () => {
             { discordId: MEMBER },
             { strikes: 2, isOnHiatus: true, username: '<b>"va"</b>', roles: ['A&B', 'C'] },
         );
-        return send('get', `/api/users/share/${MEMBER}`);
+        return send('get', `/api/users/share/${MEMBER}`).set('Host', 'api.test');
     });
 });
 

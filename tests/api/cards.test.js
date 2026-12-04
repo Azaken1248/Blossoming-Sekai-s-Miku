@@ -1,13 +1,9 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
 import { escapeHtml, escapeXml, stripEmojis, wrapText } from '../../Cards/text.ts';
 import { drawIdCard, fitChips, fitName, joinedText } from '../../Cards/idCard.ts';
-import { drawProfileCard } from '../../API/cards/profileCard.ts';
 import { redirectPage, sharePage } from '../../API/cards/sharePages.ts';
-import { createStickerPicker, stickerFile, stickerImage } from '../../Cards/stickers.ts';
+import { stickerFile, stickerImage } from '../../Cards/stickers.ts';
 
 describe('text', () => {
     test('escapes every XML and HTML special character', () => {
@@ -134,62 +130,9 @@ describe('id card', () => {
     });
 });
 
-describe('profile card', () => {
-    test('falls back for every missing field', () => {
-        const svg = drawProfileCard({ discordId: '', username: '' }, {}, []);
-        assert.match(svg, /aria-label="Unknown User profile card"/);
-        assert.match(svg, /ID: unknown/);
-        assert.match(svg, /Server Roles: Crew Member/);
-        assert.match(svg, /Work Roles: No task role data/);
-        assert.match(svg, /seed=miku/);
-        assert.match(svg, /Joined: Unknown/);
-        assert.match(svg, /Strikes: 0/);
-        assert.match(svg, /Tasks Done: 0/);
-        assert.match(svg, />This teammate keeps adding sparkles to Sekai!</);
-        assert.doesNotMatch(svg, /<image x="930"/);
-        assert.match(drawProfileCard({ discordId: '' }, {}, []), /seed=Miku%20Fan/);
-    });
-    test('uses the stored roles, the stored picture and the name as a seed', () => {
-        const stored = drawProfileCard({ discordId: '', username: 'va', roles: ['VA'], profileImageUrl: 'p' }, {}, [
-            's',
-        ]);
-        assert.match(stored, /Server Roles: VA/);
-        assert.match(stored, /href="p"/);
-        assert.match(stored, /<image x="930"/);
-        assert.doesNotMatch(stored, /<image x="1010"/);
-        assert.match(stored, />va keeps adding sparkles/);
-        assert.match(drawProfileCard({ discordId: '', username: 'va' }, {}, []), /seed=va/);
-    });
-    test('prefers the live roles, the avatar and the description', () => {
-        const svg = drawProfileCard(
-            {
-                discordId: '7',
-                username: 'va',
-                actualRoles: ['A', 'B', 'C'],
-                roles: ['X'],
-                avatarUrl: 'a',
-                mikuDescription: 'hi',
-                strikes: 2,
-                isOnHiatus: true,
-                joinedAt: '2026-01-10',
-            },
-            { tasksCompleted: 4, topTaskRoles: ['T'] },
-            ['s1', 's2'],
-        );
-        assert.match(svg, /Server Roles: A • B</);
-        assert.match(svg, /Work Roles: T</);
-        assert.match(svg, /href="a"/);
-        assert.match(svg, />hi</);
-        assert.match(svg, />On Hiatus</);
-        assert.match(svg, /Strikes: 2/);
-        assert.match(svg, /Tasks Done: 4/);
-        assert.match(svg, /<image x="1010"/);
-    });
-});
-
 describe('share pages', () => {
     test('the redirect page falls back for missing fields', () => {
-        const html = redirectPage({ discordId: '1' }, 'https://web', 'n1');
+        const html = redirectPage({ discordId: '1' }, 'https://api', 'https://web', 'n1');
         assert.match(html, /Sekai User's Sekai Profile/);
         assert.match(html, /Roles: Crew Member/);
         assert.match(html, /Strikes: 0\/3/);
@@ -198,22 +141,33 @@ describe('share pages', () => {
         assert.match(html, /href="https:\/\/web\/profile\/1">/);
         assert.match(html, /<style nonce="n1">/);
         assert.doesNotMatch(html, /style="/);
+        assert.match(html, /<meta property="og:image" content="https:\/\/api\/api\/v1\/users\/1\/card\.png" \/>/);
+        assert.match(html, /<meta name="twitter:image" content="https:\/\/api\/api\/v1\/users\/1\/card\.png" \/>/);
+        assert.match(html, /<meta name="twitter:card" content="summary_large_image" \/>/);
+        assert.match(html, /<meta property="og:image:alt" content="Sekai User&#039;s Sekai ID card" \/>/);
     });
     test('the redirect page shows strikes in red', () => {
         const html = redirectPage(
             { discordId: '1', username: 'va', strikes: 1, roles: ['VA'], tasksCompleted: 2 },
+            'a',
             'w',
             'n',
         );
         assert.match(html, /#f38ba8/);
         assert.match(html, /Roles: VA/);
         assert.match(html, /Tasks Completed: 2/);
+        assert.match(html, /content="va&#039;s Sekai ID card"/);
     });
     test('the share page falls back for missing fields', () => {
         const html = sharePage({ discordId: '1' }, 'https://api', 'https://web', 'n2');
         assert.match(html, /<style nonce="n2">/);
         assert.doesNotMatch(html, /style="/);
-        assert.match(html, /content="https:\/\/api\/api\/v1\/users\/1\/card\.png"/);
+        assert.match(html, /<meta property="og:image" content="https:\/\/api\/api\/v1\/users\/1\/card\.png" \/>/);
+        assert.match(html, /<meta property="og:image:type" content="image\/png" \/>/);
+        assert.match(html, /<meta property="og:image:width" content="900" \/>/);
+        assert.match(html, /<meta property="og:image:height" content="870" \/>/);
+        assert.match(html, /<meta name="twitter:image" content="https:\/\/api\/api\/v1\/users\/1\/card\.png" \/>/);
+        assert.match(html, /<img src="https:\/\/api\/api\/v1\/users\/1\/card\.png"/);
         assert.match(html, /<a href="https:\/\/web\/profile\/1">/);
         assert.match(html, /Sekai User • Blossoming Sekai Profile/);
         assert.match(html, /User • 0 tasks done • Active • 0 strike\(s\) • Miku-approved teammate!/);
@@ -227,20 +181,5 @@ describe('stickers', () => {
         assert.equal(stickerImage('PNG 0.png'), '');
         assert.equal(stickerFile('PNG 1.png').subarray(1, 4).toString(), 'PNG');
         assert.equal(stickerFile('PNG 0.png').length, 0);
-    });
-    test('no folder means no stickers', () => {
-        assert.deepEqual(createStickerPicker(path.join(os.tmpdir(), 'no-such-sticker-folder'))(), []);
-    });
-    test('skips a sticker that cannot be read and picks in shuffled order', () => {
-        const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'stickers-'));
-        fs.writeFileSync(path.join(folder, 'PNG 1.png'), 'one');
-        fs.writeFileSync(path.join(folder, 'PNG 2.png'), 'two');
-        fs.mkdirSync(path.join(folder, 'PNG 3.png'));
-        fs.writeFileSync(path.join(folder, 'other.png'), 'x');
-        const pick = createStickerPicker(folder, () => 0);
-        assert.deepEqual(pick(3).sort(), ['data:image/png;base64,b25l', 'data:image/png;base64,dHdv']);
-        const defaults = createStickerPicker(folder)();
-        assert.ok(defaults.length <= 2 && defaults.every((uri) => uri.startsWith('data:image/png;base64,')));
-        fs.rmSync(folder, { recursive: true });
     });
 });

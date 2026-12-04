@@ -1,7 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import type { RequestHandler, Response } from 'express';
 import helmet from 'helmet';
-import { IMAGE_HOSTS } from '../Cards/images.ts';
 import { PAGE_FONTS, type PageFonts } from './views/fonts.ts';
 
 export const HSTS_MAX_AGE = 63_072_000;
@@ -29,8 +28,6 @@ export const pagePolicy = (nonce: string, fonts: PageFonts = PAGE_FONTS): string
         "form-action 'none'",
         "frame-ancestors 'none'",
     ].join('; ');
-
-export const CARD_SVG_POLICY = `default-src 'none'; img-src data: ${[...IMAGE_HOSTS].map((host) => `https://${host}`).join(' ')}; frame-ancestors 'none'`;
 
 export const sendPage = (res: Response, render: (nonce: string) => string): void => {
     const nonce = randomBytes(16).toString('base64');
