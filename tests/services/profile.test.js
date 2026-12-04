@@ -10,6 +10,17 @@ const ROLE_NAMES = new Map([
     ['222', '@everyone'],
 ]);
 
+const groupsOf = (tasks) =>
+    tasks.map(({ status = null, roleName = null }, index) => ({
+        status,
+        roleName,
+        month: null,
+        onTime: null,
+        count: 1,
+        extensions: 0,
+        first: String(index).padStart(3, '0'),
+    }));
+
 const setUp = ({ users = [], member = null, tasks = [], everyone = null, person = null, avatar = null } = {}) => {
     const calls = [];
     const note =
@@ -25,7 +36,7 @@ const setUp = ({ users = [], member = null, tasks = [], everyone = null, person 
             summaryRecord: note('summaryRecord', member),
             storedMember: note('storedMember', member),
             profile: note('profile', member),
-            taskRoles: note('taskRoles', tasks),
+            taskGroups: note('taskGroups', groupsOf(tasks)),
         },
         guild: {
             avatar: note('avatar', { avatarUrl: avatar }),
@@ -124,7 +135,7 @@ describe('summary', () => {
         });
         assert.deepEqual(calls, [
             ['summaryRecord', '1'],
-            ['taskRoles', '1'],
+            ['taskGroups', '1'],
             ['avatar', '1'],
             ['find', '1'],
         ]);

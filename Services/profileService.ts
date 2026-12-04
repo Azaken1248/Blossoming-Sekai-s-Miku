@@ -1,4 +1,5 @@
-import { pickRoles, tallyTasks, type TaskRole } from '../Utils/domain/profile.ts';
+import { pickRoles, tallyTasks } from '../Utils/domain/profile.ts';
+import type { TaskGroup } from '../Utils/domain/taskGroups.ts';
 import { pageFrom, type PageRequest } from '../Utils/domain/cursor.ts';
 import type { DescriptionFacts } from '../Utils/domain/description.ts';
 
@@ -36,7 +37,7 @@ export interface ProfileRecords {
     readonly summaryRecord: (discordId: string) => Promise<StoredMember | null>;
     readonly storedMember: (discordId: string) => Promise<StoredMember | null>;
     readonly profile: (discordId: string) => Promise<StoredMember | null>;
-    readonly taskRoles: (discordId: string) => Promise<TaskRole[]>;
+    readonly taskGroups: (discordId: string) => Promise<TaskGroup[]>;
 }
 
 export type { DescriptionFacts } from '../Utils/domain/description.ts';
@@ -86,13 +87,11 @@ const describer =
 const lookUpWith =
     ({ records, guild }: Dependencies, storedRoles: RoleNamer) =>
     async (member: StoredMember, topRoles: number) => {
-        const tasks = await records.taskRoles(member.discordId);
-        const tally = tallyTasks(tasks, topRoles);
+        const tally = tallyTasks(await records.taskGroups(member.discordId), topRoles);
         const discord = await guild.avatar(member.discordId);
         const stored = storedRoles(member.roles);
         const person = await guild.find(member.discordId);
         return {
-            tasks,
             tally,
             stored,
             person,
@@ -147,7 +146,7 @@ const summaryWith =
             avatarUrl: found.avatarUrl,
             storedRoles: found.stored,
             actualRoles: found.actualRoles,
-            totalAssignments: found.tasks.length,
+            totalAssignments: found.tally.total,
             tasksCompleted,
             topTaskRoles,
             mikuDescription: descriptionOf(member, found.username, tasksCompleted, topTaskRoles),

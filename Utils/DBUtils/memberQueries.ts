@@ -1,19 +1,47 @@
+import type { StoredTask } from '../../DB/Schemas/assignment.ts';
 import type { StoredMember } from '../../DB/Schemas/user.ts';
-import type { MemberAndTasks, RepositoryDependencies } from './dependencies.ts';
+import { TASK_STATUS } from '../domain/model.ts';
+import { statusCounts } from '../domain/taskGroups.ts';
+import { openTasksOf, WITHOUT_TASK_LIST, type RepositoryDependencies } from './dependencies.ts';
 import { toMember, toTask } from './mappers.ts';
 import type { MemberRepository } from './types.ts';
 
 type MemberQueries = Pick<MemberRepository, 'findByDiscordId' | 'findProfile' | 'isActive' | 'listWithStrikes'>;
 
-export const createMemberQueries = ({ members }: RepositoryDependencies): MemberQueries => ({
+export const RECENT_COMPLETED = 5;
+
+interface StoredStatusCount {
+    readonly _id: string | null;
+    readonly count: number;
+}
+
+export const createMemberQueries = ({ members, tasks }: RepositoryDependencies): MemberQueries => ({
     findByDiscordId: async (discordId) => {
-        const stored = await members.findOne({ discordId }).lean<StoredMember>();
+        const stored = await members.findOne({ discordId }).select(WITHOUT_TASK_LIST).lean<StoredMember>();
         return stored ? toMember(stored) : null;
     },
 
     findProfile: async (discordId) => {
-        const stored = await members.findOne({ discordId }).populate('assignments').lean<MemberAndTasks>();
-        return stored ? { ...toMember(stored), assignments: (stored.assignments ?? []).map(toTask) } : null;
+        const stored = await members.findOne({ discordId }).select(WITHOUT_TASK_LIST).lean<StoredMember>();
+        if (!stored) return null;
+        const [counts, open, recentCompleted] = await Promise.all([
+            tasks.aggregate<StoredStatusCount>([
+                { $match: { discordUserId: discordId } },
+                { $group: { _id: '$status', count: { $sum: 1 } } },
+            ]),
+            openTasksOf(tasks, discordId),
+            tasks
+                .find({ discordUserId: discordId, status: TASK_STATUS.Completed })
+                .sort({ _id: -1 })
+                .limit(RECENT_COMPLETED)
+                .lean<StoredTask[]>(),
+        ]);
+        return {
+            ...toMember(stored),
+            counts: statusCounts(counts.map(({ _id, count }) => ({ status: _id, count }))),
+            open: open.map(toTask),
+            recentCompleted: recentCompleted.map(toTask),
+        };
     },
 
     isActive: async (discordId) => (await members.exists({ discordId, isDeboarded: { $ne: true } })) !== null,
@@ -22,6 +50,7 @@ export const createMemberQueries = ({ members }: RepositoryDependencies): Member
         const stored = await members
             .find({ strikes: { $gt: 0 } })
             .sort({ strikes: -1 })
+            .select(WITHOUT_TASK_LIST)
             .lean<StoredMember[]>();
         return stored.map(toMember);
     },

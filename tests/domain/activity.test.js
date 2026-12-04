@@ -57,14 +57,18 @@ describe('history', () => {
     });
 });
 
-const task = (fields = {}) => ({
+const group = (fields = {}) => ({
     status: 'COMPLETED',
     roleName: 'VA',
-    deadline: new Date('2026-12-10T00:00:00.000Z'),
-    completedAt: new Date('2026-12-09T00:00:00.000Z'),
-    extensionCount: 0,
+    month: '2026-12',
+    onTime: true,
+    count: 1,
+    extensions: 0,
+    first: '1',
     ...fields,
 });
+
+const unfinished = { month: null, onTime: null };
 
 describe('member stats', () => {
     test('the last twelve months end with this one, across a year end', () => {
@@ -89,23 +93,14 @@ describe('member stats', () => {
     test('count each status, on time and late, extensions, months and roles', () => {
         const stats = memberStats(
             [
-                task(),
-                task({ roleName: 'Editor', completedAt: new Date('2026-12-10T00:00:00.000Z') }),
-                task({
-                    roleName: 'Editor',
-                    completedAt: new Date('2026-11-20T00:00:00.000Z'),
-                    deadline: new Date('2026-11-19T00:00:00.000Z'),
-                    extensionCount: 2,
-                }),
-                task({ completedAt: null, roleName: 'Mixer' }),
-                task({
-                    completedAt: new Date('2024-01-01T00:00:00.000Z'),
-                    deadline: new Date('2024-02-01T00:00:00.000Z'),
-                }),
-                task({ status: 'PENDING', completedAt: null, extensionCount: 1 }),
-                task({ status: 'LATE', completedAt: null }),
-                task({ status: 'LATE', completedAt: null }),
-                task({ status: 'EXCUSED', completedAt: null }),
+                group(),
+                group({ roleName: 'Editor' }),
+                group({ roleName: 'Editor', month: '2026-11', onTime: false, extensions: 2 }),
+                group({ ...unfinished, roleName: 'Mixer' }),
+                group({ month: '2024-01' }),
+                group({ ...unfinished, status: 'PENDING', extensions: 1 }),
+                group({ ...unfinished, status: 'LATE', count: 2 }),
+                group({ ...unfinished, status: 'EXCUSED' }),
             ],
             NOW,
         );
@@ -135,25 +130,39 @@ describe('member stats', () => {
         assert.equal(stats.monthly.length, 12);
     });
 
-    test('rounds the on-time rate, and has none until something finished with a date', () => {
-        const rate = (tasks) => memberStats(tasks, NOW).onTimeRate;
-        assert.equal(rate([task(), task(), task({ completedAt: new Date('2026-12-11T00:00:00.000Z') })]), 67);
-        assert.equal(
-            rate([
-                task({ completedAt: new Date('2026-12-11T00:00:00.000Z') }),
-                task(),
-                task({ completedAt: new Date('2026-12-12T00:00:00.000Z') }),
-            ]),
-            33,
+    test('weighs each group by its count, and reads a missing status as open and a missing role as blank', () => {
+        const stats = memberStats(
+            [
+                group({ count: 3, extensions: 4 }),
+                group({ count: 2, onTime: false, roleName: null }),
+                group({ ...unfinished, status: null, count: 4, extensions: 1 }),
+            ],
+            NOW,
         );
-        assert.equal(rate([task({ completedAt: null })]), null);
+        assert.deepEqual(
+            [stats.total, stats.open, stats.completed, stats.completedOnTime, stats.completedLate, stats.onTimeRate],
+            [9, 4, 5, 3, 2, 60],
+        );
+        assert.equal(stats.extensionsUsed, 5);
+        assert.deepEqual(stats.monthly.at(-1), { month: '2026-12', completed: 5 });
+        assert.deepEqual(stats.byRole, [
+            { roleName: 'VA', completed: 3 },
+            { roleName: '', completed: 2 },
+        ]);
+    });
+
+    test('rounds the on-time rate, and has none until something finished with a date', () => {
+        const rate = (groups) => memberStats(groups, NOW).onTimeRate;
+        assert.equal(rate([group({ count: 2 }), group({ onTime: false })]), 67);
+        assert.equal(rate([group({ onTime: false, count: 2 }), group()]), 33);
+        assert.equal(rate([group(unfinished)]), null);
         assert.equal(rate([]), null);
         assert.deepEqual(memberStats([], NOW).byRole, []);
     });
 
     test('lists roles by completed work, then by name', () => {
         const stats = memberStats(
-            [task({ roleName: 'b' }), task({ roleName: 'a' }), task({ roleName: 'c' }), task({ roleName: 'c' })],
+            [group({ roleName: 'b' }), group({ roleName: 'a' }), group({ roleName: 'c', count: 2 })],
             NOW,
         );
         assert.deepEqual(

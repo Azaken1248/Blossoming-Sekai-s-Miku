@@ -59,7 +59,7 @@ describe('GET /share/user/:discordId', () => {
         return world.get(`/share/user/${MEMBER}`);
     });
     scenario('the share page from the stored record', (t) => {
-        t.mock.method(world.Assignment, 'find', () => {
+        t.mock.method(world.Assignment, 'aggregate', () => {
             throw new Error('summary down');
         });
         return request(world.app).get(`/share/user/${LEFT}`).set('Host', 'api.test');

@@ -31,16 +31,33 @@ describe('members', () => {
         assert.equal(await members.findAvailability('99'), null);
     });
 
-    test('reads a profile with its tasks in order', async () => {
+    test('reads a profile as counts, its open tasks oldest first and its five newest finished', async () => {
         const user = await member();
-        const ids = [await task(user), await task(user)];
+        const other = await member('12');
+        await task(other, { status: 'COMPLETED' });
+        const open = [await task(user), await task(user, { status: 'LATE' }), await task(user)];
+        const done = [];
+        for (let index = 0; index < 6; index += 1) done.push(await task(user, { status: 'COMPLETED' }));
+        await task(user, { status: 'EXCUSED' });
         const profile = await members.findProfile('11');
         assertPlain(profile);
+        assert.equal('assignments' in profile, false);
+        assert.deepEqual(profile.counts, { total: 10, pending: 2, completed: 6, late: 1, excused: 1 });
         assert.deepEqual(
-            profile.assignments.map(({ id }) => id),
-            ids,
+            profile.open.map(({ id }) => id),
+            open,
         );
-        profile.assignments.forEach(assertPlain);
+        assert.deepEqual(
+            profile.recentCompleted.map(({ id }) => id),
+            done.slice(1).reverse(),
+        );
+        [...profile.open, ...profile.recentCompleted].forEach(assertPlain);
+        await member('13');
+        const none = await members.findProfile('13');
+        assert.deepEqual(
+            [none.discordId, none.counts, none.open, none.recentCompleted],
+            ['13', { total: 0, pending: 0, completed: 0, late: 0, excused: 0 }, [], []],
+        );
     });
 
     test('knows who is active', async () => {
@@ -100,6 +117,41 @@ describe('members', () => {
             [false, 'LATE', done],
         );
         assert.equal((await members.findAvailability('12')).isFree, true);
+    });
+
+    test('gives every free member their own latest finished task', async () => {
+        const first = await member('11');
+        await task(first, { status: 'COMPLETED', deadline: at(-3 * DAY) });
+        const firstLast = await task(first, { status: 'COMPLETED', deadline: at(-DAY) });
+        await task(first, { status: 'EXCUSED', deadline: at(DAY) });
+        const second = await member('12');
+        const secondLast = await task(second, { status: 'COMPLETED', deadline: at(-2 * DAY) });
+        await member('13');
+        const listed = await members.listFree();
+        assert.deepEqual(
+            listed.map(({ discordId, username, lastTask }) => [discordId, username, lastTask?.id ?? null]),
+            [
+                ['11', 'member.11', firstLast],
+                ['12', 'member.12', secondLast],
+                ['13', 'member.13', null],
+            ],
+        );
+        listed.flatMap(({ lastTask }) => (lastTask ? [lastTask] : [])).forEach(assertPlain);
+    });
+
+    test('reports the open task and the latest finished one, by finish time then deadline', async () => {
+        const user = await member('11');
+        await task(user, { status: 'COMPLETED', completedAt: at(-2 * DAY), deadline: at(DAY) });
+        const latest = await task(user, { status: 'COMPLETED', completedAt: at(-DAY), deadline: at(-5 * DAY) });
+        await task(user, { status: 'PENDING', deadline: at(DAY) });
+        const later = await task(user, { status: 'LATE', deadline: at(2 * DAY) });
+        const availability = await members.findAvailability('11');
+        assert.deepEqual(
+            [availability.isFree, availability.activeTask.id, availability.lastTask.id, availability.username],
+            [false, later, latest, 'member.11'],
+        );
+        assertPlain(availability.activeTask);
+        assertPlain(availability.lastTask);
     });
 });
 

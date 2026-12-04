@@ -1,23 +1,25 @@
-export interface TaskRole {
-    readonly status?: string;
-    readonly roleName?: string;
-}
+import { TASK_STATUS } from './model.ts';
+import { countOf, withStatus, type TaskGroup } from './taskGroups.ts';
 
 export interface TaskTally {
+    readonly total: number;
     readonly tasksCompleted: number;
     readonly topTaskRoles: string[];
 }
 
-export const tallyTasks = (tasks: readonly TaskRole[], top: number): TaskTally => {
-    const counts: Record<string, number> = {};
-    for (const task of tasks) {
-        const role = task.roleName || 'Unknown';
-        counts[role] = (counts[role] ?? 0) + 1;
+const byFirstSeen = (left: TaskGroup, right: TaskGroup): number => left.first.localeCompare(right.first);
+
+export const tallyTasks = (groups: readonly TaskGroup[], top: number): TaskTally => {
+    const roles = new Map<string, number>();
+    for (const { roleName, count } of [...groups].sort(byFirstSeen)) {
+        const role = roleName || 'Unknown';
+        roles.set(role, (roles.get(role) ?? 0) + count);
     }
     return {
-        tasksCompleted: tasks.filter((task) => task.status === 'COMPLETED').length,
-        topTaskRoles: Object.entries(counts)
-            .sort((left, right) => right[1] - left[1])
+        total: countOf(groups),
+        tasksCompleted: countOf(withStatus(groups, TASK_STATUS.Completed)),
+        topTaskRoles: [...roles]
+            .sort(([, left], [, right]) => right - left)
             .slice(0, top)
             .map(([role]) => role),
     };

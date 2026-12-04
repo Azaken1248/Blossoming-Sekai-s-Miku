@@ -1,11 +1,11 @@
 import Assignment from '../../DB/Schemas/assignment.ts';
 import User from '../../DB/Schemas/user.ts';
 import { members, tasks } from './index.ts';
+import { WITHOUT_TASK_LIST } from './dependencies.ts';
 import { containsText } from './searchPattern.ts';
 import { TASK_STATUS } from '../domain/model.ts';
 import { cursorFilter, sortWithId, type PageRequest } from '../domain/cursor.ts';
 import type { NewTask } from './types.ts';
-import type { TaskRole } from '../domain/profile.ts';
 
 export type ApiRecord = { readonly discordId: string; readonly [field: string]: unknown };
 
@@ -30,9 +30,8 @@ export const extendAssignment = async (id: string, extensionMs: number) =>
     taskRecord((await tasks.extend(id, extensionMs)).id);
 
 export const fetchPendingTask = async (discordUserId: string) => {
-    const member = await User.findOne({ discordId: discordUserId });
-    if (!member) return null;
-    return Assignment.findOne({ userId: member._id, status: TASK_STATUS.Pending }).sort({ deadline: 1 });
+    if (!(await User.exists({ discordId: discordUserId }))) return null;
+    return Assignment.findOne({ discordUserId, status: TASK_STATUS.Pending }).sort({ deadline: 1 });
 };
 
 export const pageOverdueTasks = (page: PageRequest, now: Date) =>
@@ -57,8 +56,8 @@ export const findOrCreateUser = async (discordId: string, username: string) => {
     return User.findOne({ discordId });
 };
 
-export const getUserProfile = (discordId: string) =>
-    User.findOne({ discordId }).populate('assignments').lean<ApiRecord>();
+export const memberRecord = (discordId: string) =>
+    User.findOne({ discordId }).select(WITHOUT_TASK_LIST).lean<ApiRecord>();
 
 export const listUsers = ({ limit = DEFAULT_LIST_LIMIT, search = '' }: ListOptions = {}) => {
     const text = (search ?? '').trim();
@@ -87,7 +86,5 @@ export const summaryRecord = (discordId: string) =>
         .select('discordId username strikes isOnHiatus isDeboarded roles joinedAt')
         .lean<ApiRecord>();
 
-export const storedMember = (discordId: string) => User.findOne({ discordId }).lean<ApiRecord>();
-
-export const taskRoles = (discordId: string) =>
-    Assignment.find({ discordUserId: discordId }).select('status roleName').lean<TaskRole[]>();
+export const storedMember = (discordId: string) =>
+    User.findOne({ discordId }).select(WITHOUT_TASK_LIST).lean<ApiRecord>();

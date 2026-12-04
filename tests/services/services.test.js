@@ -7,7 +7,7 @@ import { createMemberService } from '../../Services/memberService.ts';
 import { createStrikeService } from '../../Services/strikeService.ts';
 import { WEEK } from '../../Utils/domain/durations.ts';
 import { fakeAudit } from '../support/audit.js';
-import { at, clock, RULES, fakes, task, member, profile, refuses } from './fakes.js';
+import { at, clock, RULES, fakes, task, member, refuses } from './fakes.js';
 
 describe('layering', () => {
     test('no service imports Discord, Express, Mongoose or a schema', async () => {
@@ -142,27 +142,34 @@ describe('members', () => {
         );
     });
 
-    test('summarises a profile by status', async () => {
-        const tasks = ['PENDING', 'COMPLETED', 'LATE', 'EXCUSED'].map((status) => task(status, { status }));
-        const summary = await service({ findProfile: profile(...tasks) }).profile('1');
-        assert.deepEqual(
-            [summary.total, summary.pending, summary.completed, summary.late],
-            [4, [tasks[0]], [tasks[1]], [tasks[2]]],
-        );
-        assert.deepEqual(summary.member, member());
+    const NO_TASKS = { total: 0, pending: 0, completed: 0, late: 0, excused: 0 };
+    const counted = (counts, open = [], recentCompleted = [], extra = {}) =>
+        member({ counts: { ...NO_TASKS, ...counts }, open, recentCompleted, ...extra });
+
+    test('summarises a profile as counts, the pending tasks and the newest finished ones', async () => {
+        const pending = task('a');
+        const late = task('b', { status: 'LATE' });
+        const done = task('c', { status: 'COMPLETED' });
+        const counts = { total: 9, pending: 1, completed: 5, late: 1, excused: 2 };
+        const summary = await service({ findProfile: counted(counts, [pending, late], [done]) }).profile('1');
+        assert.deepEqual(summary, {
+            member: member(),
+            counts: { ...NO_TASKS, ...counts },
+            pending: [pending],
+            recentCompleted: [done],
+        });
         await refuses(service({ findProfile: null }).profile('1'), 'MEMBER_NOT_FOUND');
     });
 
     test('lists active tasks, or says why there are none', async () => {
-        const late = task('b', { status: 'LATE' });
-        const found = await service({ findProfile: profile(task('a'), late, task('c', { status: 'COMPLETED' })) });
-        assert.deepEqual(await found.activeTasks('1'), { member: member(), tasks: [task('a'), late] });
+        const open = [task('a'), task('b', { status: 'LATE' })];
+        const found = service({ findProfile: counted({ total: 3 }, open, [task('c')]) });
+        assert.deepEqual(await found.activeTasks('1'), { member: member(), tasks: open });
         await refuses(service({ findProfile: null }).activeTasks('1'), 'MEMBER_NOT_FOUND');
-        const gone = { ...profile(task('a')), isDeboarded: true };
+        const gone = counted({ total: 1 }, [task('a')], [], { isDeboarded: true });
         await refuses(service({ findProfile: gone }).activeTasks('1'), 'MEMBER_DEBOARDED');
-        await refuses(service({ findProfile: profile() }).activeTasks('1'), 'NO_TASKS');
-        const done = profile(task('a', { status: 'COMPLETED' }));
-        await refuses(service({ findProfile: done }).activeTasks('1'), 'NO_ACTIVE_TASKS');
+        await refuses(service({ findProfile: counted({}) }).activeTasks('1'), 'NO_TASKS');
+        await refuses(service({ findProfile: counted({ total: 1 }) }).activeTasks('1'), 'NO_ACTIVE_TASKS');
     });
 
     test('reports availability and splits free members by hiatus', async () => {

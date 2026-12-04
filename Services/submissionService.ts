@@ -1,13 +1,11 @@
 import type { TaskRequestRepository } from '../Utils/DBUtils/taskRequests.ts';
-import type { MemberRepository, TaskRepository } from '../Utils/DBUtils/types.ts';
-import { isOpen } from '../Utils/domain/assignments.ts';
+import type { TaskRepository } from '../Utils/DBUtils/types.ts';
 import { DomainError } from '../Utils/domain/errors.ts';
 import { type NonEmpty, isNonEmpty } from '../Utils/domain/lists.ts';
 import type { Task } from '../Utils/domain/model.ts';
 
 interface Dependencies {
-    readonly tasks: Pick<TaskRepository, 'setSubmissionChannel'>;
-    readonly members: Pick<MemberRepository, 'findProfile'>;
+    readonly tasks: Pick<TaskRepository, 'setSubmissionChannel' | 'listOpen'>;
     readonly requests: Pick<TaskRequestRepository, 'open' | 'withdraw'>;
 }
 
@@ -32,7 +30,7 @@ const sameText = (left: string, right: string) => left.toLowerCase() === right.t
 
 const isCalled = (wanted: string) => (task: Task) => sameText(task.taskName, wanted) || sameText(task.taskType, wanted);
 
-export const createSubmissionService = ({ tasks, members, requests }: Dependencies) => {
+export const createSubmissionService = ({ tasks, requests }: Dependencies) => {
     const choose = (open: NonEmpty<Task>, { taskId, taskName }: SubmissionRequest): Task | null => {
         if (taskId) {
             const task = open.find(({ id }) => id === taskId);
@@ -49,8 +47,7 @@ export const createSubmissionService = ({ tasks, members, requests }: Dependenci
 
     return {
         request: async (request: SubmissionRequest): Promise<SubmissionOutcome> => {
-            const profile = await members.findProfile(request.discordId);
-            const open = profile?.assignments.filter(isOpen) ?? [];
+            const open = await tasks.listOpen(request.discordId);
             if (!isNonEmpty(open)) throw new DomainError('NO_PENDING_TASKS');
             const task = choose(open, request);
             if (!task) return { kind: 'choose', tasks: open };

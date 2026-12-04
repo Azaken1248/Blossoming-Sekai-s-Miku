@@ -90,6 +90,24 @@ describe('reading tasks', () => {
         assert.equal(await tasks.findByIdentifier('12', 'Intro'), null);
     });
 
+    test('lists a member open tasks, pending and late, oldest first', async () => {
+        const user = await member();
+        const other = await member('12');
+        const open = [await task(user, { status: 'LATE' }), await task(user)];
+        await task(user, { status: 'COMPLETED' });
+        await task(user, { status: 'EXCUSED' });
+        await task(other);
+        const listed = await tasks.listOpen('11');
+        assert.deepEqual(
+            listed.map(({ id, status }) => [id, status]),
+            [
+                [open[0], 'LATE'],
+                [open[1], 'PENDING'],
+            ],
+        );
+        assert.deepEqual(await tasks.listOpen('99'), []);
+    });
+
     test('lists pending tasks, and overdue ones strictly before now', async () => {
         const user = await member();
         const overdue = await task(user, { deadline: at(-1) });
@@ -193,7 +211,11 @@ describe('reading tasks', () => {
             activeTask: null,
             lastTask: null,
         });
-        assert.deepEqual((await members.findProfile('11')).assignments, []);
+        const profile = await members.findProfile('11');
+        assert.deepEqual(
+            [profile.counts, profile.open, profile.recentCompleted],
+            [{ total: 1, pending: 1, completed: 0, late: 0, excused: 0 }, [], []],
+        );
         assert.equal(await members.addStrike('11'), 0);
     });
 });

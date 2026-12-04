@@ -6,6 +6,7 @@ import type { AuditAction } from '../domain/audit.ts';
 import { cursorFilter, sortWithId, type PageRequest } from '../domain/cursor.ts';
 import { isObjectIdText } from '../domain/ids.ts';
 import { TASK_STATUS, type TaskStatus } from '../domain/model.ts';
+import type { TaskGroup } from '../domain/taskGroups.ts';
 
 export type ActivityTask = {
     readonly _id: string;
@@ -65,8 +66,49 @@ const toEvent = (stored: StoredAuditEvent): ActivityEvent => ({
     taskTitle: stored.target.taskTitle ?? null,
 });
 
-export const memberTasks = async (discordId: string): Promise<ActivityTask[]> =>
-    (await Assignment.find({ discordUserId: discordId }).select(TASK_FIELDS).lean<StoredTask[]>()).map(toTask);
+interface StoredGroup {
+    readonly _id: {
+        readonly status?: string | null;
+        readonly roleName?: string | null;
+        readonly month: string | null;
+        readonly onTime: boolean | null;
+    };
+    readonly count: number;
+    readonly extensions: number;
+    readonly first: { toString(): string };
+}
+
+const IS_COMPLETED = { $ifNull: ['$completedAt', false] };
+
+export const taskGroups = async (discordId: string): Promise<TaskGroup[]> =>
+    (
+        await Assignment.aggregate<StoredGroup>([
+            { $match: { discordUserId: discordId } },
+            {
+                $group: {
+                    _id: {
+                        status: '$status',
+                        roleName: '$roleName',
+                        month: {
+                            $cond: [IS_COMPLETED, { $dateToString: { format: '%Y-%m', date: '$completedAt' } }, null],
+                        },
+                        onTime: { $cond: [IS_COMPLETED, { $lte: ['$completedAt', '$deadline'] }, null] },
+                    },
+                    count: { $sum: 1 },
+                    extensions: { $sum: { $ifNull: ['$extensionCount', 0] } },
+                    first: { $min: '$_id' },
+                },
+            },
+        ])
+    ).map(({ _id, count, extensions, first }) => ({
+        status: _id.status ?? null,
+        roleName: _id.roleName ?? null,
+        month: _id.month,
+        onTime: _id.onTime,
+        count,
+        extensions,
+        first: first.toString(),
+    }));
 
 export const pageMemberTasks = async (
     discordId: string,

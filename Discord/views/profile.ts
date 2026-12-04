@@ -1,16 +1,16 @@
 import { EmbedBuilder } from 'discord.js';
 import { taskTitle } from '../../Utils/domain/assignments.ts';
 import type { Member, Task } from '../../Utils/domain/model.ts';
+import type { StatusCounts } from '../../Utils/domain/taskGroups.ts';
 import { MAX_STRIKES, formatStrikes } from '../../Utils/domain/strikes.ts';
 import type { AvatarUser } from '../ports.ts';
 import { clip, EMBED_LIMITS, localDate, unix } from './format.ts';
 
 export interface ProfileView {
     readonly member: Member;
-    readonly total: number;
+    readonly counts: StatusCounts;
     readonly pending: readonly Task[];
-    readonly completed: readonly Task[];
-    readonly late: readonly Task[];
+    readonly recentCompleted: readonly Task[];
 }
 
 const avatar = (user: AvatarUser) => user.displayAvatarURL({ dynamic: true, size: 256 });
@@ -49,29 +49,29 @@ export const mikuProfile = (miku: AvatarUser) => ({
 
 export const PROFILE_REFUSALS = { MEMBER_NOT_FOUND: () => 'User not found.' };
 
-export const deboardedProfile = (user: AvatarUser, { member, completed }: ProfileView) => {
+export const deboardedProfile = (user: AvatarUser, { member, counts, recentCompleted }: ProfileView) => {
     const embed = new EmbedBuilder()
         .setTitle(clip(`✨ ${member.deboardedMessage}`, EMBED_LIMITS.title))
         .setThumbnail(avatar(user))
         .setColor(0xb9e2f0)
         .setDescription(`This member's adventure in our SEKAI has come to an end, but their legacy remains~ 🌸`)
         .addFields({ name: 'Deboarded', value: `<t:${String(unix(member.deboardedAt))}:F>`, inline: true })
-        .addFields({ name: 'Completed Tasks', value: `✅ ${String(completed.length)}`, inline: true })
+        .addFields({ name: 'Completed Tasks', value: `✅ ${String(counts.completed)}`, inline: true })
         .setFooter({
             text: `${localDate(member.joinedAt)} ~ ${localDate(member.deboardedAt)}`,
         })
         .setTimestamp();
-    if (completed.length > 0) {
-        embed.addFields({ name: '✅ Notable Works', value: titledList(completed.slice(-5).reverse()), inline: false });
+    if (recentCompleted.length > 0) {
+        embed.addFields({ name: '✅ Notable Works', value: titledList(recentCompleted.slice(0, 5)), inline: false });
     }
     return { embeds: [embed] };
 };
 
-const profileColor = ({ member, pending, completed }: ProfileView): number => {
+const profileColor = ({ member, pending, counts }: ProfileView): number => {
     if (member.isOnHiatus) return 0xf9e2af;
     if (member.strikes >= MAX_STRIKES) return 0xf38ba8;
     if (member.strikes >= 2) return 0xfab387;
-    if (pending.length === 0 && completed.length > 0) return 0xa6e3a1;
+    if (pending.length === 0 && counts.completed > 0) return 0xa6e3a1;
     return 0x89b4fa;
 };
 
@@ -95,10 +95,10 @@ const profileHeader = (user: AvatarUser, view: ProfileView) =>
         .setTimestamp()
         .addFields({ name: 'Status', value: view.member.isOnHiatus ? '🏖️ On Hiatus' : '✅ Active', inline: true })
         .addFields({ name: 'Strikes', value: `⚡ **${formatStrikes(view.member.strikes)}**`, inline: true })
-        .addFields({ name: 'Total Tasks', value: `📊 ${String(view.total)}`, inline: true });
+        .addFields({ name: 'Total Tasks', value: `📊 ${String(view.counts.total)}`, inline: true });
 
 export const memberProfile = (user: AvatarUser, view: ProfileView, crewRoles: readonly string[]) => {
-    const { pending, completed, late } = view;
+    const { pending, counts, recentCompleted } = view;
     const embed = profileHeader(user, view);
     if (crewRoles.length > 0) {
         embed.addFields({
@@ -109,19 +109,19 @@ export const memberProfile = (user: AvatarUser, view: ProfileView, crewRoles: re
     }
     embed.addFields({
         name: 'Task Statistics',
-        value: `✅ Completed: **${String(completed.length)}**\n🗒️ Pending: **${String(pending.length)}**\n❌ Late: **${String(late.length)}**`,
+        value: `✅ Completed: **${String(counts.completed)}**\n🗒️ Pending: **${String(pending.length)}**\n❌ Late: **${String(counts.late)}**`,
         inline: false,
     });
     if (pending.length > 0) embed.addFields({ name: '📝 Active Tasks', value: activeList(pending) });
-    if (completed.length > 0) {
+    if (recentCompleted.length > 0) {
         embed.addFields({
             name: '✅ Recently Completed',
-            value: titledList(completed.slice(-3).reverse()),
+            value: titledList(recentCompleted.slice(0, 3)),
             inline: false,
         });
     }
-    if (late.length > 0) {
-        embed.addFields({ name: '⚠️ Warning', value: `${String(late.length)} task(s) marked as late`, inline: false });
+    if (counts.late > 0) {
+        embed.addFields({ name: '⚠️ Warning', value: `${String(counts.late)} task(s) marked as late`, inline: false });
     }
     return { embeds: [embed] };
 };
