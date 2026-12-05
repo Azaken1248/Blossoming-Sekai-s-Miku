@@ -7,6 +7,7 @@ import {
     readLimit,
     readPort,
     readSessionDays,
+    readWorkers,
 } from './parsers.ts';
 import { READ_MODES } from '../Utils/domain/access.ts';
 import { isSnowflake } from '../Utils/domain/ids.ts';
@@ -78,6 +79,7 @@ export const VARIABLES = {
     FRONTEND_URL: httpUrl,
     RATE_LIMIT_READS: parsedBy((raw) => readLimit(raw, DEFAULT_READS, 'RATE_LIMIT_READS')),
     RATE_LIMIT_WRITES: parsedBy((raw) => readLimit(raw, DEFAULT_WRITES, 'RATE_LIMIT_WRITES')),
+    API_WORKERS: parsedBy(readWorkers),
     REDIS_URL: z
         .string()
         .trim()

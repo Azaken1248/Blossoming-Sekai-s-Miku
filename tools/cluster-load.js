@@ -1,4 +1,4 @@
-import cluster from 'node:cluster';
+import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -35,8 +35,6 @@ const keysIn = (name) => {
 const BLANK = Object.fromEntries([...keysIn('../.env.example'), ...keysIn('../.env')].map((name) => [name, '']));
 const GUILD = Object.fromEntries(Object.entries(process.env).filter(([name]) => GUILD_VARIABLE.test(name)));
 
-cluster.schedulingPolicy = cluster.SCHED_RR;
-
 const server = await MongoMemoryReplSet.create({
     replSet: { count: 1, storageEngine: 'wiredTiger' },
     instanceOpts: [{ launchTimeout: START_MS }],
@@ -55,7 +53,7 @@ await User.collection.insertMany(
 );
 await mongoose.disconnect();
 
-const environment = (instance) => ({
+const environment = (count) => ({
     ...process.env,
     ...BLANK,
     ...GUILD,
@@ -68,25 +66,23 @@ const environment = (instance) => ({
     RATE_LIMIT_WRITES: '100000000',
     LOG_LEVEL: 'silent',
     REDIS_URL: values.redis,
-    exec_mode: 'cluster_mode',
-    NODE_APP_INSTANCE: String(instance),
+    API_WORKERS: String(count),
 });
 
 const start = async (count) => {
-    cluster.setupPrimary({ exec: fileURLToPath(new URL('../API/api.js', import.meta.url)), execArgv: [] });
-    const workers = Array.from({ length: count }, (_, instance) => cluster.fork(environment(instance)));
-    await Promise.all(workers.map((worker) => once(worker, 'message', { signal: AbortSignal.timeout(START_MS) })));
-    return workers;
+    const api = spawn(process.execPath, [fileURLToPath(new URL('../API/api.js', import.meta.url))], {
+        env: environment(count),
+        stdio: ['ignore', 'ignore', 'inherit', 'ipc'],
+    });
+    await once(api, 'message', { signal: AbortSignal.timeout(START_MS) });
+    return api;
 };
 
-const stop = (workers) =>
-    Promise.all(
-        workers.map((worker) => {
-            const exited = once(worker, 'exit');
-            worker.kill('SIGTERM');
-            return exited;
-        }),
-    );
+const stop = async (api) => {
+    const exited = once(api, 'exit');
+    api.kill('SIGTERM');
+    await exited;
+};
 
 const measure = async (path) => {
     const result = await autocannon({
@@ -108,9 +104,9 @@ const measure = async (path) => {
 const rows = [];
 try {
     for (const count of values.workers.split(',').map(Number)) {
-        const workers = await start(count);
+        const api = await start(count);
         for (const path of ROUTES) rows.push({ workers: count, ...(await measure(path)) });
-        await stop(workers);
+        await stop(api);
     }
 } finally {
     await server.stop();

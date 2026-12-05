@@ -18,10 +18,10 @@ module.exports = {
             name: 'miku-sekai-api',
             script: 'api.js',
             cwd: path.join(__dirname, 'API'),
-            exec_mode: 'cluster',
-            instances: -1,
+            kill_timeout: 15_000,
+            treekill: false,
             wait_ready: true,
-            listen_timeout: 30_000,
+            listen_timeout: 45_000,
         },
     ],
 };
