@@ -11,3 +11,14 @@ export const afterListening = (
     parent.send?.('ready');
     if (first) report().catch(reportFailed);
 };
+
+const fail = (error: Error): never => {
+    throw error;
+};
+
+export const listening =
+    (ready: () => void, failed: (error: Error) => void = fail) =>
+    (error?: Error): void => {
+        if (error === undefined) ready();
+        else failed(error);
+    };

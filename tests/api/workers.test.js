@@ -97,8 +97,35 @@ test(
             return;
         }
 
+        const agent = new http.Agent({ keepAlive: true, maxSockets: 8 });
+        const failures = [];
+        let served = 0;
+        let busy = true;
+        const traffic = Array.from({ length: 8 }, async () => {
+            while (busy) {
+                await new Promise((resolve) => {
+                    http.get({ host: '127.0.0.1', port, path: '/health/live', agent }, (res) => {
+                        res.resume();
+                        res.on('end', resolve);
+                        served += 1;
+                    }).on('error', (error) => {
+                        failures.push(error.code);
+                        resolve();
+                    });
+                });
+            }
+        });
+        const started = performance.now();
         api.child.kill('SIGHUP');
         await api.until(() => api.count('cluster.reloaded') === 1);
+        const reloadMs = performance.now() - started;
+        busy = false;
+        await Promise.all(traffic);
+        agent.destroy();
+        assert.deepEqual(failures, []);
+        assert.ok(served > 100, String(served));
+        assert.ok(reloadMs < 8_000, String(reloadMs));
+        assert.equal(api.count('shutdown.timed_out'), 0);
         assert.equal(api.count('startup.ready'), 4);
         assert.equal(api.count('cluster.worker_exited'), 0);
         assert.equal(await get(port, client), 429);
