@@ -293,7 +293,7 @@ pm2 runs both processes from `ecosystem.config.cjs`, on the Node that runs `pm2 
 nvm use 26 && pm2 start ecosystem.config.cjs && pm2 save
 ```
 
-The bot runs as one process: one Discord connection and one scheduler. The API runs in pm2 cluster mode with one worker per core but one, so the bot and MongoDB tools keep a core. Workers share login sessions and bulk-assign pickers through MongoDB and rate-limit counts through Redis (`REDIS_URL`); member, role and card caches stay per worker. Each worker tells pm2 it is ready once it listens, so `pm2 reload miku-sekai-api` swaps workers one at a time without dropping requests. Only the first worker logs the login status at start.
+The bot runs as one process: one Discord connection and one scheduler. The API runs in pm2 cluster mode with one worker per core but one, so the bot and MongoDB tools keep a core. Each process opens at most 20 MongoDB connections, so even 15 workers and the bot stay well inside the hosted cluster's 500. Workers share login sessions and bulk-assign pickers through MongoDB and rate-limit counts through Redis (`REDIS_URL`); member, role and card caches stay per worker. Each worker tells pm2 it is ready once it listens, so `pm2 reload miku-sekai-api` swaps workers one at a time without dropping requests. Only the first worker logs the login status at start.
 
 If Redis cannot be reached, or answers slower than 500 ms, the API keeps serving without limits, logs `rate_limits.store_down` once, and logs `rate_limits.store_recovered` when it is back; Cloudflare's limits still apply in front.
 
