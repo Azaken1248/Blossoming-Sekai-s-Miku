@@ -7,6 +7,7 @@ import { close, createHealthServer, listen } from '../Runtime/healthServer.ts';
 import { logger } from '../Runtime/logger.ts';
 import { flushReports, reportError, startReporting } from '../Runtime/report.ts';
 import { createShutdown, onSignals } from '../Runtime/shutdown.ts';
+import { syncMembers, watchMembers } from './memberSync.ts';
 import { registerCommands } from './registration.ts';
 import { type IncomingInteraction, routeInteraction } from './router.ts';
 import { IDLE_SCHEDULER, type Scheduler, type SchedulerClient, schedulerHealthy, startScheduler } from './scheduler.ts';
@@ -48,8 +49,11 @@ client.once('clientReady', async (ready) => {
     logger.info({ event: 'discord.ready', botUserId: ready.user.id });
     await registerCommands(ready.user.id, guildId);
     scheduler = await startScheduler(ready as unknown as SchedulerClient, guildId);
+    void syncMembers(guildId);
     logger.info({ event: 'startup.ready' });
 });
+
+watchMembers(client, guildId);
 
 client.on('interactionCreate', (interaction) =>
     shutdown.stopping() ? undefined : routeInteraction(interaction as unknown as IncomingInteraction),

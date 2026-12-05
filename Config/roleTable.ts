@@ -90,3 +90,4 @@ export const REMINDER_THRESHOLDS: ReminderThresholds = {
 export const SCHEDULER_INTERVAL_MINUTES = 60;
 
 export const SCHEDULER_LEASE_MINUTES = 10;
+export const BULK_ASSIGN_SESSION_MINUTES = 15;

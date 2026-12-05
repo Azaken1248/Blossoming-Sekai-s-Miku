@@ -41,133 +41,7 @@ exports[`GET /api/users with Discord > a failing role lookup reuses the last rol
   "corp": "same-origin",
   "csp": "default-src 'none';frame-ancestors 'none'",
   "discord": [
-    "/api/v10/guilds/900000000000000004/roles",
-    "/api/v10/guilds/900000000000000004/members?limit=1000"
-  ],
-  "errors": [],
-  "renders": [],
-  "status": 200,
-  "type": "application/json; charset=utf-8"
-}
-`;
-
-exports[`GET /api/users with Discord > asks for one more page after exactly a thousand members 1`] = `
-{
-  "body": {
-    "count": 1,
-    "names": [
-      "VA One"
-    ]
-  },
-  "corp": "same-origin",
-  "csp": "default-src 'none';frame-ancestors 'none'",
-  "discord": [
-    "/api/v10/guilds/900000000000000003/roles",
-    "/api/v10/guilds/900000000000000003/members?limit=1000",
-    "/api/v10/guilds/900000000000000003/members?limit=1000&after=100000000000000003"
-  ],
-  "errors": [],
-  "renders": [],
-  "status": 200,
-  "type": "application/json; charset=utf-8"
-}
-`;
-
-exports[`GET /api/users with Discord > enriches members in the guild and leaves out the rest 1`] = `
-{
-  "body": {
-    "count": 2,
-    "data": [
-      {
-        "_id": "<id 1>",
-        "actualRoles": [
-          "VA"
-        ],
-        "avatarUrl": null,
-        "discordId": "100000000000000004",
-        "isOnHiatus": false,
-        "joinedAt": "2026-01-11T00:00:00.000Z",
-        "roles": [
-          "1449411540351713503"
-        ],
-        "storedRoles": [
-          "VA"
-        ],
-        "strikes": 0,
-        "username": "editor_handle"
-      },
-      {
-        "_id": "<id 2>",
-        "actualRoles": [
-          "Voice Actor"
-        ],
-        "avatarUrl": "https://cdn.discordapp.com/avatars/100000000000000003/abc.png?size=512",
-        "discordId": "100000000000000003",
-        "isOnHiatus": false,
-        "joinedAt": "2026-01-10T00:00:00.000Z",
-        "roles": [],
-        "storedRoles": [],
-        "strikes": 0,
-        "username": "VA One"
-      }
-    ],
-    "success": true
-  },
-  "corp": "same-origin",
-  "csp": "default-src 'none';frame-ancestors 'none'",
-  "discord": [
-    "/api/v10/guilds/900000000000000001/roles",
-    "/api/v10/guilds/900000000000000001/members?limit=1000"
-  ],
-  "errors": [],
-  "renders": [],
-  "status": 200,
-  "type": "application/json; charset=utf-8"
-}
-`;
-
-exports[`GET /api/users with Discord > keeps the member list for two minutes and the roles for ten 1`] = `
-{
-  "body": {
-    "count": 2,
-    "data": [
-      {
-        "_id": "<id 1>",
-        "actualRoles": [],
-        "avatarUrl": null,
-        "discordId": "100000000000000004",
-        "isOnHiatus": false,
-        "joinedAt": "2026-01-11T00:00:00.000Z",
-        "roles": [],
-        "storedRoles": [],
-        "strikes": 0,
-        "username": "editor_handle"
-      },
-      {
-        "_id": "<id 2>",
-        "actualRoles": [
-          "Voice Actor"
-        ],
-        "avatarUrl": "https://cdn.discordapp.com/avatars/100000000000000003/abc.png?size=512",
-        "discordId": "100000000000000003",
-        "isOnHiatus": false,
-        "joinedAt": "2026-01-10T00:00:00.000Z",
-        "roles": [],
-        "storedRoles": [],
-        "strikes": 0,
-        "username": "VA One"
-      }
-    ],
-    "success": true
-  },
-  "corp": "same-origin",
-  "csp": "default-src 'none';frame-ancestors 'none'",
-  "discord": [
-    "/api/v10/guilds/900000000000000007/roles",
-    "/api/v10/guilds/900000000000000007/members?limit=1000",
-    "/api/v10/guilds/900000000000000007/members?limit=1000",
-    "/api/v10/guilds/900000000000000007/roles",
-    "/api/v10/guilds/900000000000000007/members?limit=1000"
+    "/api/v10/guilds/900000000000000003/roles"
   ],
   "errors": [],
   "renders": [],
@@ -213,10 +87,55 @@ exports[`GET /api/users with Discord > keeps the old roles when a refresh fails 
   "corp": "same-origin",
   "csp": "default-src 'none';frame-ancestors 'none'",
   "discord": [
-    "/api/v10/guilds/900000000000000008/roles",
-    "/api/v10/guilds/900000000000000008/members?limit=1000",
-    "/api/v10/guilds/900000000000000008/roles",
-    "/api/v10/guilds/900000000000000008/members?limit=1000"
+    "/api/v10/guilds/900000000000000006/roles",
+    "/api/v10/guilds/900000000000000006/roles"
+  ],
+  "errors": [],
+  "renders": [],
+  "status": 200,
+  "type": "application/json; charset=utf-8"
+}
+`;
+
+exports[`GET /api/users with Discord > keeps the roles for ten minutes 1`] = `
+{
+  "body": {
+    "count": 2,
+    "data": [
+      {
+        "_id": "<id 1>",
+        "actualRoles": [],
+        "avatarUrl": null,
+        "discordId": "100000000000000004",
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-11T00:00:00.000Z",
+        "roles": [],
+        "storedRoles": [],
+        "strikes": 0,
+        "username": "editor_handle"
+      },
+      {
+        "_id": "<id 2>",
+        "actualRoles": [
+          "Voice Actor"
+        ],
+        "avatarUrl": "https://cdn.discordapp.com/avatars/100000000000000003/abc.png?size=512",
+        "discordId": "100000000000000003",
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "roles": [],
+        "storedRoles": [],
+        "strikes": 0,
+        "username": "VA One"
+      }
+    ],
+    "success": true
+  },
+  "corp": "same-origin",
+  "csp": "default-src 'none';frame-ancestors 'none'",
+  "discord": [
+    "/api/v10/guilds/900000000000000005/roles",
+    "/api/v10/guilds/900000000000000005/roles"
   ],
   "errors": [],
   "renders": [],
@@ -276,41 +195,20 @@ exports[`GET /api/users with Discord > lists from the database alone without a g
 }
 `;
 
-exports[`GET /api/users with Discord > lists nobody when the member list fails 1`] = `
+exports[`GET /api/users with Discord > lists members the bot has not seen yet from their record 1`] = `
 {
   "body": {
-    "count": 0,
-    "data": [],
-    "success": true
-  },
-  "corp": "same-origin",
-  "csp": "default-src 'none';frame-ancestors 'none'",
-  "discord": [
-    "/api/v10/guilds/900000000000000005/roles",
-    "/api/v10/guilds/900000000000000005/members?limit=1000"
-  ],
-  "errors": [],
-  "renders": [],
-  "status": 200,
-  "type": "application/json; charset=utf-8"
-}
-`;
-
-exports[`GET /api/users with Discord > pages through the guild a thousand members at a time 1`] = `
-{
-  "body": {
-    "count": 2,
+    "count": 3,
     "names": [
-      "editor_handle",
-      "VA One"
+      "gone.one",
+      "editor.one",
+      "va.one"
     ]
   },
   "corp": "same-origin",
   "csp": "default-src 'none';frame-ancestors 'none'",
   "discord": [
-    "/api/v10/guilds/900000000000000002/roles",
-    "/api/v10/guilds/900000000000000002/members?limit=1000",
-    "/api/v10/guilds/900000000000000002/members?limit=1000&after=090000000000000999"
+    "/api/v10/guilds/900000000000000002/roles"
   ],
   "errors": [],
   "renders": [],
@@ -319,7 +217,59 @@ exports[`GET /api/users with Discord > pages through the guild a thousand member
 }
 `;
 
-exports[`GET /api/users/:discordId/summary with Discord > a failing member list fails the summary 1`] = `
+exports[`GET /api/users with Discord > names members from what the bot stored and leaves out those who left 1`] = `
+{
+  "body": {
+    "count": 2,
+    "data": [
+      {
+        "_id": "<id 1>",
+        "actualRoles": [
+          "VA"
+        ],
+        "avatarUrl": null,
+        "discordId": "100000000000000004",
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-11T00:00:00.000Z",
+        "roles": [
+          "1449411540351713503"
+        ],
+        "storedRoles": [
+          "VA"
+        ],
+        "strikes": 0,
+        "username": "editor_handle"
+      },
+      {
+        "_id": "<id 2>",
+        "actualRoles": [
+          "Voice Actor"
+        ],
+        "avatarUrl": "https://cdn.discordapp.com/avatars/100000000000000003/abc.png?size=512",
+        "discordId": "100000000000000003",
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "roles": [],
+        "storedRoles": [],
+        "strikes": 0,
+        "username": "VA One"
+      }
+    ],
+    "success": true
+  },
+  "corp": "same-origin",
+  "csp": "default-src 'none';frame-ancestors 'none'",
+  "discord": [
+    "/api/v10/guilds/900000000000000001/roles"
+  ],
+  "errors": [],
+  "renders": [],
+  "status": 200,
+  "type": "application/json; charset=utf-8"
+}
+`;
+
+exports[`GET /api/users/:discordId/summary with Discord > a failing member lookup fails the summary 1`] = `
 {
   "body": {
     "error": "Failed to build user summary"
@@ -327,10 +277,8 @@ exports[`GET /api/users/:discordId/summary with Discord > a failing member list 
   "corp": "same-origin",
   "csp": "default-src 'none';frame-ancestors 'none'",
   "discord": [
-    "/api/v10/users/100000000000000003",
-    "/api/v10/guilds/900000000000000015/members/100000000000000003",
-    "/api/v10/guilds/900000000000000015/members?limit=1000",
-    "/api/v10/guilds/900000000000000015/roles"
+    "/api/v10/guilds/900000000000000013/members/100000000000000003",
+    "/api/v10/guilds/900000000000000013/members/100000000000000003"
   ],
   "errors": [
     [
@@ -370,10 +318,8 @@ exports[`GET /api/users/:discordId/summary with Discord > a failing user lookup 
   "corp": "same-origin",
   "csp": "default-src 'none';frame-ancestors 'none'",
   "discord": [
-    "/api/v10/users/100000000000000003",
-    "/api/v10/guilds/900000000000000014/members/100000000000000003",
-    "/api/v10/guilds/900000000000000014/members?limit=1000",
-    "/api/v10/guilds/900000000000000014/roles"
+    "/api/v10/guilds/900000000000000012/members/100000000000000003",
+    "/api/v10/users/100000000000000003"
   ],
   "errors": [],
   "renders": [],
@@ -413,10 +359,8 @@ exports[`GET /api/users/:discordId/summary with Discord > a member in the guild 
   "corp": "same-origin",
   "csp": "default-src 'none';frame-ancestors 'none'",
   "discord": [
-    "/api/v10/users/100000000000000003",
-    "/api/v10/guilds/900000000000000009/members/100000000000000003",
-    "/api/v10/guilds/900000000000000009/roles",
-    "/api/v10/guilds/900000000000000009/members?limit=1000"
+    "/api/v10/guilds/900000000000000007/members/100000000000000003",
+    "/api/v10/guilds/900000000000000007/roles"
   ],
   "errors": [],
   "renders": [],
@@ -459,10 +403,8 @@ exports[`GET /api/users/:discordId/summary with Discord > a member who left the 
   "corp": "same-origin",
   "csp": "default-src 'none';frame-ancestors 'none'",
   "discord": [
-    "/api/v10/users/100000000000000005",
-    "/api/v10/guilds/900000000000000010/members/100000000000000005",
-    "/api/v10/guilds/900000000000000010/members?limit=1000",
-    "/api/v10/guilds/900000000000000010/roles"
+    "/api/v10/guilds/900000000000000008/members/100000000000000005",
+    "/api/v10/users/100000000000000005"
   ],
   "errors": [],
   "renders": [],
@@ -497,10 +439,8 @@ exports[`GET /api/users/:discordId/summary with Discord > a member with no roles
   "corp": "same-origin",
   "csp": "default-src 'none';frame-ancestors 'none'",
   "discord": [
-    "/api/v10/users/100000000000000005",
-    "/api/v10/guilds/900000000000000012/members/100000000000000005",
-    "/api/v10/guilds/900000000000000012/members?limit=1000",
-    "/api/v10/guilds/900000000000000012/roles"
+    "/api/v10/guilds/900000000000000010/members/100000000000000005",
+    "/api/v10/guilds/900000000000000010/roles"
   ],
   "errors": [],
   "renders": [],
@@ -541,10 +481,8 @@ exports[`GET /api/users/:discordId/summary with Discord > a member with no roles
   "corp": "same-origin",
   "csp": "default-src 'none';frame-ancestors 'none'",
   "discord": [
-    "/api/v10/users/100000000000000005",
-    "/api/v10/guilds/900000000000000011/members/100000000000000005",
-    "/api/v10/guilds/900000000000000011/members?limit=1000",
-    "/api/v10/guilds/900000000000000011/roles"
+    "/api/v10/guilds/900000000000000009/members/100000000000000005",
+    "/api/v10/users/100000000000000005"
   ],
   "errors": [],
   "renders": [],

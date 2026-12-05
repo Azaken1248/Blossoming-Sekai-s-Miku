@@ -10,6 +10,7 @@ import {
     seedTask,
     setUser,
     useCharacterisation,
+    BULK_ID,
 } from './harness.js';
 
 const state = useCharacterisation('behaviour');
@@ -162,7 +163,7 @@ describe('failed direct messages', () => {
         state.world.addMember(closed, { roles: [ROLE.VA] });
         await run(state, command('bulkassign', owner, { role: 'VA', task: 'skit' }));
         state.world.take();
-        await run(state, state.world.userSelect(`bulkassign_select_${NOW}500`, { user: owner, users: [va, closed] }));
+        await run(state, state.world.userSelect(`bulkassign_select_${BULK_ID}`, { user: owner, users: [va, closed] }));
         t.assert.snapshot({ ...(await recording(state)), logs: state.bot.logs.events() });
     });
 

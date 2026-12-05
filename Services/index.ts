@@ -1,16 +1,18 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import { hostname } from 'node:os';
 import { guildSettings, rulesOf } from '../Config/guildSettings.ts';
-import { REMINDER_THRESHOLDS, SCHEDULER_LEASE_MINUTES } from '../Config/roleTable.ts';
+import { BULK_ASSIGN_SESSION_MINUTES, REMINDER_THRESHOLDS, SCHEDULER_LEASE_MINUTES } from '../Config/roleTable.ts';
 import * as activityRecords from '../Utils/DBUtils/activityRecords.ts';
 import * as analyticsRecords from '../Utils/DBUtils/analyticsRecords.ts';
 import * as apiRecords from '../Utils/DBUtils/apiRecords.ts';
 import {
     apiKeys,
     audit,
+    bulkAssignSessions,
     DEFAULT_DEBOARDED_MESSAGE,
     hiatusRequests,
     leases,
+    memberDirectory,
     members,
     taskRequests,
     tasks,
@@ -21,6 +23,7 @@ import { createAnalyticsService } from './analyticsService.ts';
 import { createApiKeyService } from './apiKeyService.ts';
 import { createApprovalService } from './approvalService.ts';
 import { createAuditService } from './auditService.ts';
+import { createBulkAssignSessionService } from './bulkAssignSessionService.ts';
 import { createProfileService, type ProfileService } from './profileService.ts';
 import { createRecordService } from './recordService.ts';
 import { createAssignmentService } from './assignmentService.ts';
@@ -29,6 +32,7 @@ import { createCardService } from './cardService.ts';
 import { createExtensionService } from './extensionService.ts';
 import { createHiatusService } from './hiatusService.ts';
 import { createLeaseService } from './leaseService.ts';
+import { createMemberDirectoryService } from './memberDirectoryService.ts';
 import { createMemberService } from './memberService.ts';
 import { createReminderService } from './reminderService.ts';
 import { createStrikeService } from './strikeService.ts';
@@ -50,6 +54,12 @@ export const apiKeyService = createApiKeyService({
 export const approvalService = createApprovalService({ tasks, members, rules, audit, requests: taskRequests });
 export const auditService = createAuditService({ audit });
 export const assignmentService = createAssignmentService({ tasks, members, rules, clock, audit });
+export const bulkAssignSessionService = createBulkAssignSessionService({
+    sessions: bulkAssignSessions,
+    clock,
+    ttlMs: BULK_ASSIGN_SESSION_MINUTES * MINUTE,
+    newId: () => globalThis.crypto.randomUUID(),
+});
 export const cardService = createCardService({ members, render: renderCard });
 export const extensionService = createExtensionService({ tasks, rules, requests: taskRequests });
 export const hiatusService = createHiatusService({ members, requests: hiatusRequests, rules, clock, audit });
@@ -58,6 +68,7 @@ export const leaseService = createLeaseService({
     owner: `${hostname()}:${String(process.pid)}:${randomUUID()}`,
     ttlMs: SCHEDULER_LEASE_MINUTES * MINUTE,
 });
+export const memberDirectoryService = createMemberDirectoryService({ directory: memberDirectory, clock });
 export const memberService = createMemberService({ members, defaultFarewell: DEFAULT_DEBOARDED_MESSAGE, audit });
 export const recordService = createRecordService({ records: apiRecords, rules, clock, audit });
 export const reminderService = createReminderService({ tasks, members, thresholds: REMINDER_THRESHOLDS, audit });
@@ -82,3 +93,4 @@ export const bindProfileService = (ports: ProfilePorts): ProfileService =>
 
 export { SearchTooLongError } from '../Utils/DBUtils/searchPattern.ts';
 export type { CardFacts, GuildLookup, GuildPerson } from './profileService.ts';
+export { MEMBER_PAGE, type RawGuildMember } from './memberDirectoryService.ts';

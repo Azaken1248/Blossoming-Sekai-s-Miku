@@ -1,6 +1,6 @@
-import { describe, test } from 'node:test';
+import { describe, mock, test } from 'node:test';
 import { config } from '../support/guild.js';
-import { DAY, NOW, ROLE, recording, run, seedTask, setUser, useCharacterisation } from './harness.js';
+import { DAY, NOW, ROLE, recording, run, seedTask, setUser, useCharacterisation, BULK_ID } from './harness.js';
 import { HOUR, withConfig, boundaryActions } from './boundaryHelpers.js';
 
 const state = useCharacterisation('boundaries');
@@ -99,7 +99,7 @@ describe('tasks without a name', () => {
         const { owner, va } = state.cast;
         await run(state, command('bulkassign', owner, { role: 'VA', task: 'skit' }));
         state.world.take();
-        await run(state, state.world.userSelect(`bulkassign_select_${NOW}500`, { user: owner, users: [va] }));
+        await run(state, state.world.userSelect(`bulkassign_select_${BULK_ID}`, { user: owner, users: [va] }));
         t.assert.snapshot(await recording(state));
     });
 
@@ -243,10 +243,9 @@ describe('limits and options', () => {
     test('/bulkassign sessions expire after fifteen minutes', async (t) => {
         const { owner, va } = state.cast;
         await run(state, command('bulkassign', owner, { role: 'VA', task: 'skit' }));
-        const expiry = state.timers.find(({ ms }) => ms === 15 * 60 * 1000);
-        expiry.callback();
+        mock.timers.setTime(NOW + 15 * 60 * 1000);
         state.world.take();
-        await run(state, state.world.userSelect(`bulkassign_select_${NOW}500`, { user: owner, users: [va] }));
+        await run(state, state.world.userSelect(`bulkassign_select_${BULK_ID}`, { user: owner, users: [va] }));
         t.assert.snapshot(await recording(state));
     });
 

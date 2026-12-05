@@ -21,7 +21,7 @@ const groupsOf = (tasks) =>
         first: String(index).padStart(3, '0'),
     }));
 
-const setUp = ({ users = [], member = null, tasks = [], everyone = null, person = null, avatar = null } = {}) => {
+const setUp = ({ users = [], member = null, tasks = [], roles = null, person = null, avatar = null } = {}) => {
     const calls = [];
     const note =
         (name, value) =>
@@ -40,7 +40,7 @@ const setUp = ({ users = [], member = null, tasks = [], everyone = null, person 
         },
         guild: {
             avatar: note('avatar', { avatarUrl: avatar }),
-            everyone: note('everyone', everyone),
+            roles: note('roles', roles),
             find: note('find', person),
         },
         roleName: (stored) => ROLE_NAMES.get(stored),
@@ -62,43 +62,58 @@ describe('roster page', () => {
         assert.deepEqual(decodeCursor('-joinedAt', page.next), ['j1', 'a']);
         assert.deepEqual(calls, [
             ['pageUsers', { search: 'x', page: { sort: '-joinedAt', limit: 1, cursor: 'c' } }],
-            ['everyone'],
+            ['roles'],
         ]);
     });
 });
 
 describe('roster', () => {
+    const synced = (fields) => ({ inGuild: true, syncedAt: 'now', ...fields });
     const users = [
-        { discordId: '1', username: 'one', roles: ['111', '222', 'Custom', ''] },
+        {
+            discordId: '1',
+            username: 'one',
+            roles: ['111', '222', 'Custom', ''],
+            discord: synced({ displayName: 'One!', avatar: 'a1', roleIds: ['r9'] }),
+        },
         { discordId: '2', username: 'two' },
-        { discordId: '3', username: '', roles: 'not a list' },
+        {
+            discordId: '3',
+            username: '',
+            roles: 'not a list',
+            discord: synced({ displayName: null, avatar: null, roleIds: ['222', '111', 'r2'] }),
+        },
     ];
+    const withoutDiscord = ({ discord: _discord, ...user }) => user;
 
-    test('without a guild, every member with their stored roles named', async () => {
+    test('without a guild, every member with their stored roles named and nothing from Discord', async () => {
         const { calls, service } = setUp({ users });
         assert.deepEqual(await service.roster({ limit: 5, search: 'o' }), [
-            { ...users[0], storedRoles: ['VA', 'Custom'], actualRoles: ['VA', 'Custom'] },
+            { ...withoutDiscord(users[0]), storedRoles: ['VA', 'Custom'], actualRoles: ['VA', 'Custom'] },
             { ...users[1], storedRoles: [], actualRoles: [] },
-            { ...users[2], storedRoles: [], actualRoles: [] },
+            { ...withoutDiscord(users[2]), storedRoles: [], actualRoles: [] },
         ]);
-        assert.deepEqual(calls, [['listUsers', { limit: 5, search: 'o' }], ['everyone']]);
+        assert.deepEqual(calls, [['listUsers', { limit: 5, search: 'o' }], ['roles']]);
     });
 
-    test('with a guild, only members in it, named and pictured from Discord', async () => {
-        const everyone = new Map([
-            ['1', { displayName: 'One!', avatarUrl: 'a1', roleNames: [] }],
-            ['3', { displayName: null, avatarUrl: null, roleNames: ['Editor'] }],
-        ]);
-        const { service } = setUp({ users, everyone });
+    test('with a guild, named, pictured and given live roles from what the bot stored', async () => {
+        const { service } = setUp({ users, roles: ROLE_NAMES });
         assert.deepEqual(await service.roster({}), [
             {
-                ...users[0],
+                ...withoutDiscord(users[0]),
                 username: 'One!',
-                avatarUrl: 'a1',
+                avatarUrl: 'https://cdn.discordapp.com/avatars/1/a1.png?size=512',
                 storedRoles: ['VA', 'Custom'],
                 actualRoles: ['VA', 'Custom'],
             },
-            { ...users[2], username: 'Unknown User', avatarUrl: null, storedRoles: [], actualRoles: ['Editor'] },
+            { ...users[1], username: 'two', avatarUrl: null, storedRoles: [], actualRoles: [] },
+            {
+                ...withoutDiscord(users[2]),
+                username: 'Unknown User',
+                avatarUrl: null,
+                storedRoles: [],
+                actualRoles: ['VA'],
+            },
         ]);
     });
 });

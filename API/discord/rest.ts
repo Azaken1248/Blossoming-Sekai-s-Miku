@@ -1,11 +1,14 @@
+import { createLru } from '../../Cards/cache.ts';
 import { readVariable } from '../../Config/variables.ts';
 import { MINUTE } from '../../Utils/domain/durations.ts';
 import { isSnowflake } from '../../Utils/domain/ids.ts';
 
+export { avatarUrl } from '../../Utils/domain/profile.ts';
+
 const DISCORD_API = 'https://discord.com/api/v10';
-const PAGE_SIZE = 1000;
 const ROLE_TTL = 10 * MINUTE;
 const MEMBER_TTL = 2 * MINUTE;
+const MEMBERS_KEPT = 10_000;
 
 export interface DiscordUser {
     readonly id?: string;
@@ -54,12 +57,6 @@ export const readDiscordAuth = (env?: NodeJS.ProcessEnv): DiscordAuth => ({
     guildId: readVariable('GUILD_ID', env),
 });
 
-export const avatarUrl = (discordId: string | undefined, hash: string | null | undefined): string | null => {
-    if (!discordId || !hash) return null;
-    const extension = hash.startsWith('a_') ? 'gif' : 'png';
-    return `https://cdn.discordapp.com/avatars/${discordId}/${hash}.${extension}?size=512`;
-};
-
 interface Transport {
     readonly call: (path: string, botToken: string) => Promise<Response>;
     readonly json: <T>(path: string, botToken: string) => Promise<T | null>;
@@ -93,59 +90,61 @@ const createRoleDirectory = ({ json, now }: Transport) => {
     };
 };
 
-const createMemberDirectory = ({ call, now }: Transport) => {
-    const cache = emptyCache<GuildMember>();
+const memberStatusOf = async (
+    call: Transport['call'],
+    guildId: string,
+    discordId: string,
+    botToken: string,
+): Promise<MemberStatus> => {
+    if (!isSnowflake(discordId) || !isSnowflake(guildId)) return { state: 'absent' };
+    const response = await call(`/guilds/${guildId}/members/${discordId}`, botToken);
+    if (response.status === NOT_FOUND) return { state: 'absent' };
+    if (!response.ok) return { state: 'unknown' };
+    return { state: 'found', member: (await response.json()) as GuildMember };
+};
 
-    const page = async (guildId: string, botToken: string, after: string | null) => {
-        const suffix = after ? `?limit=${String(PAGE_SIZE)}&after=${after}` : `?limit=${String(PAGE_SIZE)}`;
-        const response = await call(`/guilds/${guildId}/members${suffix}`, botToken);
-        if (!response.ok) return [];
-        const chunk: unknown = await response.json();
-        return Array.isArray(chunk) ? (chunk as GuildMember[]) : [];
-    };
+const createMemberLookup = ({ call, now }: Transport, kept: number) => {
+    const cache = createLru<{ readonly status: MemberStatus; readonly expiresAt: number }>(kept);
+    const inFlight = new Map<string, Promise<MemberStatus>>();
 
-    const everyone = async (guildId: string, botToken: string) => {
-        const found: GuildMember[] = [];
-        let after: string | null = null;
-        for (;;) {
-            const chunk = await page(guildId, botToken, after);
-            found.push(...chunk);
-            after = chunk.length >= PAGE_SIZE ? (chunk.at(-1)?.user?.id ?? null) : null;
-            if (!after) return found;
+    const remember = async (key: string, lookup: Promise<MemberStatus>, at: number) => {
+        try {
+            const status = await lookup;
+            if (status.state !== 'unknown') cache.set(key, { status, expiresAt: at + MEMBER_TTL });
+            return status;
+        } finally {
+            inFlight.delete(key);
         }
     };
 
-    return async (guildId: string, botToken: string): Promise<Map<string, GuildMember>> => {
+    return async (guildId: string, discordId: string, botToken: string): Promise<MemberStatus> => {
+        const key = `${guildId}:${discordId}`;
         const at = now();
-        if (fresh(cache, guildId, at)) return cache.value;
-        const found = await everyone(guildId, botToken);
-        Object.assign(cache, {
-            guildId,
-            expiresAt: at + MEMBER_TTL,
-            value: new Map(found.flatMap((member) => (member.user?.id ? [[member.user.id, member] as const] : []))),
-        });
-        return cache.value;
+        const cached = cache.get(key);
+        if (cached && cached.expiresAt > at) return cached.status;
+        const pending = inFlight.get(key);
+        if (pending) return pending;
+        const lookup = remember(key, memberStatusOf(call, guildId, discordId, botToken), at);
+        inFlight.set(key, lookup);
+        return lookup;
     };
 };
 
-export const createDiscordRest = ({ fetch, now }: { readonly fetch: Fetch; readonly now: () => number }) => {
+interface RestOptions {
+    readonly fetch: Fetch;
+    readonly now: () => number;
+    readonly membersKept?: number;
+}
+
+export const createDiscordRest = ({ fetch, now, membersKept = MEMBERS_KEPT }: RestOptions) => {
     const transport = createTransport(fetch, now);
     return {
         roleNames: createRoleDirectory(transport),
-        members: createMemberDirectory(transport),
+        cachedMember: createMemberLookup(transport, membersKept),
         user: async (discordId: string, botToken: string) =>
             isSnowflake(discordId) ? transport.json<DiscordUser>(`/users/${discordId}`, botToken) : null,
-        memberStatus: async (guildId: string, discordId: string, botToken: string): Promise<MemberStatus> => {
-            if (!isSnowflake(discordId) || !isSnowflake(guildId)) return { state: 'absent' };
-            const response = await transport.call(`/guilds/${guildId}/members/${discordId}`, botToken);
-            if (response.status === NOT_FOUND) return { state: 'absent' };
-            if (!response.ok) return { state: 'unknown' };
-            return { state: 'found', member: (await response.json()) as GuildMember };
-        },
-        member: async (guildId: string, discordId: string, botToken: string) =>
-            isSnowflake(discordId) && isSnowflake(guildId)
-                ? transport.json<GuildMember>(`/guilds/${guildId}/members/${discordId}`, botToken)
-                : null,
+        memberStatus: async (guildId: string, discordId: string, botToken: string): Promise<MemberStatus> =>
+            memberStatusOf(transport.call, guildId, discordId, botToken),
     };
 };
 

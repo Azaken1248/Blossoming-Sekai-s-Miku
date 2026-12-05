@@ -27,7 +27,7 @@ describe('the bot guild lookup', () => {
             roleNames: ['VA'],
         });
         assert.deepEqual(await lookup.avatar('1'), { avatarUrl: `avatar:${JSON.stringify(CARD_AVATAR)}` });
-        assert.equal(await lookup.everyone(), null);
+        assert.equal(await lookup.roles(), null);
         assert.deepEqual(CARD_AVATAR, { extension: 'png', forceStatic: true, size: 256 });
     });
 

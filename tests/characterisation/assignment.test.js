@@ -1,5 +1,5 @@
 import { describe, test } from 'node:test';
-import { DAY, NOW, ROLE, recording, run, seedTask, useCharacterisation } from './harness.js';
+import { DAY, NOW, ROLE, recording, run, seedTask, useCharacterisation, BULK_ID } from './harness.js';
 
 const state = useCharacterisation('assignment');
 const command = (name, user, options = {}, subcommand = null) =>
@@ -90,7 +90,7 @@ describe('/bulkassign', () => {
             }),
         );
         const picker = await recording(state);
-        const operationId = `${NOW}500`;
+        const operationId = BULK_ID;
         await run(
             state,
             state.world.userSelect(`bulkassign_select_${operationId}`, {
@@ -105,7 +105,7 @@ describe('/bulkassign', () => {
         const { owner, manager, va } = state.cast;
         await run(state, command('bulkassign', owner, { role: 'VA', task: 'skit' }));
         state.world.take();
-        await run(state, state.world.userSelect(`bulkassign_select_${NOW}500`, { user: manager, users: [va] }));
+        await run(state, state.world.userSelect(`bulkassign_select_${BULK_ID}`, { user: manager, users: [va] }));
         t.assert.snapshot(await recording(state));
     });
 
@@ -119,7 +119,7 @@ describe('/bulkassign', () => {
         const { owner } = state.cast;
         await run(state, command('bulkassign', owner, { role: 'VA', task: 'skit' }));
         state.world.take();
-        await run(state, state.world.userSelect(`bulkassign_select_${NOW}500`, { user: owner, users: [] }));
+        await run(state, state.world.userSelect(`bulkassign_select_${BULK_ID}`, { user: owner, users: [] }));
         t.assert.snapshot(await recording(state));
     });
 
@@ -128,12 +128,23 @@ describe('/bulkassign', () => {
         t.assert.snapshot(await recording(state));
     });
 
+    test('assigns once when the same picker is used twice at the same time', async (t) => {
+        const { owner, va } = state.cast;
+        await run(state, command('bulkassign', owner, { role: 'VA', task: 'skit' }));
+        state.world.take();
+        await Promise.all([
+            run(state, state.world.userSelect(`bulkassign_select_${BULK_ID}`, { user: owner, users: [va] })),
+            run(state, state.world.userSelect(`bulkassign_select_${BULK_ID}`, { user: owner, users: [va] })),
+        ]);
+        t.assert.snapshot(await recording(state));
+    });
+
     test('treats a finished bulk assign as expired when the menu is used again', async (t) => {
         const { owner, va } = state.cast;
         await run(state, command('bulkassign', owner, { role: 'VA', task: 'skit' }));
-        await run(state, state.world.userSelect(`bulkassign_select_${NOW}500`, { user: owner, users: [va] }));
+        await run(state, state.world.userSelect(`bulkassign_select_${BULK_ID}`, { user: owner, users: [va] }));
         state.world.take();
-        await run(state, state.world.userSelect(`bulkassign_select_${NOW}500`, { user: owner, users: [va] }));
+        await run(state, state.world.userSelect(`bulkassign_select_${BULK_ID}`, { user: owner, users: [va] }));
         t.assert.snapshot(await recording(state));
     });
 });

@@ -10,8 +10,8 @@ import {
 
 const EVERYONE = '@everyone';
 
-const roleNamesOf = (member: GuildMember, roles: ReadonlyMap<string, string>): string[] =>
-    (member.roles ?? []).flatMap((roleId) => {
+const roleNamesOf = (roleIds: readonly string[] | undefined, roles: ReadonlyMap<string, string>): string[] =>
+    (roleIds ?? []).flatMap((roleId) => {
         const name = roles.get(roleId);
         return name && name !== EVERYONE ? [name] : [];
     });
@@ -19,49 +19,45 @@ const roleNamesOf = (member: GuildMember, roles: ReadonlyMap<string, string>): s
 const personOf = (member: GuildMember, roles: ReadonlyMap<string, string>): GuildPerson => ({
     displayName: member.user?.global_name || member.user?.username || null,
     avatarUrl: avatarUrl(member.user?.id, member.user?.avatar),
-    roleNames: roleNamesOf(member, roles),
+    roleNames: roleNamesOf(member.roles, roles),
 });
 
 export const createGuildLookup = (rest: DiscordRest, readAuth: () => DiscordAuth): GuildLookup => {
-    const avatar = async (discordId: string, botToken: string, guildId: string | undefined): Promise<DiscordAvatar> => {
-        const [user, member] = await Promise.all([
-            rest.user(discordId, botToken),
-            guildId ? rest.member(guildId, discordId, botToken) : Promise.resolve(null),
-        ]);
-        if (guildId && member?.roles?.length) await rest.roleNames(guildId, botToken);
+    const memberOf = async (discordId: string) => {
+        const { botToken, guildId } = readAuth();
+        if (!botToken || !guildId) return null;
+        const status = await rest.cachedMember(guildId, discordId, botToken);
+        return status.state === 'found' ? { member: status.member, guildId, botToken } : null;
+    };
+
+    const avatar = async (discordId: string, botToken: string): Promise<DiscordAvatar> => {
+        const found = await memberOf(discordId);
+        if (found) return { avatarUrl: avatarUrl(discordId, found.member.user?.avatar) };
+        const user = await rest.user(discordId, botToken);
         return { avatarUrl: avatarUrl(discordId, user?.avatar) };
     };
 
     return {
         avatar: async (discordId) => {
-            const { botToken, guildId } = readAuth();
+            const { botToken } = readAuth();
             if (!botToken) return { avatarUrl: null };
             try {
-                return await avatar(discordId, botToken, guildId);
+                return await avatar(discordId, botToken);
             } catch {
                 return { avatarUrl: null };
             }
         },
 
-        everyone: async () => {
+        roles: async () => {
             const { botToken, guildId } = readAuth();
             if (!botToken || !guildId) return null;
-            const [roles, members] = await Promise.all([
-                rest.roleNames(guildId, botToken),
-                rest.members(guildId, botToken),
-            ]);
-            return new Map([...members].map(([id, member]) => [id, personOf(member, roles)]));
+            return rest.roleNames(guildId, botToken);
         },
 
         find: async (discordId) => {
-            const { botToken, guildId } = readAuth();
-            if (!botToken || !guildId) return null;
-            const [members, roles] = await Promise.all([
-                rest.members(guildId, botToken),
-                rest.roleNames(guildId, botToken),
-            ]);
-            const member = members.get(discordId);
-            return member ? personOf(member, roles) : null;
+            const found = await memberOf(discordId);
+            if (!found) return null;
+            return personOf(found.member, await rest.roleNames(found.guildId, found.botToken));
         },
     };
 };

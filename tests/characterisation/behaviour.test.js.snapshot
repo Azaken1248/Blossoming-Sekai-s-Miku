@@ -919,12 +919,7 @@ exports[`failed direct messages > /bulkassign names the members it could not DM 
     }
   ],
   "errors": [],
-  "timers": [
-    {
-      "kind": "setTimeout",
-      "ms": 900000
-    }
-  ],
+  "timers": [],
   "database": {
     "assignments": [
       {
@@ -1085,7 +1080,7 @@ exports[`failed direct messages > /bulkassign names the members it could not DM 
         }
       },
       "context": {
-        "customId": "bulkassign_select_1781524800000500"
+        "customId": "bulkassign_select_<uuid>"
       }
     },
     {
@@ -1107,7 +1102,7 @@ exports[`failed direct messages > /bulkassign names the members it could not DM 
         }
       },
       "context": {
-        "customId": "bulkassign_select_1781524800000500"
+        "customId": "bulkassign_select_<uuid>"
       }
     }
   ],

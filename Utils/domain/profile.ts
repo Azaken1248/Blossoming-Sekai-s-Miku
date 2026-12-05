@@ -33,3 +33,9 @@ export const pickRoles = (
     if (guildRoles.length > 0) return guildRoles;
     return storedRoles.length > 0 ? storedRoles : taskRoles;
 };
+
+export const avatarUrl = (discordId: string | undefined, hash: string | null | undefined): string | null => {
+    if (!discordId || !hash) return null;
+    const extension = hash.startsWith('a_') ? 'gif' : 'png';
+    return `https://cdn.discordapp.com/avatars/${discordId}/${hash}.${extension}?size=512`;
+};

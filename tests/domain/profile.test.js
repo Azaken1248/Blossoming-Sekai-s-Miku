@@ -1,6 +1,6 @@
-import { test } from 'node:test';
+import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pickRoles, tallyTasks } from '../../Utils/domain/profile.ts';
+import { pickRoles, tallyTasks, avatarUrl } from '../../Utils/domain/profile.ts';
 
 const group = (status, roleName, count, first) => ({
     status,
@@ -44,4 +44,16 @@ test('prefers guild roles, then stored roles, then task roles', () => {
     assert.deepEqual(pickRoles(['g'], ['s'], ['t']), ['g']);
     assert.deepEqual(pickRoles([], ['s'], ['t']), ['s']);
     assert.deepEqual(pickRoles([], [], ['t']), ['t']);
+});
+
+describe('avatarUrl', () => {
+    test('needs an id and a hash', () => {
+        assert.equal(avatarUrl(undefined, 'abc'), null);
+        assert.equal(avatarUrl('1', null), null);
+        assert.equal(avatarUrl('1', ''), null);
+    });
+    test('animated hashes are gifs, the rest pngs, at 512 pixels', () => {
+        assert.equal(avatarUrl('1', 'a_x'), 'https://cdn.discordapp.com/avatars/1/a_x.gif?size=512');
+        assert.equal(avatarUrl('1', 'xa_'), 'https://cdn.discordapp.com/avatars/1/xa_.png?size=512');
+    });
 });
