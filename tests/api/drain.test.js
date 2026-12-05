@@ -59,3 +59,9 @@ test('stops taking connections, tells busy clients to hang up, and drops none of
 test('a server that is not listening has nothing to drain', async () => {
     await createDrain().stop({ listening: false, closeIdleConnections: assert.fail });
 });
+
+test('a listener that cannot be closed fails the step at once, without an unhandled rejection', async () => {
+    const server = http.createServer();
+    Object.defineProperty(server, 'listening', { value: true });
+    await assert.rejects(createDrain().stop(server, 10), { code: 'ERR_SERVER_NOT_RUNNING' });
+});

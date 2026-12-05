@@ -32,10 +32,12 @@ export const createDrain = (): Drain => {
         stop: async (server, graceMs = DRAIN_GRACE_MS) => {
             draining = true;
             if (!server.listening) return;
-            const closed = stopListening(server);
-            await delay(graceMs);
-            server.closeIdleConnections();
-            await closed;
+            await Promise.all([
+                stopListening(server),
+                delay(graceMs).then(() => {
+                    server.closeIdleConnections();
+                }),
+            ]);
         },
     };
 };
