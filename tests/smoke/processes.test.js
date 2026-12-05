@@ -94,6 +94,26 @@ describe('the API process', () => {
     });
 });
 
+describe('the API on a port another process holds', () => {
+    test('exits 1 with the listen error instead of saying it is ready', { timeout: 60_000 }, async () => {
+        const holder = createServer().listen(0, '127.0.0.1');
+        await new Promise((resolve) => holder.once('listening', resolve));
+        try {
+            const api = boot('API/api.js', {
+                MONGO_URI: database.uri,
+                PORT: String(holder.address().port),
+                HOST: '127.0.0.1',
+            });
+            assert.equal(await api.exited, 1);
+            assert.ok(!api.events().includes('startup.ready'));
+            const [crash] = api.lines.filter((line) => line.level === 'fatal');
+            assert.deepEqual([crash.event, crash.err.code], ['process.crashed', 'EADDRINUSE']);
+        } finally {
+            holder.close();
+        }
+    });
+});
+
 describe('the bot process', () => {
     test('connects the database and opens health before logging in', { timeout: 90_000 }, async () => {
         const bot = boot('bot.js', {

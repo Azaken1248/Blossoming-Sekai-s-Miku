@@ -8,6 +8,8 @@ import {
     readHost,
     readLimit,
     readPort,
+    readWorkers,
+    MAX_API_WORKERS,
 } from '../../Config/parsers.ts';
 
 describe('readPort and readHost', () => {
@@ -67,6 +69,25 @@ describe('readLimit', () => {
             assert.throws(() => readLimit(raw, DEFAULT_READS, 'RATE_LIMIT_READS'), {
                 name: 'RangeError',
                 message: `RATE_LIMIT_READS must be a whole number above 0, got "${raw}"`,
+            });
+        }
+    });
+});
+
+describe('readWorkers', () => {
+    test('runs one API worker unless told otherwise', () => {
+        assert.equal(readWorkers(undefined), 1);
+        assert.equal(readWorkers(' '), 1);
+    });
+    test('takes whole numbers from 1 to 64', () => {
+        assert.equal(MAX_API_WORKERS, 64);
+        assert.deepEqual(['1', '3', '64'].map(readWorkers), [1, 3, 64]);
+    });
+    test('refuses anything else', () => {
+        for (const raw of ['0', '65', '-2', '1.5', 'auto']) {
+            assert.throws(() => readWorkers(raw), {
+                name: 'RangeError',
+                message: `API_WORKERS must be a whole number from 1 to 64, got "${raw}"`,
             });
         }
     });

@@ -1,3 +1,3 @@
-export const CLUSTER_MODE = 'cluster_mode';
+export const WORKER_VARIABLE = 'MIKU_API_WORKER';
 
-export const isFirstWorker = (env: NodeJS.ProcessEnv = process.env): boolean => (env.NODE_APP_INSTANCE ?? '0') === '0';
+export const isFirstWorker = (env: NodeJS.ProcessEnv = process.env): boolean => (env[WORKER_VARIABLE] ?? '0') === '0';

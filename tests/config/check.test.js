@@ -63,6 +63,7 @@ describe('findConfigProblems', () => {
                     'FRONTEND_URL',
                     'RATE_LIMIT_READS',
                     'RATE_LIMIT_WRITES',
+                    'API_WORKERS',
                     'REDIS_URL',
                     'READ_ACCESS',
                     'SESSION_DAYS',

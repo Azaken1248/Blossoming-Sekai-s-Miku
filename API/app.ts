@@ -11,6 +11,7 @@ import { discordOAuth } from './auth/discordOAuth.ts';
 import { createAuthRoutes } from './auth/routes.ts';
 import { getSharePage } from './controllers/cardController.ts';
 import { buildCorsOptions } from './corsPolicy.ts';
+import { createDrain } from './drain.ts';
 import { readVariable } from '../Config/variables.ts';
 import { live, ready } from './health.ts';
 import { deprecated } from './middleware/deprecated.ts';
@@ -24,12 +25,14 @@ import { securityHeaders, sendPage } from './security.ts';
 import { landingPage } from './views/landing.ts';
 
 export const rateStore = rateStoreFor(readVariable('REDIS_URL'), logger);
+export const drain = createDrain();
 
 const app = express();
 
 app.disable('x-powered-by');
 app.set('trust proxy', 'loopback');
 app.set('query parser', 'extended');
+app.use(drain.middleware);
 app.use(securityHeaders);
 app.get('/health/live', live);
 app.get('/health/ready', ready(undefined, rateStore.state));

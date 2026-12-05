@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { afterListening } from '../../API/startup.ts';
+import { afterListening, listening } from '../../API/startup.ts';
 
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 
@@ -34,4 +34,16 @@ test('runs outside pm2 and passes on a failed report', async () => {
     );
     await settle();
     assert.deepEqual(failures, [failure]);
+});
+
+test('runs the ready steps only once the port is really open, and throws a listen error to the crash handler', () => {
+    const calls = [];
+    listening(() => calls.push('ready'))();
+    const taken = Object.assign(new Error('listen EADDRINUSE'), { code: 'EADDRINUSE' });
+    assert.throws(() => listening(() => calls.push('ready'))(taken), taken);
+    listening(
+        () => calls.push('ready'),
+        (error) => calls.push(error.code),
+    )(taken);
+    assert.deepEqual(calls, ['ready', 'EADDRINUSE']);
 });

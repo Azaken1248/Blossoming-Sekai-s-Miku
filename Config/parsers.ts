@@ -7,6 +7,7 @@ export const DEFAULT_READS = 300;
 export const DEFAULT_WRITES = 30;
 export const DEFAULT_SESSION_DAYS = 30;
 export const MAX_SESSION_DAYS = 365;
+export const MAX_API_WORKERS = 64;
 
 const isBlank = (raw: string | undefined): raw is undefined | '' => raw === undefined || raw.trim() === '';
 
@@ -43,4 +44,13 @@ export const readSessionDays = (raw: string | undefined): number => {
         throw new RangeError(`SESSION_DAYS must be a whole number from 1 to ${String(MAX_SESSION_DAYS)}, got "${raw}"`);
     }
     return days;
+};
+
+export const readWorkers = (raw: string | undefined): number => {
+    if (isBlank(raw)) return 1;
+    const workers = Number(raw);
+    if (!Number.isInteger(workers) || workers < 1 || workers > MAX_API_WORKERS) {
+        throw new RangeError(`API_WORKERS must be a whole number from 1 to ${String(MAX_API_WORKERS)}, got "${raw}"`);
+    }
+    return workers;
 };
