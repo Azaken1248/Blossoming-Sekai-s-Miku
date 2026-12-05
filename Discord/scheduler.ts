@@ -4,79 +4,89 @@ import { SCHEDULER_INTERVAL_MINUTES } from '../Config/roleTable.ts';
 import { withContext } from '../Runtime/context.ts';
 import { logger } from '../Runtime/logger.ts';
 import { reportError } from '../Runtime/report.ts';
-import { reminderService } from '../Services/index.ts';
+import { leaseService, reminderService } from '../Services/index.ts';
+import type { KeepGoing } from '../Services/leaseService.ts';
 import type { OverdueSkip } from '../Services/reminderService.ts';
 import { DAY, MINUTE } from '../Utils/domain/durations.ts';
-import type { ReminderType, Task } from '../Utils/domain/model.ts';
+import type { Task } from '../Utils/domain/model.ts';
 import { checkDemotion, resolveChannel } from './notifier.ts';
-import type { GuildPort } from './ports.ts';
+import type { GuildPort, Payload } from './ports.ts';
 import { deadlineMissed, reminder } from './views/scheduler.ts';
 
 export interface SchedulerClient {
-    readonly guilds: { readonly cache: { first(): GuildPort | undefined } };
+    readonly guilds: { readonly cache: { get(id: string): GuildPort | undefined } };
 }
 
 export const SCHEDULER_INTERVAL_MS = SCHEDULER_INTERVAL_MINUTES * MINUTE;
 
+export const SCHEDULER_LEASE = 'scheduler';
+
 export interface RunTally {
-    reminders: { sent: number; skipped: number; channelMissing: number };
-    overdue: Record<OverdueSkip, number> & { struck: number; channelMissing: number };
+    reminders: { sent: number; skipped: number; failed: number };
+    overdue: Record<OverdueSkip, number> & { struck: number };
+    notices: { sent: number; failed: number };
+    finished: boolean;
 }
 
 const emptyTally = (): RunTally => ({
-    reminders: { sent: 0, skipped: 0, channelMissing: 0 },
-    overdue: { struck: 0, hiatus: 0, orphaned: 0, changed: 0, noMemberRecord: 0, channelMissing: 0 },
+    reminders: { sent: 0, skipped: 0, failed: 0 },
+    overdue: { struck: 0, hiatus: 0, orphaned: 0, changed: 0, noMemberRecord: 0 },
+    notices: { sent: 0, failed: 0 },
+    finished: false,
 });
 
-const logPending = async (): Promise<void> => {
-    if (!logger.isLevelEnabled('debug')) return;
-    for (const task of await reminderService.pending()) {
-        logger.debug({
-            event: 'scheduler.pending',
-            taskId: task.id,
-            memberId: task.discordUserId,
-            deadline: task.deadline.toISOString(),
-            firstReminderSent: task.firstReminderSent,
-            finalReminderSent: task.finalReminderSent,
-        });
-    }
-};
+type ChannelName = 'reminder' | 'log';
 
-const sendReminder = async (guild: GuildPort, tally: RunTally, task: Task, reminderType: ReminderType) => {
-    const channelId = guildSettings.current().channels.reminder;
+const post = async (guild: GuildPort, name: ChannelName, task: Task, payload: Payload): Promise<boolean> => {
+    const channelId = guildSettings.current().channels[name];
     const channel = await resolveChannel(guild, channelId);
     if (!channel) {
-        tally.reminders.channelMissing += 1;
-        logger.warn({ event: 'scheduler.channel_missing', channel: 'reminder', channelId, taskId: task.id });
-        return;
+        logger.warn({ event: 'scheduler.channel_missing', channel: name, channelId, taskId: task.id });
+        return false;
     }
-    const daysLeft = Math.ceil((task.deadline.getTime() - Date.now()) / DAY);
-    await channel.send(reminder(task, reminderType, daysLeft));
-    tally.reminders.sent += 1;
-    logger.debug({ event: 'scheduler.reminder_sent', taskId: task.id, memberId: task.discordUserId, reminderType });
+    try {
+        await channel.send(payload);
+        return true;
+    } catch (err) {
+        logger.warn({ event: 'scheduler.send_failed', channel: name, taskId: task.id, err });
+        return false;
+    }
 };
 
-const runReminders = async (guild: GuildPort, tally: RunTally): Promise<void> => {
-    await reminderService.sendReminders({
-        send: (task, reminderType) => sendReminder(guild, tally, task, reminderType),
-        skip: (task) => {
-            tally.reminders.skipped += 1;
-            logger.debug({ event: 'scheduler.reminder_skipped', taskId: task.id, reason: 'hiatus' });
+const demote = async (guild: GuildPort, task: Task, strikes: number): Promise<boolean> => {
+    try {
+        return !(await checkDemotion(guild, task.discordUserId, strikes)).failed;
+    } catch (err) {
+        logger.warn({ event: 'scheduler.demotion_failed', taskId: task.id, err });
+        return false;
+    }
+};
+
+const runReminders = async (guild: GuildPort, tally: RunTally, keepGoing: KeepGoing): Promise<boolean> => {
+    const summary = await reminderService.sendReminders(
+        {
+            send: async (task, reminderType) => {
+                const daysLeft = Math.ceil((task.deadline.getTime() - Date.now()) / DAY);
+                const sent = await post(guild, 'reminder', task, reminder(task, reminderType, daysLeft));
+                if (sent) {
+                    tally.reminders.sent += 1;
+                    logger.debug({
+                        event: 'scheduler.reminder_sent',
+                        taskId: task.id,
+                        memberId: task.discordUserId,
+                        reminderType,
+                    });
+                } else tally.reminders.failed += 1;
+                return sent;
+            },
+            skip: (task) => {
+                tally.reminders.skipped += 1;
+                logger.debug({ event: 'scheduler.reminder_skipped', taskId: task.id, reason: 'hiatus' });
+            },
         },
-    });
-};
-
-const announceOverdue = async (guild: GuildPort, tally: RunTally, task: Task, strikes: number): Promise<void> => {
-    tally.overdue.struck += 1;
-    logger.debug({ event: 'scheduler.task_late', taskId: task.id, memberId: task.discordUserId, strikes });
-    const channelId = guildSettings.current().channels.log;
-    const channel = await resolveChannel(guild, channelId);
-    if (channel) await channel.send(deadlineMissed(task, strikes));
-    else {
-        tally.overdue.channelMissing += 1;
-        logger.warn({ event: 'scheduler.channel_missing', channel: 'log', channelId, taskId: task.id });
-    }
-    await checkDemotion(guild, task.discordUserId, strikes);
+        keepGoing,
+    );
+    return summary.finished;
 };
 
 const SKIP_LEVEL: Readonly<Record<OverdueSkip, 'debug' | 'warn'>> = {
@@ -86,27 +96,67 @@ const SKIP_LEVEL: Readonly<Record<OverdueSkip, 'debug' | 'warn'>> = {
     noMemberRecord: 'warn',
 };
 
-const runOverdue = async (guild: GuildPort, tally: RunTally): Promise<void> => {
-    await reminderService.strikeOverdue({
-        struck: (task, strikes) => announceOverdue(guild, tally, task, strikes),
-        skip: (task, reason) => {
-            tally.overdue[reason] += 1;
-            logger[SKIP_LEVEL[reason]]({ event: 'scheduler.overdue_skipped', taskId: task.id, reason });
+const runOverdue = async (tally: RunTally, keepGoing: KeepGoing): Promise<boolean> => {
+    const summary = await reminderService.strikeOverdue(
+        {
+            struck: (task, strikes) => {
+                tally.overdue.struck += 1;
+                logger.debug({ event: 'scheduler.task_late', taskId: task.id, memberId: task.discordUserId, strikes });
+            },
+            skip: (task, reason) => {
+                tally.overdue[reason] += 1;
+                logger[SKIP_LEVEL[reason]]({ event: 'scheduler.overdue_skipped', taskId: task.id, reason });
+            },
         },
-    });
+        keepGoing,
+    );
+    return summary.finished;
 };
 
-export const runScheduler = async (client: SchedulerClient, startup = false): Promise<RunTally | null> => {
-    const guild = client.guilds.cache.first();
+const runNotices = async (guild: GuildPort, tally: RunTally, keepGoing: KeepGoing): Promise<boolean> => {
+    const summary = await reminderService.announceLate(
+        {
+            announce: async (task, strikes) => {
+                const done =
+                    (await post(guild, 'log', task, deadlineMissed(task, strikes))) &&
+                    (await demote(guild, task, strikes));
+                if (done) {
+                    tally.notices.sent += 1;
+                    logger.debug({ event: 'scheduler.notice_sent', taskId: task.id, memberId: task.discordUserId });
+                } else tally.notices.failed += 1;
+                return done;
+            },
+        },
+        keepGoing,
+    );
+    return summary.finished;
+};
+
+const runAll = async (guild: GuildPort, keepGoing: KeepGoing): Promise<RunTally> => {
+    const tally = emptyTally();
+    tally.finished =
+        (await runReminders(guild, tally, keepGoing)) &&
+        (await runOverdue(tally, keepGoing)) &&
+        (await runNotices(guild, tally, keepGoing));
+    return tally;
+};
+
+export const runScheduler = async (
+    client: SchedulerClient,
+    guildId: string,
+    startup = false,
+): Promise<RunTally | null> => {
+    const guild = client.guilds.cache.get(guildId);
     if (!guild) {
-        logger.warn({ event: 'scheduler.no_guild' });
+        logger.warn({ event: 'scheduler.no_guild', guildId });
         return null;
     }
     const startedAt = performance.now();
-    const tally = emptyTally();
-    await logPending();
-    await runReminders(guild, tally);
-    await runOverdue(guild, tally);
+    const tally = await leaseService.hold(SCHEDULER_LEASE, (keepGoing) => runAll(guild, keepGoing));
+    if (!tally) {
+        logger.info({ event: 'scheduler.standby', startup });
+        return null;
+    }
     logger.info({ event: 'scheduler.run', startup, ...tally, ms: Math.round(performance.now() - startedAt) });
     return tally;
 };
@@ -116,7 +166,11 @@ export interface Scheduler {
     lastRunAt(): number | null;
 }
 
-export const startScheduler = async (client: SchedulerClient, now: () => number = Date.now): Promise<Scheduler> => {
+export const startScheduler = async (
+    client: SchedulerClient,
+    guildId: string,
+    now: () => number = Date.now,
+): Promise<Scheduler> => {
     let current: Promise<void> | null = null;
     let lastRunAt: number | null = null;
 
@@ -127,7 +181,7 @@ export const startScheduler = async (client: SchedulerClient, now: () => number 
         }
         current = withContext({ runId: randomUUID() }, async () => {
             try {
-                await runScheduler(client, startup);
+                await runScheduler(client, guildId, startup);
                 lastRunAt = now();
             } catch (err) {
                 logger.error({ event: 'scheduler.failed', startup, err });

@@ -47,7 +47,7 @@ shutdown.add({ name: 'database', run: disconnectDB });
 client.once('clientReady', async (ready) => {
     logger.info({ event: 'discord.ready', botUserId: ready.user.id });
     await registerCommands(ready.user.id, guildId);
-    scheduler = await startScheduler(ready as unknown as SchedulerClient);
+    scheduler = await startScheduler(ready as unknown as SchedulerClient, guildId);
     logger.info({ event: 'startup.ready' });
 });
 

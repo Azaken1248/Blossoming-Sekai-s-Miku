@@ -1,6 +1,7 @@
-import { randomBytes } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
+import { hostname } from 'node:os';
 import { guildSettings, rulesOf } from '../Config/guildSettings.ts';
-import { REMINDER_THRESHOLDS } from '../Config/roleTable.ts';
+import { REMINDER_THRESHOLDS, SCHEDULER_LEASE_MINUTES } from '../Config/roleTable.ts';
 import * as activityRecords from '../Utils/DBUtils/activityRecords.ts';
 import * as analyticsRecords from '../Utils/DBUtils/analyticsRecords.ts';
 import * as apiRecords from '../Utils/DBUtils/apiRecords.ts';
@@ -9,6 +10,7 @@ import {
     audit,
     DEFAULT_DEBOARDED_MESSAGE,
     hiatusRequests,
+    leases,
     members,
     taskRequests,
     tasks,
@@ -26,11 +28,13 @@ import { renderCard } from '../Cards/render.ts';
 import { createCardService } from './cardService.ts';
 import { createExtensionService } from './extensionService.ts';
 import { createHiatusService } from './hiatusService.ts';
+import { createLeaseService } from './leaseService.ts';
 import { createMemberService } from './memberService.ts';
 import { createReminderService } from './reminderService.ts';
 import { createStrikeService } from './strikeService.ts';
 import { createSubmissionService } from './submissionService.ts';
 import { createVisibilityService } from './visibilityService.ts';
+import { MINUTE } from '../Utils/domain/durations.ts';
 
 const rules = () => rulesOf(guildSettings.current());
 const clock = { now: () => new Date() };
@@ -49,6 +53,11 @@ export const assignmentService = createAssignmentService({ tasks, members, rules
 export const cardService = createCardService({ members, render: renderCard });
 export const extensionService = createExtensionService({ tasks, rules, requests: taskRequests });
 export const hiatusService = createHiatusService({ members, requests: hiatusRequests, rules, clock, audit });
+export const leaseService = createLeaseService({
+    leases,
+    owner: `${hostname()}:${String(process.pid)}:${randomUUID()}`,
+    ttlMs: SCHEDULER_LEASE_MINUTES * MINUTE,
+});
 export const memberService = createMemberService({ members, defaultFarewell: DEFAULT_DEBOARDED_MESSAGE, audit });
 export const recordService = createRecordService({ records: apiRecords, rules, clock, audit });
 export const reminderService = createReminderService({ tasks, members, thresholds: REMINDER_THRESHOLDS, audit });

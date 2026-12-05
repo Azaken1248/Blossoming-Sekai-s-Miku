@@ -43,8 +43,18 @@ export interface Availability extends FreeMember {
     readonly activeTask: Task | null;
 }
 
+export interface StrikeMove {
+    readonly from: number;
+    readonly to: number;
+}
+
 export type MarkLateResult =
-    { readonly outcome: 'skipped' } | { readonly outcome: 'late'; readonly strikes: number | null };
+    { readonly outcome: 'skipped' } | { readonly outcome: 'late'; readonly change: StrikeMove | null };
+
+export interface LateNotice {
+    readonly task: Task;
+    readonly strikes: number;
+}
 
 export type RemoveResult = 'removed' | 'completed' | 'missing';
 
@@ -69,11 +79,12 @@ export interface TaskRepository {
     findById(id: string): Promise<TaskWithMember | null>;
     findByIdentifier(discordUserId: string, identifier: string): Promise<Task | null>;
     listOpen(discordUserId: string): Promise<Task[]>;
-    listPending(): Promise<Task[]>;
-    listOverdue(): Promise<TaskWithMember[]>;
-    listDueReminders(thresholds: ReminderThresholds): Promise<DueReminder[]>;
+    dueReminders(thresholds: ReminderThresholds, pageSize?: number): AsyncIterable<readonly DueReminder[]>;
+    overdue(pageSize?: number): AsyncIterable<readonly Task[]>;
+    lateNotices(pageSize?: number): AsyncIterable<readonly LateNotice[]>;
     listHistory(filters?: HistoryFilters): Promise<TaskWithMember[]>;
     markReminderSent(id: string, reminderType: ReminderType): Promise<void>;
+    clearLateNotice(id: string): Promise<void>;
     setSubmissionChannel(id: string, channelId: string): Promise<void>;
     complete(id: string): Promise<Task | null>;
     completeAndForgive(id: string): Promise<CompletedTask | null>;
@@ -85,6 +96,7 @@ export interface TaskRepository {
 export interface MemberRepository {
     findOrCreate(discordId: string, username: string): Promise<{ member: Member; created: boolean }>;
     findByDiscordId(discordId: string): Promise<Member | null>;
+    findByIds(ids: readonly string[]): Promise<Member[]>;
     findProfile(discordId: string): Promise<MemberProfile | null>;
     isActive(discordId: string): Promise<boolean>;
     reactivate(discordId: string, username?: string): Promise<Member | null>;

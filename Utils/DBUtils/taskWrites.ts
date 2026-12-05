@@ -1,16 +1,11 @@
 import type { StoredTask } from '../../DB/Schemas/assignment.ts';
 import { DomainError } from '../domain/errors.ts';
-import { type ReminderType, TASK_STATUS } from '../domain/model.ts';
+import { TASK_STATUS } from '../domain/model.ts';
 import type { RepositoryDependencies } from './dependencies.ts';
 import { toTask } from './mappers.ts';
 import type { TaskRepository } from './types.ts';
 
-type TaskWrites = Pick<TaskRepository, 'create' | 'markReminderSent' | 'setSubmissionChannel' | 'remove'>;
-
-const REMINDER_FIELDS: Record<ReminderType, Partial<StoredTask>> = {
-    first: { firstReminderSent: true },
-    final: { finalReminderSent: true },
-};
+type TaskWrites = Pick<TaskRepository, 'create' | 'setSubmissionChannel' | 'remove'>;
 
 export const createTaskWrites = ({ tasks, members, transaction, clock }: RepositoryDependencies): TaskWrites => ({
     create: (task) =>
@@ -36,10 +31,6 @@ export const createTaskWrites = ({ tasks, members, transaction, clock }: Reposit
             if (matchedCount === 0) throw new DomainError('MEMBER_NOT_FOUND');
             return toTask(document.toObject());
         }),
-
-    markReminderSent: async (id, reminderType) => {
-        await tasks.updateOne({ _id: id }, REMINDER_FIELDS[reminderType]);
-    },
 
     setSubmissionChannel: async (id, channelId) => {
         await tasks.updateOne({ _id: id }, { submissionChannelId: channelId });

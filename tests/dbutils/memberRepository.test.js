@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
     NOW,
     DAY,
+    MISSING,
     at,
     Assignment,
     members,
@@ -29,6 +30,21 @@ describe('members', () => {
         assert.equal(await members.findByDiscordId('99'), null);
         assert.equal(await members.findProfile('99'), null);
         assert.equal(await members.findAvailability('99'), null);
+    });
+
+    test('reads many members by record id in one query, without their task lists', async () => {
+        const one = await member('11', { isOnHiatus: true });
+        const two = await member('12');
+        await member('13');
+        await task(one);
+        const found = await members.findByIds([one._id.toString(), two._id.toString(), MISSING]);
+        found.forEach(assertPlain);
+        assert.deepEqual(found.map(({ discordId, isOnHiatus }) => [discordId, isOnHiatus]).sort(), [
+            ['11', true],
+            ['12', false],
+        ]);
+        assert.ok(found.every((record) => !('assignments' in record)));
+        assert.deepEqual(await members.findByIds([]), []);
     });
 
     test('reads a profile as counts, its open tasks oldest first and its five newest finished', async () => {

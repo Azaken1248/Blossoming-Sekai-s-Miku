@@ -2,6 +2,7 @@ import type { RepositoryDependencies } from './dependencies.ts';
 import { createTaskExtension } from './taskExtension.ts';
 import { createTaskQueries } from './taskQueries.ts';
 import { createTaskResolution } from './taskResolution.ts';
+import { createTaskSchedule } from './taskSchedule.ts';
 import { createTaskWrites } from './taskWrites.ts';
 import type { TaskRepository } from './types.ts';
 
@@ -11,5 +12,6 @@ export const createTaskRepository = (dependencies: RepositoryDependencies): Task
     ...createTaskQueries(dependencies),
     ...createTaskWrites(dependencies),
     ...createTaskResolution(dependencies),
+    ...createTaskSchedule(dependencies),
     ...createTaskExtension(dependencies),
 });

@@ -24,6 +24,12 @@ import {
 
 useRepositories();
 
+const collect = async (pages) => {
+    const all = [];
+    for await (const page of pages) all.push(page);
+    return all;
+};
+
 describe('creating a task', () => {
     test('stores it, adds it to the member and returns plain data', async () => {
         const user = await member();
@@ -108,20 +114,27 @@ describe('reading tasks', () => {
         assert.deepEqual(await tasks.listOpen('99'), []);
     });
 
-    test('lists pending tasks, and overdue ones strictly before now', async () => {
+    test('pages pending tasks past their deadline by deadline, ties in id order', async () => {
         const user = await member();
-        const overdue = await task(user, { deadline: at(-1) });
+        const last = await task(user, { deadline: at(-1) });
         await task(user, { deadline: NOW });
         await task(user, { deadline: at(-DAY), status: 'LATE' });
         const orphan = await task(user, { deadline: at(-DAY), userId: MISSING });
-        assert.equal((await tasks.listPending()).length, 3);
-        const listed = await tasks.listOverdue();
+        const tied = await task(user, { deadline: at(-DAY) });
+        const earliest = await task(user, { deadline: at(-2 * DAY) });
+        const pages = await collect(tasks.overdue(2));
         assert.deepEqual(
-            listed.map(({ id, member: owner }) => [id, owner?.discordId ?? null]).sort(),
+            pages.map((page) => page.map(({ id }) => id)),
             [
-                [overdue, '11'],
-                [orphan, null],
-            ].sort(),
+                [earliest, orphan],
+                [tied, last],
+            ],
+        );
+        assert.equal(pages[0][1].memberId, MISSING);
+        assertPlain(pages[0][0]);
+        assert.deepEqual(
+            (await collect(tasks.overdue())).flat().map(({ id }) => id),
+            [earliest, orphan, tied, last],
         );
     });
 
@@ -159,6 +172,9 @@ describe('reading tasks', () => {
         ['medium at its longest', 14 * DAY, 4 * DAY + 1, {}, null],
         ['long', 14 * DAY + 1, 7 * DAY, {}, 'first'],
         ['short, final', 7 * DAY, 12 * HOUR, { firstReminderSent: true }, 'final'],
+        ['both due', 7 * DAY, 12 * HOUR, {}, 'final'],
+        ['long, at the edge of the window', 30 * DAY, 7 * DAY, {}, 'first'],
+        ['long, beyond the window', 30 * DAY, 7 * DAY + 1, {}, null],
         ['short, before final', 7 * DAY, 12 * HOUR + 1, { firstReminderSent: true }, null],
         ['both sent', 7 * DAY, HOUR, { firstReminderSent: true, finalReminderSent: true }, null],
         ['due this instant', 7 * DAY, 0, {}, null],
@@ -167,7 +183,7 @@ describe('reading tasks', () => {
         test(`due reminders: ${label}`, async () => {
             const deadline = at(remaining);
             await task(await member(), { deadline, assignedAt: new Date(deadline.getTime() - duration), ...sent });
-            const due = await tasks.listDueReminders(THRESHOLDS);
+            const due = (await collect(tasks.dueReminders(THRESHOLDS))).flat();
             assert.deepEqual(
                 due.map(({ reminderType }) => reminderType),
                 expected ? [expected] : [],
@@ -185,7 +201,7 @@ describe('reading tasks', () => {
             deadline: at(DAY),
             status: 'PENDING',
         });
-        const [legacy] = await tasks.listPending();
+        const legacy = await tasks.findById(insertedId.toString());
         assert.deepEqual(
             [legacy.roleName, legacy.taskName, legacy.description, legacy.extensionCount, legacy.completedAt],
             ['', '', '', 0, null],
@@ -227,6 +243,12 @@ describe('single-task writes', () => {
         assert.deepEqual([(await stored(id)).firstReminderSent, (await stored(id)).finalReminderSent], [true, false]);
         await tasks.markReminderSent(id, 'final');
         assert.equal((await stored(id)).finalReminderSent, true);
+        const skipped = await task(await storedMember());
+        await tasks.markReminderSent(skipped, 'final');
+        assert.deepEqual(
+            [(await stored(skipped)).firstReminderSent, (await stored(skipped)).finalReminderSent],
+            [true, true],
+        );
         await tasks.setSubmissionChannel(id, '700');
         assert.equal((await stored(id)).submissionChannelId, '700');
     });
@@ -297,11 +319,13 @@ describe('marking late with a strike', () => {
 
     test('does both and stops at three strikes', async () => {
         const id = await overdue({ strikes: 2 });
-        assert.deepEqual(await tasks.markLateAndStrike(id), { outcome: 'late', strikes: 3 });
-        assert.equal((await stored(id)).status, 'LATE');
+        assert.deepEqual(await tasks.markLateAndStrike(id), { outcome: 'late', change: { from: 2, to: 3 } });
+        const late = await stored(id);
+        assert.deepEqual([late.status, late.lateNotice, late.lateStrikes], ['LATE', true, 3]);
         const user = await storedMember();
         const again = await task(user, { deadline: at(-HOUR) });
-        assert.deepEqual(await tasks.markLateAndStrike(again), { outcome: 'late', strikes: 3 });
+        assert.deepEqual(await tasks.markLateAndStrike(again), { outcome: 'late', change: { from: 3, to: 3 } });
+        assert.equal((await stored(again)).lateStrikes, 3);
     });
 
     test('skips a task that is no longer pending or no longer overdue', async () => {
@@ -316,8 +340,16 @@ describe('marking late with a strike', () => {
 
     test('keeps the task late when the member record is gone', async () => {
         const id = await task(await member(), { deadline: at(-HOUR), userId: MISSING });
-        assert.deepEqual(await tasks.markLateAndStrike(id), { outcome: 'late', strikes: null });
-        assert.equal((await stored(id)).status, 'LATE');
+        assert.deepEqual(await tasks.markLateAndStrike(id), { outcome: 'late', change: null });
+        const late = await stored(id);
+        assert.deepEqual([late.status, late.lateNotice, late.lateStrikes], ['LATE', undefined, undefined]);
+    });
+
+    test('counts a member record with no strike field as none, as adding a strike does', async () => {
+        const { insertedId } = await User.collection.insertOne({ discordId: '11' });
+        const id = await task({ _id: insertedId, discordId: '11' }, { deadline: at(-HOUR) });
+        assert.deepEqual(await tasks.markLateAndStrike(id), { outcome: 'late', change: { from: 0, to: 0 } });
+        assert.equal((await stored(id)).lateStrikes, 0);
     });
 
     test('changes nothing when the strike cannot be added', async (t) => {

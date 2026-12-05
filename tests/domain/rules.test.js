@@ -14,7 +14,7 @@ import { DAY, HOUR, MINUTE, WEEK } from '../../Utils/domain/durations.ts';
 import { DomainError } from '../../Utils/domain/errors.ts';
 import { ConfigError } from '../../Utils/domain/extensions.ts';
 import { TASK_STATUS } from '../../Utils/domain/model.ts';
-import { dueReminder } from '../../Utils/domain/reminders.ts';
+import { dueReminder, reminderWindow } from '../../Utils/domain/reminders.ts';
 import { crewRoleNames, heldCrewRoles, heldRoleNames } from '../../Utils/domain/roles.ts';
 
 const NOW = new Date('2026-06-15T12:00:00.000Z');
@@ -173,7 +173,10 @@ describe('reminders', () => {
         ['medium at its longest', 14 * DAY, 4 * DAY + 1, {}, null],
         ['long', 14 * DAY + 1, 7 * DAY, {}, 'first'],
         ['long, final', 14 * DAY + 1, 3 * DAY, { firstReminderSent: true }, 'final'],
-        ['first comes before final', 7 * DAY, HOUR, {}, 'first'],
+        ['both due sends only the final', 7 * DAY, HOUR, {}, 'final'],
+        ['final at its threshold with the first unsent', 7 * DAY, 12 * HOUR, {}, 'final'],
+        ['first just before the final threshold', 7 * DAY, 12 * HOUR + 1, {}, 'first'],
+        ['a final already sent ends reminders', 7 * DAY, HOUR, { finalReminderSent: true }, null],
         ['final at its threshold', 7 * DAY, 12 * HOUR, { firstReminderSent: true }, 'final'],
         ['before final', 7 * DAY, 12 * HOUR + 1, { firstReminderSent: true }, null],
         ['both sent', 7 * DAY, HOUR, { firstReminderSent: true, finalReminderSent: true }, null],
@@ -184,6 +187,20 @@ describe('reminders', () => {
             assert.equal(dueReminder(task, THRESHOLDS, NOW)?.reminderType ?? null, expected);
         });
     }
+
+    test('the window covers the earliest reminder of any task length', () => {
+        assert.equal(reminderWindow(THRESHOLDS), 7 * DAY);
+        const finalLongest = {
+            ...THRESHOLDS,
+            SHORT_TASK: { duration: DAY, firstReminder: HOUR, finalReminder: 9 * DAY },
+        };
+        assert.equal(reminderWindow(finalLongest), 9 * DAY);
+        const mediumLongest = {
+            ...THRESHOLDS,
+            MEDIUM_TASK: { duration: DAY, firstReminder: 8 * DAY, finalReminder: HOUR },
+        };
+        assert.equal(reminderWindow(mediumLongest), 8 * DAY);
+    });
 });
 
 describe('crew roles', () => {

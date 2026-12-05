@@ -1,0 +1,258 @@
+import { before, describe, test } from 'node:test';
+import assert from 'node:assert/strict';
+import mongoose from 'mongoose';
+import { REMINDER_THRESHOLDS } from '../../Config/roleTable.ts';
+import {
+    DAY,
+    HOUR,
+    NOW,
+    at,
+    assertPlain,
+    member,
+    stored,
+    task,
+    tasks,
+    members,
+    useRepositories,
+    User,
+    Assignment,
+} from './repositorySupport.js';
+
+useRepositories();
+
+let Lease;
+let AuditEvent;
+let leases;
+let createLeaseService;
+let createReminderService;
+let audit;
+
+before(async () => {
+    Lease = (await import('../../DB/Schemas/lease.ts')).default;
+    AuditEvent = (await import('../../DB/Schemas/auditEvent.ts')).default;
+    await Promise.all([Lease.init(), AuditEvent.init()]);
+    leases = (await import('../../Utils/DBUtils/leases.ts')).createLeaseRepository({ leases: Lease });
+    ({ createLeaseService } = await import('../../Services/leaseService.ts'));
+    ({ createReminderService } = await import('../../Services/reminderService.ts'));
+    const { createAuditTrail } = await import('../../Utils/DBUtils/auditTrail.ts');
+    const { createTransactionRunner } = await import('../../Utils/DBUtils/transaction.ts');
+    audit = createAuditTrail({
+        events: AuditEvent,
+        transaction: createTransactionRunner(mongoose.connection),
+        clock: { now: () => NOW },
+        context: () => ({ runId: 'run-1' }),
+    });
+});
+
+const collect = async (pages) => {
+    const all = [];
+    for await (const page of pages) all.push(page);
+    return all;
+};
+
+const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const gate = () => {
+    let open;
+    const opened = new Promise((resolve) => {
+        open = resolve;
+    });
+    return { open, opened };
+};
+
+describe('scheduler lease', () => {
+    test('one owner at a time; the holder renews it; only the holder releases it', async () => {
+        assert.equal(await leases.claim('scheduler', 'a', 60_000), true);
+        assert.equal(await leases.claim('scheduler', 'b', 60_000), false);
+        assert.equal(await leases.claim('scheduler', 'a', 60_000), true);
+        await leases.release('scheduler', 'b');
+        assert.equal(await leases.claim('scheduler', 'b', 60_000), false);
+        await leases.release('scheduler', 'a');
+        assert.equal(await leases.claim('scheduler', 'b', 60_000), true);
+        assert.equal(await leases.claim('other', 'a', 60_000), true);
+    });
+
+    test('an expired lease goes to whoever claims next', async () => {
+        assert.equal(await leases.claim('scheduler', 'a', 1), true);
+        await pause(20);
+        assert.equal(await leases.claim('scheduler', 'b', 60_000), true);
+        assert.equal(await leases.claim('scheduler', 'a', 60_000), false);
+        const held = await Lease.findById('scheduler').lean();
+        assert.equal(held.owner, 'b');
+        assert.ok(held.expiresAt.getTime() > Date.now() + 50_000);
+    });
+
+    test('lets other database errors through', async (t) => {
+        t.mock.method(Lease.collection, 'findOneAndUpdate', () => Promise.reject(new Error('not primary')));
+        await assert.rejects(leases.claim('scheduler', 'a', 60_000), /not primary/);
+    });
+
+    test('two copies racing: one runs, the other stands by, and the lease is free again after', async () => {
+        const services = ['a', 'b', 'c'].map((owner) => createLeaseService({ leases, owner, ttlMs: 60_000 }));
+        const held = gate();
+        let runs = 0;
+        const work = async (keepGoing) => {
+            runs += 1;
+            assert.equal(await keepGoing(), true);
+            await held.opened;
+            return 'done';
+        };
+        const racing = services.map((service) => service.hold('scheduler', work));
+        await pause(50);
+        held.open();
+        const results = await Promise.all(racing);
+        assert.deepEqual(results.filter((result) => result === 'done').length, 1);
+        assert.deepEqual(results.filter((result) => result === null).length, 2);
+        assert.equal(runs, 1);
+        assert.equal(await Lease.countDocuments(), 0);
+        assert.equal(await services[1].hold('scheduler', async () => 'later'), 'later');
+    });
+
+    test('releases the lease when the work fails', async () => {
+        const service = createLeaseService({ leases, owner: 'a', ttlMs: 60_000 });
+        await assert.rejects(
+            service.hold('scheduler', () => Promise.reject(new Error('boom'))),
+            /boom/,
+        );
+        assert.equal(await Lease.countDocuments(), 0);
+    });
+});
+
+describe('racing scheduler runs', () => {
+    test('strike each overdue task once and leave one notice each', async () => {
+        const reminders = () => createReminderService({ tasks, members, thresholds: REMINDER_THRESHOLDS, audit });
+        const users = [];
+        for (let index = 0; index < 8; index += 1) users.push(await member(String(20 + index), { strikes: 0 }));
+        for (const user of users) await task(user, { deadline: at(-HOUR) });
+        const struck = [];
+        const handlers = { struck: (late, strikes) => struck.push([late.id, strikes]), skip: () => {} };
+        await Promise.all([reminders().strikeOverdue(handlers), reminders().strikeOverdue(handlers)]);
+        assert.equal(struck.length, 8);
+        assert.deepEqual(
+            (await User.find({ discordId: { $in: users.map(({ discordId }) => discordId) } }).lean()).map(
+                ({ strikes }) => strikes,
+            ),
+            Array(8).fill(1),
+        );
+        assert.equal(await Assignment.countDocuments({ status: 'LATE', lateNotice: true, lateStrikes: 1 }), 8);
+        assert.equal(await AuditEvent.countDocuments({ action: 'strike.added' }), 8);
+    });
+});
+
+describe('scheduler reads', () => {
+    const profiled = async (work) => {
+        const db = mongoose.connection.db;
+        await db.command({ profile: 0 });
+        await db
+            .collection('system.profile')
+            .drop()
+            .catch(() => {});
+        await db.command({ profile: 2 });
+        try {
+            await work();
+        } finally {
+            await db.command({ profile: 0 });
+        }
+        return db
+            .collection('system.profile')
+            .find({ op: 'query', ns: /assignments$/ })
+            .toArray();
+    };
+
+    const drain = async (pages) => {
+        let count = 0;
+        for await (const page of pages) count += page.length;
+        return count;
+    };
+
+    test('examine only the due window, not every pending or late task', async () => {
+        const user = await member();
+        const bulk = (fields) =>
+            Array.from({ length: 2000 }, () => ({
+                userId: user._id,
+                discordUserId: '11',
+                roleCategoryId: '1',
+                roleName: 'VA',
+                taskType: 'skit',
+                assignedAt: at(-DAY),
+                ...fields,
+            }));
+        await Assignment.insertMany(bulk({ status: 'PENDING', deadline: at(30 * DAY) }), { lean: true });
+        await Assignment.insertMany(bulk({ status: 'LATE', deadline: at(-30 * DAY) }), { lean: true });
+        await task(user, { assignedAt: at(-5 * DAY), deadline: at(HOUR) });
+        await task(user, { deadline: at(-HOUR) });
+        await task(user, { deadline: at(-HOUR), status: 'LATE', lateNotice: true, lateStrikes: 1 });
+        const reads = await profiled(async () => {
+            assert.equal(await drain(tasks.dueReminders(REMINDER_THRESHOLDS, 1)), 1);
+            assert.equal(await drain(tasks.overdue(1)), 1);
+            assert.equal(await drain(tasks.lateNotices(1)), 1);
+        });
+        assert.ok(reads.length >= 6, `only ${String(reads.length)} reads were profiled`);
+        for (const { planSummary, docsExamined, keysExamined } of reads) {
+            assert.doesNotMatch(planSummary, /COLLSCAN/);
+            assert.ok(docsExamined <= 3, `${planSummary} examined ${String(docsExamined)} documents`);
+            assert.ok(keysExamined <= 5, `${planSummary} examined ${String(keysExamined)} keys`);
+        }
+    });
+});
+
+describe('due reminder pages', () => {
+    test('pages due reminders and leaves out pages with nothing due', async () => {
+        const user = await member();
+        const due = (fields) => task(user, { assignedAt: at(-5 * DAY), deadline: at(HOUR), ...fields });
+        const first = await due({});
+        const second = await due({});
+        await due({ finalReminderSent: true, firstReminderSent: true });
+        await task(user, { assignedAt: at(-DAY), deadline: at(3 * DAY) });
+        await task(user, { assignedAt: at(-DAY), deadline: at(4 * DAY) });
+        const third = await due({ deadline: at(2 * HOUR) });
+        const pages = await collect(tasks.dueReminders(REMINDER_THRESHOLDS, 2));
+        assert.deepEqual(
+            pages.map((page) => page.map(({ task: dueTask, reminderType }) => [dueTask.id, reminderType])),
+            [
+                [
+                    [first, 'final'],
+                    [second, 'final'],
+                ],
+                [[third, 'final']],
+            ],
+        );
+    });
+});
+
+describe('late notices', () => {
+    test('pages pending notices in id order until each is cleared', async () => {
+        const user = await member('11', { strikes: 0 });
+        const ids = [];
+        for (let index = 0; index < 3; index += 1) ids.push(await task(user, { deadline: at(-HOUR) }));
+        await task(user, { deadline: at(-HOUR), status: 'LATE' });
+        for (const id of ids) await tasks.markLateAndStrike(id);
+        const pages = await collect(tasks.lateNotices(2));
+        assert.deepEqual(
+            pages.map((page) => page.map(({ task: noticed, strikes }) => [noticed.id, strikes])),
+            [
+                [
+                    [ids[0], 1],
+                    [ids[1], 2],
+                ],
+                [[ids[2], 3]],
+            ],
+        );
+        assertPlain(pages[0][0].task);
+        await tasks.clearLateNotice(ids[1]);
+        const cleared = await stored(ids[1]);
+        assert.deepEqual([cleared.status, cleared.lateNotice, cleared.lateStrikes], ['LATE', undefined, undefined]);
+        assert.deepEqual(
+            (await collect(tasks.lateNotices())).flat().map(({ task: noticed }) => noticed.id),
+            [ids[0], ids[2]],
+        );
+    });
+
+    test('reads a notice without a stored count as no strikes', async () => {
+        const id = await task(await member(), { deadline: at(-HOUR), status: 'LATE', lateNotice: true });
+        assert.deepEqual(
+            (await collect(tasks.lateNotices())).flat().map(({ task: noticed, strikes }) => [noticed.id, strikes]),
+            [[id, 0]],
+        );
+    });
+});

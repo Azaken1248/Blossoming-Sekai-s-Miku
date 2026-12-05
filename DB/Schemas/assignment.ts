@@ -19,6 +19,8 @@ export interface StoredTask {
     finalReminderSent?: boolean | undefined;
     status?: 'PENDING' | 'COMPLETED' | 'LATE' | 'EXCUSED' | undefined;
     completedAt?: Date | null | undefined;
+    lateNotice?: boolean | undefined;
+    lateStrikes?: number | undefined;
 }
 
 const assignmentSchema = new mongoose.Schema<StoredTask>({
@@ -92,11 +94,14 @@ const assignmentSchema = new mongoose.Schema<StoredTask>({
         type: Date,
         default: null,
     },
+    lateNotice: Boolean,
+    lateStrikes: Number,
 });
 
-assignmentSchema.index({ status: 1, deadline: 1 });
+assignmentSchema.index({ status: 1, deadline: 1, _id: 1 });
 assignmentSchema.index({ discordUserId: 1, status: 1 });
 assignmentSchema.index({ assignedAt: -1, _id: 1 });
 assignmentSchema.index({ roleName: 1, status: 1 });
+assignmentSchema.index({ lateNotice: 1, _id: 1 }, { partialFilterExpression: { lateNotice: true } });
 
 export default mongoose.model<StoredTask>('Assignment', assignmentSchema);
