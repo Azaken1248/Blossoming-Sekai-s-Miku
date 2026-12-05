@@ -69,6 +69,6 @@ export const handleBulkAssign = async (interaction: CommandInteraction) => {
     if (away) return interaction.reply({ ...away, flags: EPHEMERAL });
     await noteOverride(interaction, 'bulkassign', interaction.user.id);
     const request = bulkOptions(interaction);
-    await interaction.reply(bulkPicker(rememberBulkAssign(interaction.user.id, request), request));
+    await interaction.reply(bulkPicker(await rememberBulkAssign(interaction.user.id, request), request));
     return undefined;
 };

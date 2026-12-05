@@ -1,0 +1,76 @@
+import { describe, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { HOUR, NOW, User, at, member, useRepositories } from './repositorySupport.js';
+
+useRepositories();
+
+const directory = async () => {
+    const { createMemberDirectory } = await import('../../Utils/DBUtils/memberDirectory.ts');
+    return createMemberDirectory({ members: User });
+};
+
+const discordOf = async (discordId) => (await User.findOne({ discordId }).lean()).discord;
+
+describe('member directory records', () => {
+    test('stores what Discord shows for members it knows and ignores everyone else', async () => {
+        await member('11');
+        const records = await directory();
+        const stored = await records.present(
+            [
+                { discordId: '11', displayName: 'Eleven', avatar: 'a', roleIds: ['r1'] },
+                { discordId: '99', displayName: 'Stranger', avatar: null, roleIds: [] },
+            ],
+            NOW,
+        );
+        assert.equal(stored, 1);
+        assert.deepEqual(await discordOf('11'), {
+            displayName: 'Eleven',
+            avatar: 'a',
+            roleIds: ['r1'],
+            inGuild: true,
+            syncedAt: NOW,
+        });
+        assert.equal(await User.countDocuments({ discordId: '99' }), 0);
+        assert.equal(await records.present([], NOW), 0);
+    });
+
+    test('a new member has no Discord block until one is stored', async () => {
+        await member('11');
+        assert.equal(await discordOf('11'), undefined);
+    });
+
+    test('marks a member who left', async () => {
+        await member('11');
+        const records = await directory();
+        await records.present([{ discordId: '11', displayName: 'Eleven', avatar: 'a', roleIds: [] }], NOW);
+        await records.left('11', at(HOUR));
+        assert.deepEqual(await discordOf('11'), {
+            displayName: 'Eleven',
+            avatar: 'a',
+            roleIds: [],
+            inGuild: false,
+            syncedAt: at(HOUR),
+        });
+    });
+
+    test('after a sync, marks everyone not seen since it began as left, once', async () => {
+        for (const id of ['11', '12', '13', '14']) await member(id);
+        const records = await directory();
+        await records.present([{ discordId: '11', displayName: null, avatar: null, roleIds: [] }], at(-HOUR));
+        await records.present([{ discordId: '12', displayName: null, avatar: null, roleIds: [] }], NOW);
+        await records.left('13', at(-HOUR));
+        assert.equal(await records.leftUnlessSeenSince(NOW, at(HOUR)), 2);
+        const states = {};
+        for (const id of ['11', '12', '13', '14']) {
+            const { inGuild, syncedAt } = await discordOf(id);
+            states[id] = [inGuild, syncedAt.toISOString()];
+        }
+        assert.deepEqual(states, {
+            11: [false, at(HOUR).toISOString()],
+            12: [true, NOW.toISOString()],
+            13: [false, at(-HOUR).toISOString()],
+            14: [false, at(HOUR).toISOString()],
+        });
+        assert.equal(await records.leftUnlessSeenSince(NOW, at(2 * HOUR)), 0);
+    });
+});

@@ -16,48 +16,41 @@ const inGuild = () => [
     guildMember(OTHER, { name: 'editor_handle', roles: ['700000000000000009'] }),
 ];
 
-const fillers = (count) =>
-    Array.from({ length: count }, (_, index) => guildMember(`09${String(index).padStart(16, '0')}`));
-
 const roster = (body) => ({ count: body.count, names: body.data.map((user) => user.username) });
 
+const synced = async (members) => {
+    const { memberDirectoryService } = await import('../../Services/index.ts');
+    await memberDirectoryService.sync(async (after) => (after ? [] : members));
+};
+
 describe('GET /api/users with Discord', () => {
-    scenario('enriches members in the guild and leaves out the rest', async () => {
+    scenario('names members from what the bot stored and leaves out those who left', async () => {
         await world.User.updateOne({ discordId: OTHER }, { roles: [VA] });
-        world.connect({ roles: ROLES, members: inGuild() });
+        await synced(inGuild());
+        world.connect({ roles: ROLES });
         return world.get('/api/users');
     });
     scenario(
-        'pages through the guild a thousand members at a time',
+        'lists members the bot has not seen yet from their record',
         () => {
-            world.connect({ roles: ROLES, members: [...fillers(1000), ...inGuild()] });
-            return world.get('/api/users');
-        },
-        { body: roster },
-    );
-    scenario(
-        'asks for one more page after exactly a thousand members',
-        () => {
-            world.connect({ roles: ROLES, members: [...fillers(999), inGuild()[0]] });
+            world.connect({ roles: ROLES });
             return world.get('/api/users');
         },
         { body: roster },
     );
     scenario('a failing role lookup reuses the last role map, even from another guild', async () => {
         await world.User.updateOne({ discordId: MEMBER }, { roles: [VA, 'Custom'] });
-        world.connect({ roles: ROLES, members: inGuild(), failing: ['/roles'] });
-        return world.get('/api/users');
-    });
-    scenario('lists nobody when the member list fails', () => {
-        world.connect({ roles: ROLES, members: inGuild(), failing: ['/members'] });
+        await synced(inGuild());
+        world.connect({ roles: ROLES, failing: ['/roles'] });
         return world.get('/api/users');
     });
     scenario('lists from the database alone without a guild', () => {
-        world.connect({ roles: ROLES, members: inGuild() }, { guild: false });
+        world.connect({ roles: ROLES }, { guild: false });
         return world.get('/api/users');
     });
-    scenario('keeps the member list for two minutes and the roles for ten', async () => {
-        world.connect({ roles: ROLES, members: inGuild() });
+    scenario('keeps the roles for ten minutes', async () => {
+        await synced(inGuild());
+        world.connect({ roles: ROLES });
         for (const minutes of [0, 1, 2, 9]) {
             mock.timers.tick(minutes * MINUTE);
             await world.get('/api/users');
@@ -66,7 +59,8 @@ describe('GET /api/users with Discord', () => {
         return world.get('/api/users');
     });
     scenario('keeps the old roles when a refresh fails', async () => {
-        const rest = world.connect({ roles: ROLES, members: inGuild() });
+        await synced(inGuild());
+        const rest = world.connect({ roles: ROLES });
         await world.get('/api/users');
         mock.timers.tick(11 * MINUTE);
         rest.world.failing.push('/roles');
@@ -106,8 +100,8 @@ describe('GET /api/users/:discordId/summary with Discord', () => {
         world.connect({ roles: ROLES, members: [], throwing: [`/users/${MEMBER}`] });
         return world.get(`/api/users/${MEMBER}/summary`);
     });
-    scenario('a failing member list fails the summary', () => {
-        world.connect({ roles: ROLES, throwing: ['/members?'] });
+    scenario('a failing member lookup fails the summary', () => {
+        world.connect({ roles: ROLES, throwing: ['/members/'] });
         return world.get(`/api/users/${MEMBER}/summary`);
     });
 });

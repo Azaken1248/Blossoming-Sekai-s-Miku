@@ -1,6 +1,16 @@
 import { describe, test } from 'node:test';
 import { config } from '../support/guild.js';
-import { HIATUS_CHANNEL_ID, NOW, ROLE, recording, run, seedTask, setUser, useCharacterisation } from './harness.js';
+import {
+    HIATUS_CHANNEL_ID,
+    NOW,
+    ROLE,
+    recording,
+    run,
+    seedTask,
+    setUser,
+    useCharacterisation,
+    BULK_ID,
+} from './harness.js';
 import {
     HOUR,
     unknownInteraction,
@@ -292,7 +302,7 @@ describe('unexpected failures', () => {
         const { owner, va } = state.cast;
         await run(state, command('bulkassign', owner, { role: 'VA', task: 'skit' }));
         state.world.take();
-        const interaction = state.world.userSelect(`bulkassign_select_${NOW}500`, { user: owner, users: [va] });
+        const interaction = state.world.userSelect(`bulkassign_select_${BULK_ID}`, { user: owner, users: [va] });
         interaction.deferReply = async () => {
             throw unknownInteraction();
         };
@@ -326,7 +336,7 @@ describe('unexpected failures', () => {
         const { owner, va } = state.cast;
         await run(state, command('bulkassign', owner, { role: 'VA', task: 'skit' }));
         state.world.take();
-        const interaction = state.world.userSelect(`bulkassign_select_${NOW}500`, { user: owner, users: [va] });
+        const interaction = state.world.userSelect(`bulkassign_select_${BULK_ID}`, { user: owner, users: [va] });
         await run(state, failFirstEditReply(interaction));
         t.assert.snapshot(await recording(state));
     });

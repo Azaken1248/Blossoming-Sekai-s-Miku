@@ -59,14 +59,16 @@ export const findOrCreateUser = async (discordId: string, username: string) => {
 export const memberRecord = (discordId: string) =>
     User.findOne({ discordId }).select(WITHOUT_TASK_LIST).lean<ApiRecord>();
 
+const IN_GUILD = { 'discord.inGuild': { $ne: false } };
+
 export const listUsers = ({ limit = DEFAULT_LIST_LIMIT, search = '' }: ListOptions = {}) => {
     const text = (search ?? '').trim();
     const pattern = text ? containsText(text) : null;
     const query = pattern ? { $or: [{ username: pattern }, { discordId: pattern }] } : {};
-    return User.find(query)
+    return User.find({ ...query, ...IN_GUILD })
         .sort('-joinedAt')
         .limit(Math.max(1, Math.min(Number(limit) || DEFAULT_LIST_LIMIT, MAX_LIST_LIMIT)))
-        .select('discordId username strikes isOnHiatus roles joinedAt')
+        .select('discordId username strikes isOnHiatus roles joinedAt discord')
         .lean<ApiRecord[]>();
 };
 
@@ -74,10 +76,10 @@ export const pageUsers = ({ search, page }: { readonly search: string; readonly 
     const text = search.trim();
     const pattern = text ? containsText(text) : null;
     const query = pattern ? { $or: [{ username: pattern }, { discordId: pattern }] } : {};
-    return User.find({ $and: [query, cursorFilter(page)] })
+    return User.find({ $and: [query, IN_GUILD, cursorFilter(page)] })
         .sort(sortWithId(page.sort))
         .limit(page.limit + 1)
-        .select('discordId username strikes isOnHiatus roles joinedAt profileVisibility')
+        .select('discordId username strikes isOnHiatus roles joinedAt profileVisibility discord')
         .lean<ApiRecord[]>();
 };
 

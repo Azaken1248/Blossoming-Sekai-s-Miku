@@ -171,12 +171,7 @@ exports[`limits and options > /bulkassign sessions expire after fifteen minutes 
     }
   ],
   "errors": [],
-  "timers": [
-    {
-      "kind": "setTimeout",
-      "ms": 900000
-    }
-  ],
+  "timers": [],
   "database": {
     "assignments": [],
     "users": [
@@ -4332,12 +4327,7 @@ exports[`tasks without a name > /bulkassign without a task name leaves the name 
     }
   ],
   "errors": [],
-  "timers": [
-    {
-      "kind": "setTimeout",
-      "ms": 900000
-    }
-  ],
+  "timers": [],
   "database": {
     "assignments": [
       {
@@ -4461,7 +4451,7 @@ exports[`tasks without a name > /bulkassign without a task name leaves the name 
         }
       },
       "context": {
-        "customId": "bulkassign_select_1781524800000500"
+        "customId": "bulkassign_select_<uuid>"
       }
     }
   ]

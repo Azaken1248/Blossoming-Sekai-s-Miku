@@ -1,4 +1,4 @@
-import { pickRoles, tallyTasks } from '../Utils/domain/profile.ts';
+import { avatarUrl, pickRoles, tallyTasks } from '../Utils/domain/profile.ts';
 import type { TaskGroup } from '../Utils/domain/taskGroups.ts';
 import { pageFrom, type PageRequest } from '../Utils/domain/cursor.ts';
 import type { DescriptionFacts } from '../Utils/domain/description.ts';
@@ -15,7 +15,7 @@ export interface DiscordAvatar {
 
 export interface GuildLookup {
     readonly avatar: (discordId: string) => Promise<DiscordAvatar>;
-    readonly everyone: () => Promise<ReadonlyMap<string, GuildPerson> | null>;
+    readonly roles: () => Promise<ReadonlyMap<string, string> | null>;
     readonly find: (discordId: string) => Promise<GuildPerson | null>;
 }
 
@@ -104,30 +104,33 @@ const lookUpWith =
 type LookUp = ReturnType<typeof lookUpWith>;
 type Describer = ReturnType<typeof describer>;
 
+interface StoredDiscord {
+    readonly displayName?: string | null;
+    readonly avatar?: string | null;
+    readonly roleIds?: readonly string[];
+}
+
 const enrichWith =
     ({ guild }: Dependencies, storedRoles: RoleNamer) =>
     async (users: readonly StoredMember[]) => {
-        const everyone = await guild.everyone();
-        if (!everyone) {
-            return users.map((user) => ({
-                ...user,
-                storedRoles: storedRoles(user.roles),
-                actualRoles: storedRoles(user.roles),
-            }));
-        }
-        return users.flatMap((user) => {
-            const person = everyone.get(user.discordId);
-            if (!person) return [];
+        const roles = await guild.roles();
+        return users.map(({ discord, ...user }) => {
             const stored = storedRoles(user.roles);
-            return [
-                {
-                    ...user,
-                    username: nameOf(user, person),
-                    avatarUrl: person.avatarUrl,
-                    storedRoles: stored,
-                    actualRoles: person.roleNames.length ? person.roleNames : stored,
-                },
-            ];
+            if (!roles) return { ...user, storedRoles: stored, actualRoles: stored };
+            const { displayName, avatar, roleIds } = (discord ?? {}) as StoredDiscord;
+            const live = roleIds
+                ? roleIds.flatMap((roleId) => {
+                      const name = roles.get(roleId);
+                      return name && name !== '@everyone' ? [name] : [];
+                  })
+                : [];
+            return {
+                ...user,
+                username: displayName || user.username || 'Unknown User',
+                avatarUrl: avatarUrl(user.discordId, avatar),
+                storedRoles: stored,
+                actualRoles: live.length ? live : stored,
+            };
         });
     };
 

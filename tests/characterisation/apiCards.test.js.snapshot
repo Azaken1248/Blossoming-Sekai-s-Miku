@@ -40,10 +40,8 @@ exports[`GET /api/users/:discordId/card.png > draws the full card for a member i
   "corp": "cross-origin",
   "csp": "default-src 'none';frame-ancestors 'none'",
   "discord": [
-    "/api/v10/users/100000000000000003",
     "/api/v10/guilds/900000000000000001/members/100000000000000003",
     "/api/v10/guilds/900000000000000001/roles",
-    "/api/v10/guilds/900000000000000001/members?limit=1000",
     "https://cdn.discordapp.com/avatars/100000000000000003/abc.png?size=512"
   ],
   "errors": [],
@@ -67,10 +65,8 @@ exports[`GET /api/users/:discordId/card.png > draws without images when they can
   "corp": "cross-origin",
   "csp": "default-src 'none';frame-ancestors 'none'",
   "discord": [
-    "/api/v10/users/100000000000000003",
     "/api/v10/guilds/900000000000000003/members/100000000000000003",
-    "/api/v10/guilds/900000000000000003/members?limit=1000",
-    "/api/v10/guilds/900000000000000003/roles",
+    "/api/v10/users/100000000000000003",
     "https://api.dicebear.com/9.x/initials/png?seed=va.one&backgroundColor=313244&textColor=94e2d5"
   ],
   "errors": [],
@@ -94,10 +90,8 @@ exports[`GET /api/users/:discordId/card.png > falls back to an initials avatar w
   "corp": "cross-origin",
   "csp": "default-src 'none';frame-ancestors 'none'",
   "discord": [
-    "/api/v10/users/100000000000000005",
     "/api/v10/guilds/900000000000000002/members/100000000000000005",
-    "/api/v10/guilds/900000000000000002/members?limit=1000",
-    "/api/v10/guilds/900000000000000002/roles",
+    "/api/v10/users/100000000000000005",
     "https://api.dicebear.com/9.x/initials/png?seed=gone.one&backgroundColor=313244&textColor=94e2d5"
   ],
   "errors": [],

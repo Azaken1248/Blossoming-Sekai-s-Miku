@@ -17,7 +17,7 @@ export const guildLookupOf = (guild: GuildPort): GuildLookup => {
     };
     return {
         avatar: async (discordId) => ({ avatarUrl: (await find(discordId))?.avatarUrl ?? null }),
-        everyone: () => Promise.resolve(null),
+        roles: () => Promise.resolve(null),
         find,
     };
 };

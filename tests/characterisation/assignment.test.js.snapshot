@@ -1026,6 +1026,182 @@ exports[`/assign > refuses duration_days on a standard task 1`] = `
 }
 `;
 
+exports[`/bulkassign > assigns once when the same picker is used twice at the same time 1`] = `
+{
+  "discord": [
+    {
+      "kind": "deferUpdate",
+      "target": "100000000000000001",
+      "payload": null
+    },
+    {
+      "kind": "deferUpdate",
+      "target": "100000000000000001",
+      "payload": null
+    },
+    {
+      "kind": "editReply",
+      "target": "100000000000000001",
+      "payload": {
+        "content": "⚠️ This bulk assign session has expired. Please try again.",
+        "components": []
+      }
+    },
+    {
+      "kind": "dm",
+      "target": "100000000000000003",
+      "payload": {
+        "content": "✨ **You've been assigned a new task!**\\n**Type:** skit\\n**Role:** VA\\nLet's do our best! ♪"
+      }
+    },
+    {
+      "kind": "channelSend",
+      "target": "1449396640044810531",
+      "payload": {
+        "content": "\`[12:00:00 PM]\` 🎵 **owner.one**: ✨ **Bulk Assigned skit (VA)** to: <@100000000000000003>"
+      }
+    },
+    {
+      "kind": "editReply",
+      "target": "100000000000000001",
+      "payload": {
+        "content": "✅ **Bulk Assign Complete!**\\n\\nSuccessfully assigned to 1 user(s).",
+        "components": []
+      }
+    }
+  ],
+  "errors": [],
+  "timers": [],
+  "database": {
+    "assignments": [
+      {
+        "_id": "<id 1>",
+        "assignedAt": "2026-06-15T12:00:00.000Z",
+        "completedAt": null,
+        "customExtension": null,
+        "deadline": "2026-06-29T12:00:00.000Z",
+        "description": "",
+        "discordUserId": "100000000000000003",
+        "extensionCount": 0,
+        "finalReminderSent": false,
+        "firstReminderSent": false,
+        "hasExtended": false,
+        "roleCategoryId": "1449411540351713503",
+        "roleName": "VA",
+        "status": "PENDING",
+        "submissionChannelId": null,
+        "taskName": "",
+        "taskType": "skit",
+        "userId": "<id 2>"
+      }
+    ],
+    "users": [
+      {
+        "_id": "<id 3>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000001",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "owner.one"
+      },
+      {
+        "_id": "<id 4>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000002",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "manager.one"
+      },
+      {
+        "_id": "<id 2>",
+        "assignments": [
+          "<id 1>"
+        ],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000003",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "va.one"
+      },
+      {
+        "_id": "<id 5>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000004",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "editor.one"
+      },
+      {
+        "_id": "<id 6>",
+        "assignments": [],
+        "cardImage": null,
+        "deboarded_at": null,
+        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000006",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "username": "quiet.one"
+      }
+    ]
+  },
+  "audit": [
+    {
+      "at": "2026-06-15T12:00:00.000Z",
+      "action": "task.assigned",
+      "actor": {
+        "kind": "member",
+        "id": "100000000000000001"
+      },
+      "via": "component",
+      "target": {
+        "discordId": "100000000000000003",
+        "taskId": "<id 1>",
+        "taskTitle": "skit"
+      },
+      "change": {
+        "deadline": {
+          "to": "2026-06-29T12:00:00.000Z"
+        }
+      },
+      "context": {
+        "customId": "bulkassign_select_<uuid>"
+      }
+    }
+  ]
+}
+`;
+
 exports[`/bulkassign > ignores a user picker it does not own 1`] = `
 {
   "discord": [],
@@ -1129,7 +1305,7 @@ exports[`/bulkassign > offers a user picker, then assigns to each selected membe
               "components": [
                 {
                   "type": 5,
-                  "custom_id": "bulkassign_select_1781524800000500",
+                  "custom_id": "bulkassign_select_00000000-0000-4000-8000-000000000001",
                   "placeholder": "Select users to assign this task to...",
                   "min_values": 1,
                   "max_values": 25
@@ -1142,12 +1318,7 @@ exports[`/bulkassign > offers a user picker, then assigns to each selected membe
       }
     ],
     "errors": [],
-    "timers": [
-      {
-        "kind": "setTimeout",
-        "ms": 900000
-      }
-    ],
+    "timers": [],
     "database": {
       "assignments": [],
       "users": [
@@ -1267,12 +1438,7 @@ exports[`/bulkassign > offers a user picker, then assigns to each selected membe
       }
     ],
     "errors": [],
-    "timers": [
-      {
-        "kind": "setTimeout",
-        "ms": 900000
-      }
-    ],
+    "timers": [],
     "database": {
       "assignments": [
         {
@@ -1418,7 +1584,7 @@ exports[`/bulkassign > offers a user picker, then assigns to each selected membe
           }
         },
         "context": {
-          "customId": "bulkassign_select_1781524800000500"
+          "customId": "bulkassign_select_<uuid>"
         }
       },
       {
@@ -1440,7 +1606,7 @@ exports[`/bulkassign > offers a user picker, then assigns to each selected membe
           }
         },
         "context": {
-          "customId": "bulkassign_select_1781524800000500"
+          "customId": "bulkassign_select_<uuid>"
         }
       }
     ]
@@ -1563,12 +1729,7 @@ exports[`/bulkassign > refuses a selection from someone other than the owner who
     }
   ],
   "errors": [],
-  "timers": [
-    {
-      "kind": "setTimeout",
-      "ms": 900000
-    }
-  ],
+  "timers": [],
   "database": {
     "assignments": [],
     "users": [
@@ -1670,12 +1831,7 @@ exports[`/bulkassign > reports an empty selection 1`] = `
     }
   ],
   "errors": [],
-  "timers": [
-    {
-      "kind": "setTimeout",
-      "ms": 900000
-    }
-  ],
+  "timers": [],
   "database": {
     "assignments": [],
     "users": [
@@ -1879,12 +2035,7 @@ exports[`/bulkassign > treats a finished bulk assign as expired when the menu is
     }
   ],
   "errors": [],
-  "timers": [
-    {
-      "kind": "setTimeout",
-      "ms": 900000
-    }
-  ],
+  "timers": [],
   "database": {
     "assignments": [
       {
@@ -2008,7 +2159,7 @@ exports[`/bulkassign > treats a finished bulk assign as expired when the menu is
         }
       },
       "context": {
-        "customId": "bulkassign_select_1781524800000500"
+        "customId": "bulkassign_select_<uuid>"
       }
     }
   ]

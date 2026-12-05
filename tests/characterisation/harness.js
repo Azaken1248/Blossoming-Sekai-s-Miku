@@ -9,6 +9,7 @@ import { hideDataUris } from '../support/discordRest.js';
 export const NOW = Date.parse('2026-06-15T12:00:00.000Z');
 export const DAY = 24 * 60 * 60 * 1000;
 export const WEEK = 7 * DAY;
+export const BULK_ID = '00000000-0000-4000-8000-000000000001';
 export const ROLE = {
     VA: '1449411540351713503',
     SVA: '1449413545224704071',
@@ -64,6 +65,10 @@ export const useCharacterisation = (name) => {
         mock.timers.enable({ apis: ['Date'], now: NOW });
         pinLocale(Date.prototype);
         mock.method(Math, 'random', () => 0.5);
+        mock.method(globalThis.crypto, 'randomUUID', () => {
+            state.uuids += 1;
+            return `00000000-0000-4000-8000-${String(state.uuids).padStart(12, '0')}`;
+        });
         captureLongTimers(state.timers);
         state.database = await startDatabase(`sekai_char_${name}`);
         state.world = new DiscordWorld({ clock: () => Date.now() });
@@ -80,6 +85,7 @@ export const useCharacterisation = (name) => {
         mock.timers.setTime(NOW);
         await state.database.reset();
         state.timers.length = 0;
+        state.uuids = 0;
         state.renders.length = 0;
         state.renderFails = false;
         state.bot.logs.clear();

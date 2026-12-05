@@ -185,6 +185,8 @@ pm2 start bot.js --name miku
 - `/profile`, `/tasks`, `/history` and `/checkfree` can be used once every 10 seconds per member, `/card` once every 30. Managers and owners are not held back. A repeat inside the window gets a private "try again in N s".
 - Long lists (`/strike list`, `/tasks`, `/checkfree`) are split at Discord's limits: 1024 characters per field, 25 fields and 6000 characters per message, extra messages sent as follow-ups.
 - Approve and Deny buttons stop working 14 days after the request was posted; pressing one then removes them.
+- A `/bulkassign` picker stays usable for 15 minutes, across bot restarts and deploys. Its session is kept in MongoDB (`bulkassignsessions`, removed by a TTL index) and taken once, so a second pick of the same picker gets "expired" and nobody is assigned twice.
+- The bot keeps each member's Discord name, avatar and role ids on their record (`discord` on `users`), updated as members join, change and leave, and checked against the whole server once at each start (`members.synced` in the log). Member lists on the API read this instead of asking Discord.
 - If the approval channel cannot be reached, a submission, extension or hiatus request is refused to the member instead of being lost. Failed direct messages are logged as `dm.failed` and named in the moderator's reply.
 
 ## Features
