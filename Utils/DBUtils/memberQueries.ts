@@ -6,7 +6,10 @@ import { openTasksOf, WITHOUT_TASK_LIST, type RepositoryDependencies } from './d
 import { toMember, toTask } from './mappers.ts';
 import type { MemberRepository } from './types.ts';
 
-type MemberQueries = Pick<MemberRepository, 'findByDiscordId' | 'findProfile' | 'isActive' | 'listWithStrikes'>;
+type MemberQueries = Pick<
+    MemberRepository,
+    'findByDiscordId' | 'findByIds' | 'findProfile' | 'isActive' | 'listWithStrikes'
+>;
 
 export const RECENT_COMPLETED = 5;
 
@@ -19,6 +22,14 @@ export const createMemberQueries = ({ members, tasks }: RepositoryDependencies):
     findByDiscordId: async (discordId) => {
         const stored = await members.findOne({ discordId }).select(WITHOUT_TASK_LIST).lean<StoredMember>();
         return stored ? toMember(stored) : null;
+    },
+
+    findByIds: async (ids) => {
+        const stored = await members
+            .find({ _id: { $in: ids } })
+            .select(WITHOUT_TASK_LIST)
+            .lean<StoredMember[]>();
+        return stored.map(toMember);
     },
 
     findProfile: async (discordId) => {

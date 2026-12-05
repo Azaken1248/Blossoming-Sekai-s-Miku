@@ -6704,7 +6704,7 @@ exports[`tasks without a name > the scheduler names unnamed tasks by type in rem
       "kind": "channelSend",
       "target": "1450543772009107596",
       "payload": {
-        "content": "⏰ **Friendly Reminder**\\n<@100000000000000003> Your task **skit** (VA) is due in **1 day(s)**!\\nKeep up the great work! ♪\\n📅 Deadline: <t:1781560800:F> (<t:1781560800:R>)"
+        "content": "🚨 **FINAL REMINDER**\\n<@100000000000000003> Your task **skit** (VA) is due in **1 day(s)**!\\nYou can do this! The deadline is almost here, so let's give it our all~ ♪\\n📅 Deadline: <t:1781560800:F> (<t:1781560800:R>)"
       }
     },
     {
@@ -6733,7 +6733,7 @@ exports[`tasks without a name > the scheduler names unnamed tasks by type in rem
         "description": "",
         "discordUserId": "100000000000000003",
         "extensionCount": 0,
-        "finalReminderSent": false,
+        "finalReminderSent": true,
         "firstReminderSent": true,
         "hasExtended": false,
         "roleCategoryId": "1449411540351713503",

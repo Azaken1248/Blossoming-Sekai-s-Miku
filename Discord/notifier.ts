@@ -60,9 +60,10 @@ export const notifyLog = (guild: GuildPort, content: string): Promise<void> =>
 
 export interface Demotion {
     readonly dmFailed: boolean;
+    readonly failed: boolean;
 }
 
-const KEPT: Demotion = { dmFailed: false };
+const KEPT: Demotion = { dmFailed: false, failed: false };
 
 export const checkDemotion = async (guild: GuildPort, discordId: string, currentStrikes: number): Promise<Demotion> => {
     if (!shouldDemote(currentStrikes)) return KEPT;
@@ -75,16 +76,18 @@ export const checkDemotion = async (guild: GuildPort, discordId: string, current
 
     const removed = await member.roles.remove(crewRoles).then(
         () => true,
-        () => false,
+        (err: unknown) => {
+            logger.warn({ event: 'demotion.failed', memberId: discordId, err });
+            return false;
+        },
     );
-    if (removed) {
-        await auditService.record({
-            action: 'member.demoted',
-            target: { discordId },
-            change: { removedRoles: crewRoles, strikes: currentStrikes },
-        });
-    }
+    if (!removed) return { dmFailed: false, failed: true };
+    await auditService.record({
+        action: 'member.demoted',
+        target: { discordId },
+        change: { removedRoles: crewRoles, strikes: currentStrikes },
+    });
     const delivered = await directMessage(member, demotionDm);
     await notifyLog(guild, demotionLog(discordId));
-    return { dmFailed: !delivered };
+    return { dmFailed: !delivered, failed: false };
 };

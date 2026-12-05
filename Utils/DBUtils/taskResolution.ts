@@ -2,7 +2,7 @@ import type { StoredTask } from '../../DB/Schemas/assignment.ts';
 import { TASK_STATUS } from '../domain/model.ts';
 import { OPEN_STATUSES, type RepositoryDependencies } from './dependencies.ts';
 import { toTask } from './mappers.ts';
-import { decrementStrikes, incrementStrikes } from './strikeUpdates.ts';
+import { addStrikeOnce, decrementStrikes } from './strikeUpdates.ts';
 import type { TaskRepository } from './types.ts';
 
 type TaskResolution = Pick<TaskRepository, 'complete' | 'completeAndForgive' | 'markLateAndStrike'>;
@@ -48,7 +48,10 @@ export const createTaskResolution = ({
                 )
                 .lean<StoredTask>();
             if (!stored) return { outcome: 'skipped' };
-            const strikes = await incrementStrikes(members, { _id: stored.userId });
-            return { outcome: 'late', strikes };
+            const change = await addStrikeOnce(members, { _id: stored.userId });
+            if (change) {
+                await tasks.updateOne({ _id: stored._id }, { lateNotice: true, lateStrikes: change.to }, { session });
+            }
+            return { outcome: 'late', change };
         }),
 });

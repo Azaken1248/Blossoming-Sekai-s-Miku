@@ -39,14 +39,19 @@ const profiled = async (work) => {
 
 const page = (sort) => ({ sort, limit: 20, cursor: undefined });
 
+const drain = async (pages) => {
+    for await (const _page of pages);
+};
+
 describe('indexes', () => {
     test('tasks and members carry the indexes their hot reads need', async () => {
         assert.deepEqual(await keysOf(Assignment), [
             '{"_id":1}',
             '{"assignedAt":-1,"_id":1}',
             '{"discordUserId":1,"status":1}',
+            '{"lateNotice":1,"_id":1}',
             '{"roleName":1,"status":1}',
-            '{"status":1,"deadline":1}',
+            '{"status":1,"deadline":1,"_id":1}',
         ]);
         assert.deepEqual(await keysOf(User), [
             '{"_id":1}',
@@ -65,6 +70,9 @@ describe('indexes', () => {
         const id = await task(user);
         await task(user, { status: 'COMPLETED', completedAt: at(-DAY) });
         await task(user, { status: 'LATE', deadline: at(-DAY) });
+        await task(user, { assignedAt: at(-5 * DAY), deadline: at(DAY) });
+        await task(user, { deadline: at(-DAY) });
+        await task(user, { status: 'LATE', deadline: at(-DAY), lateNotice: true, lateStrikes: 1 });
         const reads = await profiled(async () => {
             await members.findByDiscordId('11');
             await members.findProfile('11');
@@ -74,9 +82,10 @@ describe('indexes', () => {
             await tasks.findById(id);
             await tasks.findByIdentifier('11', 'skit');
             await tasks.listOpen('11');
-            await tasks.listPending();
-            await tasks.listOverdue();
-            await tasks.listDueReminders(REMINDER_THRESHOLDS);
+            await members.findByIds([user._id.toString()]);
+            await drain(tasks.dueReminders(REMINDER_THRESHOLDS, 1));
+            await drain(tasks.overdue(1));
+            await drain(tasks.lateNotices(1));
             await tasks.listHistory({ discordUserId: '11' });
             await tasks.listHistory({});
             await activity.taskGroups('11');

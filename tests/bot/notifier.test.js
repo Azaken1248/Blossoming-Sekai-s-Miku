@@ -83,3 +83,31 @@ describe('direct messages', () => {
         assert.ok(!JSON.stringify(logs.lines).includes('private words'));
     });
 });
+
+describe('demotion', () => {
+    test('when Discord refuses the role removal, tells no one and reports the failure', async (t) => {
+        const logs = captureLogs(t);
+        const { checkDemotion } = await import('../../Discord/notifier.ts');
+        const { crewRoleIdsOf } = await import('../../Config/guildSettings.ts');
+        const [crewRole] = crewRoleIdsOf(guildSettings.current());
+        const sent = [];
+        const member = {
+            id: '20',
+            roles: {
+                cache: new Map([[crewRole, {}]]),
+                remove: async () => {
+                    throw new Error('Missing Permissions');
+                },
+            },
+            send: async (payload) => sent.push(payload),
+        };
+        const guild = { ...guildWith(), members: { fetch: async () => member } };
+        assert.deepEqual(await checkDemotion(guild, '20', 3), { dmFailed: false, failed: true });
+        assert.deepEqual(sent, []);
+        assert.deepEqual(
+            logs.lines.map(({ event, memberId }) => [event, memberId]),
+            [['demotion.failed', '20']],
+        );
+        assert.deepEqual(await checkDemotion(guild, '20', 2), { dmFailed: false, failed: false });
+    });
+});

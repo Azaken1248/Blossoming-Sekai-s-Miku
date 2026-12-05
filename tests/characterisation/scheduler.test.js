@@ -167,8 +167,8 @@ describe('scheduler pass', () => {
             throw new Error('database unavailable');
         });
         interval.callback();
-        for (let attempt = 0; attempt < 50 && state.bot.logs.errors().length === 0; attempt += 1) {
-            await new Promise((resolve) => setImmediate(resolve));
+        for (let attempt = 0; attempt < 500 && state.bot.logs.errors().length === 0; attempt += 1) {
+            await new Promise((resolve) => setTimeout(resolve, 5));
         }
         t.mock.restoreAll();
         t.assert.snapshot(await recording(state));
@@ -180,10 +180,10 @@ describe('scheduler pass', () => {
         state.world.take();
         await seedTask(state, state.cast.va, { taskName: 'Overdue later', deadline: new Date(NOW - HOUR) });
         interval.callback();
-        for (let attempt = 0; attempt < 50; attempt += 1) {
+        for (let attempt = 0; attempt < 500; attempt += 1) {
             const task = await state.Assignment.findOne({ taskName: 'Overdue later' });
-            if (task.status === 'LATE' && state.world.log.length > 0) break;
-            await new Promise((resolve) => setImmediate(resolve));
+            if (task.status === 'LATE' && task.lateNotice === undefined && state.world.log.length > 0) break;
+            await new Promise((resolve) => setTimeout(resolve, 5));
         }
         t.assert.snapshot(await recording(state));
     });

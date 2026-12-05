@@ -56,7 +56,8 @@
     "restore": "node scripts/restoreDatabase.js",
     "prepare": "node .husky/install.mjs",
     "coverage:update": "c8 npm test && node tools/check-coverage.js --update",
-    "mutation": "stryker run"
+    "mutation": "stryker run",
+    "scale:scheduler": "node --import ./tests/support/environment.js tools/scheduler-scale.js"
   },
   "dependencies": {
     "@expo-google-fonts/inter": "0.4.2",

@@ -109,27 +109,50 @@ describe('approvals', () => {
 
 describe('reminders', () => {
     const THRESHOLDS = { SHORT_TASK: {} };
-    const service = (answers, found = member()) => {
-        const tasks = fakes(answers);
-        const members = fakes({
-            findByDiscordId: (discordId) => (typeof found === 'function' ? found(discordId) : found),
-        });
+    const owned = (id, memberId, extra = {}) => task(id, { memberId, ...extra });
+    const service = ({ pages = {}, results = {} } = {}, found = [member()]) => {
+        const calls = [];
+        const scan = (name) =>
+            async function* (...args) {
+                calls.push([name, ...args]);
+                for (const page of pages[name] ?? []) yield page;
+            };
+        const record =
+            (name, answer) =>
+            async (...args) => {
+                calls.push([name, ...args]);
+                return answer?.(...args);
+            };
+        const tasks = {
+            dueReminders: scan('dueReminders'),
+            overdue: scan('overdue'),
+            lateNotices: scan('lateNotices'),
+            markReminderSent: record('markReminderSent'),
+            clearLateNotice: record('clearLateNotice'),
+            markLateAndStrike: record('markLateAndStrike', (id) => results[id] ?? { outcome: 'late', change: null }),
+        };
+        const members = fakes({ findByIds: (ids) => found.filter(({ id }) => ids.includes(id)) });
         const audit = fakeAudit();
         return {
-            calls: tasks.calls,
+            calls,
             lookups: members.calls,
             entries: audit.entries,
-            ...createReminderService({ tasks: tasks.port, members: members.port, thresholds: THRESHOLDS, audit }),
+            ...createReminderService({ tasks, members: members.port, thresholds: THRESHOLDS, audit }),
         };
     };
-    const recorder = () => {
+    const recorder = (delivered = () => true) => {
         const events = [];
         return {
             events,
             send: async (sent, type) => {
                 events.push(['send', sent.id, type]);
+                return delivered(sent.id);
             },
-            struck: async (struck, strikes) => {
+            announce: async (sent, strikes) => {
+                events.push(['announce', sent.id, strikes]);
+                return delivered(sent.id);
+            },
+            struck: (struck, strikes) => {
                 events.push(['struck', struck.id, strikes]);
             },
             skip: (skipped, reason) => {
@@ -137,71 +160,117 @@ describe('reminders', () => {
             },
         };
     };
+    const counting = (answers) => {
+        let checks = 0;
+        return {
+            keepGoing: async () => answers[checks++] ?? true,
+            checks: () => checks,
+        };
+    };
 
-    test('lists pending tasks', async () => {
-        const run = service({ listPending: [task('a')] });
-        assert.deepEqual(await run.pending(), [task('a')]);
-    });
-
-    test('sends each due reminder, then marks it sent, skipping members on hiatus', async () => {
-        const due = [
-            { task: task('a', { discordUserId: '1' }), reminderType: 'first' },
-            { task: task('b', { discordUserId: '2' }), reminderType: 'final' },
-            { task: task('c', { discordUserId: '3' }), reminderType: 'final' },
-        ];
-        const run = service({ listDueReminders: due, markReminderSent: undefined }, (discordId) =>
-            discordId === '2' ? member({ isOnHiatus: true }) : discordId === '3' ? null : member(),
+    test('sends due reminders page by page, marking only those delivered and skipping members on hiatus', async () => {
+        const run = service(
+            {
+                pages: {
+                    dueReminders: [
+                        [
+                            { task: owned('a', 'm1'), reminderType: 'first' },
+                            { task: owned('b', 'm2'), reminderType: 'final' },
+                            { task: owned('c', 'm1'), reminderType: 'final' },
+                        ],
+                        [{ task: owned('d', 'gone'), reminderType: 'first' }],
+                    ],
+                },
+            },
+            [member(), member({ id: 'm2', isOnHiatus: true })],
         );
-        const handlers = recorder();
-        assert.deepEqual(await run.sendReminders(handlers), { done: 2, skipped: 1 });
+        const handlers = recorder((id) => id !== 'c');
+        const lease = counting([]);
+        assert.deepEqual(await run.sendReminders(handlers, lease.keepGoing), {
+            done: 2,
+            skipped: 1,
+            failed: 1,
+            finished: true,
+        });
         assert.deepEqual(handlers.events, [
             ['send', 'a', 'first'],
             ['skip', 'b', undefined],
             ['send', 'c', 'final'],
+            ['send', 'd', 'first'],
         ]);
         assert.deepEqual(run.calls, [
-            ['listDueReminders', THRESHOLDS],
+            ['dueReminders', THRESHOLDS],
             ['markReminderSent', 'a', 'first'],
-            ['markReminderSent', 'c', 'final'],
+            ['markReminderSent', 'd', 'first'],
         ]);
+        assert.deepEqual(run.lookups, [
+            ['findByIds', ['m1', 'm2']],
+            ['findByIds', ['gone']],
+        ]);
+        assert.equal(lease.checks(), 2);
     });
 
-    test('does not mark a reminder whose message failed', async () => {
-        const run = service({
-            listDueReminders: [{ task: task('a'), reminderType: 'first' }],
-            markReminderSent: undefined,
+    test('stops after the page on which the lease was lost', async () => {
+        const page = (id) => [{ task: owned(id, 'm1'), reminderType: 'first' }];
+        const run = service({ pages: { dueReminders: [page('a'), page('b')] } });
+        const handlers = recorder();
+        const lease = counting([false]);
+        assert.deepEqual(await run.sendReminders(handlers, lease.keepGoing), {
+            done: 1,
+            skipped: 0,
+            failed: 0,
+            finished: false,
         });
-        await assert.rejects(run.sendReminders({ send: () => Promise.reject(new Error('down')), skip: () => {} }));
-        assert.deepEqual(run.calls, [['listDueReminders', THRESHOLDS]]);
+        assert.deepEqual(handlers.events, [['send', 'a', 'first']]);
+    });
+
+    test('runs to the end when no lease check is given', async () => {
+        const run = service({ pages: { dueReminders: [[{ task: owned('a', 'm1'), reminderType: 'first' }]] } });
+        assert.equal((await run.sendReminders(recorder())).finished, true);
+        assert.equal((await run.strikeOverdue(recorder())).finished, true);
+        assert.equal((await run.announceLate(recorder())).finished, true);
     });
 
     test('strikes overdue tasks and says why the others were skipped', async () => {
-        const owned = { member: member() };
         const overdue = [
-            task('hiatus', { discordUserId: '2', ...owned }),
-            task('orphan', { member: null }),
-            task('changed', owned),
-            task('missing', owned),
-            task('late', owned),
+            owned('hiatus', 'm2'),
+            owned('orphan', 'gone'),
+            owned('changed', 'm1'),
+            owned('missing', 'm1'),
+            owned('late', 'm1'),
+            owned('capped', 'm1'),
         ];
-        const results = { changed: { outcome: 'skipped' }, missing: { outcome: 'late', strikes: null } };
-        const run = service(
-            { listOverdue: overdue, markLateAndStrike: (id) => results[id] ?? { outcome: 'late', strikes: 2 } },
-            (discordId) => member({ isOnHiatus: discordId === '2' }),
-        );
+        const results = {
+            changed: { outcome: 'skipped' },
+            missing: { outcome: 'late', change: null },
+            late: { outcome: 'late', change: { from: 1, to: 2 } },
+            capped: { outcome: 'late', change: { from: 3, to: 3 } },
+        };
+        const run = service({ pages: { overdue: [overdue] }, results }, [
+            member(),
+            member({ id: 'm2', isOnHiatus: true }),
+        ]);
         const handlers = recorder();
-        assert.deepEqual(await run.strikeOverdue(handlers), { done: 1, skipped: 4 });
+        const lease = counting([false]);
+        assert.deepEqual(await run.strikeOverdue(handlers, lease.keepGoing), {
+            done: 2,
+            skipped: 4,
+            failed: 0,
+            finished: false,
+        });
         assert.deepEqual(handlers.events, [
             ['skip', 'hiatus', 'hiatus'],
             ['skip', 'orphan', 'orphaned'],
             ['skip', 'changed', 'changed'],
             ['skip', 'missing', 'noMemberRecord'],
             ['struck', 'late', 2],
+            ['struck', 'capped', 3],
         ]);
         assert.deepEqual(
             run.calls.filter(([name]) => name === 'markLateAndStrike').map(([, id]) => id),
-            ['changed', 'missing', 'late'],
+            ['changed', 'missing', 'late', 'capped'],
         );
+        assert.deepEqual(run.lookups, [['findByIds', ['m2', 'gone', 'm1']]]);
         assert.deepEqual(run.entries, [
             {
                 action: 'strike.added',
@@ -212,23 +281,32 @@ describe('reminders', () => {
         ]);
     });
 
-    test('strikes a member who has no record lookup as not on hiatus', async () => {
-        const run = service(
-            { listOverdue: [task('a', { member: member() })], markLateAndStrike: { outcome: 'late', strikes: 0 } },
-            null,
-        );
-        const handlers = recorder();
-        assert.deepEqual(await run.strikeOverdue(handlers), { done: 1, skipped: 0 });
-        assert.deepEqual(handlers.events, [['struck', 'a', 0]]);
-        assert.deepEqual(run.entries, []);
-    });
-
-    test('records nothing when the strike count could not move', async () => {
+    test('clears a late notice only once it was announced', async () => {
         const run = service({
-            listOverdue: [task('a', { member: member() })],
-            markLateAndStrike: { outcome: 'late', strikes: 1 },
+            pages: {
+                lateNotices: [
+                    [
+                        { task: owned('a', 'm1'), strikes: 1 },
+                        { task: owned('b', 'm1'), strikes: 3 },
+                    ],
+                    [{ task: owned('c', 'm1'), strikes: 2 }],
+                ],
+            },
         });
-        await run.strikeOverdue(recorder());
-        assert.deepEqual(run.entries, []);
+        const handlers = recorder((id) => id !== 'b');
+        const lease = counting([true, false]);
+        assert.deepEqual(await run.announceLate(handlers, lease.keepGoing), {
+            done: 2,
+            skipped: 0,
+            failed: 1,
+            finished: false,
+        });
+        assert.deepEqual(handlers.events, [
+            ['announce', 'a', 1],
+            ['announce', 'b', 3],
+            ['announce', 'c', 2],
+        ]);
+        assert.deepEqual(run.calls, [['lateNotices'], ['clearLateNotice', 'a'], ['clearLateNotice', 'c']]);
+        assert.deepEqual(run.lookups, []);
     });
 });

@@ -198,10 +198,12 @@ pm2 start bot.js --name miku
 
 ### Reminder System
 
-- Two-tier reminders (first reminder and final reminder)
+- Two-tier reminders (first reminder and final reminder); when both are due in one run only the final is sent
 - Configurable thresholds based on task duration
 - Automatic reminder scheduling via interval-based scheduler
-- Smart reminder tracking to prevent duplicates
+- Smart reminder tracking to prevent duplicates; a message Discord refuses is retried on the next run
+- The scheduler reads only tasks near or past their deadline, 50 at a time, and holds a lease in MongoDB (`leases`) so only one bot copy runs it
+- Missed deadlines are announced from a notice kept on the task until the log message and any demotion succeed
 
 ### Approval Workflow
 
@@ -387,6 +389,8 @@ npm run coverage
 `npm run coverage` runs the tests and then the coverage gate. Every file must be fully covered unless `coverage-floors.json` lists it with the number of lines, branches, functions and statements it may leave uncovered. The gate fails if any file goes over its cap, and also if a file improves without its cap being lowered, so the caps always match reality. After adding tests, run `npm run coverage:update` to lower the caps; it never raises them. A cap can only go up by editing the file, which shows in review.
 
 The characterisation suite in `tests/characterisation/` records everything the bot says and stores for each command, button, menu and scheduler run. Regenerate its recordings with `--test-update-snapshots` only when a change is meant to alter behaviour.
+
+`npm run scale:scheduler` seeds a throwaway in-memory MongoDB with 1,000,000 pending tasks (`--tasks`, `--members`, `--horizon-days`, `--overdue-share` change it) and prints how long the scheduler takes to find due reminders, overdue tasks and pending notices. It never connects to `MONGO_URI`.
 
 `npm run mutation` runs Stryker over `Utils/domain/` and `Services/` against their unit tests and fails below a 95% mutation score. The HTML report goes to `reports/mutation/`. CI runs it on pull requests that touch that code and every night.
 
