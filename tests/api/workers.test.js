@@ -46,6 +46,7 @@ const boot = (env) => {
         buffer = parts.pop();
         for (const part of parts.filter(Boolean)) lines.push(JSON.parse(part));
     });
+    running.push(child);
     const count = (event) => lines.filter((line) => line.event === event).length;
     const until = async (check) => {
         for (let tries = 0; tries < 600 && !check(); tries += 1)
@@ -56,12 +57,16 @@ const boot = (env) => {
 };
 
 let database;
+const running = [];
 
 before(async () => {
     database = await startDatabase('sekai_workers');
 });
 
-after(() => database.stop());
+after(async () => {
+    for (const child of running) if (child.exitCode === null) child.kill('SIGKILL');
+    await database.stop();
+});
 
 test(
     'the API starts its own workers, tells pm2 once all listen, shares one limit, reloads one at a time and stops cleanly',
@@ -106,7 +111,7 @@ test(
                 await new Promise((resolve) => {
                     http.get({ host: '127.0.0.1', port, path: '/health/live', agent }, (res) => {
                         res.resume();
-                        res.on('end', resolve);
+                        res.on('close', resolve);
                         served += 1;
                     }).on('error', (error) => {
                         failures.push(error.code);

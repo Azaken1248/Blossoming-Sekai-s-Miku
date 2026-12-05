@@ -2,7 +2,6 @@ import { readVariable } from '../Config/variables.ts';
 import { isFirstWorker } from '../Config/workers.ts';
 import connectDB, { disconnectDB } from '../DB/db.js';
 import { createCrashHandler, onCrash } from '../Runtime/crash.ts';
-import { close } from '../Runtime/healthServer.ts';
 import { logger } from '../Runtime/logger.ts';
 import { flushReports, reportError, startReporting } from '../Runtime/report.ts';
 import { createShutdown, onSignals } from '../Runtime/shutdown.ts';
@@ -37,12 +36,6 @@ const server = app.listen(
     }),
 );
 
-shutdown.add({
-    name: 'http',
-    run: () => {
-        drain.start();
-        return close(server);
-    },
-});
+shutdown.add({ name: 'http', run: () => drain.stop(server) });
 shutdown.add({ name: 'rate limits', run: rateStore.close });
 shutdown.add({ name: 'database', run: disconnectDB });
