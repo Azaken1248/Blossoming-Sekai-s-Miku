@@ -1,6 +1,7 @@
 import type { RequestHandler } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { MINUTE } from '../Utils/domain/durations.ts';
+import { memoryRateStore, type RateStore } from './rateStore.ts';
 import { sendProblem } from './v1/http.ts';
 import { problem } from './v1/problem.ts';
 
@@ -20,10 +21,13 @@ export interface RateLimits {
     readonly writes: number;
 }
 
-const limiter = (limit: number, skip: (method: string) => boolean): RequestHandler =>
-    rateLimit({
+const limiter = (name: string, limit: number, skip: (method: string) => boolean, shared: RateStore): RequestHandler => {
+    const store = shared.store(name);
+    return rateLimit({
         windowMs: RATE_WINDOW,
         limit,
+        ...(store ? { store, passOnStoreError: true } : {}),
+        ...(shared.logger ? { logger: shared.logger } : {}),
         standardHeaders: 'draft-8',
         legacyHeaders: false,
         skip: (req) => skip(req.method),
@@ -32,8 +36,9 @@ const limiter = (limit: number, skip: (method: string) => boolean): RequestHandl
             else res.status(429).json(OLD_ANSWER);
         },
     });
+};
 
-export const rateLimiters = ({ reads, writes }: RateLimits): RequestHandler[] => [
-    limiter(reads, () => false),
-    limiter(writes, (method) => method === 'GET' || method === 'HEAD' || method === 'OPTIONS'),
+export const rateLimiters = ({ reads, writes }: RateLimits, shared: RateStore = memoryRateStore): RequestHandler[] => [
+    limiter('reads', reads, () => false, shared),
+    limiter('writes', writes, (method) => method === 'GET' || method === 'HEAD' || method === 'OPTIONS', shared),
 ];

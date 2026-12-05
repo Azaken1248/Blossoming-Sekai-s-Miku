@@ -1,14 +1,16 @@
 import { readVariable } from '../Config/variables.ts';
+import { isFirstWorker } from '../Config/workers.ts';
 import connectDB, { disconnectDB } from '../DB/db.js';
 import { createCrashHandler, onCrash } from '../Runtime/crash.ts';
 import { close } from '../Runtime/healthServer.ts';
 import { logger } from '../Runtime/logger.ts';
 import { flushReports, reportError, startReporting } from '../Runtime/report.ts';
 import { createShutdown, onSignals } from '../Runtime/shutdown.ts';
-import app from './app.ts';
+import app, { rateStore } from './app.ts';
 import { describeCorsPolicy } from './corsPolicy.ts';
 import { reportAccess } from './access/report.ts';
 import { describeAddress } from './serverAddress.ts';
+import { afterListening } from './startup.ts';
 
 const exit = (code: number) => process.exit(code);
 
@@ -22,13 +24,15 @@ const HOST = readVariable('HOST');
 
 logger.info({ event: 'startup.begin' });
 await connectDB();
+rateStore.start();
 
 const server = app.listen(PORT, HOST, () => {
     logger.info({ event: 'startup.ready', address: describeAddress(HOST, PORT), cors: describeCorsPolicy() });
-    reportAccess().catch((error: unknown) => {
+    afterListening(process, isFirstWorker(), reportAccess, (error) => {
         logger.error({ event: 'auth.status_failed', err: error });
     });
 });
 
 shutdown.add({ name: 'http', run: () => close(server) });
+shutdown.add({ name: 'rate limits', run: rateStore.close });
 shutdown.add({ name: 'database', run: disconnectDB });

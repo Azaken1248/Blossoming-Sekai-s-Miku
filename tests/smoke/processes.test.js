@@ -88,7 +88,7 @@ describe('the API process', () => {
         assert.equal(await api.exited, 0);
         assert.deepEqual(
             api.lines.filter((line) => line.event === 'shutdown.step').map((line) => line.step),
-            ['http', 'database'],
+            ['http', 'rate limits', 'database'],
         );
         assert.ok(api.lines.every((line) => line.service === 'api'));
     });

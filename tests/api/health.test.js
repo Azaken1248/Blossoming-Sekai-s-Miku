@@ -28,11 +28,27 @@ describe('health routes', () => {
         assert.deepEqual((await request(app).get('/health/ready').expect(200)).body, {
             status: 'ok',
             checks: { database: true },
+            rateLimits: 'memory',
         });
         connected = false;
         const response = await request(app).get('/health/ready').expect(503);
-        assert.deepEqual(response.body, { status: 'unavailable', checks: { database: false } });
+        assert.deepEqual(response.body, { status: 'unavailable', checks: { database: false }, rateLimits: 'memory' });
         assert.equal(response.headers['cache-control'], 'no-store');
+    });
+
+    test('ready shows the rate-limit store but stays ready while it is down', async () => {
+        const app = express().get(
+            '/health/ready',
+            ready(
+                () => true,
+                () => 'down',
+            ),
+        );
+        assert.deepEqual((await request(app).get('/health/ready').expect(200)).body, {
+            status: 'ok',
+            checks: { database: true },
+            rateLimits: 'down',
+        });
     });
 
     test('ready asks mongoose by default', async () => {

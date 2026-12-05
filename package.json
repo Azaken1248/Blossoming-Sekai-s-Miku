@@ -57,7 +57,8 @@
     "prepare": "node .husky/install.mjs",
     "coverage:update": "c8 npm test && node tools/check-coverage.js --update",
     "mutation": "stryker run",
-    "scale:scheduler": "node --import ./tests/support/environment.js tools/scheduler-scale.js"
+    "scale:scheduler": "node --import ./tests/support/environment.js tools/scheduler-scale.js",
+    "load:api": "node --import ./tests/support/environment.js tools/cluster-load.js"
   },
   "dependencies": {
     "@expo-google-fonts/inter": "0.4.2",
@@ -74,6 +75,8 @@
     "mongodb": "7.9.1",
     "mongoose": "9.13.1",
     "pino": "10.4.0",
+    "rate-limit-redis": "6.0.2",
+    "redis": "6.4.0",
     "sharp": "0.35.5",
     "zod": "4.6.7"
   },
@@ -86,6 +89,7 @@
     "@types/express": "5.0.6",
     "@types/express-session": "1.19.0",
     "@types/node": "26.6.11",
+    "autocannon": "9.0.0",
     "c8": "12.0.0",
     "eslint": "10.16.0",
     "eslint-plugin-security": "4.2.1",

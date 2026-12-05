@@ -18,7 +18,7 @@ test('connects with MONGO_URI and logs success', async (t) => {
     await connectDB();
     assert.deepEqual(
         connect.mock.calls.map((call) => call.arguments),
-        [['mongodb://db.example:27017/sekai', { serverSelectionTimeoutMS: 10_000 }]],
+        [['mongodb://db.example:27017/sekai', { serverSelectionTimeoutMS: 10_000, maxPoolSize: 20 }]],
     );
     assert.deepEqual(logs.events(), ['db.connected']);
 });

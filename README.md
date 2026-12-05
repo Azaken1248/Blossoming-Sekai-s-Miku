@@ -249,25 +249,26 @@ Every setting comes from the root `.env` and is checked when a process starts. A
 
 ### Process settings
 
-| Variable                                     | Used by          | Notes                                                                                                                                            |
-| -------------------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `MONGO_URI`                                  | bot, API, backup | Required. `mongodb://` or `mongodb+srv://`                                                                                                       |
-| `NODE_ENV`                                   | all              | `development` (default), `test` or `production`                                                                                                  |
-| `BOT_TOKEN`                                  | bot, API         | Required by the bot. The API uses it for names, avatars and roles                                                                                |
-| `GUILD_ID`                                   | bot, API         | Required by the bot: commands are registered to this server only. The API uses it for members and roles; without it, only avatars                |
-| `READ_ACCESS`                                | API              | `public` (default): every read is open. `gated`: reads follow [Access](#access). Gated needs the four login settings, `BOT_TOKEN` and `GUILD_ID` |
-| `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` | API              | The bot's own Discord application, used for "Log in with Discord". Set all four login settings or none                                           |
-| `SESSION_SECRET`                             | API              | Signs the session cookie. At least 32 characters: `openssl rand -base64 48`                                                                      |
-| `API_PUBLIC_URL`                             | API              | The API's public address, for the login callback: `https://sekaiapi.azaken.com`                                                                  |
-| `SESSION_DAYS`                               | API              | How long a login lasts, 1 to 365. Default `30`                                                                                                   |
-| `PORT`, `HOST`                               | API              | Default `3000` and `127.0.0.1`, so only the same machine, such as a Cloudflare Tunnel, can reach it                                              |
-| `CORS_ORIGINS`                               | API              | Comma-separated. Default `https://sekai.azaken.com`                                                                                              |
-| `FRONTEND_URL`                               | API              | Where share links send people. Default `https://sekai.azaken.com`                                                                                |
-| `RATE_LIMIT_READS`, `RATE_LIMIT_WRITES`      | API              | Requests per client every 5 minutes; default 300 and 30. The API trusts the forwarded address only from a proxy on the same machine              |
-| `BACKUP_DIR`, `BACKUP_RETENTION_DAYS`        | backup           | See [Backups](#backups)                                                                                                                          |
-| `LOG_LEVEL`                                  | all              | `info` (default), or `fatal`, `error`, `warn`, `debug`, `trace`, `silent`. `debug` adds one line per task in each scheduler run                  |
-| `SENTRY_DSN`                                 | all              | A GlitchTip project's DSN. Blank turns error reports off                                                                                         |
-| `BOT_HEALTH_PORT`                            | bot              | Port of the bot's health server on `127.0.0.1`. Default `2020`; `0` picks a free one                                                             |
+| Variable                                     | Used by          | Notes                                                                                                                                                 |
+| -------------------------------------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `MONGO_URI`                                  | bot, API, backup | Required. `mongodb://` or `mongodb+srv://`                                                                                                            |
+| `NODE_ENV`                                   | all              | `development` (default), `test` or `production`                                                                                                       |
+| `BOT_TOKEN`                                  | bot, API         | Required by the bot. The API uses it for names, avatars and roles                                                                                     |
+| `GUILD_ID`                                   | bot, API         | Required by the bot: commands are registered to this server only. The API uses it for members and roles; without it, only avatars                     |
+| `READ_ACCESS`                                | API              | `public` (default): every read is open. `gated`: reads follow [Access](#access). Gated needs the four login settings, `BOT_TOKEN` and `GUILD_ID`      |
+| `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` | API              | The bot's own Discord application, used for "Log in with Discord". Set all four login settings or none                                                |
+| `SESSION_SECRET`                             | API              | Signs the session cookie. At least 32 characters: `openssl rand -base64 48`                                                                           |
+| `API_PUBLIC_URL`                             | API              | The API's public address, for the login callback: `https://sekaiapi.azaken.com`                                                                       |
+| `SESSION_DAYS`                               | API              | How long a login lasts, 1 to 365. Default `30`                                                                                                        |
+| `PORT`, `HOST`                               | API              | Default `3000` and `127.0.0.1`, so only the same machine, such as a Cloudflare Tunnel, can reach it                                                   |
+| `CORS_ORIGINS`                               | API              | Comma-separated. Default `https://sekai.azaken.com`                                                                                                   |
+| `FRONTEND_URL`                               | API              | Where share links send people. Default `https://sekai.azaken.com`                                                                                     |
+| `RATE_LIMIT_READS`, `RATE_LIMIT_WRITES`      | API              | Requests per client every 5 minutes; default 300 and 30. The API trusts the forwarded address only from a proxy on the same machine                   |
+| `REDIS_URL`                                  | API              | `redis://` or `rediss://`. Where API workers share rate-limit counts. Required when pm2 runs the API as several workers; blank keeps counts in memory |
+| `BACKUP_DIR`, `BACKUP_RETENTION_DAYS`        | backup           | See [Backups](#backups)                                                                                                                               |
+| `LOG_LEVEL`                                  | all              | `info` (default), or `fatal`, `error`, `warn`, `debug`, `trace`, `silent`. `debug` adds one line per task in each scheduler run                       |
+| `SENTRY_DSN`                                 | all              | A GlitchTip project's DSN. Blank turns error reports off                                                                                              |
+| `BOT_HEALTH_PORT`                            | bot              | Port of the bot's health server on `127.0.0.1`. Default `2020`; `0` picks a free one                                                                  |
 
 ### Server settings
 
@@ -292,6 +293,14 @@ pm2 runs both processes from `ecosystem.config.cjs`, on the Node that runs `pm2 
 nvm use 26 && pm2 start ecosystem.config.cjs && pm2 save
 ```
 
+The bot runs as one process: one Discord connection and one scheduler. The API runs in pm2 cluster mode with one worker per core but one, so the bot and MongoDB tools keep a core. Each process opens at most 20 MongoDB connections, so even 15 workers and the bot stay well inside the hosted cluster's 500. Workers share login sessions and bulk-assign pickers through MongoDB and rate-limit counts through Redis (`REDIS_URL`); member, role and card caches stay per worker. Each worker tells pm2 it is ready once it listens, so `pm2 reload miku-sekai-api` swaps workers one at a time without dropping requests. Only the first worker logs the login status at start.
+
+If Redis cannot be reached, or answers slower than 500 ms, the API keeps serving without limits, logs `rate_limits.store_down` once, and logs `rate_limits.store_recovered` when it is back; Cloudflare's limits still apply in front.
+
+`ops/redis/miku.conf` is the dedicated Redis for Miku: loopback only, nothing written to disk, 64 MB, and one user, `miku`, that can touch only `miku:*` keys with the commands the rate limiter uses. The default user is off.
+
+The bot keeps at most 1,000 members and users in memory, plus itself, and drops any it has not seen for 30 minutes (swept every 5 minutes). Messages, presences, reactions, voice states, bans, invites, scheduled events and thread members are not kept at all. A member not in memory is fetched from Discord when a command needs it.
+
 The config also sets `FONTCONFIG_FILE` to `Cards/fonts.conf`, so cards are drawn with the bundled Inter and JetBrains Mono fonts (from `@expo-google-fonts`) plus the system fonts for anything else, such as Japanese names. A process started another way sets it itself on Linux. After changing the config, apply it with `pm2 startOrReload ecosystem.config.cjs --update-env`.
 
 ### Cards
@@ -315,7 +324,7 @@ pm2 logs blossoming-sekai-bot --raw --lines 50 | jq -c 'select(.level != "debug"
 | Check                                               | Answers                                                                                         |
 | --------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
 | `GET /health/live` on the API                       | 200 while the process runs                                                                      |
-| `GET /health/ready` on the API                      | 200 with MongoDB connected, otherwise 503                                                       |
+| `GET /health/ready` on the API                      | 200 with MongoDB connected, otherwise 503. `rateLimits` says `up`, `down` or `memory`           |
 | `GET http://127.0.0.1:BOT_HEALTH_PORT/health/live`  | 200 while the bot runs                                                                          |
 | `GET http://127.0.0.1:BOT_HEALTH_PORT/health/ready` | 200 when Discord is ready, MongoDB is connected and the scheduler ran within the last two hours |
 
@@ -393,6 +402,10 @@ npm run coverage
 The characterisation suite in `tests/characterisation/` records everything the bot says and stores for each command, button, menu and scheduler run. Regenerate its recordings with `--test-update-snapshots` only when a change is meant to alter behaviour.
 
 `npm run scale:scheduler` seeds a throwaway in-memory MongoDB with 1,000,000 pending tasks (`--tasks`, `--members`, `--horizon-days`, `--overdue-share` change it) and prints how long the scheduler takes to find due reminders, overdue tasks and pending notices. It never connects to `MONGO_URI`.
+
+The rate-limit tests against a real Redis run when `REDIS_TEST_URL` points at a throwaway one (CI starts a Redis service; locally, `docker run --rm -p 6390:6379 redis:8.4-alpine` and `REDIS_TEST_URL=redis://127.0.0.1:6390`). They are skipped locally without it and fail in CI without it.
+
+`npm run load:api` starts the API with 1, 2, 4 and 8 workers against a throwaway in-memory MongoDB and prints requests per second and latency for three routes (`--workers`, `--seconds`, `--connections`, `--members`, `--redis`). It blanks every `.env` value it does not set, so it never reaches Discord, GlitchTip or `MONGO_URI`.
 
 `npm run mutation` runs Stryker over `Utils/domain/` and `Services/` against their unit tests and fails below a 95% mutation score. The HTML report goes to `reports/mutation/`. CI runs it on pull requests that touch that code and every night.
 

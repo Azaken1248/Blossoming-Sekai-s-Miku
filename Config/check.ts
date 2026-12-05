@@ -1,5 +1,6 @@
 import { readGuildSettings } from './guildSettings.ts';
 import { RENAMED, rawValue, VARIABLES, type VariableName } from './variables.ts';
+import { CLUSTER_MODE } from './workers.ts';
 
 export type ProcessKind = 'bot' | 'api' | 'backup' | 'keys';
 
@@ -29,6 +30,7 @@ export const NEEDS: Readonly<Record<ProcessKind, Needs>> = {
             'FRONTEND_URL',
             'RATE_LIMIT_READS',
             'RATE_LIMIT_WRITES',
+            'REDIS_URL',
             'READ_ACCESS',
             'SESSION_DAYS',
             'SESSION_SECRET',
@@ -85,6 +87,11 @@ const loginProblems = (kind: ProcessKind, env: NodeJS.ProcessEnv): string[] => {
     return unset.map((name) => `${name}: must be set with the other login settings (${LOGIN_VARIABLES.join(', ')})`);
 };
 
+const workerProblems = (kind: ProcessKind, env: NodeJS.ProcessEnv): string[] =>
+    kind === 'api' && env.exec_mode === CLUSTER_MODE && rawValue(env, 'REDIS_URL') === undefined
+        ? ['REDIS_URL: must be set when the API runs as several workers, so they share one rate limit']
+        : [];
+
 export const RETIRED: Readonly<Record<string, { readonly by: ProcessKind; readonly note: string }>> = {
     API_KEY: {
         by: 'api',
@@ -105,6 +112,7 @@ export const findConfigProblems = (kind: ProcessKind, env: NodeJS.ProcessEnv = p
         ...variableProblems(required, true, env),
         ...variableProblems(optional, false, env),
         ...loginProblems(kind, env),
+        ...workerProblems(kind, env),
         ...(guild ? readGuildSettings(env).problems : []),
     ];
 };
