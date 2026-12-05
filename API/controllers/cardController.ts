@@ -106,11 +106,9 @@ export const getSharePage = (req: Request, res: Response): void => {
     );
 };
 
-const recordOf = async (discordId: string | null) => (discordId ? profileService.record(discordId) : null);
-
 export const getRedirectPage = (req: Request, res: Response): void => {
     const discordId = discordIdParam(req);
-    unlessPrivate(res, discordId, () => recordOf(discordId)).then(
+    unlessPrivate(res, discordId, () => shareSubject(discordId)).then(
         (user) => {
             if (user === PRIVATE) {
                 sendPrivate(res, String(discordId));
@@ -121,7 +119,7 @@ export const getRedirectPage = (req: Request, res: Response): void => {
                 return;
             }
             keepPersonal(res);
-            sendPage(res, (nonce) => redirectPage(user as ShareUser, baseUrlOf(req), frontendUrl(), nonce));
+            sendPage(res, (nonce) => redirectPage(user, baseUrlOf(req), frontendUrl(), nonce));
         },
         (error: unknown) => {
             logger.error({ event: 'api.failed', label: 'share page', err: error });

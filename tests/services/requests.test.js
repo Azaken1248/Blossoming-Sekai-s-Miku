@@ -8,6 +8,16 @@ import { DAY, WEEK } from '../../Utils/domain/durations.ts';
 import { at, clock, RULES, fakes, task, member, profile, refuses } from './fakes.js';
 import { fakeAudit } from '../support/audit.js';
 
+const openTasks = (found) => (found?.assignments ?? []).filter(({ status }) => ['PENDING', 'LATE'].includes(status));
+
+const withOpen = (tasks, found, asked) => ({
+    setSubmissionChannel: tasks.port.setSubmissionChannel,
+    listOpen: async (discordId) => {
+        asked.push(discordId);
+        return openTasks(found);
+    },
+});
+
 const opened = (created = true) =>
     fakes({
         open: (request) => ({ request: { id: `r-${request.taskId}`, ...request }, created }),
@@ -17,12 +27,13 @@ const opened = (created = true) =>
 describe('submissions', () => {
     const service = (found, created = true) => {
         const tasks = fakes({ setSubmissionChannel: undefined });
-        const members = fakes({ findProfile: found });
+        const asked = [];
         const requests = opened(created);
         return {
             calls: tasks.calls,
+            asked,
             requested: requests.calls,
-            ...createSubmissionService({ tasks: tasks.port, members: members.port, requests: requests.port }),
+            ...createSubmissionService({ tasks: withOpen(tasks, found, asked), requests: requests.port }),
         };
     };
     const named = task('a', { taskName: 'Intro', taskType: 'story' });
@@ -38,6 +49,7 @@ describe('submissions', () => {
             created: true,
         });
         assert.deepEqual(run.calls, [['setSubmissionChannel', 'b', '7']]);
+        assert.deepEqual(run.asked, ['1']);
         assert.deepEqual(run.requested, [
             [
                 'open',
@@ -96,14 +108,14 @@ describe('submissions', () => {
 describe('extensions', () => {
     const service = (found, created = true) => {
         const tasks = fakes({ setSubmissionChannel: undefined });
-        const members = fakes({ findProfile: found });
+        const asked = [];
         const requests = opened(created);
         return {
             calls: tasks.calls,
+            asked,
             requested: requests.calls,
             ...createExtensionService({
-                tasks: tasks.port,
-                members: members.port,
+                tasks: withOpen(tasks, found, asked),
                 rules: () => RULES,
                 requests: requests.port,
             }),
@@ -117,6 +129,7 @@ describe('extensions', () => {
         const outcome = await run.request({ discordId: '1', requestedBy: '9', reason: 'busy', channelId: '7' });
         assert.deepEqual(outcome, { task: task('a'), extensionMs: WEEK, requestId: 'r-a', created: false });
         assert.deepEqual(run.calls, [['setSubmissionChannel', 'a', '7']]);
+        assert.deepEqual(run.asked, ['1']);
         assert.deepEqual(run.requested, [
             [
                 'open',

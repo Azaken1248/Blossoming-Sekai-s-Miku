@@ -1,5 +1,5 @@
 import type { TaskRequestRepository } from '../Utils/DBUtils/taskRequests.ts';
-import type { MemberRepository, TaskRepository } from '../Utils/DBUtils/types.ts';
+import type { TaskRepository } from '../Utils/DBUtils/types.ts';
 import { isPending } from '../Utils/domain/assignments.ts';
 import { DomainError } from '../Utils/domain/errors.ts';
 import { canExtend, resolveExtensionMs } from '../Utils/domain/extensions.ts';
@@ -7,8 +7,7 @@ import { type NonEmpty, isNonEmpty } from '../Utils/domain/lists.ts';
 import type { RoleRules, Task } from '../Utils/domain/model.ts';
 
 interface Dependencies {
-    readonly tasks: Pick<TaskRepository, 'setSubmissionChannel'>;
-    readonly members: Pick<MemberRepository, 'findProfile'>;
+    readonly tasks: Pick<TaskRepository, 'setSubmissionChannel' | 'listOpen'>;
     readonly rules: () => RoleRules;
     readonly requests: Pick<TaskRequestRepository, 'open' | 'withdraw'>;
 }
@@ -41,7 +40,7 @@ const choose = (pending: NonEmpty<Task>, taskName: string | null | undefined): T
     return pending[0];
 };
 
-export const createExtensionService = ({ tasks, members, rules, requests }: Dependencies) => ({
+export const createExtensionService = ({ tasks, rules, requests }: Dependencies) => ({
     request: async ({
         discordId,
         requestedBy,
@@ -49,8 +48,7 @@ export const createExtensionService = ({ tasks, members, rules, requests }: Depe
         taskName,
         channelId,
     }: ExtensionRequest): Promise<ExtensionOutcome> => {
-        const profile = await members.findProfile(discordId);
-        const pending = profile?.assignments.filter(isPending) ?? [];
+        const pending = (await tasks.listOpen(discordId)).filter(isPending);
         if (!isNonEmpty(pending)) throw new DomainError('NO_PENDING_TASKS');
         if (reason.trim() === '') throw new DomainError('REASON_REQUIRED');
         const task = choose(pending, taskName);

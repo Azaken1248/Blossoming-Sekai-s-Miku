@@ -5,6 +5,7 @@ import { pageFrom, type PageRequest, type Paged } from '../Utils/domain/cursor.t
 import { historyActions, type HistoryType } from '../Utils/domain/history.ts';
 import { memberStats, type MemberStats } from '../Utils/domain/memberStats.ts';
 import type { TaskStatus } from '../Utils/domain/model.ts';
+import type { TaskGroup } from '../Utils/domain/taskGroups.ts';
 import { requestState, type RequestState } from '../Utils/domain/requests.ts';
 
 export const REQUESTS_SHOWN = 50;
@@ -12,7 +13,7 @@ export const TASK_SORT = '-assignedAt';
 export const HISTORY_SORT = '-at';
 
 export interface ActivityRecords {
-    readonly memberTasks: (discordId: string) => Promise<ActivityTask[]>;
+    readonly taskGroups: (discordId: string) => Promise<TaskGroup[]>;
     readonly pageMemberTasks: (
         discordId: string,
         status: TaskStatus | undefined,
@@ -59,7 +60,7 @@ const newestFirst = (left: RequestView, right: RequestView) => right.requestedAt
 
 export const createActivityService = ({ records, clock }: Dependencies) => ({
     stats: async (discordId: string): Promise<MemberStats> =>
-        memberStats(await records.memberTasks(discordId), clock.now()),
+        memberStats(await records.taskGroups(discordId), clock.now()),
 
     tasksPage: async (
         discordId: string,

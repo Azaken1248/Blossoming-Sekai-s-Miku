@@ -47,13 +47,13 @@ export const approvalService = createApprovalService({ tasks, members, rules, au
 export const auditService = createAuditService({ audit });
 export const assignmentService = createAssignmentService({ tasks, members, rules, clock, audit });
 export const cardService = createCardService({ members, render: renderCard });
-export const extensionService = createExtensionService({ tasks, members, rules, requests: taskRequests });
+export const extensionService = createExtensionService({ tasks, rules, requests: taskRequests });
 export const hiatusService = createHiatusService({ members, requests: hiatusRequests, rules, clock, audit });
 export const memberService = createMemberService({ members, defaultFarewell: DEFAULT_DEBOARDED_MESSAGE, audit });
 export const recordService = createRecordService({ records: apiRecords, rules, clock, audit });
 export const reminderService = createReminderService({ tasks, members, thresholds: REMINDER_THRESHOLDS, audit });
 export const strikeService = createStrikeService({ members, audit });
-export const submissionService = createSubmissionService({ tasks, members, requests: taskRequests });
+export const submissionService = createSubmissionService({ tasks, requests: taskRequests });
 export const visibilityService = createVisibilityService({ records: visibility });
 
 type ProfilePorts = Omit<Parameters<typeof createProfileService>[0], 'records'>;
@@ -65,8 +65,8 @@ export const bindProfileService = (ports: ProfilePorts): ProfileService =>
             pageUsers: apiRecords.pageUsers,
             summaryRecord: apiRecords.summaryRecord,
             storedMember: apiRecords.storedMember,
-            taskRoles: apiRecords.taskRoles,
-            profile: apiRecords.getUserProfile,
+            taskGroups: activityRecords.taskGroups,
+            profile: apiRecords.memberRecord,
         },
         ...ports,
     });

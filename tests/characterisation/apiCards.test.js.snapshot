@@ -244,6 +244,10 @@ exports[`other pages > the OG redirect page fails quietly 1`] = `
     [
       "api.failed",
       "Error: down"
+    ],
+    [
+      "api.failed",
+      "Error: down"
     ]
   ],
   "renders": [],

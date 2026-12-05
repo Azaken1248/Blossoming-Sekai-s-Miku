@@ -2,22 +2,42 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { pickRoles, tallyTasks } from '../../Utils/domain/profile.ts';
 
-test('counts completed tasks and ranks roles by how often they appear', () => {
-    const tasks = [
-        { status: 'COMPLETED', roleName: 'VA' },
-        { status: 'PENDING', roleName: 'mixer' },
-        { status: 'COMPLETED', roleName: 'mixer' },
-        { status: 'LATE' },
-        { status: 'PENDING', roleName: 'mixer' },
-        { status: 'PENDING', roleName: '' },
-    ];
-    assert.deepEqual(tallyTasks(tasks, 2), { tasksCompleted: 2, topTaskRoles: ['mixer', 'Unknown'] });
-    assert.deepEqual(tallyTasks(tasks, 3).topTaskRoles, ['mixer', 'Unknown', 'VA']);
-    assert.deepEqual(tallyTasks([], 3), { tasksCompleted: 0, topTaskRoles: [] });
+const group = (status, roleName, count, first) => ({
+    status,
+    roleName,
+    count,
+    first,
+    month: null,
+    onTime: null,
+    extensions: 0,
 });
 
-test('keeps the first role seen when counts tie', () => {
-    assert.deepEqual(tallyTasks([{ roleName: 'b' }, { roleName: 'a' }], 1).topTaskRoles, ['b']);
+test('counts every task and the completed ones, and ranks roles by how many tasks they have', () => {
+    const groups = [
+        group('COMPLETED', 'VA', 1, '01'),
+        group('PENDING', 'mixer', 2, '02'),
+        group('COMPLETED', 'mixer', 1, '03'),
+        group('LATE', null, 1, '04'),
+        group('PENDING', '', 1, '06'),
+    ];
+    assert.deepEqual(tallyTasks(groups, 2), { total: 6, tasksCompleted: 2, topTaskRoles: ['mixer', 'Unknown'] });
+    assert.deepEqual(tallyTasks(groups, 3).topTaskRoles, ['mixer', 'Unknown', 'VA']);
+    assert.deepEqual(tallyTasks([], 3), { total: 0, tasksCompleted: 0, topTaskRoles: [] });
+});
+
+test('breaks a tie by the role seen first, across all of its groups', () => {
+    assert.deepEqual(tallyTasks([group(null, 'b', 1, '2'), group(null, 'a', 1, '3')], 1).topTaskRoles, ['b']);
+    assert.deepEqual(tallyTasks([group(null, 'a', 1, '3'), group(null, 'b', 1, '2')], 1).topTaskRoles, ['b']);
+    const [a5, b4, a1] = [group(null, 'a', 1, '5'), group(null, 'b', 2, '4'), group('COMPLETED', 'a', 1, '1')];
+    for (const order of [
+        [a5, b4, a1],
+        [b4, a5, a1],
+        [b4, a1, a5],
+        [a1, b4, a5],
+    ]) {
+        assert.deepEqual(tallyTasks(order, 2).topTaskRoles, ['a', 'b']);
+    }
+    assert.deepEqual(tallyTasks([group(null, 'b', 1, 'b0'), group(null, 'a', 1, 'a9')], 1).topTaskRoles, ['a']);
 });
 
 test('prefers guild roles, then stored roles, then task roles', () => {

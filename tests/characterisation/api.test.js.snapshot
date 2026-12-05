@@ -870,29 +870,6 @@ exports[`GET /api/users/:discordId > returns a member with their tasks 1`] = `
     "data": {
       "__v": 0,
       "_id": "<id 1>",
-      "assignments": [
-        {
-          "__v": 0,
-          "_id": "<id 2>",
-          "assignedAt": "2026-06-12T12:00:00.000Z",
-          "completedAt": null,
-          "customExtension": null,
-          "deadline": "2026-06-26T12:00:00.000Z",
-          "description": "",
-          "discordUserId": "100000000000000003",
-          "extensionCount": 0,
-          "finalReminderSent": false,
-          "firstReminderSent": false,
-          "hasExtended": false,
-          "roleCategoryId": "1449411540351713503",
-          "roleName": "VA",
-          "status": "PENDING",
-          "submissionChannelId": null,
-          "taskName": "Morning skit",
-          "taskType": "skit",
-          "userId": "<id 1>"
-        }
-      ],
       "cardImage": null,
       "deboarded_at": null,
       "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
@@ -1142,7 +1119,7 @@ exports[`GET /api/users/:discordId/summary and share pages > GET /api/users/999/
 
 exports[`GET /api/users/:discordId/summary and share pages > GET /api/users/share/100000000000000003 1`] = `
 {
-  "body": "\\n        <!DOCTYPE html>\\n        <html lang=\\"en\\">\\n        <head>\\n            <meta charset=\\"UTF-8\\">\\n            <title>va.one's Sekai Profile</title>\\n\\n            <meta property=\\"og:title\\" content=\\"🌸 va.one's Sekai ID Card\\" />\\n            <meta property=\\"og:type\\" content=\\"profile\\" />\\n            <meta property=\\"og:description\\" content=\\"Roles: Crew Member&#10;Status: ✨ Active Member&#10;Tasks Completed: 0&#10;Strikes: 0/3\\" />\\n            <meta name=\\"theme-color\\" content=\\"#94e2d5\\">\\n            <meta property=\\"og:image\\" content=\\"http://api.test/api/v1/users/100000000000000003/card.png\\" />\\n    <meta property=\\"og:image:type\\" content=\\"image/png\\" />\\n    <meta property=\\"og:image:width\\" content=\\"900\\" />\\n    <meta property=\\"og:image:height\\" content=\\"870\\" />\\n    <meta property=\\"og:image:alt\\" content=\\"va.one&#039;s Sekai ID card\\" />\\n    <meta name=\\"twitter:card\\" content=\\"summary_large_image\\" />\\n    <meta name=\\"twitter:image\\" content=\\"http://api.test/api/v1/users/100000000000000003/card.png\\" />\\n\\n            <meta http-equiv=\\"refresh\\" content=\\"0; url=https://sekai.azaken.com/profile/100000000000000003\\" />\\n            <style nonce=\\"<nonce>\\">\\n                body { background-color: #1e1e2e; color: #cdd6f4; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; text-align: center; padding: 50px; }\\n                a { color: #94e2d5; }\\n            </style>\\n        </head>\\n        <body>\\n            <h2>Redirecting to va.one's profile...</h2>\\n            <p>If you are not redirected, <a href=\\"https://sekai.azaken.com/profile/100000000000000003\\">click here</a>.</p>\\n        </body>\\n        </html>\\n        ",
+  "body": "\\n        <!DOCTYPE html>\\n        <html lang=\\"en\\">\\n        <head>\\n            <meta charset=\\"UTF-8\\">\\n            <title>va.one's Sekai Profile</title>\\n\\n            <meta property=\\"og:title\\" content=\\"🌸 va.one's Sekai ID Card\\" />\\n            <meta property=\\"og:type\\" content=\\"profile\\" />\\n            <meta property=\\"og:description\\" content=\\"Roles: Crew Member&#10;Status: ✨ Active Member&#10;Tasks Completed: 1&#10;Strikes: 0/3\\" />\\n            <meta name=\\"theme-color\\" content=\\"#94e2d5\\">\\n            <meta property=\\"og:image\\" content=\\"http://api.test/api/v1/users/100000000000000003/card.png\\" />\\n    <meta property=\\"og:image:type\\" content=\\"image/png\\" />\\n    <meta property=\\"og:image:width\\" content=\\"900\\" />\\n    <meta property=\\"og:image:height\\" content=\\"870\\" />\\n    <meta property=\\"og:image:alt\\" content=\\"va.one&#039;s Sekai ID card\\" />\\n    <meta name=\\"twitter:card\\" content=\\"summary_large_image\\" />\\n    <meta name=\\"twitter:image\\" content=\\"http://api.test/api/v1/users/100000000000000003/card.png\\" />\\n\\n            <meta http-equiv=\\"refresh\\" content=\\"0; url=https://sekai.azaken.com/profile/100000000000000003\\" />\\n            <style nonce=\\"<nonce>\\">\\n                body { background-color: #1e1e2e; color: #cdd6f4; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; text-align: center; padding: 50px; }\\n                a { color: #94e2d5; }\\n            </style>\\n        </head>\\n        <body>\\n            <h2>Redirecting to va.one's profile...</h2>\\n            <p>If you are not redirected, <a href=\\"https://sekai.azaken.com/profile/100000000000000003\\">click here</a>.</p>\\n        </body>\\n        </html>\\n        ",
   "database": {
     "assignments": [
       {

@@ -95,5 +95,8 @@ const assignmentSchema = new mongoose.Schema<StoredTask>({
 });
 
 assignmentSchema.index({ status: 1, deadline: 1 });
+assignmentSchema.index({ discordUserId: 1, status: 1 });
+assignmentSchema.index({ assignedAt: -1, _id: 1 });
+assignmentSchema.index({ roleName: 1, status: 1 });
 
 export default mongoose.model<StoredTask>('Assignment', assignmentSchema);

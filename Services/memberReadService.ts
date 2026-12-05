@@ -1,16 +1,16 @@
 import type { Availability, FreeMember, MemberProfile, MemberRepository } from '../Utils/DBUtils/types.ts';
-import { isCompleted, isLate, isOpen, isPending } from '../Utils/domain/assignments.ts';
+import { isPending } from '../Utils/domain/assignments.ts';
 import { DomainError } from '../Utils/domain/errors.ts';
 import type { Member, Task } from '../Utils/domain/model.ts';
+import type { StatusCounts } from '../Utils/domain/taskGroups.ts';
 
 type Members = Pick<MemberRepository, 'findProfile' | 'findAvailability' | 'listFree'>;
 
 export interface ProfileSummary {
     readonly member: Member;
-    readonly total: number;
+    readonly counts: StatusCounts;
     readonly pending: readonly Task[];
-    readonly completed: readonly Task[];
-    readonly late: readonly Task[];
+    readonly recentCompleted: readonly Task[];
 }
 
 export interface FreeMembers {
@@ -27,23 +27,16 @@ export const createMemberReadService = ({ members }: { readonly members: Members
 
     return {
         profile: async (discordId: string): Promise<ProfileSummary> => {
-            const { assignments, ...member } = await requireProfile(discordId);
-            return {
-                member,
-                total: assignments.length,
-                pending: assignments.filter(isPending),
-                completed: assignments.filter(isCompleted),
-                late: assignments.filter(isLate),
-            };
+            const { counts, open, recentCompleted, ...member } = await requireProfile(discordId);
+            return { member, counts, pending: open.filter(isPending), recentCompleted };
         },
 
         activeTasks: async (discordId: string): Promise<{ member: Member; tasks: readonly Task[] }> => {
-            const { assignments, ...member } = await requireProfile(discordId);
+            const { counts, open, recentCompleted, ...member } = await requireProfile(discordId);
             if (member.isDeboarded) throw new DomainError('MEMBER_DEBOARDED');
-            if (assignments.length === 0) throw new DomainError('NO_TASKS');
-            const tasks = assignments.filter(isOpen);
-            if (tasks.length === 0) throw new DomainError('NO_ACTIVE_TASKS');
-            return { member, tasks };
+            if (counts.total === 0) throw new DomainError('NO_TASKS');
+            if (open.length === 0) throw new DomainError('NO_ACTIVE_TASKS');
+            return { member, tasks: open };
         },
 
         availability: async (discordId: string): Promise<Availability> => {

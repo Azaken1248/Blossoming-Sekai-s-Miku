@@ -1,14 +1,14 @@
 import type { StoredTask } from '../../DB/Schemas/assignment.ts';
 import { TASK_STATUS } from '../domain/model.ts';
 import { dueReminder } from '../domain/reminders.ts';
-import type { RepositoryDependencies, TaskAndStoredMember } from './dependencies.ts';
+import { openTasksOf, type RepositoryDependencies, type TaskAndStoredMember } from './dependencies.ts';
 import { toTask, toTaskWithMember } from './mappers.ts';
 import { containsText } from './searchPattern.ts';
 import type { HistoryFilters, TaskRepository } from './types.ts';
 
 type TaskQueries = Pick<
     TaskRepository,
-    'findById' | 'findByIdentifier' | 'listPending' | 'listOverdue' | 'listDueReminders' | 'listHistory'
+    'findById' | 'findByIdentifier' | 'listOpen' | 'listPending' | 'listOverdue' | 'listDueReminders' | 'listHistory'
 >;
 
 const DEFAULT_HISTORY_LIMIT = 50;
@@ -37,6 +37,8 @@ export const createTaskQueries = ({ tasks, clock }: RepositoryDependencies): Tas
             .lean<StoredTask>();
         return stored ? toTask(stored) : null;
     },
+
+    listOpen: async (discordUserId) => (await openTasksOf(tasks, discordUserId)).map(toTask),
 
     listPending: async () => {
         const stored = await tasks.find({ status: TASK_STATUS.Pending }).lean<StoredTask[]>();

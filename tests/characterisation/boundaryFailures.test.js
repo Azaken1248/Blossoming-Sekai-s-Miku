@@ -242,7 +242,7 @@ describe('unexpected failures', () => {
     });
 
     test('/checkfree reports a database failure', async (t) => {
-        failOnce(t, state.User, 'find', 'connection reset');
+        failOnce(t, state.User, 'aggregate', 'connection reset');
         await run(state, command('checkfree', state.cast.manager));
         t.assert.snapshot(await recording(state));
     });

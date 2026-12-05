@@ -1,7 +1,10 @@
 import type { DueReminder, Member, ReminderThresholds, ReminderType, Task } from '../domain/model.ts';
+import type { StatusCounts } from '../domain/taskGroups.ts';
 
 export interface MemberProfile extends Member {
-    readonly assignments: readonly Task[];
+    readonly counts: StatusCounts;
+    readonly open: readonly Task[];
+    readonly recentCompleted: readonly Task[];
 }
 
 export interface TaskWithMember extends Task {
@@ -65,6 +68,7 @@ export interface TaskRepository {
     create(task: NewTask): Promise<Task>;
     findById(id: string): Promise<TaskWithMember | null>;
     findByIdentifier(discordUserId: string, identifier: string): Promise<Task | null>;
+    listOpen(discordUserId: string): Promise<Task[]>;
     listPending(): Promise<Task[]>;
     listOverdue(): Promise<TaskWithMember[]>;
     listDueReminders(thresholds: ReminderThresholds): Promise<DueReminder[]>;

@@ -30,11 +30,20 @@ describe('activity', () => {
     });
 
     test('counts a member stats from their tasks', async () => {
-        const run = service({ memberTasks: [task('a', { status: 'COMPLETED', completedAt: at(0) })] });
+        const done = {
+            status: 'COMPLETED',
+            roleName: 'VA',
+            month: '2026-06',
+            onTime: true,
+            count: 1,
+            extensions: 0,
+            first: 'a',
+        };
+        const run = service({ taskGroups: [done] });
         const stats = await run.stats('1');
         assert.deepEqual([stats.total, stats.completed, stats.onTimeRate], [1, 1, 100]);
         assert.deepEqual(stats.monthly.at(-1), { month: '2026-06', completed: 1 });
-        assert.deepEqual(run.calls, [['memberTasks', '1']]);
+        assert.deepEqual(run.calls, [['taskGroups', '1']]);
     });
 
     test('pages tasks with a status filter and a cursor', async () => {
