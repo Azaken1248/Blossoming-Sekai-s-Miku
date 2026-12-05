@@ -78,6 +78,17 @@ export const VARIABLES = {
     FRONTEND_URL: httpUrl,
     RATE_LIMIT_READS: parsedBy((raw) => readLimit(raw, DEFAULT_READS, 'RATE_LIMIT_READS')),
     RATE_LIMIT_WRITES: parsedBy((raw) => readLimit(raw, DEFAULT_WRITES, 'RATE_LIMIT_WRITES')),
+    REDIS_URL: z
+        .string()
+        .trim()
+        .refine(
+            (raw) => {
+                const protocol = URL.parse(raw)?.protocol;
+                return protocol === 'redis:' || protocol === 'rediss:';
+            },
+            { error: 'must be a redis:// or rediss:// address' },
+        )
+        .optional(),
     BACKUP_DIR: text,
     LOG_LEVEL: z
         .string()

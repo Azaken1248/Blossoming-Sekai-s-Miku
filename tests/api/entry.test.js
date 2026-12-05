@@ -56,6 +56,6 @@ test('connects to the database and listens on the configured host and port', asy
     assert.equal(disconnect.mock.callCount(), 1);
     assert.deepEqual(
         logs.lines.filter((line) => line.event === 'shutdown.step').map((line) => line.step),
-        ['http', 'database'],
+        ['http', 'rate limits', 'database'],
     );
 });

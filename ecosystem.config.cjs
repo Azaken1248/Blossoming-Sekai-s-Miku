@@ -13,6 +13,15 @@ const shared = {
 module.exports = {
     apps: [
         { ...shared, name: 'blossoming-sekai-bot', script: 'bot.js', cwd: __dirname },
-        { ...shared, name: 'miku-sekai-api', script: 'api.js', cwd: path.join(__dirname, 'API') },
+        {
+            ...shared,
+            name: 'miku-sekai-api',
+            script: 'api.js',
+            cwd: path.join(__dirname, 'API'),
+            exec_mode: 'cluster',
+            instances: -1,
+            wait_ready: true,
+            listen_timeout: 30_000,
+        },
     ],
 };

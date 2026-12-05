@@ -18,8 +18,12 @@ import { problemHandler } from './v1/http.ts';
 import { v1 } from './v1/routes.ts';
 import { requestLog } from './middleware/requestLog.ts';
 import { rateLimiters } from './rateLimits.ts';
+import { rateStoreFor } from './rateStore.ts';
+import { logger } from '../Runtime/logger.ts';
 import { securityHeaders, sendPage } from './security.ts';
 import { landingPage } from './views/landing.ts';
+
+export const rateStore = rateStoreFor(readVariable('REDIS_URL'), logger);
 
 const app = express();
 
@@ -28,10 +32,12 @@ app.set('trust proxy', 'loopback');
 app.set('query parser', 'extended');
 app.use(securityHeaders);
 app.get('/health/live', live);
-app.get('/health/ready', ready());
+app.get('/health/ready', ready(undefined, rateStore.state));
 app.use(requestLog);
 app.use(cors(buildCorsOptions()));
-app.use(rateLimiters({ reads: readVariable('RATE_LIMIT_READS'), writes: readVariable('RATE_LIMIT_WRITES') }));
+app.use(
+    rateLimiters({ reads: readVariable('RATE_LIMIT_READS'), writes: readVariable('RATE_LIMIT_WRITES') }, rateStore),
+);
 app.use(sessions(login));
 app.use(identify);
 
