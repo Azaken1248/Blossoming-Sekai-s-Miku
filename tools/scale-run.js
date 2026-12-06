@@ -14,6 +14,7 @@ const { values } = parseArgs({
         runs: { type: 'string', default: '50' },
         'pass-runs': { type: 'string', default: '1' },
         'audit-per-member': { type: 'string', default: '10' },
+        'budget-seconds': { type: 'string', default: '120' },
     },
 });
 
@@ -32,6 +33,7 @@ try {
         runs: Number(values.runs),
         passRuns: Number(values['pass-runs']),
         auditPerMember: Number(values['audit-per-member']),
+        budgetMs: Number(values['budget-seconds']) * 1000,
     });
 } finally {
     await mongoose.disconnect();

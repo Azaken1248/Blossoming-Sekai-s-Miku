@@ -79,12 +79,12 @@ export const subjectFor = (step, run) => {
     };
 };
 
-export const timeRead = async (read, subjects) => {
+export const timeRead = async (read, subjects, guard = (work) => work()) => {
     const samples = [];
     try {
         for (const subject of subjects) {
             const started = performance.now();
-            await read(subject);
+            await guard(() => read(subject));
             samples.push(performance.now() - started);
         }
         return summarise(samples);
