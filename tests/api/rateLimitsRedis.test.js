@@ -2,6 +2,7 @@ import { after, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomBytes, randomInt } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import net from 'node:net';
 import express from 'express';
 import { createClient } from 'redis';
 import request from 'supertest';
@@ -51,6 +52,47 @@ const admin = async () => {
     return client;
 };
 
+const stallingProxy = async (target) => {
+    const upstream = new URL(target);
+    const links = new Set();
+    const release = (link) => {
+        link.held = false;
+        for (const chunk of link.queue.splice(0)) link.outbound.write(chunk);
+        if (link.closed) link.outbound.end();
+    };
+    const server = net.createServer((inbound) => {
+        const outbound = net.connect(Number(upstream.port || 6379), upstream.hostname);
+        const link = { held: false, closed: false, queue: [], outbound };
+        links.add(link);
+        inbound.on('data', (chunk) => (link.held ? link.queue.push(chunk) : outbound.write(chunk)));
+        outbound.pipe(inbound);
+        const close = () => {
+            link.closed = true;
+            links.delete(link);
+            inbound.destroy();
+            if (!link.held) outbound.end();
+        };
+        inbound.on('error', close).on('close', close);
+        outbound.on('error', close).on('close', close);
+    });
+    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const proxied = new URL(target);
+    Object.assign(proxied, { hostname: '127.0.0.1', port: String(server.address().port) });
+    return {
+        url: proxied.href,
+        stall: (ms) => {
+            for (const link of links) {
+                link.held = true;
+                setTimeout(() => release(link), ms);
+            }
+        },
+        close: () => {
+            for (const link of links) link.outbound.destroy();
+            return new Promise((resolve) => server.close(resolve));
+        },
+    };
+};
+
 describe('rate limits shared through Redis', { skip: needsRedis }, () => {
     test('two workers share one allowance, where separate memory stores would double it', async () => {
         const [one, two] = [storeAt(REDIS_TEST_URL), storeAt(REDIS_TEST_URL)];
@@ -90,16 +132,17 @@ describe('rate limits shared through Redis', { skip: needsRedis }, () => {
 
     test('does not hold a request longer than the command timeout when Redis stalls, and still counts it', async () => {
         const { events, log } = recordingLog();
-        const shared = storeAt(REDIS_TEST_URL, log);
+        const proxy = await stallingProxy(REDIS_TEST_URL);
+        const shared = storeAt(proxy.url, log);
         await until(() => shared.state() === 'up');
         const app = worker(shared, 1);
         const client = someClient();
-        const redis = await admin();
-        await redis.sendCommand(['CLIENT', 'PAUSE', String(COMMAND_MS * 4), 'ALL']);
+        await hit(app, someClient()).expect(200);
+        proxy.stall(COMMAND_MS * 4);
         const started = performance.now();
         await hit(app, client).expect(200);
         const waited = performance.now() - started;
-        await redis.close();
+        after(proxy.close);
         assert.ok(waited < COMMAND_MS * 3, String(waited));
         await new Promise((resolve) => setTimeout(resolve, COMMAND_MS * 4));
         await hit(app, client).expect(429);
@@ -107,18 +150,25 @@ describe('rate limits shared through Redis', { skip: needsRedis }, () => {
     });
 
     test('reconnects and counts again after the connection drops', async () => {
-        const shared = storeAt(REDIS_TEST_URL);
-        await until(() => shared.state() === 'up');
+        const [user, password] = [`reconnect-${randomBytes(4).toString('hex')}`, randomBytes(24).toString('hex')];
         const redis = await admin();
-        await redis.sendCommand(['CLIENT', 'KILL', 'TYPE', 'normal', 'SKIPME', 'yes']);
-        await redis.close();
-        await until(() => shared.state() === 'up');
-        const app = worker(shared, 1);
-        const client = someClient();
-        await until(() => shared.state() === 'up');
-        await new Promise((resolve) => setTimeout(resolve, 200));
-        await hit(app, client).expect(200);
-        await hit(app, client).expect(429);
+        await redis.sendCommand(['ACL', 'SETUSER', user, 'on', `>${password}`, '~*', '+@all']);
+        try {
+            const url = new URL(REDIS_TEST_URL);
+            Object.assign(url, { username: user, password });
+            const shared = storeAt(url.href);
+            await until(() => shared.state() === 'up');
+            await redis.sendCommand(['CLIENT', 'KILL', 'USER', user]);
+            await until(() => shared.state() === 'up');
+            const app = worker(shared, 1);
+            const client = someClient();
+            await new Promise((resolve) => setTimeout(resolve, 200));
+            await hit(app, client).expect(200);
+            await hit(app, client).expect(429);
+        } finally {
+            await redis.sendCommand(['ACL', 'DELUSER', user]);
+            await redis.close();
+        }
     });
 
     test('the miku user in ops/redis/miku.conf can run the limiter and nothing else', async () => {
