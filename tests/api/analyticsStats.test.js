@@ -1,0 +1,76 @@
+import { after, before, beforeEach, describe, test } from 'node:test';
+import assert from 'node:assert/strict';
+import request from 'supertest';
+import { startDatabase } from '../support/database.js';
+import { captureLogs } from '../support/logs.js';
+
+const VA = '1449411540351713503';
+const MEMBER = '100000000000000001';
+const PROBLEM = 'application/problem+json; charset=utf-8';
+const DAY = 24 * 60 * 60 * 1000;
+
+let database;
+let app;
+let User;
+let Assignment;
+
+before(async () => {
+    for (const name of ['BOT_TOKEN', 'GUILD_ID']) Reflect.deleteProperty(process.env, name);
+    database = await startDatabase('sekai_api_stats');
+    ({ default: app } = await import('../../API/app.ts'));
+    ({ default: User } = await import('../../DB/Schemas/user.ts'));
+    ({ default: Assignment } = await import('../../DB/Schemas/assignment.ts'));
+});
+
+beforeEach(() => database.reset());
+after(() => database.stop());
+
+const get = (path) => request(app).get(path);
+
+const member = (discordId) =>
+    User.create({ discordId, username: `user.${discordId.slice(-3)}`, joinedAt: new Date('2026-01-01') });
+
+const task = (owner) =>
+    Assignment.create({
+        userId: owner._id,
+        discordUserId: owner.discordId,
+        roleCategoryId: VA,
+        roleName: 'VA',
+        taskType: 'skit',
+        taskName: 'Skit',
+        deadline: new Date(Date.now() + DAY),
+    });
+
+const assertProblem = (response, status, code) => {
+    assert.equal(response.status, status);
+    assert.equal(response.headers['content-type'], PROBLEM);
+    assert.equal(response.body.code, code);
+};
+
+describe('analytics statistics', () => {
+    test('identical statistics requests that arrive together share one computation, whatever the order of the query', async (t) => {
+        await task(await member(MEMBER));
+        const aggregate = t.mock.method(Assignment, 'aggregate');
+        const [first, again] = await Promise.all([
+            get('/api/v1/analytics/stats?groupBy=status&roleName=VA').expect(200),
+            get('/api/v1/analytics/stats?roleName=VA&groupBy=status').expect(200),
+        ]);
+        assert.deepEqual(again.body, first.body);
+        assert.equal(first.body.data[0].totalTasks, 1);
+        assert.equal(aggregate.mock.callCount(), 1);
+        await get('/api/v1/analytics/stats?groupBy=status&roleName=VA').expect(200);
+        assert.equal(aggregate.mock.callCount(), 2);
+    });
+
+    test('a statistics query that runs past its time limit is a 503 asking for narrower filters', async (t) => {
+        const logs = captureLogs(t);
+        const tooSlow = Object.assign(new Error('operation exceeded time limit'), { code: 50 });
+        t.mock.method(Assignment, 'aggregate', () => ({
+            option: () => Promise.reject(tooSlow),
+        }));
+        const response = await get('/api/v1/analytics/stats?groupBy=taskType');
+        assertProblem(response, 503, 'QUERY_TOO_SLOW');
+        assert.match(response.body.detail, /Narrow the filters/);
+        assert.equal(logs.lines.filter((entry) => entry.event === 'api.failed').length, 1);
+    });
+});

@@ -55,6 +55,7 @@ const HEAD = `<defs>
         .label { font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 700; fill: #a6adc8; letter-spacing: 0.5px; }
         .chip { font-family: 'Inter', sans-serif; font-size: 12px; fill: #cdd6f4; }
         .value { font-family: 'JetBrains Mono', monospace; font-size: 19.2px; font-weight: 800; }
+        .initials { font-family: 'Inter', sans-serif; font-size: 28px; font-weight: 800; fill: #94e2d5; }
         .footer { font-family: 'JetBrains Mono', monospace; font-size: 10.4px; font-weight: 700; fill: #585b70; letter-spacing: 0.5px; }
     </style>`;
 
@@ -151,6 +152,17 @@ export const fitName = (name: string, width: number = NAME_WIDTH): string => {
 
 const nameOf = (username: string) => fitName(stripEmojis(username) || 'Unknown User');
 
+export const initialsOf = (username: string): string => {
+    const words = stripEmojis(username).split(/\s+/u).filter(Boolean);
+    const firsts = words.slice(0, 2).map((word) => Array.from(GRAPHEMES.segment(word), ({ segment }) => segment)[0]);
+    return firsts.join('').toUpperCase() || '?';
+};
+
+const drawAvatar = (username: string, avatar: string): string =>
+    avatar
+        ? `<image x="24" y="24" width="75" height="75" href="${escapeXml(avatar)}" clip-path="url(#avatarClip)" preserveAspectRatio="xMidYMid slice" />`
+        : `<text x="61.5" y="72" class="initials" text-anchor="middle">${escapeXml(initialsOf(username))}</text>`;
+
 export const drawIdCard = (card: IdCard, images: CardImages): string => {
     const [line1, line2] = wrapText(stripEmojis(quoteOf(card.discordId, card.description)), QUOTE_LINE);
     const quoteY = line2 ? 142 : 151;
@@ -164,7 +176,7 @@ export const drawIdCard = (card: IdCard, images: CardImages): string => {
     <circle cx="400" cy="20" r="100" fill="url(#glow)" />
     <image x="366" y="14" width="60" height="60" href="${escapeXml(images.decor)}" opacity="0.8" />
     <rect x="24" y="24" width="75" height="75" rx="12" fill="#181825" />
-    <image x="24" y="24" width="75" height="75" href="${escapeXml(images.avatar)}" clip-path="url(#avatarClip)" preserveAspectRatio="xMidYMid slice" />
+    ${drawAvatar(card.username, images.avatar)}
     <rect x="24" y="24" width="75" height="75" rx="12" fill="none" stroke="#94e2d5" stroke-width="2" />
     <text x="115" y="44" class="title">${escapeXml(nameOf(card.username))}</text>
     <text x="115" y="65" class="subtitle">@${escapeXml(card.discordId)}</text>

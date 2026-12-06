@@ -5,7 +5,7 @@ import type { Member } from '../Utils/domain/model.ts';
 
 type Members = Pick<
     MemberRepository,
-    'findOrCreate' | 'findByDiscordId' | 'addStrike' | 'removeStrike' | 'listWithStrikes'
+    'findOrCreate' | 'findByDiscordId' | 'addStrike' | 'removeStrike' | 'countWithStrikes' | 'pageWithStrikes'
 >;
 
 interface Dependencies {
@@ -19,6 +19,15 @@ export interface StrikeTarget {
 }
 
 type Apply = (discordId: string) => Promise<number | null>;
+
+export const STRIKES_PAGE_SIZE = 20;
+
+export interface StrikePage {
+    readonly members: readonly Member[];
+    readonly page: number;
+    readonly totalPages: number;
+    readonly total: number;
+}
 
 export const createStrikeService = ({ members, audit }: Dependencies) => {
     const changeExisting = (
@@ -52,7 +61,14 @@ export const createStrikeService = ({ members, audit }: Dependencies) => {
         add: (target: StrikeTarget, reason?: string | null) =>
             change(target, members.addStrike, 'strike.added', reason),
         remove: (target: StrikeTarget) => change(target, members.removeStrike, 'strike.removed'),
-        list: (): Promise<Member[]> => members.listWithStrikes(),
+        listPage: async (requested: number): Promise<StrikePage> => {
+            const total = await members.countWithStrikes();
+            const totalPages = Math.ceil(total / STRIKES_PAGE_SIZE);
+            const page = Math.max(0, Math.min(requested, totalPages - 1));
+            const listed =
+                total === 0 ? [] : await members.pageWithStrikes(page * STRIKES_PAGE_SIZE, STRIKES_PAGE_SIZE);
+            return { members: listed, page, totalPages, total };
+        },
         addExisting: (discordId: string) => changeExisting(discordId, members.addStrike, 'strike.added'),
         removeExisting: (discordId: string) => changeExisting(discordId, members.removeStrike, 'strike.removed'),
     };

@@ -75,6 +75,17 @@ const domainProblem = (error: DomainError): Problem | null => {
     return answer ? answer(error.details) : null;
 };
 
+const TIME_LIMIT_CODE = 50;
+
+const isTooSlow = (error: unknown) => (error as { readonly code?: unknown } | null)?.code === TIME_LIMIT_CODE;
+
+export const TOO_SLOW = problem(
+    503,
+    'QUERY_TOO_SLOW',
+    'Query took too long',
+    'Narrow the filters, for example with a date range, and try again.',
+);
+
 const isCastError = (error: unknown) => (error as { readonly name?: unknown } | null)?.name === 'CastError';
 
 const parserProblem = (error: unknown): Problem | null => {
@@ -93,5 +104,6 @@ export const problemFor = (error: unknown): Problem => {
     if (error instanceof SearchTooLongError) return problem(400, 'BAD_QUERY', 'Query not valid', error.message);
     if (error instanceof CursorError) return problem(400, 'BAD_CURSOR', 'Cursor not valid', error.message);
     if (isCastError(error)) return problem(400, 'BAD_ID', 'Id not valid');
+    if (isTooSlow(error)) return TOO_SLOW;
     return parserProblem(error) ?? INTERNAL;
 };

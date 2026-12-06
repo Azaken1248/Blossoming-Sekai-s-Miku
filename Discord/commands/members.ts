@@ -1,8 +1,10 @@
 import { memberService, strikeService } from '../../Services/index.ts';
 import { cleanText, TEXT_LIMITS } from '../../Utils/domain/text.ts';
-import { guarded } from '../guard.ts';
+import { attachPager, type Page } from '../components/pager.ts';
+import { type Answer, guarded } from '../guard.ts';
 import { checkDemotion, logAction } from '../notifier.ts';
 import type { CommandInteraction } from '../ports.ts';
+import { pagerRow } from '../views/history.ts';
 import * as membership from '../views/members.ts';
 import type { Reply } from '../views/permissions.ts';
 import { refusalFor } from '../views/refusals.ts';
@@ -55,9 +57,29 @@ const removeStrike = async (interaction: CommandInteraction) => {
     return strikes.strikeRemoved(target.id, count);
 };
 
-const listStrikes = async () => {
-    const members = await strikeService.list();
-    return members.length === 0 ? strikes.NO_STRIKES : strikes.strikeList(members);
+const strikesPage = async (requested: number): Promise<Page> => {
+    const found = await strikeService.listPage(requested);
+    return {
+        embeds: found.total === 0 ? [] : [strikes.strikePage(found)],
+        page: found.page,
+        totalPages: found.totalPages,
+    };
+};
+
+const listStrikes = async (interaction: CommandInteraction): Promise<Answer | undefined> => {
+    const first = await strikesPage(0);
+    if (first.totalPages === 0) return strikes.NO_STRIKES;
+    if (first.totalPages === 1) return { embeds: first.embeds };
+    const reply = await interaction.editReply({
+        embeds: first.embeds,
+        components: [pagerRow({ previousDisabled: true }, strikes.STRIKES_PAGER)],
+        fetchReply: true,
+    });
+    attachPager(reply, interaction.user.id, first, strikesPage, {
+        prefix: strikes.STRIKES_PAGER,
+        empty: strikes.NO_STRIKES,
+    });
+    return undefined;
 };
 
 const STRIKE_ACTIONS: Partial<Record<string, (interaction: CommandInteraction) => Promise<Reply>>> = {
@@ -78,5 +100,5 @@ const changeStrikes = async (interaction: CommandInteraction, subcommand: string
 export const handleStrike = (interaction: CommandInteraction) =>
     guarded(interaction, 'strike', () => {
         const subcommand = interaction.options.getSubcommand();
-        return subcommand === 'list' ? listStrikes() : changeStrikes(interaction, subcommand);
+        return subcommand === 'list' ? listStrikes(interaction) : changeStrikes(interaction, subcommand);
     });

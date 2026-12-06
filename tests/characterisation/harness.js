@@ -59,7 +59,10 @@ export const useCharacterisation = (name) => {
                     return Buffer.from('png-bytes');
                 },
             }),
+            resize: () => ({ png: () => ({ toBuffer: async () => Buffer.from(input) }) }),
         });
+        sharp.concurrency = () => 1;
+        sharp.cache = () => undefined;
         mock.module('sharp', { exports: { default: sharp } });
         pinLocale(Date.prototype);
         mock.timers.enable({ apis: ['Date'], now: NOW });

@@ -4,9 +4,15 @@ import sharp from 'sharp';
 import { createLru } from './cache.ts';
 import { drawIdCard, type IdCard } from './idCard.ts';
 import { loadCachedImage } from './images.ts';
+import { createLimit, type Limit } from './limit.ts';
 import { stickerImage } from './stickers.ts';
 
 export const CARDS_KEPT = 200;
+export const RENDERS_AT_ONCE = 2;
+export const RENDERS_WAITING = 32;
+
+sharp.concurrency(1);
+sharp.cache(false);
 
 export interface RenderedCard {
     readonly png: Buffer;
@@ -18,20 +24,24 @@ interface Dependencies {
     readonly rasterise: (svg: string) => Promise<Buffer>;
     readonly decor: string;
     readonly kept?: number;
+    readonly limit?: Limit;
 }
 
-export const initialsAvatar = (name: string): string =>
-    `https://api.dicebear.com/9.x/initials/png?seed=${encodeURIComponent(name)}&backgroundColor=313244&textColor=94e2d5`;
-
-export const createCardRenderer = ({ loadImage, rasterise, decor, kept = CARDS_KEPT }: Dependencies) => {
+export const createCardRenderer = ({
+    loadImage,
+    rasterise,
+    decor,
+    kept = CARDS_KEPT,
+    limit = createLimit(RENDERS_AT_ONCE, RENDERS_WAITING),
+}: Dependencies) => {
     const cache = createLru<RenderedCard>(kept);
     return async (card: IdCard): Promise<RenderedCard> => {
-        const avatar = await loadImage(card.avatarUrl || initialsAvatar(card.username));
+        const avatar = card.avatarUrl ? await loadImage(card.avatarUrl) : '';
         const svg = drawIdCard(card, { avatar, decor });
         const key = createHash('sha256').update(svg).digest('hex');
         const hit = cache.get(key);
         if (hit) return hit;
-        const rendered = { png: await rasterise(svg), etag: `"${key.slice(0, 32)}"` };
+        const rendered = { png: await limit(() => rasterise(svg)), etag: `"${key.slice(0, 32)}"` };
         cache.set(key, rendered);
         return rendered;
     };

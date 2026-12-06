@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import v8 from 'node:v8';
 import vm from 'node:vm';
 import { avatarUrl, createDiscordRest, readDiscordAuth } from '../../API/discord/rest.ts';
-import { createImageLoader } from '../../Cards/images.ts';
+import sharp from 'sharp';
+import { AVATAR_PIXELS, createImageLoader, shrinkAvatar } from '../../Cards/images.ts';
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status });
 
@@ -168,47 +169,80 @@ describe('cached member lookups', () => {
 });
 
 describe('image loading', () => {
-    test('fetches only https images from the card hosts', async () => {
+    const same = async (image) => image;
+
+    test('fetches only https images from the Discord CDN', async () => {
         const asked = [];
         const load = createImageLoader(async (url) => {
             asked.push(url);
             return new Response(Buffer.from('hi'));
-        });
+        }, same);
         for (const url of [
             'http://cdn.discordapp.com/a.png',
             'https://169.254.169.254/latest',
             'https://cdn.discordapp.com.evil.test/a.png',
             'https://sekai.azaken.com/assets/a.png',
+            'https://api.dicebear.com/9.x/x.png',
         ]) {
             assert.equal(await load(url), '');
         }
-        assert.equal(await load('https://api.dicebear.com/9.x/x.png'), 'data:image/png;base64,aGk=');
+        assert.equal(await load('https://cdn.discordapp.com/a.png'), 'data:image/png;base64,aGk=');
         assert.equal(await load('not a url'), '');
-        assert.deepEqual(asked, ['https://api.dicebear.com/9.x/x.png']);
+        assert.deepEqual(asked, ['https://cdn.discordapp.com/a.png']);
     });
 
-    test('turns a response into a data URI, defaulting to PNG', async () => {
-        const load = createImageLoader(async () => new Response(Buffer.from('hi')));
-        assert.equal(await load('https://cdn.discordapp.com/a.png'), 'data:image/png;base64,aGk=');
-    });
-    test('keeps the content type it was given', async () => {
+    test('shrinks what it fetches into a PNG data URI, whatever type it came as', async () => {
+        const shrunk = [];
         const load = createImageLoader(
             async () => new Response(Buffer.from('hi'), { headers: { 'content-type': 'image/gif' } }),
+            async (image) => {
+                shrunk.push(image.toString());
+                return Buffer.from('ok');
+            },
         );
-        assert.equal(await load('https://cdn.discordapp.com/a.png'), 'data:image/gif;base64,aGk=');
+        assert.equal(await load('https://cdn.discordapp.com/a.gif'), 'data:image/png;base64,b2s=');
+        assert.deepEqual(shrunk, ['hi']);
     });
+
     test('refuses an error status or a page that is not an image', async () => {
         for (const response of [
             new Response(Buffer.from('hi'), { status: 404, headers: { 'content-type': 'image/png' } }),
             new Response('<html>', { headers: { 'content-type': 'text/html; charset=utf-8' } }),
         ]) {
-            assert.equal(await createImageLoader(async () => response)('https://cdn.discordapp.com/a.png'), '');
+            assert.equal(await createImageLoader(async () => response, same)('https://cdn.discordapp.com/a.png'), '');
         }
     });
-    test('answers a failure with an empty string', async () => {
-        const load = createImageLoader(async () => {
+
+    test('answers a failure, or an image it cannot read, with an empty string', async () => {
+        const down = createImageLoader(async () => {
             throw new Error('down');
-        });
+        }, same);
+        assert.equal(await down('https://cdn.discordapp.com/a.png'), '');
+        const broken = createImageLoader(async () => new Response(Buffer.from('not an image')));
+        assert.equal(await broken('https://cdn.discordapp.com/a.png'), '');
+    });
+
+    test('gives up on a host that does not answer in time', async () => {
+        const load = createImageLoader(
+            (_url, { signal }) =>
+                new Promise((_, reject) => {
+                    signal.addEventListener('abort', () => reject(signal.reason));
+                }),
+            same,
+            20,
+        );
+        const started = performance.now();
         assert.equal(await load('https://cdn.discordapp.com/a.png'), '');
+        assert.ok(performance.now() - started < 1000);
+    });
+
+    test('shrinks a real avatar to the size the card draws it at', async () => {
+        const avatar = await sharp({
+            create: { width: 600, height: 400, channels: 3, background: '#94e2d5' },
+        })
+            .png()
+            .toBuffer();
+        const metadata = await sharp(await shrinkAvatar(avatar)).metadata();
+        assert.deepEqual([metadata.format, metadata.width, metadata.height], ['png', AVATAR_PIXELS, AVATAR_PIXELS]);
     });
 });

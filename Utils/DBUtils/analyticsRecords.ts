@@ -5,6 +5,8 @@ import { cursorFilter, sortWithId, type PageRequest } from '../domain/cursor.ts'
 
 export type StoredRecord = Readonly<Record<string, unknown>>;
 
+export const ANALYTICS_TIME_MS = 10_000;
+
 const OWNER_FIELDS = 'discordId username strikes isOnHiatus roles joinedAt';
 const ROSTER_FIELDS = 'discordId username strikes isOnHiatus isDeboarded roles joinedAt';
 
@@ -13,6 +15,7 @@ export const pageAssignments = (filter: Filter, page: PageRequest) =>
         .populate('userId', OWNER_FIELDS)
         .sort(sortWithId(page.sort))
         .limit(page.limit + 1)
+        .maxTimeMS(ANALYTICS_TIME_MS)
         .lean<StoredRecord[]>();
 
 export const pageRoster = (page: PageRequest) =>
@@ -37,7 +40,7 @@ export const groupAssignments = (match: Filter, field: string) =>
             },
         },
         { $sort: { totalTasks: -1 } },
-    ]);
+    ]).option({ maxTimeMS: ANALYTICS_TIME_MS });
 
 export interface AnalyticsRecords {
     readonly pageAssignments: typeof pageAssignments;

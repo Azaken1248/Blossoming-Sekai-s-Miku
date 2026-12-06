@@ -46,8 +46,14 @@ describe('GET /api/users/:discordId/card.png', () => {
         return world.get(`/api/users/${MEMBER}/card.png`);
     });
     scenario('a missing member gets the default picture', () => world.get('/api/users/999/card.png'));
-    scenario('a failed render gets the default picture', () => {
+    scenario('a failed render gets the default picture', async () => {
+        await world.User.updateOne({ discordId: MEMBER }, { username: 'drawn while failing' });
         world.sharpFails = true;
+        return world.get(`/api/users/${MEMBER}/card.png`);
+    });
+    scenario('a render turned away while too many are drawing gets the default picture and a retry hint', async () => {
+        await world.User.updateOne({ discordId: MEMBER }, { username: 'drawn while busy' });
+        world.sharpBusy = true;
         return world.get(`/api/users/${MEMBER}/card.png`);
     });
 });

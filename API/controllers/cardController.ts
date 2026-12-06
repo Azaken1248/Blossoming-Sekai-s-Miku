@@ -1,6 +1,7 @@
 import type { Request, Response } from 'express';
 import { logger } from '../../Runtime/logger.ts';
 import { reportError } from '../../Runtime/report.ts';
+import { BusyError } from '../../Cards/limit.ts';
 import { renderCard, type RenderedCard } from '../../Cards/render.ts';
 import { privatePage, redirectPage, sharePage, type ShareUser } from '../cards/sharePages.ts';
 import { stickerFile } from '../../Cards/stickers.ts';
@@ -62,6 +63,12 @@ export const getCardImage = (req: Request, res: Response): void => {
             res.send(card.png);
         },
         (error: unknown) => {
+            if (error instanceof BusyError) {
+                logger.warn({ event: 'card.busy' });
+                res.setHeader('Retry-After', '1');
+                sendPlaceholder(res, 503);
+                return;
+            }
             logger.error({ event: 'api.failed', label: 'card image', err: error });
             reportError(error, { event: 'api.failed', label: 'card image' });
             sendPlaceholder(res, 500);

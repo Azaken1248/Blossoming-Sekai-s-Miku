@@ -1,5 +1,5 @@
 import { assignmentService } from '../../Services/index.ts';
-import { attachPager, type Page } from '../components/historyPager.ts';
+import { attachPager, type Page } from '../components/pager.ts';
 import { EPHEMERAL, turnAway } from '../guard.ts';
 import type { CommandInteraction } from '../ports.ts';
 import { historyEmbed, NO_HISTORY, pagerRow } from '../views/history.ts';

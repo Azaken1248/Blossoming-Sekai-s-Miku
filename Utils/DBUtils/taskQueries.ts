@@ -7,6 +7,7 @@ import type { HistoryFilters, TaskRepository } from './types.ts';
 type TaskQueries = Pick<TaskRepository, 'findById' | 'findByIdentifier' | 'listOpen' | 'listHistory'>;
 
 const DEFAULT_HISTORY_LIMIT = 50;
+export const HISTORY_TIME_MS = 10_000;
 
 const historyQuery = (filters: HistoryFilters): Record<string, unknown> => {
     const query: Record<string, unknown> = {};
@@ -41,6 +42,7 @@ export const createTaskQueries = ({ tasks }: RepositoryDependencies): TaskQuerie
             .sort({ assignedAt: -1 })
             .populate('userId')
             .limit(filters.limit ?? DEFAULT_HISTORY_LIMIT)
+            .maxTimeMS(HISTORY_TIME_MS)
             .lean<TaskAndStoredMember[]>();
         return stored.map(toTaskWithMember);
     },

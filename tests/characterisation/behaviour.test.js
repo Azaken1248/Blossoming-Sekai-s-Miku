@@ -175,52 +175,6 @@ describe('failed direct messages', () => {
     });
 });
 
-describe('long lists are split at Discord limits', () => {
-    test('/strike list spreads many members over fields and messages', async (t) => {
-        for (let index = 0; index < 400; index += 1) {
-            await state.User.create({
-                discordId: String(300000000000000000n + BigInt(index)),
-                username: `member${String(index)}`,
-                strikes: 1 + (index % 3),
-            });
-        }
-        await run(state, command('strike', state.cast.manager, {}, 'list'));
-        const discord = state.world.take();
-        t.assert.snapshot(
-            discord.map(({ kind, payload }) => ({
-                kind,
-                embeds: payload?.embeds?.map((embed) => ({
-                    fields: embed.fields?.length ?? 0,
-                    characters:
-                        (embed.title?.length ?? 0) +
-                        (embed.description?.length ?? 0) +
-                        (embed.footer?.text.length ?? 0) +
-                        (embed.fields ?? []).reduce((sum, field) => sum + field.name.length + field.value.length, 0),
-                })),
-            })),
-        );
-    });
-
-    test('/tasks puts more than 25 tasks into a second message and shortens long descriptions', async (t) => {
-        const { va } = state.cast;
-        for (let index = 0; index < 27; index += 1) {
-            await seedTask(state, va, {
-                taskName: `Skit ${String(index).padStart(2, '0')}`,
-                description: index === 0 ? 'd'.repeat(1000) : '',
-                assignedAt: new Date(NOW - index * 1000),
-            });
-        }
-        await run(state, command('tasks', va));
-        const discord = state.world.take();
-        t.assert.snapshot(
-            discord.map(({ kind, payload }) => ({
-                kind,
-                fields: payload?.embeds?.map((embed) => embed.fields.map(({ name, value }) => [name, value.length])),
-            })),
-        );
-    });
-});
-
 describe('read commands have a cooldown per member', () => {
     test('a second /profile within 10 seconds is refused privately, and allowed after', async (t) => {
         const { va } = state.cast;

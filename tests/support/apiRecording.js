@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { after, before, beforeEach, mock, snapshot, test } from 'node:test';
 import request from 'supertest';
+import { BusyError } from '../../Cards/limit.ts';
 import { withAudit } from './audit.js';
 import { startDatabase } from './database.js';
 import { fakeDiscordRest, hideDataUris, TOKEN } from './discordRest.js';
@@ -50,7 +51,7 @@ const hideIds = (text) => {
 };
 
 export const useApiWorld = (databaseName) => {
-    const world = { rest: fakeDiscordRest(), renders: [], sharpFails: false, guilds: 0 };
+    const world = { rest: fakeDiscordRest(), renders: [], sharpFails: false, sharpBusy: false, guilds: 0 };
 
     before(async () => {
         for (const name of DISCORD_VARIABLES) Reflect.deleteProperty(process.env, name);
@@ -60,11 +61,15 @@ export const useApiWorld = (databaseName) => {
             png: (options) => ({
                 toBuffer: async () => {
                     if (world.sharpFails) throw new Error('sharp failed');
+                    if (world.sharpBusy) throw new BusyError('busy');
                     world.renders.push({ options, svg: hideDataUris(input.toString()) });
                     return Buffer.from('png-bytes');
                 },
             }),
+            resize: () => ({ png: () => ({ toBuffer: async () => Buffer.from(input) }) }),
         });
+        sharp.concurrency = () => 1;
+        sharp.cache = () => undefined;
         mock.module('sharp', { exports: { default: sharp } });
         world.database = await startDatabase(databaseName);
         ({ default: world.app } = await import('../../API/app.ts'));
@@ -78,6 +83,7 @@ export const useApiWorld = (databaseName) => {
         world.rest = fakeDiscordRest();
         world.renders = [];
         world.sharpFails = false;
+        world.sharpBusy = false;
         await world.database.reset();
         world.key = (await issueKey(undefined, undefined, RECORDED_KEY_ID)).token;
         await world.User.create({ discordId: MEMBER, username: 'va.one', joinedAt: new Date('2026-01-10') });

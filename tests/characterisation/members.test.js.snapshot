@@ -6500,14 +6500,13 @@ exports[`/strike > lists members with strikes 1`] = `
             "color": 16739179,
             "description": "Here is the list of users with active strikes.\\nLet's do our best to clear them!",
             "footer": {
-              "text": "Keep doing your best everyone! ♪"
+              "text": "Page 1/1 | 2 member(s) with strikes | Keep doing your best everyone! ♪"
             },
             "timestamp": "2026-06-15T12:00:00.000Z",
             "fields": [
               {
                 "name": "Members",
-                "value": "• <@100000000000000003>: **2** strike(s)\\n• <@100000000000000004>: **1** strike(s)\\n",
-                "inline": false
+                "value": "• <@100000000000000003>: **2** strike(s)\\n• <@100000000000000004>: **1** strike(s)\\n"
               }
             ]
           }
@@ -6820,6 +6819,232 @@ exports[`/strike > logs to the console when the log channel is missing 1`] = `
       },
       "context": {
         "command": "strike"
+      }
+    }
+  ]
+}
+`;
+
+exports[`/strike > pages a long list 20 at a time, only for the requester 1`] = `
+{
+  "firstPage": [
+    {
+      "kind": "deferReply",
+      "target": "100000000000000001",
+      "payload": null
+    },
+    {
+      "kind": "editReply",
+      "target": "100000000000000001",
+      "payload": {
+        "embeds": [
+          {
+            "title": "⚠️ active Strikes List",
+            "color": 16739179,
+            "description": "Here is the list of users with active strikes.\\nLet's do our best to clear them!",
+            "footer": {
+              "text": "Page 1/2 | 25 member(s) with strikes | Keep doing your best everyone! ♪"
+            },
+            "timestamp": "2026-06-15T12:00:00.000Z",
+            "fields": [
+              {
+                "name": "Members",
+                "value": "• <@200000000000000002>: **3** strike(s)\\n• <@200000000000000005>: **3** strike(s)\\n• <@200000000000000008>: **3** strike(s)\\n• <@200000000000000011>: **3** strike(s)\\n• <@200000000000000014>: **3** strike(s)\\n• <@200000000000000017>: **3** strike(s)\\n• <@200000000000000020>: **3** strike(s)\\n• <@200000000000000023>: **3** strike(s)\\n• <@200000000000000001>: **2** strike(s)\\n• <@200000000000000004>: **2** strike(s)\\n• <@200000000000000007>: **2** strike(s)\\n• <@200000000000000010>: **2** strike(s)\\n• <@200000000000000013>: **2** strike(s)\\n• <@200000000000000016>: **2** strike(s)\\n• <@200000000000000019>: **2** strike(s)\\n• <@200000000000000022>: **2** strike(s)\\n• <@200000000000000000>: **1** strike(s)\\n• <@200000000000000003>: **1** strike(s)\\n• <@200000000000000006>: **1** strike(s)\\n• <@200000000000000009>: **1** strike(s)\\n"
+              }
+            ]
+          }
+        ],
+        "components": [
+          {
+            "type": 1,
+            "components": [
+              {
+                "type": 2,
+                "custom_id": "strikes_prev",
+                "label": "Previous",
+                "style": 1,
+                "disabled": true
+              },
+              {
+                "type": 2,
+                "custom_id": "strikes_next",
+                "label": "Next",
+                "style": 1
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "allowed": {
+    "owner": true,
+    "other": false
+  },
+  "secondPage": [
+    {
+      "kind": "deferUpdate",
+      "target": "100000000000000001",
+      "payload": null
+    },
+    {
+      "kind": "editReply",
+      "target": "100000000000000001",
+      "payload": {
+        "embeds": [
+          {
+            "title": "⚠️ active Strikes List",
+            "color": 16739179,
+            "description": "Here is the list of users with active strikes.\\nLet's do our best to clear them!",
+            "footer": {
+              "text": "Page 2/2 | 25 member(s) with strikes | Keep doing your best everyone! ♪"
+            },
+            "timestamp": "2026-06-15T12:00:00.000Z",
+            "fields": [
+              {
+                "name": "Members",
+                "value": "• <@200000000000000012>: **1** strike(s)\\n• <@200000000000000015>: **1** strike(s)\\n• <@200000000000000018>: **1** strike(s)\\n• <@200000000000000021>: **1** strike(s)\\n• <@200000000000000024>: **1** strike(s)\\n"
+              }
+            ]
+          }
+        ],
+        "components": [
+          {
+            "type": 1,
+            "components": [
+              {
+                "type": 2,
+                "custom_id": "strikes_prev",
+                "label": "Previous",
+                "style": 1,
+                "disabled": false
+              },
+              {
+                "type": 2,
+                "custom_id": "strikes_next",
+                "label": "Next",
+                "style": 1,
+                "disabled": true
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "backToFirst": [
+    {
+      "kind": "deferUpdate",
+      "target": "100000000000000001",
+      "payload": null
+    },
+    {
+      "kind": "editReply",
+      "target": "100000000000000001",
+      "payload": {
+        "embeds": [
+          {
+            "title": "⚠️ active Strikes List",
+            "color": 16739179,
+            "description": "Here is the list of users with active strikes.\\nLet's do our best to clear them!",
+            "footer": {
+              "text": "Page 1/2 | 25 member(s) with strikes | Keep doing your best everyone! ♪"
+            },
+            "timestamp": "2026-06-15T12:00:00.000Z",
+            "fields": [
+              {
+                "name": "Members",
+                "value": "• <@200000000000000002>: **3** strike(s)\\n• <@200000000000000005>: **3** strike(s)\\n• <@200000000000000008>: **3** strike(s)\\n• <@200000000000000011>: **3** strike(s)\\n• <@200000000000000014>: **3** strike(s)\\n• <@200000000000000017>: **3** strike(s)\\n• <@200000000000000020>: **3** strike(s)\\n• <@200000000000000023>: **3** strike(s)\\n• <@200000000000000001>: **2** strike(s)\\n• <@200000000000000004>: **2** strike(s)\\n• <@200000000000000007>: **2** strike(s)\\n• <@200000000000000010>: **2** strike(s)\\n• <@200000000000000013>: **2** strike(s)\\n• <@200000000000000016>: **2** strike(s)\\n• <@200000000000000019>: **2** strike(s)\\n• <@200000000000000022>: **2** strike(s)\\n• <@200000000000000000>: **1** strike(s)\\n• <@200000000000000003>: **1** strike(s)\\n• <@200000000000000006>: **1** strike(s)\\n• <@200000000000000009>: **1** strike(s)\\n"
+              }
+            ]
+          }
+        ],
+        "components": [
+          {
+            "type": 1,
+            "components": [
+              {
+                "type": 2,
+                "custom_id": "strikes_prev",
+                "label": "Previous",
+                "style": 1,
+                "disabled": true
+              },
+              {
+                "type": 2,
+                "custom_id": "strikes_next",
+                "label": "Next",
+                "style": 1,
+                "disabled": false
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "cleared": [
+    {
+      "kind": "deferUpdate",
+      "target": "100000000000000001",
+      "payload": null
+    },
+    {
+      "kind": "editReply",
+      "target": "100000000000000001",
+      "payload": {
+        "content": "✨ Wonderful news! No one currently has any strikes. Everyone is doing amazing work! ♪",
+        "embeds": [],
+        "components": [
+          {
+            "type": 1,
+            "components": [
+              {
+                "type": 2,
+                "custom_id": "strikes_prev",
+                "label": "Previous",
+                "style": 1,
+                "disabled": true
+              },
+              {
+                "type": 2,
+                "custom_id": "strikes_next",
+                "label": "Next",
+                "style": 1,
+                "disabled": true
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "ended": [
+    {
+      "kind": "messageEdit",
+      "target": "700000000000000001/1",
+      "payload": {
+        "components": [
+          {
+            "type": 1,
+            "components": [
+              {
+                "type": 2,
+                "custom_id": "strikes_prev",
+                "label": "Previous",
+                "style": 1,
+                "disabled": true
+              },
+              {
+                "type": 2,
+                "custom_id": "strikes_next",
+                "label": "Next",
+                "style": 1,
+                "disabled": true
+              }
+            ]
+          }
+        ]
       }
     }
   ]

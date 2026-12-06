@@ -1,6 +1,7 @@
 import type { Store } from 'express-rate-limit';
 import { RedisStore, type RedisReply } from 'rate-limit-redis';
 import { createClient } from 'redis';
+import { noCache, redisCache, type SharedCache } from './sharedCache.ts';
 
 export const KEY_PREFIX = 'miku:rl:';
 export const COMMAND_MS = 500;
@@ -25,6 +26,7 @@ export interface RateStore {
     readonly state: () => StoreState;
     readonly start: () => void;
     readonly close: () => Promise<void>;
+    readonly cache: SharedCache;
 }
 
 export interface RedisPort {
@@ -40,6 +42,7 @@ export const memoryRateStore: RateStore = {
     state: () => 'memory',
     start: () => undefined,
     close: () => Promise.resolve(),
+    cache: noCache,
 };
 
 const isLimiterMisuse = (error: unknown): boolean =>
@@ -103,6 +106,7 @@ export const createRedisRateStore = (redis: RedisPort, log: StoreLog): RateStore
         close: async () => {
             await redis.close().catch(() => undefined);
         },
+        cache: redisCache(sendCommand),
     };
 };
 

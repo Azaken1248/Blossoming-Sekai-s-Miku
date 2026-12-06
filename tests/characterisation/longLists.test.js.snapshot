@@ -1,0 +1,185 @@
+exports[`long lists are split at Discord limits > /checkfree spreads a very long list over several messages 1`] = `
+[
+  {
+    "kind": "deferReply"
+  },
+  {
+    "kind": "editReply",
+    "embeds": [
+      {
+        "fields": 5,
+        "characters": 5191
+      }
+    ]
+  },
+  {
+    "kind": "followUp",
+    "embeds": [
+      {
+        "fields": 5,
+        "characters": 5199
+      }
+    ]
+  },
+  {
+    "kind": "followUp",
+    "embeds": [
+      {
+        "fields": 5,
+        "characters": 5199
+      }
+    ]
+  },
+  {
+    "kind": "followUp",
+    "embeds": [
+      {
+        "fields": 2,
+        "characters": 2034
+      }
+    ]
+  }
+]
+`;
+
+exports[`long lists are split at Discord limits > /strike list shows one page of 20 however many members have strikes 1`] = `
+[
+  {
+    "kind": "deferReply"
+  },
+  {
+    "kind": "editReply",
+    "embeds": [
+      {
+        "fields": 1,
+        "characters": 1001
+      }
+    ]
+  }
+]
+`;
+
+exports[`long lists are split at Discord limits > /tasks puts more than 25 tasks into a second message and shortens long descriptions 1`] = `
+[
+  {
+    "kind": "deferReply"
+  },
+  {
+    "kind": "editReply",
+    "fields": [
+      [
+        [
+          "Skit 00",
+          1024
+        ],
+        [
+          "Skit 01",
+          77
+        ],
+        [
+          "Skit 02",
+          77
+        ],
+        [
+          "Skit 03",
+          77
+        ],
+        [
+          "Skit 04",
+          77
+        ],
+        [
+          "Skit 05",
+          77
+        ],
+        [
+          "Skit 06",
+          77
+        ],
+        [
+          "Skit 07",
+          77
+        ],
+        [
+          "Skit 08",
+          77
+        ],
+        [
+          "Skit 09",
+          77
+        ],
+        [
+          "Skit 10",
+          77
+        ],
+        [
+          "Skit 11",
+          77
+        ],
+        [
+          "Skit 12",
+          77
+        ],
+        [
+          "Skit 13",
+          77
+        ],
+        [
+          "Skit 14",
+          77
+        ],
+        [
+          "Skit 15",
+          77
+        ],
+        [
+          "Skit 16",
+          77
+        ],
+        [
+          "Skit 17",
+          77
+        ],
+        [
+          "Skit 18",
+          77
+        ],
+        [
+          "Skit 19",
+          77
+        ],
+        [
+          "Skit 20",
+          77
+        ],
+        [
+          "Skit 21",
+          77
+        ],
+        [
+          "Skit 22",
+          77
+        ],
+        [
+          "Skit 23",
+          77
+        ],
+        [
+          "Skit 24",
+          77
+        ]
+      ],
+      [
+        [
+          "Skit 25",
+          77
+        ],
+        [
+          "Skit 26",
+          77
+        ]
+      ]
+    ]
+  }
+]
+`;

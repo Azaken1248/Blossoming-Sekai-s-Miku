@@ -106,14 +106,16 @@ describe('members', () => {
         assert.deepEqual([await members.addStrike('99'), await members.removeStrike('99')], [null, null]);
     });
 
-    test('lists members with strikes, most first', async () => {
+    test('counts and pages members with strikes, most first', async () => {
         await member('11', { strikes: 1 });
         await member('12');
         await member('13', { strikes: 3 });
-        assert.deepEqual(
-            (await members.listWithStrikes()).map(({ discordId }) => discordId),
-            ['13', '11'],
-        );
+        await member('14', { strikes: 1 });
+        const ids = async (skip, limit) =>
+            (await members.pageWithStrikes(skip, limit)).map(({ discordId }) => discordId);
+        assert.equal(await members.countWithStrikes(), 3);
+        assert.deepEqual(await ids(0, 2), ['13', '11']);
+        assert.deepEqual(await ids(2, 2), ['14']);
     });
 
     test('lists free members and reports availability', async () => {

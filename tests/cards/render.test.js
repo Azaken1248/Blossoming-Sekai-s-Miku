@@ -3,8 +3,10 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { createLru } from '../../Cards/cache.ts';
 import { FONT_CONFIG, useBundledFonts } from '../../Cards/fonts.ts';
-import { AVATAR_TTL_MS, createCachedLoader } from '../../Cards/images.ts';
-import { createCardRenderer, initialsAvatar } from '../../Cards/render.ts';
+import { initialsOf } from '../../Cards/idCard.ts';
+import { AVATAR_TTL_MS, FAILED_TTL_MS, createCachedLoader } from '../../Cards/images.ts';
+import { BusyError, createLimit } from '../../Cards/limit.ts';
+import { createCardRenderer } from '../../Cards/render.ts';
 
 const card = (changes = {}) => ({
     discordId: '1',
@@ -35,44 +37,104 @@ describe('the card cache', () => {
 });
 
 describe('avatars', () => {
-    test('are fetched once per ten minutes, and a failed fetch is not kept', async () => {
-        let now = 0;
+    const counting = (answers) => {
         const asked = [];
-        const answers = { a: 'data:a', b: '' };
-        const load = createCachedLoader(
-            async (url) => {
-                asked.push(url);
-                return answers[url];
-            },
-            () => now,
-        );
-        assert.equal(await load('a'), 'data:a');
-        assert.equal(await load('a'), 'data:a');
-        assert.equal(await load('b'), '');
-        assert.equal(await load('b'), '');
+        const load = async (url) => {
+            asked.push(url);
+            return answers[url];
+        };
+        return { asked, load };
+    };
+
+    test('are fetched once per ten minutes, and a failure is kept for one minute', async () => {
+        let now = 0;
+        const { asked, load } = counting({ a: 'data:a', b: '' });
+        const cached = createCachedLoader(load, () => now);
+        assert.equal(await cached('a'), 'data:a');
+        assert.equal(await cached('a'), 'data:a');
+        assert.equal(await cached('b'), '');
+        assert.equal(await cached('b'), '');
+        now = FAILED_TTL_MS - 1;
+        await cached('b');
+        now = FAILED_TTL_MS;
+        await cached('b');
         now = AVATAR_TTL_MS - 1;
-        await load('a');
+        await cached('a');
         now = AVATAR_TTL_MS;
-        await load('a');
+        await cached('a');
         assert.deepEqual(asked, ['a', 'b', 'b', 'a']);
-        assert.equal(AVATAR_TTL_MS, 600_000);
+        assert.deepEqual([AVATAR_TTL_MS, FAILED_TTL_MS], [600_000, 60_000]);
+    });
+
+    test('share one fetch between requests that arrive while it runs', async () => {
+        let finish;
+        const asked = [];
+        const cached = createCachedLoader(
+            (url) => {
+                asked.push(url);
+                return new Promise((resolve) => {
+                    finish = resolve;
+                });
+            },
+            () => 0,
+        );
+        const waiting = Array.from({ length: 32 }, () => cached('a'));
+        finish('data:a');
+        assert.deepEqual(await Promise.all(waiting), Array(32).fill('data:a'));
+        assert.equal(await cached('a'), 'data:a');
+        assert.deepEqual(asked, ['a']);
+    });
+
+    test('treat a loader that throws as a failure', async () => {
+        const cached = createCachedLoader(
+            async () => {
+                throw new Error('down');
+            },
+            () => 0,
+        );
+        assert.equal(await cached('a'), '');
     });
 
     test('drop the oldest when too many are kept', async () => {
-        const asked = [];
-        const load = createCachedLoader(
-            async (url) => {
-                asked.push(url);
-                return `data:${url}`;
-            },
-            () => 0,
-            1000,
-            1,
-        );
-        await load('a');
-        await load('b');
-        await load('a');
+        const { asked, load } = counting({ a: 'data:a', b: 'data:b' });
+        const cached = createCachedLoader(load, () => 0, { ttlMs: 1000, kept: 1 });
+        await cached('a');
+        await cached('b');
+        await cached('a');
         assert.deepEqual(asked, ['a', 'b', 'a']);
+    });
+});
+
+describe('the render limit', () => {
+    const gate = () => {
+        const opened = [];
+        const work = () =>
+            new Promise((resolve, reject) => {
+                opened.push({ resolve, reject });
+            });
+        return { opened, work };
+    };
+    const settle = () => new Promise((resolve) => setImmediate(resolve));
+
+    test('runs a few at once, queues the next ones, and turns away the rest', async () => {
+        const limit = createLimit(2, 1);
+        const { opened, work } = gate();
+        const first = limit(work);
+        const second = limit(work);
+        const third = limit(work);
+        await assert.rejects(limit(work), (error) => error instanceof BusyError && error.name === 'BusyError');
+        await settle();
+        assert.equal(opened.length, 2);
+        opened[0].resolve('one');
+        assert.equal(await first, 'one');
+        await settle();
+        assert.equal(opened.length, 3);
+        opened[1].reject(new Error('bad svg'));
+        await assert.rejects(second, /bad svg/);
+        opened[2].resolve('three');
+        assert.equal(await third, 'three');
+        const after = limit(async () => 'free again');
+        assert.equal(await after, 'free again');
     });
 });
 
@@ -110,14 +172,50 @@ describe('the card renderer', () => {
         assert.match(drawn[0], /href="data:decor"/);
     });
 
-    test('uses an initials picture when the member has no avatar', async () => {
-        const { render, loaded } = renderer();
+    test('draws initials, with no fetch, when the member has no avatar', async () => {
+        const { render, loaded, drawn } = renderer();
         await render(card({ avatarUrl: null, username: 'Len K' }));
-        assert.deepEqual(loaded, [initialsAvatar('Len K')]);
-        assert.equal(
-            initialsAvatar('Len K'),
-            'https://api.dicebear.com/9.x/initials/png?seed=Len%20K&backgroundColor=313244&textColor=94e2d5',
-        );
+        assert.deepEqual(loaded, []);
+        assert.match(drawn[0], /class="initials" text-anchor="middle">LK</);
+        assert.doesNotMatch(drawn[0], /dicebear/);
+    });
+
+    test('draws initials when the avatar could not be fetched', async () => {
+        const drawn = [];
+        const render = createCardRenderer({
+            loadImage: async () => '',
+            rasterise: async (svg) => {
+                drawn.push(svg);
+                return Buffer.from('png');
+            },
+            decor: 'data:decor',
+        });
+        await render(card({ username: 'miku' }));
+        assert.match(drawn[0], />M</);
+    });
+
+    test('passes rendering through the limit', async () => {
+        const limited = [];
+        const render = createCardRenderer({
+            loadImage: async () => 'data:avatar',
+            rasterise: async () => Buffer.from('png'),
+            decor: 'data:decor',
+            limit: (work) => {
+                limited.push('render');
+                return work();
+            },
+        });
+        await render(card());
+        await render(card());
+        assert.deepEqual(limited, ['render']);
+    });
+});
+
+describe('initials', () => {
+    test('take the first letter of up to two words, ignoring emoji', () => {
+        assert.equal(initialsOf('len kagamine rin'), 'LK');
+        assert.equal(initialsOf('🌸 miku'), 'M');
+        assert.equal(initialsOf('🌸'), '?');
     });
 });
 

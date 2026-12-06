@@ -10,15 +10,23 @@ export interface Page {
     readonly totalPages: number;
 }
 
-const ENDED = pagerRow({ previousDisabled: true, nextDisabled: true });
+export interface PagerOptions {
+    readonly prefix?: string;
+    readonly empty?: { readonly content: string };
+}
 
-const shown = (page: Page) =>
+const ended = (prefix: string) => pagerRow({ previousDisabled: true, nextDisabled: true }, prefix);
+
+const shown = (page: Page, prefix: string, empty: { readonly content: string }) =>
     page.totalPages === 0
-        ? { content: NO_HISTORY.content, embeds: [], components: [ENDED] }
+        ? { content: empty.content, embeds: [], components: [ended(prefix)] }
         : {
               embeds: page.embeds,
               components: [
-                  pagerRow({ previousDisabled: page.page === 0, nextDisabled: page.page >= page.totalPages - 1 }),
+                  pagerRow(
+                      { previousDisabled: page.page === 0, nextDisabled: page.page >= page.totalPages - 1 },
+                      prefix,
+                  ),
               ],
           };
 
@@ -27,6 +35,7 @@ export const attachPager = (
     ownerId: string,
     firstPage: Page,
     render: (page: number) => Promise<Page>,
+    { prefix = 'history', empty = NO_HISTORY }: PagerOptions = {},
 ): void => {
     const collector = reply.createMessageComponentCollector({
         time: PAGER_LIFETIME_MS,
@@ -36,13 +45,13 @@ export const attachPager = (
 
     collector.on('collect', async (click) => {
         await click.deferUpdate();
-        const step = click.customId === 'history_next' ? 1 : -1;
+        const step = click.customId === `${prefix}_next` ? 1 : -1;
         current = await render(Math.max(0, Math.min(current.totalPages - 1, current.page + step)));
-        await click.editReply(shown(current));
+        await click.editReply(shown(current, prefix, empty));
     });
 
     collector.on('end', () => {
-        reply.edit({ components: [ENDED] }).catch((err: unknown) => {
+        reply.edit({ components: [ended(prefix)] }).catch((err: unknown) => {
             logger.debug({ event: 'pager.close_failed', err });
         });
     });

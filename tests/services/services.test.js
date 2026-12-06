@@ -4,7 +4,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import { createAssignmentService } from '../../Services/assignmentService.ts';
 import { createAuditService } from '../../Services/auditService.ts';
 import { createMemberService } from '../../Services/memberService.ts';
-import { createStrikeService } from '../../Services/strikeService.ts';
+import { createStrikeService, STRIKES_PAGE_SIZE } from '../../Services/strikeService.ts';
 import { WEEK } from '../../Utils/domain/durations.ts';
 import { fakeAudit } from '../support/audit.js';
 import { at, clock, RULES, fakes, task, member, refuses } from './fakes.js';
@@ -80,9 +80,27 @@ describe('strikes', () => {
         });
     }
 
-    test('list passes the members through', async () => {
+    test('pages the members with strikes, 20 at a time, keeping the page in range', async () => {
         const listed = [member()];
-        assert.equal(await strikeWorld({ listWithStrikes: listed }).service.list(), listed);
+        const world = strikeWorld({ countWithStrikes: 45, pageWithStrikes: listed });
+        assert.deepEqual(await world.service.listPage(1), { members: listed, page: 1, totalPages: 3, total: 45 });
+        assert.deepEqual((await world.service.listPage(9)).page, 2);
+        assert.deepEqual((await world.service.listPage(-1)).page, 0);
+        assert.deepEqual(
+            world.calls.filter(([name]) => name === 'pageWithStrikes'),
+            [
+                ['pageWithStrikes', 20, 20],
+                ['pageWithStrikes', 40, 20],
+                ['pageWithStrikes', 0, 20],
+            ],
+        );
+        assert.equal(STRIKES_PAGE_SIZE, 20);
+    });
+
+    test('reads no page when nobody has a strike', async () => {
+        const world = strikeWorld({ countWithStrikes: 0 });
+        assert.deepEqual(await world.service.listPage(0), { members: [], page: 0, totalPages: 0, total: 0 });
+        assert.deepEqual(world.calls, [['countWithStrikes']]);
     });
 });
 

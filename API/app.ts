@@ -20,12 +20,11 @@ import { problemHandler } from './v1/http.ts';
 import { v1 } from './v1/routes.ts';
 import { requestLog } from './middleware/requestLog.ts';
 import { rateLimiters } from './rateLimits.ts';
-import { rateStoreFor } from './rateStore.ts';
-import { logger } from '../Runtime/logger.ts';
+import { rateStore } from './stores.ts';
 import { securityHeaders, sendPage } from './security.ts';
 import { landingPage } from './views/landing.ts';
 
-export const rateStore = rateStoreFor(readVariable('REDIS_URL'), logger);
+export { rateStore };
 export const drain = createDrain();
 
 const app = express();
