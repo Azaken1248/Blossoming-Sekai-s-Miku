@@ -1,7 +1,7 @@
 import { after, before, beforeEach, describe, mock, snapshot, test } from 'node:test';
 import request from 'supertest';
 import { startDatabase } from '../support/database.js';
-import { hideNonces, steady } from '../support/apiRecording.js';
+import { steady } from '../support/apiRecording.js';
 import { withAudit } from '../support/audit.js';
 import { captureLogs } from '../support/logs.js';
 import { issueKey, RECORDED_KEY_ID } from '../support/keys.js';
@@ -79,9 +79,7 @@ const record = async (t, call) => {
     const raw = await withAudit({
         status: response.status,
         type: response.headers['content-type'],
-        body: /^application\/(problem\+)?json$/.test(response.type)
-            ? steady(JSON.parse(response.text))
-            : hideNonces(response.text),
+        body: /^application\/(problem\+)?json$/.test(response.type) ? steady(JSON.parse(response.text)) : response.text,
         errors: logs.errors(),
         database: { users, assignments },
     });

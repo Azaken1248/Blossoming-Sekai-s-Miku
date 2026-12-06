@@ -38,6 +38,7 @@ exports[`GET /api/users with Discord > a failing role lookup reuses the last rol
     ],
     "success": true
   },
+  "cache": "no-store",
   "corp": "same-origin",
   "csp": "default-src 'none';frame-ancestors 'none'",
   "discord": [
@@ -84,6 +85,7 @@ exports[`GET /api/users with Discord > keeps the old roles when a refresh fails 
     ],
     "success": true
   },
+  "cache": "no-store",
   "corp": "same-origin",
   "csp": "default-src 'none';frame-ancestors 'none'",
   "discord": [
@@ -131,6 +133,7 @@ exports[`GET /api/users with Discord > keeps the roles for ten minutes 1`] = `
     ],
     "success": true
   },
+  "cache": "no-store",
   "corp": "same-origin",
   "csp": "default-src 'none';frame-ancestors 'none'",
   "discord": [
@@ -185,6 +188,7 @@ exports[`GET /api/users with Discord > lists from the database alone without a g
     ],
     "success": true
   },
+  "cache": "no-store",
   "corp": "same-origin",
   "csp": "default-src 'none';frame-ancestors 'none'",
   "discord": [],
@@ -205,6 +209,7 @@ exports[`GET /api/users with Discord > lists members the bot has not seen yet fr
       "va.one"
     ]
   },
+  "cache": "no-store",
   "corp": "same-origin",
   "csp": "default-src 'none';frame-ancestors 'none'",
   "discord": [
@@ -257,6 +262,7 @@ exports[`GET /api/users with Discord > names members from what the bot stored an
     ],
     "success": true
   },
+  "cache": "no-store",
   "corp": "same-origin",
   "csp": "default-src 'none';frame-ancestors 'none'",
   "discord": [
@@ -274,6 +280,7 @@ exports[`GET /api/users/:discordId/summary with Discord > a failing member looku
   "body": {
     "error": "Failed to build user summary"
   },
+  "cache": "no-store",
   "corp": "same-origin",
   "csp": "default-src 'none';frame-ancestors 'none'",
   "discord": [
@@ -315,6 +322,7 @@ exports[`GET /api/users/:discordId/summary with Discord > a failing user lookup 
     },
     "success": true
   },
+  "cache": "no-store",
   "corp": "same-origin",
   "csp": "default-src 'none';frame-ancestors 'none'",
   "discord": [
@@ -356,6 +364,7 @@ exports[`GET /api/users/:discordId/summary with Discord > a member in the guild 
     },
     "success": true
   },
+  "cache": "no-store",
   "corp": "same-origin",
   "csp": "default-src 'none';frame-ancestors 'none'",
   "discord": [
@@ -400,6 +409,7 @@ exports[`GET /api/users/:discordId/summary with Discord > a member who left the 
     },
     "success": true
   },
+  "cache": "no-store",
   "corp": "same-origin",
   "csp": "default-src 'none';frame-ancestors 'none'",
   "discord": [
@@ -436,6 +446,7 @@ exports[`GET /api/users/:discordId/summary with Discord > a member with no roles
     },
     "success": true
   },
+  "cache": "no-store",
   "corp": "same-origin",
   "csp": "default-src 'none';frame-ancestors 'none'",
   "discord": [
@@ -478,6 +489,7 @@ exports[`GET /api/users/:discordId/summary with Discord > a member with no roles
     },
     "success": true
   },
+  "cache": "no-store",
   "corp": "same-origin",
   "csp": "default-src 'none';frame-ancestors 'none'",
   "discord": [
@@ -514,6 +526,7 @@ exports[`GET /api/users/:discordId/summary with Discord > a token without a guil
     },
     "success": true
   },
+  "cache": "no-store",
   "corp": "same-origin",
   "csp": "default-src 'none';frame-ancestors 'none'",
   "discord": [
@@ -529,6 +542,7 @@ exports[`GET /api/users/:discordId/summary with Discord > a token without a guil
 exports[`Miku descriptions > a role starting with a vowel 1`] = `
 {
   "body": "🌸 va.one shines brightest as an editor creator! Miku adores your dedication~ 💚",
+  "cache": "no-store",
   "corp": "same-origin",
   "csp": "default-src 'none';frame-ancestors 'none'",
   "discord": [],
@@ -542,6 +556,7 @@ exports[`Miku descriptions > a role starting with a vowel 1`] = `
 exports[`Miku descriptions > fifteen tasks done 1`] = `
 {
   "body": "🎵 va.one is a Sekai superstar! Your consistent magic keeps the whole vibe alive~ ✨💖",
+  "cache": "no-store",
   "corp": "same-origin",
   "csp": "default-src 'none';frame-ancestors 'none'",
   "discord": [],
@@ -555,6 +570,7 @@ exports[`Miku descriptions > fifteen tasks done 1`] = `
 exports[`Miku descriptions > nothing yet 1`] = `
 {
   "body": "🌟 va.one is growing brighter every day! Miku can't wait to see what magic you'll create~ 💫",
+  "cache": "no-store",
   "corp": "same-origin",
   "csp": "default-src 'none';frame-ancestors 'none'",
   "discord": [],
@@ -568,6 +584,7 @@ exports[`Miku descriptions > nothing yet 1`] = `
 exports[`Miku descriptions > on hiatus 1`] = `
 {
   "body": "✨ va.one is taking a lil' rest! Miku's saving up the spotlight for their next grand entrance~ 💙",
+  "cache": "no-store",
   "corp": "same-origin",
   "csp": "default-src 'none';frame-ancestors 'none'",
   "discord": [],
@@ -581,6 +598,7 @@ exports[`Miku descriptions > on hiatus 1`] = `
 exports[`Miku descriptions > two strikes 1`] = `
 {
   "body": "💫 va.one has so much potential! Miku believes in you and your amazing comeback story~ ⭐",
+  "cache": "no-store",
   "corp": "same-origin",
   "csp": "default-src 'none';frame-ancestors 'none'",
   "discord": [],
@@ -594,6 +612,7 @@ exports[`Miku descriptions > two strikes 1`] = `
 exports[`Miku descriptions > two task roles 1`] = `
 {
   "body": "🌸 va.one shines brightest as a mixer & VA creator! Miku adores your dedication~ 💚",
+  "cache": "no-store",
   "corp": "same-origin",
   "csp": "default-src 'none';frame-ancestors 'none'",
   "discord": [],

@@ -1,6 +1,7 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import request from 'supertest';
+import { SHARED_CACHE } from '../../API/cachePolicy.ts';
 import { issueKey } from '../support/keys.js';
 import {
     SITE,
@@ -132,7 +133,7 @@ describe('gated reads', () => {
         await request(app).get('/api/v1/analytics/users').expect(200);
         await request(app).get('/api/users').expect(200);
         const card = await request(app).get(`/api/v1/users/${MEMBER}/card.png`).expect(200);
-        assert.equal(card.headers['cache-control'], 'public, max-age=300');
+        assert.equal(card.headers['cache-control'], SHARED_CACHE);
     });
 });
 
@@ -147,7 +148,7 @@ describe('share links and cards of a private profile', () => {
         assert.notEqual(png.body.toString(), 'png-bytes');
         for (const path of [`/share/user/${MEMBER}`, `/api/v1/users/${MEMBER}/share`, `/api/users/share/${MEMBER}`]) {
             const page = await visitor.get(path);
-            assert.equal(page.status, 403, path);
+            assert.deepEqual([page.status, page.headers['cache-control']], [403, 'no-store'], path);
             assert.match(page.text, /A private Sekai profile/);
             assert.match(page.text, new RegExp(`${SITE}/profile/${MEMBER}`));
             assert.doesNotMatch(page.text, /member\.one/);
@@ -156,10 +157,12 @@ describe('share links and cards of a private profile', () => {
 
     test('keep a public profile cacheable, and the owner view of a private one out of shared caches', async () => {
         const shared = await request(app).get(`/api/v1/users/${SHARER}/card.png`).expect(200);
-        assert.equal(shared.headers['cache-control'], 'public, max-age=300');
+        assert.equal(shared.headers['cache-control'], SHARED_CACHE);
         await request(app).get(`/share/user/${SHARER}/card.svg`).expect(404);
-        const page = await request(app).get(`/share/user/${SHARER}`).expect(200);
-        assert.equal(page.headers['cache-control'], undefined);
+        for (const path of [`/share/user/${SHARER}`, `/api/v1/users/${SHARER}/share`]) {
+            const page = await request(app).get(path).expect(200);
+            assert.equal(page.headers['cache-control'], SHARED_CACHE, path);
+        }
         const { agent } = await logIn(MEMBER);
         const own = await agent.get(`/api/v1/users/${MEMBER}/card.png`).expect(200);
         assert.equal(own.headers['cache-control'], 'private, no-store');

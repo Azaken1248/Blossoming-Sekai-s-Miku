@@ -17,15 +17,13 @@ export const VA = '1449411540351713503';
 const DISCORD_VARIABLES = ['BOT_TOKEN', 'DISCORD_TOKEN', 'GUILD_ID', 'DISCORD_GUILD_ID', 'SERVER_GUILD_ID'];
 const OBJECT_ID = /(?<![0-9a-f])[0-9a-f]{24}(?![0-9a-f])/g;
 const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47]);
-const NONCE = /nonce(="|-)[A-Za-z0-9+/=]{24}/g;
-export const hideNonces = (text) => (typeof text === 'string' ? text.replace(NONCE, 'nonce$1<nonce>') : text);
 
 const bodyText = (response) => {
     if (Buffer.isBuffer(response.body) && response.body.subarray(0, 4).equals(PNG_SIGNATURE)) {
         const digest = createHash('sha256').update(response.body).digest('hex').slice(0, 16);
         return `png, ${String(response.body.length)} bytes, sha256 ${digest}`;
     }
-    return hideNonces(hideDataUris(response.text ?? Buffer.from(response.body).toString()));
+    return hideDataUris(response.text ?? Buffer.from(response.body).toString());
 };
 
 snapshot.setDefaultSnapshotSerializers([(value) => JSON.stringify(value, null, 2)]);
@@ -127,7 +125,7 @@ export const useApiWorld = (databaseName) => {
             type: response.headers['content-type'],
             location: response.headers.location,
             cache: response.headers['cache-control'],
-            csp: hideNonces(response.headers['content-security-policy']),
+            csp: response.headers['content-security-policy'],
             corp: response.headers['cross-origin-resource-policy'],
             body: json ? shape(steady(JSON.parse(response.text))) : bodyText(response),
             discord: world.rest.calls,

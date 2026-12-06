@@ -1,4 +1,4 @@
-import { randomBytes } from 'node:crypto';
+import { createHash } from 'node:crypto';
 import type { RequestHandler, Response } from 'express';
 import helmet from 'helmet';
 import { PAGE_FONTS, type PageFonts } from './views/fonts.ts';
@@ -18,10 +18,18 @@ export const securityHeaders: RequestHandler = helmet({
 
 const sources = (...lists: readonly (readonly string[])[]) => lists.flat().join(' ');
 
-export const pagePolicy = (nonce: string, fonts: PageFonts = PAGE_FONTS): string =>
+export interface Page {
+    readonly html: string;
+    readonly styles: readonly string[];
+}
+
+export const styleHash = (css: string): string =>
+    `'sha256-${createHash('sha256').update(css, 'utf8').digest('base64')}'`;
+
+export const pagePolicy = (styles: readonly string[], fonts: PageFonts = PAGE_FONTS): string =>
     [
         "default-src 'none'",
-        `style-src ${sources([`'nonce-${nonce}'`], fonts.styleHosts)}`,
+        `style-src ${sources(styles.map(styleHash), fonts.styleHosts)}`,
         ...(fonts.fontHosts.length ? [`font-src ${sources(fonts.fontHosts)}`] : []),
         "img-src 'self'",
         "base-uri 'none'",
@@ -29,10 +37,9 @@ export const pagePolicy = (nonce: string, fonts: PageFonts = PAGE_FONTS): string
         "frame-ancestors 'none'",
     ].join('; ');
 
-export const sendPage = (res: Response, render: (nonce: string) => string): void => {
-    const nonce = randomBytes(16).toString('base64');
-    res.setHeader('Content-Security-Policy', pagePolicy(nonce));
-    res.type('html').send(render(nonce));
+export const sendPage = (res: Response, page: Page, fonts: PageFonts = PAGE_FONTS): void => {
+    res.setHeader('Content-Security-Policy', pagePolicy(page.styles, fonts));
+    res.type('html').send(page.html);
 };
 
 export const embeddable = (res: Response): void => {

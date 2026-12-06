@@ -1,6 +1,7 @@
 import { MAX_STRIKES } from '../../Utils/domain/strikes.ts';
 import { PAGE_FONTS } from '../views/fonts.ts';
 import { escapeHtml } from '../../Cards/text.ts';
+import type { Page } from '../security.ts';
 
 export interface ShareUser {
     readonly discordId: string;
@@ -11,6 +12,20 @@ export interface ShareUser {
     readonly tasksCompleted?: number;
     readonly mikuDescription?: string;
 }
+
+const PLAIN_STYLES = `
+        body { background-color: #1e1e2e; color: #cdd6f4; font-family: ${PAGE_FONTS.body}; text-align: center; padding: 50px; }
+        a { color: #94e2d5; }
+    `;
+
+const SHARE_STYLES = `
+        body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #1e1e2e; color: #cdd6f4; font-family: ${PAGE_FONTS.body}; }
+        .wrap { width: min(900px, 92vw); padding: 24px; border: 1px solid #45475a; border-radius: 18px; background: #313244; }
+        .title { font-size: 1.4rem; font-weight: 700; color: #94e2d5; margin-bottom: 10px; }
+        .desc { color: #bac2de; margin-bottom: 16px; }
+        img { width: 100%; border-radius: 14px; border: 1px solid #45475a; }
+        a { color: #89dceb; }
+    `;
 
 const CARD_WIDTH = 900;
 const CARD_HEIGHT = 870;
@@ -30,7 +45,7 @@ const cardImageTags = (baseUrl: string, user: ShareUser): string => {
     <meta name="twitter:image" content="${url}" />`;
 };
 
-export const redirectPage = (user: ShareUser, baseUrl: string, frontendUrl: string, nonce: string): string => {
+export const redirectPage = (user: ShareUser, baseUrl: string, frontendUrl: string): Page => {
     const embedColor = (user.strikes ?? 0) > 0 ? '#f38ba8' : '#94e2d5';
     const statusText = user.isOnHiatus ? '💤 On Hiatus' : '✨ Active Member';
     const rolesText = user.roles && user.roles.length ? user.roles.join(', ') : 'Crew Member';
@@ -58,10 +73,7 @@ export const redirectPage = (user: ShareUser, baseUrl: string, frontendUrl: stri
             ${cardImageTags(baseUrl, user)}
 
             <meta http-equiv="refresh" content="0; url=${escapeHtml(`${FRONTEND_URL}/profile/${safeDiscordId}`)}" />
-            <style nonce="${nonce}">
-                body { background-color: #1e1e2e; color: #cdd6f4; font-family: ${PAGE_FONTS.body}; text-align: center; padding: 50px; }
-                a { color: #94e2d5; }
-            </style>
+            <style>${PLAIN_STYLES}</style>
         </head>
         <body>
             <h2>Redirecting to ${safeUsername}'s profile...</h2>
@@ -70,12 +82,12 @@ export const redirectPage = (user: ShareUser, baseUrl: string, frontendUrl: stri
         </html>
         `;
 
-    return html;
+    return { html, styles: [PLAIN_STYLES] };
 };
 
-export const privatePage = (discordId: string, frontendUrl: string, nonce: string): string => {
+export const privatePage = (discordId: string, frontendUrl: string): Page => {
     const profileUrl = escapeHtml(`${frontendUrl}/profile/${encodeURIComponent(discordId)}`);
-    return `<!DOCTYPE html>
+    const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -86,10 +98,7 @@ export const privatePage = (discordId: string, frontendUrl: string, nonce: strin
     <meta name="theme-color" content="#94e2d5">
     <meta name="twitter:card" content="summary">
     <meta http-equiv="refresh" content="0; url=${profileUrl}" />
-    <style nonce="${nonce}">
-        body { background-color: #1e1e2e; color: #cdd6f4; font-family: ${PAGE_FONTS.body}; text-align: center; padding: 50px; }
-        a { color: #94e2d5; }
-    </style>
+    <style>${PLAIN_STYLES}</style>
 </head>
 <body>
     <h2>This profile is private.</h2>
@@ -97,9 +106,10 @@ export const privatePage = (discordId: string, frontendUrl: string, nonce: strin
 </body>
 </html>
 `;
+    return { html, styles: [PLAIN_STYLES] };
 };
 
-export const sharePage = (user: ShareUser, baseUrl: string, frontendUrl: string, nonce: string): string => {
+export const sharePage = (user: ShareUser, baseUrl: string, frontendUrl: string): Page => {
     const cardImageUrl = cardImageOf(baseUrl, user.discordId);
     const sharePageUrl = `${baseUrl}/share/user/${encodeURIComponent(user.discordId)}`;
     const profileWebUrl = `${frontendUrl}/profile/${encodeURIComponent(user.discordId)}`;
@@ -120,14 +130,7 @@ export const sharePage = (user: ShareUser, baseUrl: string, frontendUrl: string,
     ${cardImageTags(baseUrl, user)}
     <meta name="twitter:title" content="${escapeHtml(title)}" />
     <meta name="twitter:description" content="${escapeHtml(description)}" />
-    <style nonce="${nonce}">
-        body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #1e1e2e; color: #cdd6f4; font-family: ${PAGE_FONTS.body}; }
-        .wrap { width: min(900px, 92vw); padding: 24px; border: 1px solid #45475a; border-radius: 18px; background: #313244; }
-        .title { font-size: 1.4rem; font-weight: 700; color: #94e2d5; margin-bottom: 10px; }
-        .desc { color: #bac2de; margin-bottom: 16px; }
-        img { width: 100%; border-radius: 14px; border: 1px solid #45475a; }
-        a { color: #89dceb; }
-    </style>
+    <style>${SHARE_STYLES}</style>
 </head>
 <body>
     <main class="wrap">
@@ -139,5 +142,5 @@ export const sharePage = (user: ShareUser, baseUrl: string, frontendUrl: string,
 </body>
 </html>`;
 
-    return html;
+    return { html, styles: [SHARE_STYLES] };
 };
