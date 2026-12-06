@@ -58,7 +58,12 @@
     "coverage:update": "c8 npm test && node tools/check-coverage.js --update",
     "mutation": "stryker run",
     "scale:scheduler": "node --import ./tests/support/environment.js tools/scheduler-scale.js",
-    "load:api": "node --import ./tests/support/environment.js tools/cluster-load.js"
+    "load:api": "node --import ./tests/support/environment.js tools/cluster-load.js",
+    "scale:run": "node --import ./tests/support/environment.js tools/scale-run.js",
+    "scale:status": "node tools/scale-status.js",
+    "scale:load": "node --import ./tests/support/environment.js tools/scale-load.js",
+    "scale:bot": "node --expose-gc --import ./tests/support/environment.js tools/scale-bot.js",
+    "scale:report": "node tools/scale-report.js"
   },
   "dependencies": {
     "@expo-google-fonts/inter": "0.4.2",

@@ -420,6 +420,16 @@ CodeQL scans every pull request with the `security-extended` queries and reports
 
 Dependabot opens weekly update PRs for npm packages and GitHub Actions. It holds back major versions of Express, TypeScript and `@types/node`, which move with the API rewrite, typescript-eslint support and the Node runtime.
 
+### Scale proof
+
+The `scale:` scripts prove the data layer, API and bot at production size against a real MongoDB on the same machine. They refuse any address that is not `127.0.0.1`, `localhost` or `[::1]`, and any database whose name does not start with `sekai_scale`, so they cannot touch the live database.
+
+- `npm run scale:run -- --uri mongodb://127.0.0.1:PORT/sekai_scale?directConnection=true --out DIR` seeds steps of 10k members and 1M tasks, 100k and 10M, then 1M and 100M (`--steps 10000:1000000,...` changes them). It also seeds 10 audit events per member. After each step it times every hot read and checks with the profiler that none scans a collection, then times the full passes and the three scheduler scans. Each step's numbers go to `DIR/results/`. Progress is saved after every batch, so a stopped run picks up where it left off when started again.
+- `npm run scale:status -- --out DIR` shows the phase, progress, rate and time left. It also shows free disk and the `sekai-scale-mongo` container's CPU, memory and disk use, and says when the run has stopped or stalled.
+- `npm run scale:load -- --uri ... --redis ... --out DIR` starts the API on the seeded data. It raises connections from 8 to 256 over a mix of the roster, member summary, history, tasks and a cached card, and stops at the first level past 250 ms p97.5 or 1% errors. It then probes each route on its own, including cards drawn fresh, and records each worker's peak memory. `--api-cpus 0-2` pins the API to those cores.
+- `npm run scale:bot -- --out DIR` adds 10k, 100k and 1M members to a bot client that uses the real cache limits. It records the heap after each, and again after an idle sweep.
+- `npm run scale:report -- --out DIR` writes `DIR/report.md`, which compares every number with its target.
+
 ## Permission Roles
 
 ### Owner

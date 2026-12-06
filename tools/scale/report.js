@@ -1,0 +1,123 @@
+export const TARGETS = {
+    members: 1_000_000,
+    tasks: 100_000_000,
+    rps: 2000,
+    hotP95Ms: 100,
+    loadLatencyMs: 250,
+    workerRssMiB: 512,
+    botHeapMiB: 1024,
+    schedulerMs: 10_000,
+};
+
+const verdict = (passed) => (passed ? 'met' : '**missed**');
+const number = (value) => (value === null || value === undefined ? 'n/a' : value.toLocaleString('en'));
+const MIB = 1024 * 1024;
+
+const table = (headers, rows) => [
+    `| ${headers.join(' | ')} |`,
+    `|${headers.map(() => '---').join('|')}|`,
+    ...rows.map((row) => `| ${row.join(' | ')} |`),
+];
+
+const stepSection = (result) => {
+    const { step, sizes, hot, passes, scheduler } = result;
+    const slowest = Math.max(...Object.values(hot).map((read) => read.p95 ?? 0));
+    const scans = Object.values(hot).filter((read) => read.collectionScan).length;
+    const schedulerMs = Object.values(scheduler).reduce((total, scan) => total + (scan.max ?? 0), 0);
+    return [
+        `### ${step.name}: ${number(step.members)} members, ${number(step.tasks)} tasks`,
+        '',
+        `Seeded in ${number(Math.round(result.seedMs / 60_000))} min. Data ${number(Math.round(sizes.dataBytes / MIB))} MiB, on disk ${number(Math.round(sizes.storageBytes / MIB))} MiB, indexes ${number(Math.round(sizes.indexBytes / MIB))} MiB. ${number(result.pending)} pending tasks.`,
+        '',
+        `Hot reads: slowest p95 ${number(slowest)} ms (target under ${String(TARGETS.hotP95Ms)} ms, ${verdict(slowest < TARGETS.hotP95Ms)}); ${String(scans)} read(s) scanned a whole collection.`,
+        `Scheduler: ${number(schedulerMs)} ms for all three scans (target under ${number(TARGETS.schedulerMs)} ms, ${verdict(schedulerMs < TARGETS.schedulerMs)}).`,
+        '',
+        ...table(
+            ['read', 'p50 ms', 'p95 ms', 'max ms', 'docs examined', 'keys examined', 'collection scan'],
+            Object.entries(hot).map(([name, read]) => [
+                name,
+                number(read.p50),
+                number(read.p95),
+                number(read.max),
+                number(read.docsExamined),
+                number(read.keysExamined),
+                read.collectionScan ? '**yes**' : 'no',
+            ]),
+        ),
+        '',
+        ...table(
+            ['full pass', 'p50 ms', 'max ms', 'error'],
+            Object.entries({ ...passes, ...scheduler }).map(([name, read]) => [
+                name,
+                number(read.p50),
+                number(read.max),
+                read.error ?? '',
+            ]),
+        ),
+        '',
+    ];
+};
+
+const loadSection = (load) => {
+    if (!load) return ['## API load', '', 'Not run yet.', ''];
+    const sustained = load.mix.sustained;
+    const rps = sustained?.rps ?? 0;
+    const worst = Math.max(0, ...Object.values(load.workerRssMiB));
+    return [
+        '## API load',
+        '',
+        `${String(load.workers)} workers against ${number(load.members)} members. Highest rate kept under ${String(TARGETS.loadLatencyMs)} ms p97.5 and 1% errors: ${number(rps)} rps (target ${number(TARGETS.rps)}, ${verdict(rps >= TARGETS.rps)}). Peak worker memory ${number(worst)} MiB (target under ${String(TARGETS.workerRssMiB)}, ${verdict(worst < TARGETS.workerRssMiB)}).`,
+        '',
+        ...table(
+            ['connections', 'rps', 'p50 ms', 'p90 ms', 'p97.5 ms', 'p99 ms', 'failed'],
+            load.mix.rows.map((row) =>
+                [row.connections, row.rps, row.p50, row.p90, row.p97_5, row.p99, row.failed].map(number),
+            ),
+        ),
+        '',
+        ...table(
+            ['route', 'rps', 'p50 ms', 'p97.5 ms', 'failed'],
+            Object.entries(load.probes).map(([name, row]) => [
+                name,
+                ...[row.rps, row.p50, row.p97_5, row.failed].map(number),
+            ]),
+        ),
+        '',
+    ];
+};
+
+const botSection = (bot) => {
+    if (!bot) return ['## Bot memory', '', 'Not run yet.', ''];
+    return [
+        '## Bot memory',
+        '',
+        `Peak heap ${number(bot.peakHeapMiB)} MiB with ${number(bot.membersKept)} members kept (target under ${number(TARGETS.botHeapMiB)} MiB, ${verdict(bot.peakHeapMiB < TARGETS.botHeapMiB)}).`,
+        '',
+        ...table(
+            ['moment', 'heap MiB', 'rss MiB', 'members cached', 'users cached'],
+            bot.rows.map((row) => [
+                row.label,
+                ...[row.heapMiB, row.rssMiB, row.cachedMembers, row.cachedUsers].map(number),
+            ]),
+        ),
+        '',
+    ];
+};
+
+export const renderReport = ({ results, load, bot }) => {
+    const largest = results.at(-1);
+    const reached = largest
+        ? `The largest step reached ${number(largest.step.members)} members and ${number(largest.step.tasks)} tasks (target ${number(TARGETS.members)} and ${number(TARGETS.tasks)}, ${verdict(largest.step.members >= TARGETS.members && largest.step.tasks >= TARGETS.tasks)}).`
+        : 'No step has finished yet.';
+    return [
+        '# Scale proof',
+        '',
+        reached,
+        '',
+        '## Data steps',
+        '',
+        ...results.flatMap(stepSection),
+        ...loadSection(load),
+        ...botSection(bot),
+    ].join('\n');
+};
