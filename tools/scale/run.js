@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 import Assignment from '../../DB/Schemas/assignment.ts';
 import AuditEvent from '../../DB/Schemas/auditEvent.ts';
 import User from '../../DB/Schemas/user.ts';
+import { createBudget } from './budget.js';
 import { auditAt, memberAt, taskAt } from './fixtures.js';
 import { createProgressStore } from './progress.js';
 import { examined, fullPasses, hotReads, repositoriesAt, schedulerScans, subjectFor, timeRead } from './reads.js';
@@ -80,25 +81,25 @@ export const seedStep = async ({ step, steps, progress, store, batch, auditPerMe
     return indexMs;
 };
 
-const timeAll = async (reads, subjects, report, step, phase) => {
+const timeAll = async (reads, subjects, report, step, phase, guard) => {
     const timings = {};
     for (const [name, read] of Object.entries(reads)) {
         await report({ phase, step: step.name, read: name });
-        timings[name] = await timeRead(read, subjects);
+        timings[name] = await timeRead(read, subjects, guard);
     }
     return timings;
 };
 
-export const measureStep = async ({ step, anchor, runs, passRuns, report }) => {
+export const measureStep = async ({ step, anchor, runs, passRuns, report, guard }) => {
     const repositories = repositoriesAt(anchor);
     const hot = hotReads(repositories, anchor);
     const subjects = Array.from({ length: runs }, (_, run) => subjectFor(step, run));
     const heaviest = subjectFor({ members: 1, tasks: step.tasks }, 0);
-    const cold = await timeAll(hot, subjects, report, step, 'timing hot reads on a cold cache');
-    const warm = await timeAll(hot, subjects, report, step, 'timing hot reads on a warm cache');
+    const cold = await timeAll(hot, subjects, report, step, 'timing hot reads on a cold cache', guard);
+    const warm = await timeAll(hot, subjects, report, step, 'timing hot reads on a warm cache', guard);
     const db = mongoose.connection.db;
     const plans = {};
-    for (const [name, read] of Object.entries(hot)) plans[name] = await examined(db, () => read(heaviest));
+    for (const [name, read] of Object.entries(hot)) plans[name] = await examined(db, () => guard(() => read(heaviest)));
     return {
         hot: Object.fromEntries(
             Object.entries(warm).map(([name, timing]) => [
@@ -112,6 +113,7 @@ export const measureStep = async ({ step, anchor, runs, passRuns, report }) => {
             report,
             step,
             'timing full passes',
+            guard,
         ),
         scheduler: await timeAll(
             schedulerScans(repositories),
@@ -119,6 +121,7 @@ export const measureStep = async ({ step, anchor, runs, passRuns, report }) => {
             report,
             step,
             'timing the scheduler',
+            guard,
         ),
         pending: await Assignment.countDocuments({ status: 'PENDING' }),
     };
@@ -132,17 +135,19 @@ export const sizesOf = async () => {
     return { dataBytes: stats.dataSize, storageBytes: stats.storageSize, indexBytes: stats.indexSize, counts };
 };
 
-export const runSteps = async ({ steps, output, log, batch, runs, passRuns, auditPerMember }) => {
+export const runSteps = async ({ steps, output, log, batch, runs, passRuns, auditPerMember, budgetMs }) => {
     await Promise.all([User.init(), Assignment.init(), AuditEvent.init()]);
     const store = createProgressStore(mongoose.connection.db.collection('scale_progress'));
     const progress = await store.load();
     const report = createReporter({ output, log });
+    const { db } = mongoose.connection;
+    const guard = createBudget({ admin: db.admin(), database: db.databaseName, budgetMs });
     for (const step of steps) {
         if (await output.hasResult(step.name)) continue;
         const startedAt = performance.now();
         const indexMs = await seedStep({ step, steps, progress, store, batch, auditPerMember, report });
         const seedMs = Math.round(performance.now() - startedAt);
-        const measured = await measureStep({ step, anchor: progress.anchor, runs, passRuns, report });
+        const measured = await measureStep({ step, anchor: progress.anchor, runs, passRuns, report, guard });
         await output.result(step.name, { step, seedMs, indexMs, sizes: await sizesOf(), ...measured });
         log({ event: 'scale.step_done', step: step.name, seedMs });
     }
