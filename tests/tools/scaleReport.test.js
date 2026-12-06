@@ -15,11 +15,12 @@ describe('the report', () => {
             collectionScan: true,
         },
     };
-    const result = (members, tasks, schedulerMax) => ({
+    const warmed = Object.fromEntries(Object.entries(hot).map(([name, read]) => [name, { ...read, coldP95: 40 }]));
+    const result = (members, tasks, schedulerMax, reads = hot) => ({
         step: { name: `${String(members)}`, members, tasks },
         seedMs: 120_000,
         sizes: { dataBytes: 1024 ** 2, storageBytes: 2 * 1024 ** 2, indexBytes: 1024 ** 2 },
-        hot,
+        hot: reads,
         passes: { 'free members list': { p50: null, max: null, error: 'too big' } },
         scheduler: { overdue: { p50: 1, max: schedulerMax }, 'late notices': { p50: null, max: null } },
         pending: 3,
@@ -47,9 +48,16 @@ describe('the report', () => {
             peakHeapMiB: 80,
             rows: [{ label: 'empty', heapMiB: 20, rssMiB: 60, cachedMembers: 0, cachedUsers: 0 }],
         };
-        const text = renderReport({ results: [result(10, 100, 5), result(1_000_000, 100_000_000, 20_000)], load, bot });
+        const text = renderReport({
+            results: [result(10, 100, 5), result(1_000_000, 100_000_000, 20_000, warmed)],
+            load,
+            bot,
+        });
         assert.match(text, /reached 1,000,000 members and 100,000,000 tasks \(target 1,000,000 and 100,000,000, met\)/);
-        assert.match(text, /\| free members \| n\/a \| n\/a \| n\/a \| n\/a \| n\/a \| \*\*yes\*\* \|/);
+        assert.match(text, /\| free members \| n\/a \| n\/a \| n\/a \| n\/a \| n\/a \| n\/a \| \*\*yes\*\* \|/);
+        assert.match(text, /\| open tasks \| 1 \| 2 \| 3 \| 40 \| 5 \| 5 \| no \|/);
+        assert.match(text, /timed before the warm-up pass existed/);
+        assert.match(text, /cold p95 is the first pass/);
         assert.match(text, /20,000 ms for all three scans \(target under 10,000 ms, \*\*missed\*\*\)/);
         assert.match(text, /2,500 rps \(target 2,000, met\)/);
         assert.match(text, /Peak worker memory 300 MiB/);

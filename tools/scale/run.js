@@ -94,12 +94,18 @@ export const measureStep = async ({ step, anchor, runs, passRuns, report }) => {
     const hot = hotReads(repositories, anchor);
     const subjects = Array.from({ length: runs }, (_, run) => subjectFor(step, run));
     const heaviest = subjectFor({ members: 1, tasks: step.tasks }, 0);
-    const timings = await timeAll(hot, subjects, report, step, 'timing hot reads');
+    const cold = await timeAll(hot, subjects, report, step, 'timing hot reads on a cold cache');
+    const warm = await timeAll(hot, subjects, report, step, 'timing hot reads on a warm cache');
     const db = mongoose.connection.db;
     const plans = {};
     for (const [name, read] of Object.entries(hot)) plans[name] = await examined(db, () => read(heaviest));
     return {
-        hot: Object.fromEntries(Object.entries(timings).map(([name, timing]) => [name, { ...timing, ...plans[name] }])),
+        hot: Object.fromEntries(
+            Object.entries(warm).map(([name, timing]) => [
+                name,
+                { ...timing, coldP95: cold[name].p95, ...plans[name] },
+            ]),
+        ),
         passes: await timeAll(
             fullPasses(repositories),
             subjects.slice(0, passRuns),

@@ -82,6 +82,7 @@ describe('the scale harness', () => {
             assert.deepEqual(result.sizes.counts, { users: 20, assignments: 600, auditevents: 40 });
             assert.ok(Object.values(result.hot).every((read) => read.runs === 3 && !read.error));
             assert.ok(Object.values(result.hot).every((read) => typeof read.collectionScan === 'boolean'));
+            assert.ok(Object.values(result.hot).every((read) => typeof read.coldP95 === 'number'));
             assert.equal(result.scheduler.overdue.runs, 1);
             assert.ok(result.pending > 0);
 

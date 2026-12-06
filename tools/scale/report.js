@@ -23,6 +23,7 @@ const stepSection = (result) => {
     const { step, sizes, hot, passes, scheduler } = result;
     const slowest = Math.max(...Object.values(hot).map((read) => read.p95 ?? 0));
     const scans = Object.values(hot).filter((read) => read.collectionScan).length;
+    const coldOnly = Object.values(hot).some((read) => read.coldP95 === undefined);
     const schedulerMs = Object.values(scheduler).reduce((total, scan) => total + (scan.max ?? 0), 0);
     return [
         `### ${step.name}: ${number(step.members)} members, ${number(step.tasks)} tasks`,
@@ -30,15 +31,19 @@ const stepSection = (result) => {
         `Seeded in ${number(Math.round(result.seedMs / 60_000))} min. Data ${number(Math.round(sizes.dataBytes / MIB))} MiB, on disk ${number(Math.round(sizes.storageBytes / MIB))} MiB, indexes ${number(Math.round(sizes.indexBytes / MIB))} MiB. ${number(result.pending)} pending tasks.`,
         '',
         `Hot reads: slowest p95 ${number(slowest)} ms (target under ${String(TARGETS.hotP95Ms)} ms, ${verdict(slowest < TARGETS.hotP95Ms)}); ${String(scans)} read(s) scanned a whole collection.`,
+        coldOnly
+            ? 'This step was timed before the warm-up pass existed, so its p95 includes reading cold pages from disk.'
+            : 'The p95 is from a second pass over the same members; cold p95 is the first pass, as after a restart.',
         `Scheduler: ${number(schedulerMs)} ms for all three scans (target under ${number(TARGETS.schedulerMs)} ms, ${verdict(schedulerMs < TARGETS.schedulerMs)}).`,
         '',
         ...table(
-            ['read', 'p50 ms', 'p95 ms', 'max ms', 'docs examined', 'keys examined', 'collection scan'],
+            ['read', 'p50 ms', 'p95 ms', 'max ms', 'cold p95 ms', 'docs examined', 'keys examined', 'collection scan'],
             Object.entries(hot).map(([name, read]) => [
                 name,
                 number(read.p50),
                 number(read.p95),
                 number(read.max),
+                number(read.coldP95),
                 number(read.docsExamined),
                 number(read.keysExamined),
                 read.collectionScan ? '**yes**' : 'no',
