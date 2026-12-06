@@ -10,6 +10,7 @@ import { sessions } from './access/session.ts';
 import { discordOAuth } from './auth/discordOAuth.ts';
 import { createAuthRoutes } from './auth/routes.ts';
 import { getSharePage } from './controllers/cardController.ts';
+import { LANDING_CACHE, noStoreByDefault } from './cachePolicy.ts';
 import { buildCorsOptions } from './corsPolicy.ts';
 import { createDrain } from './drain.ts';
 import { readVariable } from '../Config/variables.ts';
@@ -34,6 +35,7 @@ app.set('trust proxy', 'loopback');
 app.set('query parser', 'extended');
 app.use(drain.middleware);
 app.use(securityHeaders);
+app.use(noStoreByDefault);
 app.get('/health/live', live);
 app.get('/health/ready', ready(undefined, rateStore.state));
 app.use(requestLog);
@@ -62,7 +64,8 @@ app.use('/api/assignments', deprecated, assignmentRoutes);
 
 app.get('/share/user/:discordId', getSharePage);
 app.get('/', (_req, res) => {
-    sendPage(res, (nonce) => landingPage(nonce));
+    res.setHeader('Cache-Control', LANDING_CACHE);
+    sendPage(res, landingPage());
 });
 
 export default app;

@@ -533,7 +533,7 @@ See [PERMISSIONS.md](PERMISSIONS.md) for detailed permission documentation.
 
 - Writes take JSON only, at most 64 kB, and the key is checked before the body is read. A larger body is a 413 `BODY_TOO_LARGE` problem, and any other content type is a 415 `UNSUPPORTED_MEDIA_TYPE` problem.
 - Past the rate limit, v1 answers a 429 `RATE_LIMITED` problem with `Retry-After`.
-- Every answer carries `Strict-Transport-Security: max-age=63072000` (this host only), `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY` and a Content Security Policy. JSON may load nothing. The landing and share pages allow only their own styles, by a nonce made for each response. The card images can be embedded on other sites; everything else is same-origin only.
+- Every answer carries `Strict-Transport-Security: max-age=63072000` (this host only), `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY` and a Content Security Policy. JSON may load nothing. The landing and share pages allow only their own styles, by the SHA-256 hash of each style block, so every visitor gets the same page and Cloudflare can cache it. The card images can be embedded on other sites; everything else is same-origin only.
 - The pages use the system fonts. To use a hosted font, set it in `API/views/fonts.ts`; the pages and their policy both follow it.
 
 ### Access
@@ -559,6 +559,15 @@ A key is `miku_<id>_<secret>`; only a SHA-256 hash of the secret is stored. Crea
 | Overdue tasks, analytics, every read on the old paths                                   | no               | no                                                                                  | yes                               |
 
 A refusal is 401 `LOGIN_REQUIRED` when no one is logged in, and 403 `PROFILE_PRIVATE`, `STAFF_ONLY` or `SCOPE_MISSING` otherwise. A private profile's card and share link show a plain "private profile" picture and page instead, so a link preview never shows the details. Members choose with `/visibility` or on the website; profiles start private. Cards of a profile seen only because of who is logged in are sent `Cache-Control: private, no-store`.
+
+Caching, which Cloudflare follows when its Browser Cache TTL is set to respect existing headers:
+
+| Answer                                                                                  | `Cache-Control`                                                                                                                                                                                                                            |
+| --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Card image and share page of a profile anyone can see                                   | `public, max-age=60, s-maxage=300, stale-while-revalidate=60`: browsers recheck after a minute (a 304 when the card is unchanged), Cloudflare keeps it five minutes, so a profile made private can still show there for up to five minutes |
+| Card image and share page seen only because of who is logged in                         | `private, no-store`                                                                                                                                                                                                                        |
+| Landing page                                                                            | `public, max-age=300, s-maxage=3600, stale-while-revalidate=60`                                                                                                                                                                            |
+| Everything else: JSON, problems, private and missing pages, placeholders, login, health | `no-store`                                                                                                                                                                                                                                 |
 
 ### Old paths
 

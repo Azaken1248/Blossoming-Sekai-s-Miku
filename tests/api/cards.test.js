@@ -2,7 +2,7 @@ import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { escapeHtml, escapeXml, stripEmojis, wrapText } from '../../Cards/text.ts';
 import { drawIdCard, fitChips, fitName, joinedText } from '../../Cards/idCard.ts';
-import { redirectPage, sharePage } from '../../API/cards/sharePages.ts';
+import { privatePage, redirectPage, sharePage } from '../../API/cards/sharePages.ts';
 import { stickerFile, stickerImage } from '../../Cards/stickers.ts';
 
 describe('text', () => {
@@ -130,16 +130,26 @@ describe('id card', () => {
     });
 });
 
+const inlineStyles = (html) => [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].map(([, css]) => css);
+
 describe('share pages', () => {
+    test('every page lists exactly the styles it inlines, with no style attributes', () => {
+        const member = { discordId: '1', username: 'va' };
+        for (const page of [redirectPage(member, 'a', 'w'), sharePage(member, 'a', 'w'), privatePage('1', 'w')]) {
+            assert.deepEqual(inlineStyles(page.html), page.styles);
+            assert.doesNotMatch(page.html, /style="|nonce/);
+        }
+    });
+
     test('the redirect page falls back for missing fields', () => {
-        const html = redirectPage({ discordId: '1' }, 'https://api', 'https://web', 'n1');
+        const { html, styles } = redirectPage({ discordId: '1' }, 'https://api', 'https://web');
         assert.match(html, /Sekai User's Sekai Profile/);
         assert.match(html, /Roles: Crew Member/);
         assert.match(html, /Strikes: 0\/3/);
         assert.match(html, /#94e2d5/);
         assert.match(html, /url=https:\/\/web\/profile\/1"/);
         assert.match(html, /href="https:\/\/web\/profile\/1">/);
-        assert.match(html, /<style nonce="n1">/);
+        assert.deepEqual(inlineStyles(html), styles);
         assert.doesNotMatch(html, /style="/);
         assert.match(html, /<meta property="og:image" content="https:\/\/api\/api\/v1\/users\/1\/card\.png" \/>/);
         assert.match(html, /<meta name="twitter:image" content="https:\/\/api\/api\/v1\/users\/1\/card\.png" \/>/);
@@ -147,11 +157,10 @@ describe('share pages', () => {
         assert.match(html, /<meta property="og:image:alt" content="Sekai User&#039;s Sekai ID card" \/>/);
     });
     test('the redirect page shows strikes in red', () => {
-        const html = redirectPage(
+        const { html } = redirectPage(
             { discordId: '1', username: 'va', strikes: 1, roles: ['VA'], tasksCompleted: 2 },
             'a',
             'w',
-            'n',
         );
         assert.match(html, /#f38ba8/);
         assert.match(html, /Roles: VA/);
@@ -159,8 +168,8 @@ describe('share pages', () => {
         assert.match(html, /content="va&#039;s Sekai ID card"/);
     });
     test('the share page falls back for missing fields', () => {
-        const html = sharePage({ discordId: '1' }, 'https://api', 'https://web', 'n2');
-        assert.match(html, /<style nonce="n2">/);
+        const { html, styles } = sharePage({ discordId: '1' }, 'https://api', 'https://web');
+        assert.deepEqual(inlineStyles(html), styles);
         assert.doesNotMatch(html, /style="/);
         assert.match(html, /<meta property="og:image" content="https:\/\/api\/api\/v1\/users\/1\/card\.png" \/>/);
         assert.match(html, /<meta property="og:image:type" content="image\/png" \/>/);

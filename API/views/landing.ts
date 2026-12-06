@@ -1,3 +1,4 @@
+import type { Page } from '../security.ts';
 import { fontLink, PAGE_FONTS, type PageFonts } from './fonts.ts';
 
 const landingStyles = (fonts: PageFonts): string => `
@@ -40,7 +41,9 @@ const landingStyles = (fonts: PageFonts): string => `
             }
 `;
 
-export const landingPage = (nonce: string, fonts: PageFonts = PAGE_FONTS): string => `
+export const landingPage = (fonts: PageFonts = PAGE_FONTS): Page => {
+    const styles = landingStyles(fonts);
+    const html = `
     <!DOCTYPE html>
     <html lang="en">
     <head>
@@ -48,7 +51,7 @@ export const landingPage = (nonce: string, fonts: PageFonts = PAGE_FONTS): strin
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Blossoming Sekai API Gateway</title>
         ${fontLink(fonts)}
-        <style nonce="${nonce}">${landingStyles(fonts)}        </style>
+        <style>${styles}</style>
     </head>
     <body>
         <div class="container">
@@ -64,3 +67,5 @@ export const landingPage = (nonce: string, fonts: PageFonts = PAGE_FONTS): strin
     </body>
     </html>
     `;
+    return { html, styles: [styles] };
+};

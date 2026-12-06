@@ -4,6 +4,7 @@ import { reportError } from '../../Runtime/report.ts';
 import { renderCard, type RenderedCard } from '../../Cards/render.ts';
 import { privatePage, redirectPage, sharePage, type ShareUser } from '../cards/sharePages.ts';
 import { stickerFile } from '../../Cards/stickers.ts';
+import { NO_STORE, PERSONAL_CACHE, SHARED_CACHE } from '../cachePolicy.ts';
 import { embeddable, sendPage } from '../security.ts';
 import { reads } from '../access/index.ts';
 import { frontendUrl } from '../access/settings.ts';
@@ -19,13 +20,11 @@ const drawCard = async (discordId: string | null): Promise<RenderedCard | null> 
 
 const sendPlaceholder = (res: Response, status: number): void => {
     embeddable(res);
-    res.status(status).setHeader('Cache-Control', 'no-store');
+    res.status(status).setHeader('Cache-Control', NO_STORE);
     res.type('image/png').send(PLACEHOLDER);
 };
 
 const PRIVATE = 'private';
-const SHARED_CACHE = 'public, max-age=300';
-const PERSONAL_CACHE = 'private, no-store';
 
 const unlessPrivate = async <T>(res: Response, discordId: string | null, work: () => Promise<T>) => {
     const access = discordId ? await reads.profileAccess(res, discordId) : 'shared';
@@ -36,8 +35,8 @@ const unlessPrivate = async <T>(res: Response, discordId: string | null, work: (
 
 const cachePolicy = (res: Response): string => String(res.locals['cache']);
 
-const keepPersonal = (res: Response): void => {
-    if (cachePolicy(res) === PERSONAL_CACHE) res.setHeader('Cache-Control', PERSONAL_CACHE);
+const applyPolicy = (res: Response): void => {
+    res.setHeader('Cache-Control', cachePolicy(res));
 };
 
 export const getCardImage = (req: Request, res: Response): void => {
@@ -53,7 +52,7 @@ export const getCardImage = (req: Request, res: Response): void => {
                 return;
             }
             embeddable(res);
-            res.setHeader('Cache-Control', cachePolicy(res));
+            applyPolicy(res);
             res.setHeader('ETag', card.etag);
             if (req.get('if-none-match') === card.etag) {
                 res.status(304).end();
@@ -84,7 +83,7 @@ const baseUrlOf = (req: Request): string => `${req.protocol}://${String(req.get(
 
 const sendPrivate = (res: Response, discordId: string): void => {
     res.status(403);
-    sendPage(res, (nonce) => privatePage(discordId, frontendUrl(), nonce));
+    sendPage(res, privatePage(discordId, frontendUrl()));
 };
 
 export const getSharePage = (req: Request, res: Response): void => {
@@ -99,8 +98,8 @@ export const getSharePage = (req: Request, res: Response): void => {
                 res.status(404).send('<h1>User not found</h1>');
                 return;
             }
-            keepPersonal(res);
-            sendPage(res, (nonce) => sharePage(user, baseUrlOf(req), frontendUrl(), nonce));
+            applyPolicy(res);
+            sendPage(res, sharePage(user, baseUrlOf(req), frontendUrl()));
         },
         () => res.status(500).send('<h1>Failed to load share page</h1>'),
     );
@@ -118,8 +117,8 @@ export const getRedirectPage = (req: Request, res: Response): void => {
                 res.status(404).send('User not found');
                 return;
             }
-            keepPersonal(res);
-            sendPage(res, (nonce) => redirectPage(user, baseUrlOf(req), frontendUrl(), nonce));
+            applyPolicy(res);
+            sendPage(res, redirectPage(user, baseUrlOf(req), frontendUrl()));
         },
         (error: unknown) => {
             logger.error({ event: 'api.failed', label: 'share page', err: error });
