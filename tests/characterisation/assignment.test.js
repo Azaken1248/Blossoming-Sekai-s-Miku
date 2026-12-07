@@ -132,6 +132,16 @@ describe('/bulkassign', () => {
         const { owner, va } = state.cast;
         await run(state, command('bulkassign', owner, { role: 'VA', task: 'skit' }));
         state.world.take();
+        const { bulkAssignSessionService } = await import('../../Services/index.ts');
+        const find = bulkAssignSessionService.find;
+        const bothFound = Promise.withResolvers();
+        let waiting = 2;
+        t.mock.method(bulkAssignSessionService, 'find', async (id) => {
+            const open = await find(id);
+            if (--waiting === 0) bothFound.resolve();
+            await bothFound.promise;
+            return open;
+        });
         await Promise.all([
             run(state, state.world.userSelect(`bulkassign_select_${BULK_ID}`, { user: owner, users: [va] })),
             run(state, state.world.userSelect(`bulkassign_select_${BULK_ID}`, { user: owner, users: [va] })),
