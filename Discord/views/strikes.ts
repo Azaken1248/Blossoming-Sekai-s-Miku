@@ -1,7 +1,7 @@
 import { EmbedBuilder } from 'discord.js';
-import type { Member } from '../../Utils/domain/model.ts';
+import type { StrikePage } from '../../Services/strikeService.ts';
 import { MAX_STRIKES, formatStrikes } from '../../Utils/domain/strikes.ts';
-import { listFields, paged } from './format.ts';
+import { listFields } from './format.ts';
 import type { Reply } from './permissions.ts';
 import type { Wording } from './refusals.ts';
 
@@ -41,11 +41,16 @@ const strikeFrame = () =>
         .setFooter({ text: 'Keep doing your best everyone! ♪' })
         .setTimestamp();
 
-export const strikeList = (members: readonly Member[]) =>
-    paged(
-        strikeFrame,
-        listFields(
-            'Members',
-            members.map((member) => `• <@${member.discordId}>: **${String(member.strikes)}** strike(s)`),
-        ),
-    );
+export const STRIKES_PAGER = 'strikes';
+
+export const strikePage = ({ members, page, totalPages, total }: StrikePage) =>
+    strikeFrame()
+        .setFooter({
+            text: `Page ${String(page + 1)}/${String(totalPages)} | ${String(total)} member(s) with strikes | Keep doing your best everyone! ♪`,
+        })
+        .addFields(
+            listFields(
+                'Members',
+                members.map((member) => `• <@${member.discordId}>: **${String(member.strikes)}** strike(s)`),
+            ),
+        );

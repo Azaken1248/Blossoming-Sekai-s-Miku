@@ -7,6 +7,7 @@ import {
     visibilityService,
 } from '../../Services/index.ts';
 import { rosterRow, rosterView, type Viewer } from '../../Utils/domain/access.ts';
+import type { QueryInput } from '../../Utils/domain/analyticsQuery.ts';
 import { HOUR } from '../../Utils/domain/durations.ts';
 import { getCardImage, getRedirectPage } from '../controllers/cardController.ts';
 import { reads, sessionWrite } from '../access/index.ts';
@@ -15,6 +16,8 @@ import { readMode } from '../access/settings.ts';
 import { viewerOf } from '../access/viewer.ts';
 import { readJson } from '../body.ts';
 import { profileService } from '../services.ts';
+import { cachedOnce } from '../sharedCache.ts';
+import { rateStore } from '../stores.ts';
 import { keyedWrite, requireJson } from './auth.ts';
 import { endpoint, sendData, sendPage, unknownRoute, problemHandler } from './http.ts';
 import { notFound, problem, ProblemError } from './problem.ts';
@@ -198,6 +201,8 @@ tasks.get(
     }),
 );
 
+export const STATS_SECONDS = 300;
+
 const analytics = express.Router();
 
 analytics.use(reads.everything);
@@ -217,8 +222,15 @@ analytics.get(
     }),
 );
 
+const statsOf = cachedOnce({
+    name: 'stats',
+    cache: rateStore.cache,
+    compute: (query: QueryInput) => analyticsService.stats(query),
+    seconds: STATS_SECONDS,
+});
+
 analytics.get('/stats', async (req, res) => {
-    const { groupBy, data } = await analyticsService.stats(req.query);
+    const { groupBy, data } = await statsOf(req.query);
     res.json({ ...ANALYTICS_COMPAT, groupBy, data });
 });
 

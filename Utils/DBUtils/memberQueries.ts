@@ -8,15 +8,32 @@ import type { MemberRepository } from './types.ts';
 
 type MemberQueries = Pick<
     MemberRepository,
-    'findByDiscordId' | 'findByIds' | 'findProfile' | 'isActive' | 'listWithStrikes'
+    'findByDiscordId' | 'findByIds' | 'findProfile' | 'isActive' | 'countWithStrikes' | 'pageWithStrikes'
 >;
 
 export const RECENT_COMPLETED = 5;
+
+const STRUCK = { strikes: { $gt: 0 } };
 
 interface StoredStatusCount {
     readonly _id: string | null;
     readonly count: number;
 }
+
+const strikeReads = (members: RepositoryDependencies['members']) => ({
+    countWithStrikes: () => members.countDocuments(STRUCK),
+
+    pageWithStrikes: async (skip: number, limit: number) => {
+        const stored = await members
+            .find(STRUCK)
+            .sort({ strikes: -1, _id: 1 })
+            .skip(skip)
+            .limit(limit)
+            .select(WITHOUT_TASK_LIST)
+            .lean<StoredMember[]>();
+        return stored.map(toMember);
+    },
+});
 
 export const createMemberQueries = ({ members, tasks }: RepositoryDependencies): MemberQueries => ({
     findByDiscordId: async (discordId) => {
@@ -57,12 +74,5 @@ export const createMemberQueries = ({ members, tasks }: RepositoryDependencies):
 
     isActive: async (discordId) => (await members.exists({ discordId, isDeboarded: { $ne: true } })) !== null,
 
-    listWithStrikes: async () => {
-        const stored = await members
-            .find({ strikes: { $gt: 0 } })
-            .sort({ strikes: -1 })
-            .select(WITHOUT_TASK_LIST)
-            .lean<StoredMember[]>();
-        return stored.map(toMember);
-    },
+    ...strikeReads(members),
 });

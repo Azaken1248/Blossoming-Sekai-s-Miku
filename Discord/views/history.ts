@@ -67,8 +67,8 @@ const pagerButton = (customId: string, label: string, disabled: boolean | undefi
     return disabled === undefined ? button : button.setDisabled(disabled);
 };
 
-export const pagerRow = ({ previousDisabled, nextDisabled }: PagerState) =>
+export const pagerRow = ({ previousDisabled, nextDisabled }: PagerState, prefix = 'history') =>
     new ActionRowBuilder<ButtonBuilder>().addComponents(
-        pagerButton('history_prev', 'Previous', previousDisabled),
-        pagerButton('history_next', 'Next', nextDisabled),
+        pagerButton(`${prefix}_prev`, 'Previous', previousDisabled),
+        pagerButton(`${prefix}_next`, 'Next', nextDisabled),
     );

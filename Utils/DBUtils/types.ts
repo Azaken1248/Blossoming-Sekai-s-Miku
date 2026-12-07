@@ -103,7 +103,8 @@ export interface MemberRepository {
     deboard(discordId: string, message: string): Promise<Member | null>;
     addStrike(discordId: string): Promise<number | null>;
     removeStrike(discordId: string): Promise<number | null>;
-    listWithStrikes(): Promise<Member[]>;
+    countWithStrikes(): Promise<number>;
+    pageWithStrikes(skip: number, limit: number): Promise<Member[]>;
     listFree(): Promise<FreeMember[]>;
     findAvailability(discordId: string): Promise<Availability | null>;
     startHiatus(discordId: string): Promise<number>;

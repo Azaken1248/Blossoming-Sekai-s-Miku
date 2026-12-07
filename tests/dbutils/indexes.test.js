@@ -78,7 +78,8 @@ describe('indexes', () => {
             await members.findProfile('11');
             await members.findAvailability('11');
             await members.isActive('11');
-            await members.listWithStrikes();
+            await members.countWithStrikes();
+            await members.pageWithStrikes(0, 20);
             await tasks.findById(id);
             await tasks.findByIdentifier('11', 'skit');
             await tasks.listOpen('11');

@@ -70,6 +70,8 @@ export const useLoginWorld = (name) => {
         Object.assign(process.env, LOGIN_ENV);
         mock.method(globalThis, 'fetch', fakeDiscord);
         const sharp = () => ({ png: () => ({ toBuffer: async () => Buffer.from('png-bytes') }) });
+        sharp.concurrency = () => 1;
+        sharp.cache = () => undefined;
         mock.module('sharp', { exports: { default: sharp } });
         database = await startDatabase(name);
         ({ default: app } = await import('../../API/app.ts'));

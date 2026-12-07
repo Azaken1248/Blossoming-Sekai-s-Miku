@@ -34,7 +34,10 @@ export const hotReads = ({ tasks, members }, anchor) => ({
     'member profile': ({ discordId }) => members.findProfile(discordId),
     'member availability': ({ discordId }) => members.findAvailability(discordId),
     'member active': ({ discordId }) => members.isActive(discordId),
-    'members with strikes': () => members.listWithStrikes(),
+    'members with strikes': async () => {
+        await members.countWithStrikes();
+        return members.pageWithStrikes(0, 20);
+    },
     'task by id': ({ taskId }) => tasks.findById(taskId),
     'task by name': ({ discordId }) => tasks.findByIdentifier(discordId, 'skit'),
     'open tasks': ({ discordId }) => tasks.listOpen(discordId),

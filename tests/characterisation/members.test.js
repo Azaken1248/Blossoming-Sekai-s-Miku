@@ -5,6 +5,9 @@ import { DAY, NOW, ROLE, recording, run, seedTask, setUser, useCharacterisation 
 const state = useCharacterisation('members');
 const command = (name, user, options = {}, subcommand = null) =>
     state.world.command(name, { user, options, subcommand });
+const collect = async (collector, interaction) => {
+    for (const listener of collector.listeners('collect')) await listener(interaction);
+};
 
 describe('/profile', () => {
     test('shows Miku her own profile', async (t) => {
@@ -98,6 +101,34 @@ describe('/strike', () => {
         await setUser(state, state.cast.editor, { strikes: 1 });
         await run(state, command('strike', state.cast.owner, {}, 'list'));
         t.assert.snapshot(await recording(state));
+    });
+
+    test('pages a long list 20 at a time, only for the requester', async (t) => {
+        await state.User.insertMany(
+            Array.from({ length: 25 }, (_, index) => ({
+                discordId: String(200000000000000000n + BigInt(index)),
+                username: `struck.${String(index)}`,
+                strikes: (index % 3) + 1,
+            })),
+        );
+        const { owner, va } = state.cast;
+        await run(state, command('strike', owner, {}, 'list'));
+        const firstPage = state.world.take();
+        const [collector] = state.world.collectors;
+        const allowed = {
+            owner: collector.options.filter({ user: owner }),
+            other: collector.options.filter({ user: va }),
+        };
+        await collect(collector, state.world.button('strikes_next', { user: owner }));
+        const secondPage = state.world.take();
+        await collect(collector, state.world.button('strikes_prev', { user: owner }));
+        const backToFirst = state.world.take();
+        await state.User.updateMany({}, { $set: { strikes: 0 } });
+        await collect(collector, state.world.button('strikes_next', { user: owner }));
+        const cleared = state.world.take();
+        collector.stop('time');
+        const ended = state.world.take();
+        t.assert.snapshot({ firstPage, allowed, secondPage, backToFirst, cleared, ended });
     });
 
     test('adds a strike and creates a record for a new member', async (t) => {

@@ -86,7 +86,7 @@ export const sendAnswer = async (interaction: CommandInteraction, answer: Answer
 export const guarded = async (
     interaction: CommandInteraction,
     command: CommandName,
-    work: () => Promise<Answer>,
+    work: () => Promise<Answer | undefined>,
     targetId: string = interaction.user.id,
 ): Promise<void> => {
     const away = await turnAway(interaction, command, targetId);
@@ -96,7 +96,8 @@ export const guarded = async (
     }
     await interaction.deferReply();
     const refusal = await admit(interaction, command, targetId);
-    await sendAnswer(interaction, refusal ?? (await work()));
+    const answer = refusal ?? (await work());
+    if (answer !== undefined) await sendAnswer(interaction, answer);
 };
 
 export const approvalAccess = async (asker: Asker) => {
