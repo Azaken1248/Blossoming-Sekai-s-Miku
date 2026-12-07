@@ -13,17 +13,37 @@ const progressLine = ({ done, target, perSecond, etaSeconds }) => {
     return `progress   ${done.toLocaleString('en')} / ${target.toLocaleString('en')} (${share}%), ${String(perSecond)}/s, ${eta}`;
 };
 
-export const health = (state, now, alive) => {
+export const health = (state, now, alive, busy = false) => {
     if (state.phase === 'done') return 'finished';
     if (!alive) return 'STOPPED: the run is not alive; start it again and it resumes where it left off';
-    if (now - Date.parse(state.updatedAt) > STALL_MS) return 'STALLED: no progress written for over 2 minutes';
-    return 'running';
+    if (now - Date.parse(state.updatedAt) <= STALL_MS) return 'running';
+    if (busy) return 'running: waiting on a long MongoDB call, shown below';
+    return 'STALLED: no progress written for over 2 minutes';
 };
 
-export const describeStatus = ({ state, results, now, alive, freeBytes, container }) => {
+const percent = ({ done, total }) => `${((done / total) * 100).toFixed(1)}%`;
+
+export const longOperations = (inprog, database) =>
+    inprog
+        .filter(({ ns }) => typeof ns === 'string' && ns.startsWith(`${database}.`))
+        .map((operation) => {
+            const progress = operation.progress?.total ? ` ${percent(operation.progress)}` : '';
+            const seconds = operation.secs_running ?? 0;
+            return `${operation.msg ?? operation.op} on ${operation.ns}${progress}, ${duration(seconds)} so far`;
+        });
+
+export const currentOperations = async (connection) => {
+    const { inprog } = await connection.db
+        .admin()
+        .command({ currentOp: 1, active: true })
+        .finally(() => connection.close());
+    return longOperations(inprog, connection.db.databaseName);
+};
+
+export const describeStatus = ({ state, results, now, alive, freeBytes, container, operations = [] }) => {
     if (!state) return ['No run has written state here yet.'];
     const lines = [
-        `state      ${health(state, now, alive)}`,
+        `state      ${health(state, now, alive, operations.length > 0)}`,
         `step       ${state.step}`,
         `phase      ${state.phase}${state.read ? ` (${state.read})` : ''}`,
         progressLine(state),
@@ -31,6 +51,7 @@ export const describeStatus = ({ state, results, now, alive, freeBytes, containe
         `steps done ${results.length === 0 ? 'none yet' : results.map(({ step }) => step.name).join(', ')}`,
         freeBytes === null ? null : `disk free  ${(freeBytes / GIB).toFixed(1)} GiB`,
         container === null ? null : `mongo      ${container}`,
+        ...operations.map((operation) => `mongo op   ${operation}`),
     ];
     return lines.filter((line) => line !== null);
 };

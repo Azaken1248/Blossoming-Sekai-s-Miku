@@ -279,8 +279,16 @@ describe('the load plan', () => {
     });
 
     test('pins the API to chosen cores only when asked', () => {
-        assert.deepEqual(apiCommand('node', 'api.js', undefined), ['node', 'api.js']);
-        assert.deepEqual(apiCommand('node', 'api.js', '0-2'), ['taskset', '-c', '0-2', 'node', 'api.js']);
+        assert.deepEqual(apiCommand('node', ['api.js'], undefined), ['node', 'api.js']);
+        assert.deepEqual(apiCommand('node', ['--import', 'stub.js', 'api.js'], '0-2'), [
+            'taskset',
+            '-c',
+            '0-2',
+            'node',
+            '--import',
+            'stub.js',
+            'api.js',
+        ]);
     });
 
     test('samples the peak memory of each API worker from /proc', async () => {
@@ -300,6 +308,14 @@ describe('the load plan', () => {
         files['/proc/11/status'] = 'VmRSS:\t  102400 kB\n';
         await sampler.sample();
         assert.deepEqual(sampler.peaks(), { 11: 200 });
+        assert.deepEqual(
+            sampler.samples().map(({ primaryMiB, workersMiB }) => [primaryMiB, workersMiB]),
+            [
+                [null, { 11: 200 }],
+                [null, { 11: 100 }],
+            ],
+        );
+        assert.match(sampler.samples()[0].at, /^\d{4}-\d\d-\d\dT/);
     });
 });
 

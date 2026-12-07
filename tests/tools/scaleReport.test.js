@@ -70,5 +70,30 @@ describe('the report', () => {
         });
         assert.match(short, /target 1,000,000 and 100,000,000, \*\*missed\*\*/);
         assert.match(short, /: 0 rps \(target 2,000, \*\*missed\*\*\)/);
+        assert.doesNotMatch(short, /Partial run|Memory sampled/);
+    });
+
+    test('marks a partial load run and sums the memory samples', () => {
+        const load = {
+            workers: 3,
+            members: 1_000_000,
+            complete: false,
+            stoppedBy: 'SIGTERM',
+            mix: { rows: [{ connections: 8, rps: 100, p50: 1, p90: 2, p97_5: 3, p99: 4, failed: 0 }], sustained: null },
+            probes: { 'roster page': { rps: 900, p50: 1, p97_5: 2, failed: 0 } },
+            workerRssMiB: { 11: 300 },
+            memory: [
+                { at: '2026-12-07T00:00:00.000Z', primaryMiB: 60, workersMiB: { 11: 200, 12: 250 } },
+                { at: '2026-12-07T00:00:05.000Z', primaryMiB: null, workersMiB: { 11: 300 } },
+            ],
+        };
+        const stopped = renderReport({ results: [], load, bot: null });
+        assert.match(
+            stopped,
+            /\*\*Partial run\.\*\* It was stopped by SIGTERM after 1 load level\(s\) and 1 probe\(s\)/,
+        );
+        assert.match(stopped, /Memory sampled every 5 s, 2 samples: .* was 510 MiB\./);
+        const ended = renderReport({ results: [], load: { ...load, stoppedBy: null }, bot: null });
+        assert.match(ended, /It ended before finishing after 1 load level/);
     });
 });

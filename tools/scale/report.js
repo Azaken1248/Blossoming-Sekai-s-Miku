@@ -63,6 +63,29 @@ const stepSection = (result) => {
     ];
 };
 
+const partialNote = (load) => {
+    if (load.complete !== false) return [];
+    const why = load.stoppedBy ? `It was stopped by ${load.stoppedBy}` : 'It ended before finishing';
+    const levels = load.mix.rows.length;
+    const probes = Object.keys(load.probes).length;
+    return [
+        `**Partial run.** ${why} after ${String(levels)} load level(s) and ${String(probes)} probe(s); only those are below.`,
+        '',
+    ];
+};
+
+const sampleTotal = ({ primaryMiB, workersMiB }) =>
+    (primaryMiB ?? 0) + Object.values(workersMiB).reduce((total, rss) => total + rss, 0);
+
+const memoryNote = (memory = []) => {
+    if (memory.length === 0) return [];
+    const peak = Math.max(...memory.map(sampleTotal));
+    return [
+        `Memory sampled every 5 s, ${number(memory.length)} samples: the API's peak total, primary and workers together, was ${number(peak)} MiB.`,
+        '',
+    ];
+};
+
 const loadSection = (load) => {
     if (!load) return ['## API load', '', 'Not run yet.', ''];
     const sustained = load.mix.sustained;
@@ -71,8 +94,10 @@ const loadSection = (load) => {
     return [
         '## API load',
         '',
+        ...partialNote(load),
         `${String(load.workers)} workers against ${number(load.members)} members. Highest rate kept under ${String(TARGETS.loadLatencyMs)} ms p97.5 and 1% errors: ${number(rps)} rps (target ${number(TARGETS.rps)}, ${verdict(rps >= TARGETS.rps)}). Peak worker memory ${number(worst)} MiB (target under ${String(TARGETS.workerRssMiB)}, ${verdict(worst < TARGETS.workerRssMiB)}).`,
         '',
+        ...memoryNote(load.memory),
         ...table(
             ['connections', 'rps', 'p50 ms', 'p90 ms', 'p97.5 ms', 'p99 ms', 'failed'],
             load.mix.rows.map((row) =>

@@ -8,14 +8,28 @@ import dotenv from 'dotenv';
 import mongoose from 'mongoose';
 import User from '../DB/Schemas/user.ts';
 import { scratchDatabase } from './scale/guard.js';
-import { apiCommand, createRssSampler, LIMITS, levelsFrom, mixFor, probesFor, ramp, summaryOf } from './scale/load.js';
+import { STUB_GUILD_ID } from './scale/discordStub.js';
+import {
+    apiCommand,
+    createLoadRecord,
+    createRssSampler,
+    LIMITS,
+    levelsFrom,
+    MEMORY_SAMPLE_MS,
+    mixFor,
+    onStopSignal,
+    probesFor,
+    ramp,
+    stopChild,
+    stopRun,
+    summaryOf,
+} from './scale/load.js';
 import { createOutput } from './scale/progress.js';
 
 const { values } = parseArgs({
     options: {
         uri: { type: 'string' },
         out: { type: 'string' },
-        redis: { type: 'string' },
         port: { type: 'string', default: '2097' },
         workers: { type: 'string', default: '3' },
         'api-cpus': { type: 'string' },
@@ -25,12 +39,14 @@ const { values } = parseArgs({
         'probe-seconds': { type: 'string', default: '15' },
         threads: { type: 'string', default: '1' },
         'latency-ms': { type: 'string', default: String(LIMITS.latencyMs) },
+        'memory-seconds': { type: 'string', default: String(MEMORY_SAMPLE_MS / 1000) },
     },
 });
 
-if (!values.uri || !values.out || !values.redis) {
+const redis = process.env.SCALE_REDIS_URL;
+if (!values.uri || !values.out || !redis) {
     throw new Error(
-        'usage: npm run scale:load -- --uri mongodb://127.0.0.1:PORT/sekai_scale --redis redis://... --out DIRECTORY',
+        'usage: SCALE_REDIS_URL=redis://... npm run scale:load -- --uri mongodb://127.0.0.1:PORT/sekai_scale --out DIRECTORY',
     );
 }
 scratchDatabase(values.uri);
@@ -53,7 +69,8 @@ await mongoose.disconnect();
 if (members === 0) throw new Error('the scratch database has no members; run npm run scale:run first');
 
 const script = fileURLToPath(new URL('../API/api.js', import.meta.url));
-const [command, ...args] = apiCommand(process.execPath, script, values['api-cpus']);
+const stubs = new URL('scale/stubPreload.js', import.meta.url).href;
+const [command, ...args] = apiCommand(process.execPath, ['--import', stubs, script], values['api-cpus']);
 const api = spawn(command, args, {
     env: {
         ...process.env,
@@ -67,16 +84,23 @@ const api = spawn(command, args, {
         RATE_LIMIT_READS: '100000000',
         RATE_LIMIT_WRITES: '100000000',
         LOG_LEVEL: 'warn',
-        REDIS_URL: values.redis,
+        REDIS_URL: redis,
         API_WORKERS: values.workers,
+        BOT_TOKEN: 'scale-stub',
+        GUILD_ID: STUB_GUILD_ID,
     },
     stdio: ['ignore', 'ignore', 'inherit', 'ipc'],
 });
+const rss = createRssSampler(api.pid, (file) => readFile(file, 'utf8'));
+const record = createLoadRecord({ members, workers: Number(values.workers) }, (value) => output.named('load', value));
+onStopSignal(process, stopRun, { record, sampler: rss, child: api, log, exit: process.exit });
 await once(api, 'message', { signal: AbortSignal.timeout(START_MS) });
 log({ event: 'scale.load_ready', members, pid: api.pid });
 
-const rss = createRssSampler(api.pid, (file) => readFile(file, 'utf8'));
-const sampling = setInterval(() => void rss.sample(), 1000);
+const sampling = setInterval(
+    () => void rss.sample().then(() => record.memory(rss)),
+    Number(values['memory-seconds']) * 1000,
+);
 const base = `http://127.0.0.1:${values.port}`;
 const hit = async (connections, seconds, options) =>
     summaryOf(
@@ -94,19 +118,21 @@ try {
         levels: levelsFrom(values.levels),
         measure: (connections) => hit(connections, values.seconds, { requests: mixFor(members, 600) }),
         limits: { ...LIMITS, latencyMs: Number(values['latency-ms']) },
-        report: (row) => log({ event: 'scale.load_level', ...row }),
+        report: (row) => {
+            log({ event: 'scale.load_level', ...row });
+            return record.level(row, rss);
+        },
     });
-    const probes = {};
+    await record.mix(mix, rss);
     for (const [name, requests] of Object.entries(probesFor(members))) {
-        probes[name] = await hit(Number(values['probe-connections']), values['probe-seconds'], { requests });
-        log({ event: 'scale.load_probe', name, ...probes[name] });
+        const row = await hit(Number(values['probe-connections']), values['probe-seconds'], { requests });
+        log({ event: 'scale.load_probe', name, ...row });
+        await record.probe(name, row, rss);
     }
     await rss.sample();
-    await output.named('load', { members, workers: Number(values.workers), mix, probes, workerRssMiB: rss.peaks() });
+    await record.finish(rss);
     log({ event: 'scale.load_done', sustained: mix.sustained });
 } finally {
     clearInterval(sampling);
-    const exited = once(api, 'exit');
-    api.kill('SIGTERM');
-    await exited;
+    await stopChild(api);
 }
