@@ -194,7 +194,7 @@ describe('the scale harness', () => {
             let text = '';
             child.stdout.on('data', (chunk) => {
                 text += chunk;
-                if (text.includes('scale.load_ready')) child.kill('SIGINT');
+                if (text.includes('scale.load_ready') && !child.killed) child.kill('SIGINT');
             });
             const [code] = await once(child, 'exit');
             assert.equal(code, 130);
@@ -232,7 +232,7 @@ describe('the scale harness', () => {
             let text = '';
             child.stdout.on('data', (chunk) => {
                 text += chunk;
-                if (text.includes('scale.load_ready')) child.kill('SIGKILL');
+                if (text.includes('scale.load_ready') && !child.killed) child.kill('SIGKILL');
             });
             await once(child, 'exit');
             const apiPid = events(text).find(({ event }) => event === 'scale.load_ready').pid;
