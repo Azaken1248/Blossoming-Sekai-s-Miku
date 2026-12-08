@@ -1,3 +1,4 @@
+import { once } from 'node:events';
 import { discordIdOf, unit } from './fixtures.js';
 
 export const LIMITS = { latencyMs: 250, errorShare: 0.01 };
@@ -88,17 +89,64 @@ export const rssMiB = async (pid, read) => {
     return match ? Math.round(Number(match[1]) / 1024) : null;
 };
 
-export const createRssSampler = (pid, read) => {
+export const MEMORY_SAMPLE_MS = 5000;
+
+export const createRssSampler = (pid, read, now = () => new Date()) => {
     const peaks = {};
+    const samples = [];
     return {
         sample: async () => {
+            const workersMiB = {};
             for (const worker of await childPids(pid, read)) {
                 const rss = await rssMiB(worker, read);
-                if (rss !== null) peaks[worker] = Math.max(peaks[worker] ?? 0, rss);
+                if (rss === null) continue;
+                workersMiB[worker] = rss;
+                peaks[worker] = Math.max(peaks[worker] ?? 0, rss);
             }
+            samples.push({ at: now().toISOString(), primaryMiB: await rssMiB(pid, read), workersMiB });
         },
         peaks: () => ({ ...peaks }),
+        samples: () => [...samples],
     };
 };
 
-export const apiCommand = (node, script, cpus) => (cpus ? ['taskset', '-c', cpus, node, script] : [node, script]);
+export const createLoadRecord = (base, write) => {
+    const record = { ...base, complete: false, stoppedBy: null, mix: { rows: [], sustained: null }, probes: {} };
+    let saving = Promise.resolve();
+    const save = (change, sampler) => {
+        Object.assign(record, change, { workerRssMiB: sampler.peaks(), memory: sampler.samples() });
+        const copy = structuredClone(record);
+        saving = saving.then(() => write(copy));
+        return saving;
+    };
+    return {
+        level: (row, sampler) => save({ mix: { ...record.mix, rows: [...record.mix.rows, row] } }, sampler),
+        mix: (mix, sampler) => save({ mix }, sampler),
+        probe: (name, row, sampler) => save({ probes: { ...record.probes, [name]: row } }, sampler),
+        memory: (sampler) => save({}, sampler),
+        finish: (sampler) => save({ complete: true }, sampler),
+        stop: (signal, sampler) => save({ stoppedBy: signal }, sampler),
+    };
+};
+
+export const EXIT_CODES = { SIGINT: 130, SIGTERM: 143 };
+
+export const onStopSignal = (target, stop, context) => {
+    for (const signal of Object.keys(EXIT_CODES)) target.once(signal, () => void stop(signal, context));
+};
+
+export const stopChild = async (child) => {
+    if (child.exitCode !== null || child.signalCode !== null) return;
+    const exited = once(child, 'exit');
+    child.kill('SIGTERM');
+    await exited;
+};
+
+export const stopRun = async (signal, { record, sampler, child, log, exit }) => {
+    await record.stop(signal, sampler);
+    await stopChild(child);
+    log({ event: 'scale.load_stopped', signal });
+    exit(EXIT_CODES[signal]);
+};
+
+export const apiCommand = (node, args, cpus) => (cpus ? ['taskset', '-c', cpus, node, ...args] : [node, ...args]);
