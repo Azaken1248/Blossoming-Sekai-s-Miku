@@ -9,6 +9,8 @@ const DISCORD_API = 'https://discord.com/api/v10';
 const ROLE_TTL = 10 * MINUTE;
 const MEMBER_TTL = 2 * MINUTE;
 const MEMBERS_KEPT = 10_000;
+export const DISCORD_TIMEOUT_MS = 3000;
+const GATEWAY_TIMEOUT = 504;
 
 export interface DiscordUser {
     readonly id?: string;
@@ -39,7 +41,12 @@ export interface DiscordAuth {
     readonly guildId: string | undefined;
 }
 
-type Fetch = (url: string, init: { readonly headers: Record<string, string> }) => Promise<Response>;
+type Fetch = (
+    url: string,
+    init: { readonly headers: Record<string, string>; readonly signal: AbortSignal },
+) => Promise<Response>;
+
+const timedOut = (error: unknown): boolean => error instanceof Error && error.name === 'TimeoutError';
 
 interface Cached<T> {
     guildId: string | null;
@@ -63,9 +70,24 @@ interface Transport {
     readonly now: () => number;
 }
 
-const createTransport = (fetch: Fetch, now: () => number): Transport => {
-    const call = (path: string, botToken: string) =>
-        fetch(`${DISCORD_API}${path}`, { headers: { Authorization: `Bot ${botToken}` } });
+const createTransport = (fetch: Fetch, now: () => number, timeoutMs: number): Transport => {
+    const call = (path: string, botToken: string) => {
+        const controller = new AbortController();
+        const timer = setTimeout(() => {
+            controller.abort(new DOMException('Discord did not answer in time', 'TimeoutError'));
+        }, timeoutMs);
+        return fetch(`${DISCORD_API}${path}`, {
+            headers: { Authorization: `Bot ${botToken}` },
+            signal: controller.signal,
+        })
+            .catch((error: unknown) => {
+                if (timedOut(error)) return new Response(null, { status: GATEWAY_TIMEOUT });
+                throw error;
+            })
+            .finally(() => {
+                clearTimeout(timer);
+            });
+    };
     const json = async <T>(path: string, botToken: string): Promise<T | null> => {
         const response = await call(path, botToken);
         if (!response.ok) return null;
@@ -134,10 +156,16 @@ interface RestOptions {
     readonly fetch: Fetch;
     readonly now: () => number;
     readonly membersKept?: number;
+    readonly timeoutMs?: number;
 }
 
-export const createDiscordRest = ({ fetch, now, membersKept = MEMBERS_KEPT }: RestOptions) => {
-    const transport = createTransport(fetch, now);
+export const createDiscordRest = ({
+    fetch,
+    now,
+    membersKept = MEMBERS_KEPT,
+    timeoutMs = DISCORD_TIMEOUT_MS,
+}: RestOptions) => {
+    const transport = createTransport(fetch, now, timeoutMs);
     return {
         roleNames: createRoleDirectory(transport),
         cachedMember: createMemberLookup(transport, membersKept),

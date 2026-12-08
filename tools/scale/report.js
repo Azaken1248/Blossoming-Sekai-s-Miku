@@ -63,6 +63,11 @@ const stepSection = (result) => {
     ];
 };
 
+const outcomes = (row) => {
+    const codes = Object.entries(row.statusCodes ?? {}).map(([code, count]) => `${code}: ${number(count)}`);
+    return [...codes, ...(row.timeouts ? [`timed out: ${number(row.timeouts)}`] : [])].join(', ');
+};
+
 const partialNote = (load) => {
     if (load.complete !== false) return [];
     const why = load.stoppedBy ? `It was stopped by ${load.stoppedBy}` : 'It ended before finishing';
@@ -99,17 +104,19 @@ const loadSection = (load) => {
         '',
         ...memoryNote(load.memory),
         ...table(
-            ['connections', 'rps', 'p50 ms', 'p90 ms', 'p97.5 ms', 'p99 ms', 'failed'],
-            load.mix.rows.map((row) =>
-                [row.connections, row.rps, row.p50, row.p90, row.p97_5, row.p99, row.failed].map(number),
-            ),
+            ['connections', 'rps', 'p50 ms', 'p90 ms', 'p97.5 ms', 'p99 ms', 'failed', 'answers'],
+            load.mix.rows.map((row) => [
+                ...[row.connections, row.rps, row.p50, row.p90, row.p97_5, row.p99, row.failed].map(number),
+                outcomes(row),
+            ]),
         ),
         '',
         ...table(
-            ['route', 'rps', 'p50 ms', 'p97.5 ms', 'failed'],
+            ['route', 'rps', 'p50 ms', 'p97.5 ms', 'failed', 'answers'],
             Object.entries(load.probes).map(([name, row]) => [
                 name,
                 ...[row.rps, row.p50, row.p97_5, row.failed].map(number),
+                outcomes(row),
             ]),
         ),
         '',

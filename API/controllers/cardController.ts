@@ -4,7 +4,7 @@ import { reportError } from '../../Runtime/report.ts';
 import { BusyError } from '../../Cards/limit.ts';
 import { renderCard, type RenderedCard } from '../../Cards/render.ts';
 import { privatePage, redirectPage, sharePage, type ShareUser } from '../cards/sharePages.ts';
-import { stickerFile } from '../../Cards/stickers.ts';
+import { onFirstUse, shrunkSticker } from '../../Cards/stickers.ts';
 import { NO_STORE, PERSONAL_CACHE, SHARED_CACHE } from '../cachePolicy.ts';
 import { embeddable, sendPage } from '../security.ts';
 import { reads } from '../access/index.ts';
@@ -12,17 +12,19 @@ import { frontendUrl } from '../access/settings.ts';
 import { profileService } from '../services.ts';
 import { discordIdParam } from './params.ts';
 
-const PLACEHOLDER = stickerFile('PNG 1.png');
+export const PLACEHOLDER_PIXELS = 870;
+const placeholder = onFirstUse(() => shrunkSticker('PNG 1.png', PLACEHOLDER_PIXELS));
 
 const drawCard = async (discordId: string | null): Promise<RenderedCard | null> => {
     const card = discordId ? await profileService.card(discordId) : null;
     return card ? renderCard(card) : null;
 };
 
-const sendPlaceholder = (res: Response, status: number): void => {
+const sendPlaceholder = async (res: Response, status: number): Promise<void> => {
+    const png = await placeholder();
     embeddable(res);
     res.status(status).setHeader('Cache-Control', NO_STORE);
-    res.type('image/png').send(PLACEHOLDER);
+    res.type('image/png').send(png);
 };
 
 const PRIVATE = 'private';
@@ -43,13 +45,13 @@ const applyPolicy = (res: Response): void => {
 export const getCardImage = (req: Request, res: Response): void => {
     const discordId = discordIdParam(req);
     unlessPrivate(res, discordId, () => drawCard(discordId)).then(
-        (card) => {
+        async (card) => {
             if (card === PRIVATE) {
-                sendPlaceholder(res, 403);
+                await sendPlaceholder(res, 403);
                 return;
             }
             if (!card) {
-                sendPlaceholder(res, 404);
+                await sendPlaceholder(res, 404);
                 return;
             }
             embeddable(res);
@@ -62,16 +64,16 @@ export const getCardImage = (req: Request, res: Response): void => {
             res.setHeader('Content-Type', 'image/png');
             res.send(card.png);
         },
-        (error: unknown) => {
+        async (error: unknown) => {
             if (error instanceof BusyError) {
                 logger.warn({ event: 'card.busy' });
                 res.setHeader('Retry-After', '1');
-                sendPlaceholder(res, 503);
+                await sendPlaceholder(res, 503);
                 return;
             }
             logger.error({ event: 'api.failed', label: 'card image', err: error });
             reportError(error, { event: 'api.failed', label: 'card image' });
-            sendPlaceholder(res, 500);
+            await sendPlaceholder(res, 500);
         },
     );
 };

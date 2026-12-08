@@ -1,7 +1,7 @@
 import { after, before, beforeEach, describe, test } from 'node:test';
-import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import request from 'supertest';
+import sharp from 'sharp';
 import { startDatabase } from '../support/database.js';
 import { captureLogs } from '../support/logs.js';
 import { issueKey } from '../support/keys.js';
@@ -368,12 +368,13 @@ describe('cards', () => {
             throw new Error('offline');
         });
         const missing = await get(`/api/v1/users/${MISSING}/card.png`).buffer(true);
-        const picture = fs.readFileSync(new URL('../../Cards/stickers/PNG 1.png', import.meta.url));
         assert.deepEqual(
             [missing.status, missing.headers['cache-control'], missing.headers['content-type']],
             [404, 'no-store', 'image/png'],
         );
-        assert.ok(missing.body.equals(picture));
+        const { format, width, height } = await sharp(missing.body).metadata();
+        assert.deepEqual([format, Math.max(width, height)], ['png', 870]);
+        assert.ok(missing.body.length < 1024 * 1024, `the placeholder is ${String(missing.body.length)} bytes`);
         assert.equal(fetch.mock.callCount(), 0);
     });
 });

@@ -5,11 +5,12 @@ import { createLru } from './cache.ts';
 import { drawIdCard, type IdCard } from './idCard.ts';
 import { loadCachedImage } from './images.ts';
 import { createLimit, type Limit } from './limit.ts';
-import { stickerImage } from './stickers.ts';
+import { asDataUri, onFirstUse, shrunkSticker } from './stickers.ts';
 
 export const CARDS_KEPT = 200;
 export const RENDERS_AT_ONCE = 2;
 export const RENDERS_WAITING = 32;
+export const DECOR_PIXELS = 120;
 
 sharp.concurrency(1);
 sharp.cache(false);
@@ -22,7 +23,7 @@ export interface RenderedCard {
 interface Dependencies {
     readonly loadImage: (url: string) => Promise<string>;
     readonly rasterise: (svg: string) => Promise<Buffer>;
-    readonly decor: string;
+    readonly decor: () => Promise<string>;
     readonly kept?: number;
     readonly limit?: Limit;
 }
@@ -37,7 +38,7 @@ export const createCardRenderer = ({
     const cache = createLru<RenderedCard>(kept);
     return async (card: IdCard): Promise<RenderedCard> => {
         const avatar = card.avatarUrl ? await loadImage(card.avatarUrl) : '';
-        const svg = drawIdCard(card, { avatar, decor });
+        const svg = drawIdCard(card, { avatar, decor: await decor() });
         const key = createHash('sha256').update(svg).digest('hex');
         const hit = cache.get(key);
         if (hit) return hit;
@@ -50,5 +51,5 @@ export const createCardRenderer = ({
 export const renderCard = createCardRenderer({
     loadImage: loadCachedImage,
     rasterise: (svg) => sharp(Buffer.from(svg)).png({ force: true }).toBuffer(),
-    decor: stickerImage('PNG 2.png'),
+    decor: onFirstUse(async () => asDataUri(await shrunkSticker('PNG 2.png', DECOR_PIXELS))),
 });

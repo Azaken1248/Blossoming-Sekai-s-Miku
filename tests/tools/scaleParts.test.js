@@ -256,14 +256,15 @@ describe('the load plan', () => {
         assert.throws(() => levelsFrom('8,zero'), /whole numbers/);
     });
 
-    test('reduces an autocannon result to rate, percentiles and the error share', () => {
+    test('reduces an autocannon result to rate, percentiles, status codes and the share of sent requests that failed', () => {
         const result = {
             connections: 8,
-            requests: { average: 99.6, total: 200 },
+            requests: { average: 99.6, total: 190, sent: 200 },
             latency: { p50: 1, p90: 2, p97_5: 3, p99: 4 },
             non2xx: 1,
             errors: 1,
-            timeouts: 0,
+            timeouts: 1,
+            statusCodeStats: { 200: { count: 189 }, 503: { count: 1 } },
         };
         assert.deepEqual(summaryOf(result), {
             connections: 8,
@@ -273,9 +274,16 @@ describe('the load plan', () => {
             p97_5: 3,
             p99: 4,
             failed: 2,
+            timeouts: 1,
+            statusCodes: { 200: 189, 503: 1 },
             errorShare: 0.01,
         });
-        assert.equal(summaryOf({ ...result, requests: { average: 0, total: 0 } }).errorShare, 1);
+        const nothing = summaryOf({
+            ...result,
+            requests: { average: 0, total: 0, sent: 0 },
+            statusCodeStats: undefined,
+        });
+        assert.deepEqual([nothing.errorShare, nothing.statusCodes], [1, {}]);
     });
 
     test('pins the API to chosen cores only when asked', () => {

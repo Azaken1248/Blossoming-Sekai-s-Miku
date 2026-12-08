@@ -69,7 +69,10 @@ export const useLoginWorld = (name) => {
     before(async () => {
         Object.assign(process.env, LOGIN_ENV);
         mock.method(globalThis, 'fetch', fakeDiscord);
-        const sharp = () => ({ png: () => ({ toBuffer: async () => Buffer.from('png-bytes') }) });
+        const sharp = (input) => ({
+            png: () => ({ toBuffer: async () => Buffer.from('png-bytes') }),
+            resize: () => ({ png: () => ({ toBuffer: async () => Buffer.from(input) }) }),
+        });
         sharp.concurrency = () => 1;
         sharp.cache = () => undefined;
         mock.module('sharp', { exports: { default: sharp } });
