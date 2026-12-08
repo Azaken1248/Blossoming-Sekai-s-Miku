@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { escapeHtml, escapeXml, stripEmojis, wrapText } from '../../Cards/text.ts';
 import { drawIdCard, fitChips, fitName, joinedText } from '../../Cards/idCard.ts';
 import { privatePage, redirectPage, sharePage } from '../../API/cards/sharePages.ts';
-import { stickerFile, stickerImage } from '../../Cards/stickers.ts';
+import sharp from 'sharp';
+import { asDataUri, shrunkSticker, stickerFile } from '../../Cards/stickers.ts';
 
 describe('text', () => {
     test('escapes every XML and HTML special character', () => {
@@ -186,9 +187,21 @@ describe('share pages', () => {
 
 describe('stickers', () => {
     test('a named sticker is read from the card folder, and a missing one is empty', () => {
-        assert.match(stickerImage('PNG 1.png'), /^data:image\/png;base64,iVBOR/);
-        assert.equal(stickerImage('PNG 0.png'), '');
         assert.equal(stickerFile('PNG 1.png').subarray(1, 4).toString(), 'PNG');
         assert.equal(stickerFile('PNG 0.png').length, 0);
+    });
+
+    test('is shrunk once to the size it is drawn at, never enlarged, and a missing one stays empty', async () => {
+        const decor = await sharp(await shrunkSticker('PNG 2.png', 120)).metadata();
+        assert.deepEqual([decor.format, Math.max(decor.width, decor.height)], ['png', 120]);
+        const original = await sharp(stickerFile('PNG 2.png')).metadata();
+        const unchanged = await sharp(await shrunkSticker('PNG 2.png', 100_000)).metadata();
+        assert.deepEqual([unchanged.width, unchanged.height], [original.width, original.height]);
+        assert.equal((await shrunkSticker('PNG 0.png', 120)).length, 0);
+    });
+
+    test('becomes a PNG data URI, or nothing when there is none', () => {
+        assert.equal(asDataUri(Buffer.from('png')), `data:image/png;base64,${Buffer.from('png').toString('base64')}`);
+        assert.equal(asDataUri(Buffer.alloc(0)), '');
     });
 });

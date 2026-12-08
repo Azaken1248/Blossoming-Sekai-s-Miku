@@ -4,7 +4,7 @@ import { reportError } from '../../Runtime/report.ts';
 import { BusyError } from '../../Cards/limit.ts';
 import { renderCard, type RenderedCard } from '../../Cards/render.ts';
 import { privatePage, redirectPage, sharePage, type ShareUser } from '../cards/sharePages.ts';
-import { stickerFile } from '../../Cards/stickers.ts';
+import { shrunkSticker } from '../../Cards/stickers.ts';
 import { NO_STORE, PERSONAL_CACHE, SHARED_CACHE } from '../cachePolicy.ts';
 import { embeddable, sendPage } from '../security.ts';
 import { reads } from '../access/index.ts';
@@ -12,7 +12,8 @@ import { frontendUrl } from '../access/settings.ts';
 import { profileService } from '../services.ts';
 import { discordIdParam } from './params.ts';
 
-const PLACEHOLDER = stickerFile('PNG 1.png');
+export const PLACEHOLDER_PIXELS = 870;
+const PLACEHOLDER = await shrunkSticker('PNG 1.png', PLACEHOLDER_PIXELS);
 
 const drawCard = async (discordId: string | null): Promise<RenderedCard | null> => {
     const card = discordId ? await profileService.card(discordId) : null;

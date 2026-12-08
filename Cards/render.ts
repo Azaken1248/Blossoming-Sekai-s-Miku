@@ -5,11 +5,12 @@ import { createLru } from './cache.ts';
 import { drawIdCard, type IdCard } from './idCard.ts';
 import { loadCachedImage } from './images.ts';
 import { createLimit, type Limit } from './limit.ts';
-import { stickerImage } from './stickers.ts';
+import { asDataUri, shrunkSticker } from './stickers.ts';
 
 export const CARDS_KEPT = 200;
 export const RENDERS_AT_ONCE = 2;
 export const RENDERS_WAITING = 32;
+export const DECOR_PIXELS = 120;
 
 sharp.concurrency(1);
 sharp.cache(false);
@@ -50,5 +51,5 @@ export const createCardRenderer = ({
 export const renderCard = createCardRenderer({
     loadImage: loadCachedImage,
     rasterise: (svg) => sharp(Buffer.from(svg)).png({ force: true }).toBuffer(),
-    decor: stickerImage('PNG 2.png'),
+    decor: asDataUri(await shrunkSticker('PNG 2.png', DECOR_PIXELS)),
 });

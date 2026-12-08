@@ -38,9 +38,11 @@ export const mixFor = (members, size) =>
         return get(paths[draw % paths.length]);
     });
 
+const codesOf = (stats = {}) => Object.fromEntries(Object.entries(stats).map(([code, { count }]) => [code, count]));
+
 export const summaryOf = (result) => {
-    const sent = result.requests.total;
-    const failed = result.non2xx + result.errors + result.timeouts;
+    const sent = result.requests.sent;
+    const failed = result.non2xx + result.errors;
     return {
         connections: result.connections,
         rps: Math.round(result.requests.average),
@@ -49,6 +51,8 @@ export const summaryOf = (result) => {
         p97_5: result.latency.p97_5,
         p99: result.latency.p99,
         failed,
+        timeouts: result.timeouts,
+        statusCodes: codesOf(result.statusCodeStats),
         errorShare: sent === 0 ? 1 : failed / sent,
     };
 };

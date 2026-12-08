@@ -80,7 +80,17 @@ describe('the report', () => {
             complete: false,
             stoppedBy: 'SIGTERM',
             mix: { rows: [{ connections: 8, rps: 100, p50: 1, p90: 2, p97_5: 3, p99: 4, failed: 0 }], sustained: null },
-            probes: { 'roster page': { rps: 900, p50: 1, p97_5: 2, failed: 0 } },
+            probes: {
+                'roster page': { rps: 900, p50: 1, p97_5: 2, failed: 0 },
+                'card cold': {
+                    rps: 5,
+                    p50: 900,
+                    p97_5: 2000,
+                    failed: 12,
+                    timeouts: 2,
+                    statusCodes: { 200: 70, 503: 10 },
+                },
+            },
             workerRssMiB: { 11: 300 },
             memory: [
                 { at: '2026-12-07T00:00:00.000Z', primaryMiB: 60, workersMiB: { 11: 200, 12: 250 } },
@@ -90,8 +100,10 @@ describe('the report', () => {
         const stopped = renderReport({ results: [], load, bot: null });
         assert.match(
             stopped,
-            /\*\*Partial run\.\*\* It was stopped by SIGTERM after 1 load level\(s\) and 1 probe\(s\)/,
+            /\*\*Partial run\.\*\* It was stopped by SIGTERM after 1 load level\(s\) and 2 probe\(s\)/,
         );
+        assert.match(stopped, /\| card cold \| 5 \| 900 \| 2,000 \| 12 \| 200: 70, 503: 10, timed out: 2 \|/);
+        assert.match(stopped, /\| roster page \| 900 \| 1 \| 2 \| 0 \| {2}\|/);
         assert.match(stopped, /Memory sampled every 5 s, 2 samples: .* was 510 MiB\./);
         const ended = renderReport({ results: [], load: { ...load, stoppedBy: null }, bot: null });
         assert.match(ended, /It ended before finishing after 1 load level/);

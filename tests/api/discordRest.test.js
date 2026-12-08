@@ -71,6 +71,34 @@ describe('member status', () => {
     });
 });
 
+describe('a Discord that does not answer in time', () => {
+    const hanging = () => {
+        const seen = [];
+        const fetch = (url, init) => {
+            seen.push(init.signal instanceof AbortSignal);
+            return new Promise((_, reject) => init.signal.addEventListener('abort', () => reject(init.signal.reason)));
+        };
+        return { seen, rest: createDiscordRest({ fetch, now: () => 0, timeoutMs: 20 }) };
+    };
+
+    test('is an unknown member, no user and no roles, never a hung request', async () => {
+        const { seen, rest } = hanging();
+        assert.deepEqual(await rest.memberStatus(G, M, 't'), { state: 'unknown' });
+        assert.deepEqual(await rest.cachedMember(G, M, 't'), { state: 'unknown' });
+        assert.equal(await rest.user(M, 't'), null);
+        assert.deepEqual(await rest.roleNames(G, 't'), new Map());
+        assert.deepEqual(seen, [true, true, true, true]);
+    });
+
+    test('any other network failure still fails the call', async () => {
+        const rest = createDiscordRest({
+            fetch: () => Promise.reject(new TypeError('fetch failed')),
+            now: () => 0,
+        });
+        await assert.rejects(rest.memberStatus(G, M, 't'), /fetch failed/);
+    });
+});
+
 describe('cached member lookups', () => {
     test('keeps a member and an absence for two minutes, and asks again after', async () => {
         const { calls, clock, rest } = scripted([json({ roles: ['9'] }), json({}, 404), json({ roles: [] })]);
