@@ -151,7 +151,7 @@ describe('the card renderer', () => {
                 drawn.push(svg);
                 return Buffer.from(`png${String(drawn.length)}`);
             },
-            decor: 'data:decor',
+            decor: async () => 'data:decor',
             kept: 1,
         });
         return { render, drawn, loaded };
@@ -188,7 +188,7 @@ describe('the card renderer', () => {
                 drawn.push(svg);
                 return Buffer.from('png');
             },
-            decor: 'data:decor',
+            decor: async () => 'data:decor',
         });
         await render(card({ username: 'miku' }));
         assert.match(drawn[0], />M</);
@@ -199,7 +199,7 @@ describe('the card renderer', () => {
         const render = createCardRenderer({
             loadImage: async () => 'data:avatar',
             rasterise: async () => Buffer.from('png'),
-            decor: 'data:decor',
+            decor: async () => 'data:decor',
             limit: (work) => {
                 limited.push('render');
                 return work();

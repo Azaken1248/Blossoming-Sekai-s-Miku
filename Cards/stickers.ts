@@ -18,5 +18,10 @@ export const shrunkSticker = async (fileName: string, pixels: number): Promise<B
     return sharp(file).resize(pixels, pixels, { fit: 'inside', withoutEnlargement: true }).png().toBuffer();
 };
 
+export const onFirstUse = <T>(work: () => Promise<T>): (() => Promise<T>) => {
+    let result: Promise<T> | undefined;
+    return () => (result ??= work());
+};
+
 export const asDataUri = (png: Buffer): string =>
     png.length === 0 ? '' : `data:image/png;base64,${png.toString('base64')}`;

@@ -4,7 +4,7 @@ import { escapeHtml, escapeXml, stripEmojis, wrapText } from '../../Cards/text.t
 import { drawIdCard, fitChips, fitName, joinedText } from '../../Cards/idCard.ts';
 import { privatePage, redirectPage, sharePage } from '../../API/cards/sharePages.ts';
 import sharp from 'sharp';
-import { asDataUri, shrunkSticker, stickerFile } from '../../Cards/stickers.ts';
+import { asDataUri, onFirstUse, shrunkSticker, stickerFile } from '../../Cards/stickers.ts';
 
 describe('text', () => {
     test('escapes every XML and HTML special character', () => {
@@ -198,6 +198,18 @@ describe('stickers', () => {
         const unchanged = await sharp(await shrunkSticker('PNG 2.png', 100_000)).metadata();
         assert.deepEqual([unchanged.width, unchanged.height], [original.width, original.height]);
         assert.equal((await shrunkSticker('PNG 0.png', 120)).length, 0);
+    });
+
+    test('is shrunk on first use, not at start, and once for every caller after', async () => {
+        let runs = 0;
+        const shrunk = onFirstUse(async () => {
+            runs += 1;
+            return 'png';
+        });
+        assert.equal(runs, 0);
+        assert.deepEqual(await Promise.all([shrunk(), shrunk()]), ['png', 'png']);
+        assert.equal(await shrunk(), 'png');
+        assert.equal(runs, 1);
     });
 
     test('becomes a PNG data URI, or nothing when there is none', () => {
