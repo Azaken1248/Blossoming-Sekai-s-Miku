@@ -54,6 +54,8 @@
     "check:config": "node scripts/checkConfig.js",
     "keys": "node scripts/apiKeys.js",
     "restore": "node scripts/restoreDatabase.js",
+    "mirror": "node scripts/mirrorDatabase.js",
+    "db:compare": "node scripts/compareDatabase.js",
     "prepare": "node .husky/install.mjs",
     "coverage:update": "c8 npm test && node tools/check-coverage.js --update",
     "mutation": "stryker run",

@@ -5,6 +5,8 @@ import {
     DEFAULT_RETENTION_DAYS,
     MAX_RETENTION_DAYS,
     readBackupConfig,
+    readCompareConfig,
+    readMirrorConfig,
     readRestoreConfig,
 } from '../Utils/Backup/backupConfig.js';
 
@@ -15,7 +17,24 @@ test('reads uri and directory and defaults retention to 14 days', () => {
         mongoUri: 'mongodb://localhost/sekai',
         directory: '/backups',
         retentionDays: DEFAULT_RETENTION_DAYS,
+        copyDirectory: null,
+        mirrorUri: null,
     });
+});
+
+test('reads the copy folder and the mirror when set', () => {
+    const config = readBackupConfig({ ...baseEnv, BACKUP_COPY_DIR: ' /copies ', MIRROR_URI: ' mongodb://m/x_mirror ' });
+    assert.equal(config.copyDirectory, '/copies');
+    assert.equal(config.mirrorUri, 'mongodb://m/x_mirror');
+    assert.equal(readBackupConfig({ ...baseEnv, BACKUP_COPY_DIR: '  ' }).copyDirectory, null);
+});
+
+test('the mirror job needs MIRROR_URI', () => {
+    assert.equal(
+        readMirrorConfig({ ...baseEnv, MIRROR_URI: 'mongodb://m/x_mirror' }).mirrorUri,
+        'mongodb://m/x_mirror',
+    );
+    assert.throws(() => readMirrorConfig(baseEnv), { name: 'BackupConfigError', message: 'MIRROR_URI must be set' });
 });
 
 test('trims surrounding whitespace from values', () => {
@@ -56,7 +75,42 @@ test('restore takes a backup folder and a target uri', () => {
     assert.deepEqual(readRestoreConfig(['/b/sekai-1', 'mongodb://localhost/scratch']), {
         backupPath: '/b/sekai-1',
         targetUri: 'mongodb://localhost/scratch',
+        database: null,
     });
+});
+
+test('restore reads the target from a named .env line', () => {
+    const env = { LOCAL_MONGO_URI: ' mongodb://local/sekai ' };
+    assert.deepEqual(readRestoreConfig(['/b/sekai-1', 'LOCAL_MONGO_URI', '--database', 'sekai_rehearsal'], env), {
+        backupPath: '/b/sekai-1',
+        targetUri: 'mongodb://local/sekai',
+        database: 'sekai_rehearsal',
+    });
+    assert.throws(() => readRestoreConfig(['/b/sekai-1', 'LOCAL_MONGO_URI']), {
+        name: 'BackupConfigError',
+        message: 'LOCAL_MONGO_URI is not set in .env',
+    });
+    assert.throws(() => readRestoreConfig(['/b/sekai-1', 'BLANK'], { BLANK: '  ' }), /BLANK is not set/);
+});
+
+test('restore refuses a bad database name, unknown options and extra arguments', () => {
+    const target = ['/b/sekai-1', 'mongodb://x/y'];
+    assert.throws(() => readRestoreConfig([...target, '--database', 'a/b']), /--database must be/);
+    assert.throws(() => readRestoreConfig([...target, '--database', 'x'.repeat(64)]), /--database must be/);
+    assert.throws(() => readRestoreConfig([...target, '--drop']), /Usage: npm run restore/);
+    assert.throws(() => readRestoreConfig([...target, 'extra']), /Usage: npm run restore/);
+});
+
+test('compare defaults to MONGO_URI and takes another named line', () => {
+    const env = { MONGO_URI: 'mongodb://live/sekai', LOCAL_MONGO_URI: 'mongodb://local/sekai' };
+    assert.deepEqual(readCompareConfig(['/b/sekai-1'], env), {
+        backupPath: '/b/sekai-1',
+        targetUri: 'mongodb://live/sekai',
+        database: null,
+    });
+    assert.equal(readCompareConfig(['/b/sekai-1', 'LOCAL_MONGO_URI'], env).targetUri, 'mongodb://local/sekai');
+    assert.throws(() => readCompareConfig([]), /Usage: npm run db:compare/);
+    assert.throws(() => readCompareConfig(['/b/sekai-1']), /MONGO_URI is not set/);
 });
 
 test('restore refuses to run without both arguments', () => {

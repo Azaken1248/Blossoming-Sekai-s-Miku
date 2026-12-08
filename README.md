@@ -59,6 +59,7 @@ blossoming-sekai's-miku/
 │   └── healthServer.ts     # The bot's /health/live and /health/ready
 ├── ecosystem.config.cjs    # pm2 settings for both processes
 ├── ops/glitchtip/          # Compose file for the self-hosted GlitchTip
+├── ops/mongo/              # Compose file, config and setup for Miku's own MongoDB
 ├── PERMISSIONS.md          # Who may run which command
 │
 ├── Cards/                  # the ID card, drawn to PNG with sharp for /card and the API; fonts.conf
@@ -267,6 +268,8 @@ Every setting comes from the root `.env` and is checked when a process starts. A
 | `API_WORKERS`                                | API              | Worker processes the API starts, 1 to 64 (default 1). Above 1 the API runs a primary that starts and replaces the workers; set it to the core count minus one |
 | `REDIS_URL`                                  | API              | `redis://` or `rediss://`. Where API workers share rate-limit counts. Required when `API_WORKERS` is above 1; blank keeps counts in memory                    |
 | `BACKUP_DIR`, `BACKUP_RETENTION_DAYS`        | backup           | See [Backups](#backups)                                                                                                                                       |
+| `BACKUP_COPY_DIR`, `MIRROR_URI`              | backup           | Optional second copies of each backup. See [Backups](#backups). `MIRROR_URI` must name a database ending in `_mirror`                                         |
+| `DEV_USER_IDS`                               | backup           | Comma-separated Discord ids that get a DM when a backup, copy or mirror fails. Needs `BOT_TOKEN`                                                              |
 | `LOG_LEVEL`                                  | all              | `info` (default), or `fatal`, `error`, `warn`, `debug`, `trace`, `silent`. `debug` adds one line per task in each scheduler run                               |
 | `SENTRY_DSN`                                 | all              | A GlitchTip project's DSN. Blank turns error reports off                                                                                                      |
 | `BOT_HEALTH_PORT`                            | bot              | Port of the bot's health server on `127.0.0.1`. Default `2020`; `0` picks a free one                                                                          |
@@ -356,18 +359,45 @@ Logins and logouts are logged (`auth.login`, `auth.login_denied`, `auth.logout`,
 db.auditevents.find({ 'target.discordId': '<id>' }).sort({ at: -1 })
 ```
 
+## Database
+
+Miku keeps its data in its own MongoDB on the server, started from `ops/mongo/compose.yml`:
+
+- MongoDB 8.0, pinned by digest. A version bump is a pull request.
+- A single-node replica set, `rs0`, because task writes use transactions.
+- Reachable on `127.0.0.1:27017` only. Inside the container it listens on every address so Docker can forward the port; the host side is loopback.
+- Authentication on, with a key file. Two users: `admin` (root, for setup and maintenance by hand) and `miku` (read and write on `sekai`, and on `sekai_rehearsal` for restore drills).
+- 0.5 GB cache inside a 1 GB container limit. Data lives in the `miku-mongo-data` volume. It restarts with Docker unless stopped by hand.
+
+Set it up once, from the repository root, on the server:
+
+```
+bash ops/mongo/setup.sh
+```
+
+It creates `~/miku-mongo/` (or `MONGO_SECRETS_DIR`) with the key file and both passwords, readable only by you, starts the container, creates the replica set and the users, and adds `LOCAL_MONGO_URI` to `.env`. Running it again changes nothing, except the `miku` password if you replaced its file. Passwords never appear on a command line or in the logs.
+
+To drop the rehearsal database after a drill:
+
+```
+docker compose -f ops/mongo/compose.yml exec -T mongo mongosh --quiet --file /ops/drop-rehearsal.js
+```
+
 ## Backups
 
-The free MongoDB tier has no automatic backups, so `npm run backup` makes one. It needs Node only, no MongoDB tools.
+`npm run backup` makes a backup. It needs Node only, no MongoDB tools.
 
 Add to `.env`:
 
 - `BACKUP_DIR` - Where backups go. Use a different disk from the server's own, or a synced folder, so one failure cannot lose both
 - `BACKUP_RETENTION_DAYS` - Days to keep (default `14`). The newest backup is never removed
+- `BACKUP_COPY_DIR` - Optional. Each verified backup is copied here and checked again, with the same retention. Collect it from here
+- `MIRROR_URI` - Optional. Each verified backup is restored here, replacing what was there, so an off-site database always holds last night's data. The database name must end in `_mirror` and the address must differ from `MONGO_URI`, so the mirror can never drop live data
+- `DEV_USER_IDS` - Optional. Who gets a Discord DM, sent with `BOT_TOKEN`, when any step fails
 
-Each run writes `sekai-<UTC time>/`: one gzipped EJSON file per collection plus `manifest.json` with counts and indexes. It then re-reads every file to check the counts, and deletes backups past retention. A failed run leaves nothing half written and exits with code 1.
+Each run writes `sekai-<UTC time>/`: one gzipped EJSON file per collection plus `manifest.json` with counts and indexes. It then re-reads every file to check the counts, deletes backups past retention and logs the database size. The copy and the mirror run only after that check. If the copy fails the mirror still runs; any failure exits with code 1 and sends the DM. A failed backup leaves nothing half written.
 
-Backups contain member data. Keep `BACKUP_DIR` readable only by the account that runs the bot.
+Backups contain member data. Keep `BACKUP_DIR` and `BACKUP_COPY_DIR` readable only by the account that runs the bot.
 
 Run it nightly. On Windows (Task Scheduler):
 
@@ -381,11 +411,23 @@ On Linux (`crontab -e`):
 0 3 * * * cd "/path/to/Blossoming Sekai's Miku" && npm run backup >> backup.log 2>&1
 ```
 
-To restore, point at an empty database. Restore refuses any database that already has one of the backed-up collections, so it cannot overwrite live data:
+If the cron line names a Node binary by its full path, update it when Node is upgraded, or every backup fails.
+
+`npm run mirror` restores the newest backup into `MIRROR_URI` by hand, for example to seed the mirror the first time.
+
+To restore, point at an empty database. Restore refuses any database that already has one of the backed-up collections, so it cannot overwrite live data. The target is an address or, better, the name of a `.env` line holding one, so no password goes on the command line. `--database` picks another database on the same server:
 
 ```
-npm run restore -- <BACKUP_DIR>/sekai-20261122T030000Z "mongodb+srv://.../sekai_restored"
+npm run restore -- <BACKUP_DIR>/sekai-20261122T030000Z LOCAL_MONGO_URI --database sekai_rehearsal
 ```
+
+To check a database against a backup, collection by collection (document counts, and every index with its options):
+
+```
+npm run db:compare -- <BACKUP_DIR>/sekai-20261122T030000Z LOCAL_MONGO_URI --database sekai_rehearsal
+```
+
+It prints `ok` or `DIFF` per collection and exits 1 on any difference. With no `.env` line named it checks `MONGO_URI`.
 
 ## Development
 

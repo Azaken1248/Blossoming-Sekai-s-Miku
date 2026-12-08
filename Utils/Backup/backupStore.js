@@ -1,5 +1,5 @@
 import { createReadStream, createWriteStream } from 'node:fs';
-import { mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { Readable, pipeline as pipelineCallback } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
@@ -59,6 +59,12 @@ const indexSpecs = async (collection) => {
     return indexes.filter((index) => index.name !== '_id_').map(({ v, ns, ...spec }) => spec);
 };
 
+const userCollections = async (db) =>
+    (await db.listCollections({ type: 'collection' }, { nameOnly: true }).toArray())
+        .map(({ name }) => name)
+        .filter((name) => !name.startsWith('system.'))
+        .sort();
+
 const writeDocuments = async (collection, file) => {
     let count = 0;
     const lines = Readable.from(
@@ -105,11 +111,7 @@ export const createBackup = async (db, { directory, now = new Date() }) => {
     await rm(partialPath, { recursive: true, force: true });
     await mkdir(partialPath, { mode: PRIVATE_DIRECTORY });
     try {
-        const listed = await db.listCollections({ type: 'collection' }, { nameOnly: true }).toArray();
-        const names = listed
-            .map(({ name }) => name)
-            .filter((name) => !name.startsWith('system.'))
-            .sort();
+        const names = await userCollections(db);
         const collections = [];
         for (const [index, name] of names.entries()) {
             const collection = db.collection(name);
@@ -218,13 +220,91 @@ export const restoreBackup = async (db, backupPath) => {
     return collections;
 };
 
-export const pruneBackups = async (directory, { retentionDays, now = new Date() }) => {
+const listBackups = async (directory) => {
     const entries = await readdir(directory, { withFileTypes: true });
-    const backups = entries
+    return entries
         .filter((entry) => entry.isDirectory())
         .map((entry) => ({ name: entry.name, parsed: parseBackupName(entry.name) }))
         .filter(({ parsed }) => parsed !== null)
         .sort((a, b) => b.parsed.date - a.parsed.date);
+};
+
+export const newestBackup = async (directory) => {
+    const newest = (await listBackups(directory)).find(({ parsed }) => !parsed.partial);
+    if (!newest) {
+        throw new BackupFormatError(`No finished backup in ${directory}`);
+    }
+    return path.join(directory, newest.name);
+};
+
+export const copyBackup = async (backupPath, directory) => {
+    await mkdir(directory, { recursive: true, mode: PRIVATE_DIRECTORY });
+    const finalPath = path.join(directory, path.basename(backupPath));
+    const partialPath = `${finalPath}${PARTIAL_SUFFIX}`;
+    await rm(partialPath, { recursive: true, force: true });
+    try {
+        await cp(backupPath, partialPath, { recursive: true, errorOnExist: true, force: false });
+        const verified = await verifyBackup(partialPath);
+        await rename(partialPath, finalPath);
+        return { path: finalPath, verified };
+    } catch (error) {
+        await rm(partialPath, { recursive: true, force: true });
+        throw error;
+    }
+};
+
+const canonical = (spec) =>
+    JSON.stringify(Object.fromEntries(Object.entries(spec).sort(([a], [b]) => a.localeCompare(b))));
+
+const indexDifference = (from, to) => {
+    const present = new Set(to.map(canonical));
+    return from.filter((spec) => !present.has(canonical(spec))).map(({ name }) => name);
+};
+
+export const compareWithBackup = async (db, backupPath) => {
+    const manifest = await readManifest(backupPath);
+    const present = new Set(await userCollections(db));
+    const collections = [];
+    for (const entry of manifest.collections) {
+        const exists = present.has(entry.name);
+        const collection = db.collection(entry.name);
+        const count = exists ? await collection.countDocuments() : 0;
+        const indexes = exists ? await indexSpecs(collection) : [];
+        const missingIndexes = indexDifference(entry.indexes, indexes);
+        const extraIndexes = indexDifference(indexes, entry.indexes);
+        collections.push({
+            name: entry.name,
+            exists,
+            expected: entry.count,
+            count,
+            missingIndexes,
+            extraIndexes,
+            matches: exists && count === entry.count && missingIndexes.length === 0 && extraIndexes.length === 0,
+        });
+    }
+    const named = new Set(manifest.collections.map(({ name }) => name));
+    const extraCollections = [...present].filter((name) => !named.has(name));
+    return {
+        collections,
+        extraCollections,
+        matches: extraCollections.length === 0 && collections.every((c) => c.matches),
+    };
+};
+
+const MEGABYTE = 1_048_576;
+
+export const databaseSize = async (db) => {
+    const stats = await db.stats();
+    const megabytes = (bytes) => Number((bytes / MEGABYTE).toFixed(2));
+    return {
+        dataMB: megabytes(stats.dataSize),
+        storageMB: megabytes(stats.storageSize),
+        indexMB: megabytes(stats.indexSize),
+    };
+};
+
+export const pruneBackups = async (directory, { retentionDays, now = new Date() }) => {
+    const backups = await listBackups(directory);
     const newestComplete = backups.find(({ parsed }) => !parsed.partial);
     const cutoff = now.getTime() - retentionDays * DAY_MS;
     const expired = backups.filter((backup) => backup !== newestComplete && backup.parsed.date.getTime() < cutoff);

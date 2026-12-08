@@ -42,6 +42,18 @@ const parsedBy = <T>(read: (raw: string | undefined) => T) =>
 
 const text = z.string().trim().optional();
 
+const mongoUri = z
+    .string()
+    .trim()
+    .regex(/^mongodb(\+srv)?:\/\/\S+$/, { error: 'must be a mongodb:// or mongodb+srv:// address' })
+    .optional();
+
+export const readIdList = (raw: string | undefined): readonly string[] => {
+    const ids = raw === undefined ? [] : splitList(raw);
+    if (!ids.every(isSnowflake)) throw new RangeError('must be Discord ids (17 to 20 digits) separated by commas');
+    return ids;
+};
+
 const httpUrl = z
     .string()
     .trim()
@@ -56,11 +68,7 @@ const httpUrl = z
 
 export const VARIABLES = {
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
-    MONGO_URI: z
-        .string()
-        .trim()
-        .regex(/^mongodb(\+srv)?:\/\/\S+$/, { error: 'must be a mongodb:// or mongodb+srv:// address' })
-        .optional(),
+    MONGO_URI: mongoUri,
     BOT_TOKEN: text,
     GUILD_ID: snowflake.optional(),
     READ_ACCESS: z.enum(READ_MODES).default('public'),
@@ -92,6 +100,9 @@ export const VARIABLES = {
         )
         .optional(),
     BACKUP_DIR: text,
+    BACKUP_COPY_DIR: text,
+    MIRROR_URI: mongoUri,
+    DEV_USER_IDS: parsedBy(readIdList),
     LOG_LEVEL: z
         .string()
         .trim()
