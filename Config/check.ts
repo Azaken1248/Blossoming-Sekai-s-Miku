@@ -42,7 +42,7 @@ export const NEEDS: Readonly<Record<ProcessKind, Needs>> = {
     },
     backup: {
         required: ['MONGO_URI', 'BACKUP_DIR'],
-        optional: ['NODE_ENV', 'LOG_LEVEL', 'SENTRY_DSN'],
+        optional: ['NODE_ENV', 'LOG_LEVEL', 'SENTRY_DSN', 'BACKUP_COPY_DIR', 'MIRROR_URI', 'DEV_USER_IDS', 'BOT_TOKEN'],
         guild: false,
     },
     keys: {
@@ -97,6 +97,21 @@ const workerProblems = (kind: ProcessKind, env: NodeJS.ProcessEnv): string[] =>
         ? ['REDIS_URL: must be set when API_WORKERS is above 1, so the workers share one rate limit']
         : [];
 
+const sameAddress = (env: NodeJS.ProcessEnv, a: VariableName, b: VariableName): boolean => {
+    const first = rawValue(env, a);
+    return first !== undefined && first.trim() === rawValue(env, b)?.trim();
+};
+
+const backupProblems = (kind: ProcessKind, env: NodeJS.ProcessEnv): string[] => {
+    if (kind !== 'backup') return [];
+    return [
+        ...(sameAddress(env, 'MIRROR_URI', 'MONGO_URI') ? ['MIRROR_URI: must not be the same as MONGO_URI'] : []),
+        ...(rawValue(env, 'DEV_USER_IDS') !== undefined && rawValue(env, 'BOT_TOKEN') === undefined
+            ? ['BOT_TOKEN: must be set when DEV_USER_IDS is set, so failures can be sent']
+            : []),
+    ];
+};
+
 export const RETIRED: Readonly<Record<string, { readonly by: ProcessKind; readonly note: string }>> = {
     API_KEY: {
         by: 'api',
@@ -118,6 +133,7 @@ export const findConfigProblems = (kind: ProcessKind, env: NodeJS.ProcessEnv = p
         ...variableProblems(optional, false, env),
         ...loginProblems(kind, env),
         ...workerProblems(kind, env),
+        ...backupProblems(kind, env),
         ...(guild ? readGuildSettings(env).problems : []),
     ];
 };

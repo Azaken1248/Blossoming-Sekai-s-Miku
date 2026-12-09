@@ -63,6 +63,10 @@ describe('runBackup and runRestore', () => {
         assert.deepEqual(result.removed, []);
         assert.match(log.lines.info[0], /assignments=1, users=2/);
         assert.equal(log.lines.info[1], 'Removed 0 backup(s) older than 7 days');
+        assert.match(log.lines.info[2], /^Database size: data [\d.]+ MB, storage [\d.]+ MB, indexes [\d.]+ MB$/);
+        assert.equal(log.lines.info.length, 3);
+        assert.equal(result.copied, null);
+        assert.equal(result.mirrored, null);
 
         const restoreLog = silentLog();
         const restored = await runRestore([result.backupPath, uriFor('jobs_restored')], restoreLog);
@@ -94,7 +98,7 @@ describe('runBackup and runRestore', () => {
     test('uses the console when no log is given', async (t) => {
         const info = t.mock.method(console, 'info', () => {});
         await runBackup({ MONGO_URI: uriFor('jobs_source'), BACKUP_DIR: await freshDir('console') });
-        assert.equal(info.mock.callCount(), 2);
+        assert.equal(info.mock.callCount(), 3);
     });
 
     test('restore logs to the console when no log is given', async (t) => {
@@ -122,6 +126,30 @@ describe('runCli', () => {
         assert.deepEqual(log.lines.error, ['TypeError: bad thing']);
     });
 
+    test('calls onFailure with the error after logging it', async () => {
+        const log = silentLog();
+        const seen = [];
+        const failing = async () => {
+            throw new RangeError('nope');
+        };
+        assert.equal(await runCli(failing, null, log, { onFailure: async (error) => seen.push(error.message) }), 1);
+        assert.deepEqual(seen, ['nope']);
+        assert.equal(await runCli(async () => {}, null, log, { onFailure: async () => seen.push('x') }), 0);
+        assert.deepEqual(seen, ['nope']);
+    });
+
+    test('a failing alert is logged and the exit code stays 1', async () => {
+        const log = silentLog();
+        const failing = async () => {
+            throw new Error('backup broke');
+        };
+        const alert = async () => {
+            throw new TypeError('fetch failed');
+        };
+        assert.equal(await runCli(failing, null, log, { onFailure: alert }), 1);
+        assert.deepEqual(log.lines.error, ['Error: backup broke', 'Alert failed: TypeError: fetch failed']);
+    });
+
     test('logs to the console by default', async (t) => {
         const error = t.mock.method(console, 'error', () => {});
         assert.equal(
@@ -141,7 +169,11 @@ describe('command line scripts', () => {
         delete env.MONGO_URI;
         delete env.BACKUP_DIR;
         delete env.BACKUP_RETENTION_DAYS;
-        return { ...env, ...extra };
+        delete env.BACKUP_COPY_DIR;
+        delete env.MIRROR_URI;
+        delete env.DEV_USER_IDS;
+        delete env.LOCAL_MONGO_URI;
+        return { ...env, BOT_TOKEN: '', DEV_USER_IDS: '', ...extra };
     };
 
     test('backup and restore scripts run end to end', async () => {
@@ -182,6 +214,57 @@ describe('command line scripts', () => {
                 assert.ok(!error.stdout.includes('not-a-uri'));
                 return true;
             },
+        );
+    });
+
+    test('mirror and compare scripts run end to end', async () => {
+        const cwd = await freshDir('cli-mirror-cwd');
+        const directory = await freshDir('cli-mirror');
+        const env = cleanEnv({
+            MONGO_URI: uriFor('jobs_source'),
+            BACKUP_DIR: directory,
+            MIRROR_URI: uriFor('cli_mirror'),
+        });
+        await run(process.execPath, [script('backupDatabase.js')], { cwd, env });
+        const mirror = await run(process.execPath, [script('mirrorDatabase.js')], { cwd, env });
+        assert.match(mirror.stdout, /Mirrored to MIRROR_URI \(assignments=1, users=2\)/);
+        const [name] = await readdir(directory);
+        const compare = await run(
+            process.execPath,
+            [script('compareDatabase.js'), path.join(directory, name), 'MIRROR_URI'],
+            { cwd, env },
+        );
+        assert.match(compare.stdout, /Database matches the backup/);
+    });
+
+    test('a failed nightly step exits 1 and says why no alert was sent', async () => {
+        const cwd = await freshDir('cli-alert');
+        await assert.rejects(
+            run(process.execPath, [script('backupDatabase.js')], {
+                cwd,
+                env: cleanEnv({
+                    MONGO_URI: uriFor('jobs_source'),
+                    BACKUP_DIR: await freshDir('cli-alert-backups'),
+                    MIRROR_URI: uriFor('cli_live_copy'),
+                }),
+            }),
+            (error) => {
+                assert.equal(error.code, 1);
+                assert.match(error.stderr, /BackupStepsError: mirror: MirrorTargetError/);
+                assert.match(error.stderr, /No alert sent: DEV_USER_IDS or BOT_TOKEN is not set/);
+                return true;
+            },
+        );
+    });
+
+    test('mirror script exits 1 when MIRROR_URI is missing', async () => {
+        const cwd = await freshDir('cli-mirror-bad');
+        await assert.rejects(
+            run(process.execPath, [script('mirrorDatabase.js')], {
+                cwd,
+                env: cleanEnv({ MONGO_URI: uriFor('jobs_source'), BACKUP_DIR: await freshDir('cli-mirror-none') }),
+            }),
+            (error) => error.code === 1 && /MIRROR_URI must be set/.test(error.stderr),
         );
     });
 

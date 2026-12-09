@@ -38,6 +38,39 @@ describe('findConfigProblems', () => {
         assert.deepEqual(findConfigProblems('backup', BACKUP), []);
     });
 
+    test('the backup accepts a copy folder, a mirror and developers to alert', () => {
+        const full = {
+            ...BACKUP,
+            BACKUP_COPY_DIR: '/copies',
+            MIRROR_URI: 'mongodb+srv://cluster.example/sekai_mirror',
+            DEV_USER_IDS: '100000000000000001, 100000000000000002',
+            BOT_TOKEN: SECRET,
+        };
+        assert.deepEqual(findConfigProblems('backup', full), []);
+    });
+
+    test('the backup refuses a mirror that is the live database', () => {
+        assert.deepEqual(findConfigProblems('backup', { ...BACKUP, MIRROR_URI: ` ${MONGO_URI} ` }), [
+            'MIRROR_URI: must not be the same as MONGO_URI',
+        ]);
+    });
+
+    test('the backup needs the bot token to alert developers', () => {
+        assert.deepEqual(findConfigProblems('backup', { ...BACKUP, DEV_USER_IDS: '100000000000000001' }), [
+            'BOT_TOKEN: must be set when DEV_USER_IDS is set, so failures can be sent',
+        ]);
+    });
+
+    test('the backup rejects developer ids that are not Discord ids', () => {
+        assert.deepEqual(findConfigProblems('backup', { ...BACKUP, DEV_USER_IDS: '1,abc', BOT_TOKEN: SECRET }), [
+            'DEV_USER_IDS: must be Discord ids (17 to 20 digits) separated by commas',
+        ]);
+    });
+
+    test('only the backup checks the mirror and the developer list', () => {
+        assert.deepEqual(findConfigProblems('keys', { MONGO_URI, MIRROR_URI: MONGO_URI, DEV_USER_IDS: '1' }), []);
+    });
+
     test('each process asks only for what it uses', () => {
         assert.deepEqual(findConfigProblems('backup', { ...BACKUP, PORT: 'x', BOT_TOKEN: '' }), []);
         assert.deepEqual(findConfigProblems('bot', { ...BOT, PORT: 'x' }), []);
@@ -76,7 +109,15 @@ describe('findConfigProblems', () => {
             },
             backup: {
                 required: ['MONGO_URI', 'BACKUP_DIR'],
-                optional: ['NODE_ENV', 'LOG_LEVEL', 'SENTRY_DSN'],
+                optional: [
+                    'NODE_ENV',
+                    'LOG_LEVEL',
+                    'SENTRY_DSN',
+                    'BACKUP_COPY_DIR',
+                    'MIRROR_URI',
+                    'DEV_USER_IDS',
+                    'BOT_TOKEN',
+                ],
                 guild: false,
             },
             keys: {

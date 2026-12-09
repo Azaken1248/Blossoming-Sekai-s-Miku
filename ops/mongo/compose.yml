@@ -1,0 +1,36 @@
+name: miku-mongo
+
+services:
+  mongo:
+    image: mongo:8.0.38@sha256:9441accde1ef1963cd2c03f8b375d0e68fd0eec1ee087fb5735a4a688023e4f4
+    entrypoint:
+      - bash
+      - -c
+      - install -D -m 400 -o mongodb -g mongodb /run/miku-mongo/keyfile /etc/mongo/keyfile && exec docker-entrypoint.sh "$$@"
+      - mongo-start
+    command: [mongod, --config, /etc/mongod.conf]
+    ports:
+      - 127.0.0.1:27017:27017
+    volumes:
+      - data:/data/db
+      - ./mongod.conf:/etc/mongod.conf:ro
+      - ./scripts:/ops:ro
+      - ${MONGO_SECRETS_DIR:?set MONGO_SECRETS_DIR in ops/mongo/.env}:/run/miku-mongo:ro
+    mem_limit: 1g
+    stop_grace_period: 60s
+    healthcheck:
+      test: ['CMD', 'mongosh', '--quiet', '--eval', "quit(db.adminCommand('ping').ok === 1 ? 0 : 1)"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 6
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    restart: unless-stopped
+
+volumes:
+  data:
+    name: miku-mongo-data

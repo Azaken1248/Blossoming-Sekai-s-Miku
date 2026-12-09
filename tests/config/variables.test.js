@@ -2,6 +2,7 @@ import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
     rawValue,
+    readIdList,
     readVariable,
     RENAMED,
     requiredVariable,
@@ -9,6 +10,18 @@ import {
     splitList,
     VARIABLES,
 } from '../../Config/variables.ts';
+
+describe('readIdList', () => {
+    test('reads comma separated Discord ids and an empty list when unset', () => {
+        assert.deepEqual(readIdList(' 100000000000000001 ,100000000000000002, '), [
+            '100000000000000001',
+            '100000000000000002',
+        ]);
+        assert.deepEqual(readIdList(undefined), []);
+        assert.deepEqual(readVariable('DEV_USER_IDS', {}), []);
+        assert.throws(() => readIdList('100000000000000001,12'), RangeError);
+    });
+});
 
 describe('readVariable', () => {
     test('treats a blank value as unset and fills in the defaults', () => {

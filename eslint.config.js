@@ -91,6 +91,14 @@ export default tseslint.config(
         rules: { 'no-console': 'error' },
     },
     {
+        files: ['ops/mongo/scripts/*.js'],
+        languageOptions: {
+            sourceType: 'script',
+            globals: { db: 'readonly', rs: 'readonly', sleep: 'readonly', print: 'readonly', require: 'readonly' },
+        },
+        rules: { '@typescript-eslint/no-require-imports': 'off', 'no-console': 'off' },
+    },
+    {
         files: ['ecosystem.config.cjs'],
         languageOptions: { sourceType: 'commonjs' },
         rules: { '@typescript-eslint/no-require-imports': 'off' },
