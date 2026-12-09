@@ -10,12 +10,11 @@ const keysOf = async (model) =>
     (await model.collection.listIndexes().toArray()).map(({ key }) => JSON.stringify(key)).sort();
 
 const models = async () => {
-    const [{ default: AuditEvent }, { default: TaskRequest }, { default: HiatusRequest }] = await Promise.all([
+    await Promise.all([
         import('../../DB/Schemas/auditEvent.ts'),
         import('../../DB/Schemas/taskRequest.ts'),
         import('../../DB/Schemas/hiatusRequest.ts'),
     ]);
-    await Promise.all([AuditEvent.init(), TaskRequest.init(), HiatusRequest.init()]);
 };
 
 const profiled = async (work) => {

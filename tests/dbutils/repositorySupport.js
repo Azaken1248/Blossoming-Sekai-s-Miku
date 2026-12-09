@@ -22,7 +22,6 @@ export const useRepositories = () => {
         database = await startDatabase('sekai_repositories');
         User = (await import('../../DB/Schemas/user.ts')).default;
         Assignment = (await import('../../DB/Schemas/assignment.ts')).default;
-        await Promise.all([User.init(), Assignment.init()]);
         const { createTaskRepository } = await import('../../Utils/DBUtils/taskRepository.ts');
         const { createMemberRepository } = await import('../../Utils/DBUtils/memberRepository.ts');
         const { createTransactionRunner } = await import('../../Utils/DBUtils/transaction.ts');

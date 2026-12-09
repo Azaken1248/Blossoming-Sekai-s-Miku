@@ -25,6 +25,7 @@ import {
     summaryOf,
 } from './scale/load.js';
 import { createOutput } from './scale/progress.js';
+import { migrateScratch } from './scale/migrate.js';
 
 const { values } = parseArgs({
     options: {
@@ -64,6 +65,7 @@ const BLANK = Object.fromEntries([...keysIn('../.env.example'), ...keysIn('../.e
 const GUILD = Object.fromEntries(Object.entries(process.env).filter(([name]) => GUILD_VARIABLE.test(name)));
 
 await mongoose.connect(values.uri);
+await migrateScratch(mongoose.connection.db);
 const members = await User.estimatedDocumentCount();
 await mongoose.disconnect();
 if (members === 0) throw new Error('the scratch database has no members; run npm run scale:run first');

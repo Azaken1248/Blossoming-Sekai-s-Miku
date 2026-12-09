@@ -80,7 +80,6 @@ export const useCharacterisation = (name) => {
         state.Assignment = (await import('../../DB/Schemas/assignment.ts')).default;
         state.HiatusRequest = (await import('../../DB/Schemas/hiatusRequest.ts')).default;
         state.TaskRequest = (await import('../../DB/Schemas/taskRequest.ts')).default;
-        await state.TaskRequest.init();
         state.cooldowns = (await import('../../Discord/guard.ts')).cooldowns;
     });
 

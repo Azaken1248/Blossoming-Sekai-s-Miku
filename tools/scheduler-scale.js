@@ -6,6 +6,7 @@ import Assignment from '../DB/Schemas/assignment.ts';
 import User from '../DB/Schemas/user.ts';
 import { createTaskRepository } from '../Utils/DBUtils/taskRepository.ts';
 import { createTransactionRunner } from '../Utils/DBUtils/transaction.ts';
+import { migrateScratch } from './scale/migrate.js';
 
 const DAY = 24 * 60 * 60 * 1000;
 const SEED_BATCH = 10_000;
@@ -28,7 +29,7 @@ const server = await MongoMemoryReplSet.create({ replSet: { count: 1, storageEng
 await mongoose.connect(server.getUri('sekai_scale'));
 
 try {
-    await Promise.all([User.init(), Assignment.init()]);
+    await migrateScratch(mongoose.connection.db);
     const now = new Date();
     const seedStarted = performance.now();
     const memberIds = Array.from({ length: memberCount }, () => new mongoose.Types.ObjectId());

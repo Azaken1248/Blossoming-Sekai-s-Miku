@@ -53,6 +53,7 @@
     "backup": "node scripts/backupDatabase.js",
     "check:config": "node scripts/checkConfig.js",
     "keys": "node scripts/apiKeys.js",
+    "migrate": "node scripts/migrate.js",
     "restore": "node scripts/restoreDatabase.js",
     "mirror": "node scripts/mirrorDatabase.js",
     "db:compare": "node scripts/compareDatabase.js",

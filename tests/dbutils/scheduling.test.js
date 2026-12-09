@@ -30,7 +30,6 @@ let audit;
 before(async () => {
     Lease = (await import('../../DB/Schemas/lease.ts')).default;
     AuditEvent = (await import('../../DB/Schemas/auditEvent.ts')).default;
-    await Promise.all([Lease.init(), AuditEvent.init()]);
     leases = (await import('../../Utils/DBUtils/leases.ts')).createLeaseRepository({ leases: Lease });
     ({ createLeaseService } = await import('../../Services/leaseService.ts'));
     ({ createReminderService } = await import('../../Services/reminderService.ts'));

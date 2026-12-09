@@ -7,7 +7,6 @@ useRepositories();
 const store = async () => {
     const { default: ApiKey } = await import('../../DB/Schemas/apiKey.ts');
     const { createApiKeyRepository, LAST_USED_STEP } = await import('../../Utils/DBUtils/apiKeys.ts');
-    await ApiKey.init();
     let now = NOW;
     return {
         ApiKey,

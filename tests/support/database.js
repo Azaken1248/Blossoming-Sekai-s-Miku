@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { MongoMemoryReplSet } from 'mongodb-memory-server';
+import { migrateTestDatabase } from './migrations.js';
 
 const NO_HEARTBEATS = 60 * 60 * 1000;
 
@@ -10,7 +11,8 @@ export const startDatabase = async (name = 'sekai_test') => {
     });
     const uri = server.getUri(name);
     process.env.MONGO_URI = uri;
-    await mongoose.connect(uri, { heartbeatFrequencyMS: NO_HEARTBEATS });
+    await mongoose.connect(uri, { heartbeatFrequencyMS: NO_HEARTBEATS, autoIndex: false, autoCreate: false });
+    await migrateTestDatabase();
     return {
         uri,
         db: () => mongoose.connection.db,

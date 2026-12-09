@@ -14,7 +14,7 @@
     "tools/**",
     "ecosystem.config.cjs"
   ],
-  "exclude": ["Utils/DBUtils/types.ts", "Discord/ports.ts"],
+  "exclude": ["Utils/DBUtils/types.ts", "Discord/ports.ts", "DB/Migrations/types.ts"],
   "reporter": ["text", "lcov", "json-summary"],
   "check-coverage": false
 }

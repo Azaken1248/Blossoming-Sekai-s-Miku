@@ -1,7 +1,7 @@
 import { readGuildSettings } from './guildSettings.ts';
 import { RENAMED, rawValue, VARIABLES, type VariableName } from './variables.ts';
 
-export type ProcessKind = 'bot' | 'api' | 'backup' | 'keys';
+export type ProcessKind = 'bot' | 'api' | 'backup' | 'keys' | 'migrate';
 
 interface Needs {
     readonly required: readonly VariableName[];
@@ -47,6 +47,11 @@ export const NEEDS: Readonly<Record<ProcessKind, Needs>> = {
     },
     keys: {
         required: ['MONGO_URI'],
+        optional: ['NODE_ENV', 'LOG_LEVEL'],
+        guild: false,
+    },
+    migrate: {
+        required: ['MONGO_URI', 'BACKUP_DIR'],
         optional: ['NODE_ENV', 'LOG_LEVEL'],
         guild: false,
     },
