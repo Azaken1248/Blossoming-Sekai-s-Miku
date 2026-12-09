@@ -44,7 +44,7 @@ const harness = ({ count = 2, plan = () => 'ready', alone = false, readyMs = REA
         };
         forked.push(worker);
         const step = plan(index, forked.length - 1, worker);
-        if (step === 'ready') setImmediate(() => worker.say('ready'));
+        if (step === 'ready') queueMicrotask(() => worker.say('ready'));
         if (step === 'crash') setImmediate(() => worker.exit(1));
         return worker;
     };
@@ -176,9 +176,9 @@ describe('the API primary', () => {
             count: 1,
             plan: (_index, n, worker) => {
                 if (n === 0) return 'ready';
-                setImmediate(() => {
+                queueMicrotask(() => {
                     forked[0].exit(1);
-                    setImmediate(() => worker.say('ready'));
+                    queueMicrotask(() => worker.say('ready'));
                 });
                 return 'wait';
             },
