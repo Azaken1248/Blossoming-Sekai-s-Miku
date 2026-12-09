@@ -7,7 +7,6 @@ useRepositories();
 const store = async () => {
     const { default: TaskRequest } = await import('../../DB/Schemas/taskRequest.ts');
     const { createTaskRequestRepository } = await import('../../Utils/DBUtils/taskRequests.ts');
-    await TaskRequest.init();
     let now = NOW;
     return {
         TaskRequest,

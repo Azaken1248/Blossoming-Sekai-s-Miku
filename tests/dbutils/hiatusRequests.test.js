@@ -7,7 +7,6 @@ useRepositories();
 const store = async () => {
     const { default: HiatusRequest } = await import('../../DB/Schemas/hiatusRequest.ts');
     const { createHiatusRequestRepository } = await import('../../Utils/DBUtils/hiatusRequests.ts');
-    await HiatusRequest.init();
     let now = NOW;
     return {
         HiatusRequest,

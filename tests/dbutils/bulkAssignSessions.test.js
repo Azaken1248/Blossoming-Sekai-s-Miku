@@ -15,7 +15,6 @@ const REQUEST = {
 
 const fresh = async () => {
     const { default: BulkAssignSession } = await import('../../DB/Schemas/bulkAssignSession.ts');
-    await BulkAssignSession.init();
     const { createBulkAssignSessionRepository } = await import('../../Utils/DBUtils/bulkAssignSessions.ts');
     return { BulkAssignSession, sessions: createBulkAssignSessionRepository({ sessions: BulkAssignSession }) };
 };

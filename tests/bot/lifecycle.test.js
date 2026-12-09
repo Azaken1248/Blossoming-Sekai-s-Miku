@@ -1,11 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import mongoose from 'mongoose';
+import { connectMigrated } from '../support/fakeDatabase.js';
 import { DiscordWorld } from '../support/discord.js';
 import { loadBot } from '../support/bot.js';
 
 test('connects the database before Discord, answers health, and shuts down in order', async (t) => {
-    t.mock.method(mongoose, 'connect', async () => mongoose);
+    t.mock.method(mongoose, 'connect', connectMigrated);
     const disconnect = t.mock.method(mongoose, 'disconnect', async () => {});
     const exits = [];
     t.mock.method(process, 'exit', (code) => exits.push(code));

@@ -4,6 +4,7 @@ import { scratchDatabase } from './scale/guard.js';
 import { stepsFrom } from './scale/plan.js';
 import { createOutput } from './scale/progress.js';
 import { runSteps } from './scale/run.js';
+import { migrateScratch } from './scale/migrate.js';
 
 const { values } = parseArgs({
     options: {
@@ -25,6 +26,7 @@ const log = (fields) => console.log(JSON.stringify({ at: new Date().toISOString(
 
 await mongoose.connect(values.uri);
 try {
+    await migrateScratch(mongoose.connection.db);
     await runSteps({
         steps: stepsFrom(values.steps),
         output: createOutput(values.out),

@@ -8,6 +8,7 @@ import dotenv from 'dotenv';
 import mongoose from 'mongoose';
 import { MongoMemoryReplSet } from 'mongodb-memory-server';
 import User from '../DB/Schemas/user.ts';
+import { migrateScratch } from './scale/migrate.js';
 
 const { values } = parseArgs({
     options: {
@@ -41,7 +42,7 @@ const server = await MongoMemoryReplSet.create({
 });
 const uri = server.getUri('sekai_load');
 await mongoose.connect(uri);
-await User.init();
+await migrateScratch(mongoose.connection.db);
 await User.collection.insertMany(
     Array.from({ length: Number(values.members) }, (_, index) => ({
         discordId: String(100000000000000000n + BigInt(index)),

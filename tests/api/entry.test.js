@@ -1,6 +1,7 @@
 import { mock, test } from 'node:test';
 import assert from 'node:assert/strict';
 import mongoose from 'mongoose';
+import { connectMigrated } from '../support/fakeDatabase.js';
 import { captureLogs } from '../support/logs.js';
 
 test('connects to the database and listens on the configured host and port', async (t) => {
@@ -12,7 +13,7 @@ test('connects to the database and listens on the configured host and port', asy
         CORS_ORIGINS: '',
     });
     mock.module('dotenv', { exports: { default: { config: () => ({ parsed: {} }) } } });
-    const connect = t.mock.method(mongoose, 'connect', async () => mongoose);
+    const connect = t.mock.method(mongoose, 'connect', connectMigrated);
     const logs = captureLogs(t);
     const { default: app } = await import('../../API/app.ts');
     const { apiKeys } = await import('../../Utils/DBUtils/index.ts');

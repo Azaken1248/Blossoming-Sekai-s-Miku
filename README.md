@@ -71,7 +71,8 @@ blossoming-sekai's-miku/
 │   ├── cards/              # ID card, profile card and share pages
 │   └── views/              # Miku's description and the landing page
 ├── DB/
-│   ├── db.js               # MongoDB connection
+│   ├── db.js               # MongoDB connection; refuses to start with migrations pending
+│   ├── Migrations/         # One file per migration; the only place indexes are created
 │   └── Schemas/            # Mongoose schemas
 │
 ├── Discord/
@@ -88,6 +89,7 @@ blossoming-sekai's-miku/
 ├── Services/               # Business rules; no Discord, Express or Mongoose
 ├── Utils/
 │   ├── DBUtils/            # Repositories: the only code that reads the schemas
+│   ├── Migrations/         # npm run migrate: runner, lock, history, command line
 │   ├── domain/             # Plain rules and types shared by every layer
 │   └── permissions.ts      # Permission levels and policies
 │
@@ -124,9 +126,15 @@ npm ci
 npm run check:config
 ```
 
-It prints `ok` for the bot, the API and the backup, or lists each problem by variable name. Values are never printed.
+It prints `ok` for the bot, the API, the backup, the key tool and migrations, or lists each problem by variable name. Values are never printed.
 
-5. Start the bot:
+5. Build the database's collections and indexes (see [Migrations](#migrations)):
+
+```bash
+npm run migrate -- up
+```
+
+6. Start the bot:
 
 ```bash
 node bot.js
@@ -382,6 +390,21 @@ To drop the rehearsal database after a drill:
 ```
 docker compose -f ops/mongo/compose.yml exec -T mongo mongosh --quiet --file /ops/drop-rehearsal.js
 ```
+
+### Migrations
+
+Collections and indexes are created by migrations, never at start-up: the bot, the API and the key tool connect with Mongoose's `autoIndex` and `autoCreate` off. Each migration is a file in `DB/Migrations/` with an id (`0001-baseline`, `0002-...`), an `up`, a `down` and a `verify` that checks the result, counts included, after either direction. `index.ts` lists them in order.
+
+```
+npm run migrate -- status            # applied, pending, and any the code does not know
+npm run migrate -- up                # apply everything pending, in order
+npm run migrate -- down              # revert the newest
+npm run migrate -- down --to <id>    # revert everything after <id>, newest first
+```
+
+`up` and `down` take a backup into `BACKUP_DIR` first (the same backup as the nightly one, verified) and record its name with each migration in the `migrations` collection; with nothing to do they take none. A lease named `migrations` keeps two runs from overlapping; it expires after 30 minutes if a run dies. A failed step stops the run, records nothing for that migration and names the backup to restore from. `up` refuses when the database has a migration the code does not know (deploy that code first) and when a pending migration is older than one already applied (give it a newer id).
+
+The bot and the API check the `migrations` collection after connecting. If the code knows a migration the database has not had, they log `db.migrations_pending` with the ids and exit 1, so run `migrate up` before restarting them. Migrations the code does not know only log `db.migrations_unknown`: that is the state after rolling the code back. `0001-baseline` creates every collection and the indexes the app used to build at start-up, written out in the migration itself; on a database that already has them it changes nothing, and a conflicting index fails it rather than being replaced. Tests build every database with the migrations, and one test fails if a schema declares an index no migration creates. The `sessions` collection's expiry index stays with connect-mongo, which manages that collection.
 
 ## Backups
 

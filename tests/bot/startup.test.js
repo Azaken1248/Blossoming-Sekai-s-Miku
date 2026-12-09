@@ -1,11 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import mongoose from 'mongoose';
+import { connectMigrated } from '../support/fakeDatabase.js';
 import { DiscordWorld } from '../support/discord.js';
 import { loadBot } from '../support/bot.js';
 
 test('a rejected Discord login is logged and exits with status 1', async (t) => {
-    t.mock.method(mongoose, 'connect', async () => mongoose);
+    t.mock.method(mongoose, 'connect', connectMigrated);
     const exit = t.mock.method(process, 'exit', () => {});
     const world = new DiscordWorld();
     const bot = await loadBot(world, {

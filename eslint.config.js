@@ -120,7 +120,10 @@ export default tseslint.config(
     layer(['API/**'], [SCHEMAS, MONGOOSE, DISCORD, DATA_LAYER]),
     layer(['Config/**'], [SCHEMAS, MONGOOSE, DISCORD, EXPRESS, DATA_LAYER, APP_LAYERS]),
     layer(['Cards/**'], [SCHEMAS, MONGOOSE, DISCORD, EXPRESS, DATA_LAYER, CARD_LAYERS]),
-    layer(['DB/**', 'Utils/DBUtils/**', 'Utils/Backup/**', 'scripts/**', 'tools/**'], [DISCORD, EXPRESS]),
+    layer(
+        ['DB/**', 'Utils/DBUtils/**', 'Utils/Backup/**', 'Utils/Migrations/**', 'scripts/**', 'tools/**'],
+        [DISCORD, EXPRESS],
+    ),
     layer(['tools/scale-bot.js'], [EXPRESS]),
     ...(process.env['LINT_EXEMPTIONS'] === 'ignore' ? [] : overrides(exemptions)),
 );

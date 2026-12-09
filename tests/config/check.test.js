@@ -76,6 +76,8 @@ describe('findConfigProblems', () => {
         assert.deepEqual(findConfigProblems('bot', { ...BOT, PORT: 'x' }), []);
         assert.deepEqual(findConfigProblems('api', { ...API, NODE_ENV: 'development' }), []);
         assert.deepEqual(findConfigProblems('keys', { MONGO_URI, BOT_TOKEN: '', PORT: 'x' }), []);
+        assert.deepEqual(findConfigProblems('migrate', { ...BACKUP, PORT: 'x', BOT_TOKEN: '' }), []);
+        assert.deepEqual(findConfigProblems('migrate', { MONGO_URI }), ['BACKUP_DIR: must be set']);
         assert.deepEqual(NEEDS, {
             bot: {
                 required: ['MONGO_URI', 'BOT_TOKEN', 'GUILD_ID'],
@@ -122,6 +124,11 @@ describe('findConfigProblems', () => {
             },
             keys: {
                 required: ['MONGO_URI'],
+                optional: ['NODE_ENV', 'LOG_LEVEL'],
+                guild: false,
+            },
+            migrate: {
+                required: ['MONGO_URI', 'BACKUP_DIR'],
                 optional: ['NODE_ENV', 'LOG_LEVEL'],
                 guild: false,
             },
@@ -338,7 +345,7 @@ describe('checkConfig script', () => {
                 BACKUP_DIR: '/backups',
             }),
         });
-        assert.match(stdout, /^Checking .*\.env\nbot: ok\napi: ok\nbackup: ok\nkeys: ok\n$/);
+        assert.match(stdout, /^Checking .*\.env\nbot: ok\napi: ok\nbackup: ok\nkeys: ok\nmigrate: ok\n$/);
         await rm(cwd, { recursive: true });
     });
 

@@ -1,5 +1,6 @@
 import { before, test } from 'node:test';
 import assert from 'node:assert/strict';
+import { connectMigrated } from './support/fakeDatabase.js';
 import { captureLogs } from './support/logs.js';
 import mongoose from 'mongoose';
 
@@ -13,12 +14,17 @@ before(async () => {
 
 test('connects with MONGO_URI and logs success', async (t) => {
     const logs = captureLogs(t);
-    const connect = t.mock.method(mongoose, 'connect', async () => mongoose);
+    const connect = t.mock.method(mongoose, 'connect', connectMigrated);
     process.env.MONGO_URI = 'mongodb://db.example:27017/sekai';
     await connectDB();
     assert.deepEqual(
         connect.mock.calls.map((call) => call.arguments),
-        [['mongodb://db.example:27017/sekai', { serverSelectionTimeoutMS: 10_000, maxPoolSize: 20 }]],
+        [
+            [
+                'mongodb://db.example:27017/sekai',
+                { serverSelectionTimeoutMS: 10_000, maxPoolSize: 20, autoIndex: false, autoCreate: false },
+            ],
+        ],
     );
     assert.deepEqual(logs.events(), ['db.connected']);
 });
