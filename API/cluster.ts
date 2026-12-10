@@ -1,7 +1,7 @@
 import { SHUTDOWN_DEADLINE_MS } from '../Runtime/shutdown.ts';
 import type { Parent } from './startup.ts';
 
-export const READY_MS = 30_000;
+export const READY_MS = 90_000;
 export const RESPAWN_MS = 1_000;
 export const RESPAWN_MAX_MS = 30_000;
 export const PRIMARY_DEADLINE_MS = SHUTDOWN_DEADLINE_MS + 3_000;
@@ -57,10 +57,9 @@ class WorkerPool implements Primary {
     }
 
     readonly start = async (): Promise<void> => {
-        const started = await Promise.all(this.#slots.map((_slot, index) => this.#fill(index)));
-        const failed = started.indexOf(false);
-        if (failed !== -1) {
-            this.#deps.logger.error({ event: 'cluster.start_failed', worker: failed });
+        for (const index of this.#slots.keys()) {
+            if (await this.#fill(index)) continue;
+            this.#deps.logger.error({ event: 'cluster.start_failed', worker: index });
             await this.stop();
             this.#deps.exit(1);
             return;

@@ -8,5 +8,6 @@ const example = dotenv.parse(readFileSync(new URL('../../.env.example', import.m
 for (const [name, value] of Object.entries(example)) {
     if (GUILD_VARIABLE.test(name)) process.env[name] = value;
 }
+process.env.NODE_DISABLE_COMPILE_CACHE = '1';
 process.env.RATE_LIMIT_READS = '100000';
 process.env.RATE_LIMIT_WRITES = '100000';

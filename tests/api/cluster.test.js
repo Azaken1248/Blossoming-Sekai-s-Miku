@@ -67,8 +67,8 @@ const until = async (check) => {
 };
 
 describe('the API primary', () => {
-    test('waits for 30 s, gives a replacement a second at first and backs off to 30 s, and outlasts a worker shutdown', () => {
-        assert.deepEqual([READY_MS, RESPAWN_MS, RESPAWN_MAX_MS], [30_000, 1_000, 30_000]);
+    test('waits 90 s for each worker, gives a replacement a second at first and backs off to 30 s, and outlasts a worker shutdown', () => {
+        assert.deepEqual([READY_MS, RESPAWN_MS, RESPAWN_MAX_MS], [90_000, 1_000, 30_000]);
         assert.deepEqual(
             [1, 2, 3, 5, 6, 9].map((failures) => respawnDelay(failures)),
             [1000, 2000, 4000, 16_000, 30_000, 30_000],
@@ -89,6 +89,28 @@ describe('the API primary', () => {
         assert.deepEqual(named(), ['cluster.ready']);
         assert.deepEqual(exits, []);
         forked[0].say('something else');
+        await primary.stop();
+    });
+
+    test('starts workers one at a time so they do not compete for the CPU', async () => {
+        const waiting = [];
+        const { primary, forked, sent } = harness({
+            count: 3,
+            readyMs: 2000,
+            plan: (_index, _n, worker) => {
+                waiting.push(worker);
+                return 'wait';
+            },
+        });
+        const starting = primary.start();
+        for (const index of [0, 1, 2]) {
+            await until(() => forked.length === index + 1);
+            await sleep(5);
+            assert.equal(forked.length, index + 1);
+            waiting[index].say('ready');
+        }
+        await starting;
+        assert.deepEqual(sent, ['ready']);
         await primary.stop();
     });
 
