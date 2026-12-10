@@ -72,5 +72,6 @@ describe('analytics statistics', () => {
         assertProblem(response, 503, 'QUERY_TOO_SLOW');
         assert.match(response.body.detail, /Narrow the filters/);
         assert.equal(logs.lines.filter((entry) => entry.event === 'api.failed').length, 1);
+        assert.equal(response.headers['retry-after'], '60');
     });
 });

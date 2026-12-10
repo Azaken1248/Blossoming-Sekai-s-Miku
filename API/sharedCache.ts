@@ -33,19 +33,29 @@ export const keyOf = (name: string, input: unknown): string =>
         .update(JSON.stringify(canonical(input)))
         .digest('hex')}`;
 
+interface KeptFailure {
+    readonly matches: (error: unknown) => boolean;
+    readonly seconds: number;
+    readonly remembered: () => Error;
+}
+
 interface Cached<I, T> {
     readonly name: string;
     readonly cache: SharedCache;
     readonly compute: (input: I) => Promise<T>;
     readonly seconds: number;
+    readonly failure?: KeptFailure;
 }
 
-export const cachedOnce = <I, T>({ name, cache, compute, seconds }: Cached<I, T>) => {
+export const FAILED_SUFFIX = ':failed';
+
+export const cachedOnce = <I, T>({ name, cache, compute, seconds, failure }: Cached<I, T>) => {
     const running = new Map<string, Promise<T>>();
     return async (input: I): Promise<T> => {
         const key = keyOf(name, input);
         const stored = await cache.get(key);
         if (stored !== null) return JSON.parse(stored) as T;
+        if (failure && (await cache.get(`${key}${FAILED_SUFFIX}`)) !== null) throw failure.remembered();
         const joined = running.get(key);
         if (joined) return joined;
         const started = compute(input).then(
@@ -54,8 +64,9 @@ export const cachedOnce = <I, T>({ name, cache, compute, seconds }: Cached<I, T>
                 await cache.set(key, JSON.stringify(value), seconds);
                 return value;
             },
-            (error: unknown) => {
+            async (error: unknown) => {
                 running.delete(key);
+                if (failure?.matches(error)) await cache.set(`${key}${FAILED_SUFFIX}`, '1', failure.seconds);
                 throw error;
             },
         );

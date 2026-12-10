@@ -84,7 +84,7 @@ const domainProblem = (error: DomainError): Problem | null => {
 
 const TIME_LIMIT_CODE = 50;
 
-const isTooSlow = (error: unknown) => (error as { readonly code?: unknown } | null)?.code === TIME_LIMIT_CODE;
+export const isTooSlow = (error: unknown) => (error as { readonly code?: unknown } | null)?.code === TIME_LIMIT_CODE;
 
 export const TOO_SLOW = problem(
     503,

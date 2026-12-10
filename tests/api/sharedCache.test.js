@@ -1,6 +1,6 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CACHE_PREFIX, cachedOnce, keyOf, noCache, redisCache } from '../../API/sharedCache.ts';
+import { CACHE_PREFIX, cachedOnce, FAILED_SUFFIX, keyOf, noCache, redisCache } from '../../API/sharedCache.ts';
 import { ANALYTICS_TIME_MS, groupAssignments, pageAssignments } from '../../Utils/DBUtils/analyticsRecords.ts';
 
 describe('without Redis', () => {
@@ -46,29 +46,31 @@ describe('cache keys', () => {
     });
 });
 
-describe('computing once', () => {
-    const world = () => {
-        const stored = new Map();
-        const cache = {
-            get: async (key) => stored.get(key) ?? null,
-            set: async (key, value) => {
-                stored.set(key, value);
-            },
-        };
-        const asked = [];
-        let finish;
-        let fail;
-        const compute = (input) => {
-            asked.push(input);
-            return new Promise((resolve, reject) => {
-                finish = resolve;
-                fail = reject;
-            });
-        };
-        const cached = cachedOnce({ name: 'stats', cache, compute, seconds: 300 });
-        return { cache, asked, cached, finish: (value) => finish(value), fail: (error) => fail(error) };
+const world = (failure) => {
+    const stored = new Map();
+    const kept = [];
+    const cache = {
+        get: async (key) => stored.get(key) ?? null,
+        set: async (key, value, seconds) => {
+            stored.set(key, value);
+            kept.push([key, value, seconds]);
+        },
     };
+    const asked = [];
+    let finish;
+    let fail;
+    const compute = (input) => {
+        asked.push(input);
+        return new Promise((resolve, reject) => {
+            finish = resolve;
+            fail = reject;
+        });
+    };
+    const cached = cachedOnce({ name: 'stats', cache, compute, seconds: 300, failure });
+    return { cache, kept, asked, cached, finish: (value) => finish(value), fail: (error) => fail(error) };
+};
 
+describe('computing once', () => {
     test('shares one computation between requests that arrive while it runs, then serves the cache', async () => {
         const { asked, cached, finish } = world();
         const first = cached({ groupBy: 'status' });
@@ -90,6 +92,38 @@ describe('computing once', () => {
         await new Promise((resolve) => setImmediate(resolve));
         finish({ data: [] });
         assert.deepEqual(await retried, { data: [] });
+        assert.equal(asked.length, 2);
+    });
+});
+
+describe('keeping a failure', () => {
+    const tooSlow = Object.assign(new Error('too slow'), { code: 50 });
+    const failure = {
+        matches: (error) => error.code === 50,
+        seconds: 60,
+        remembered: () => new Error('still too slow'),
+    };
+
+    test('a matching failure is kept for its own time, and answers at once until it expires', async () => {
+        const { asked, cached, fail, kept } = world(failure);
+        const failing = cached({ groupBy: 'status' });
+        await new Promise((resolve) => setImmediate(resolve));
+        fail(tooSlow);
+        await assert.rejects(failing, /too slow/);
+        assert.deepEqual(kept, [[`${keyOf('stats', { groupBy: 'status' })}${FAILED_SUFFIX}`, '1', 60]]);
+        await assert.rejects(cached({ groupBy: 'status' }), /still too slow/);
+        assert.equal(asked.length, 1);
+    });
+
+    test('other failures and other queries are not kept', async () => {
+        const { asked, cached, fail, kept } = world(failure);
+        const failing = cached({ groupBy: 'status' });
+        await new Promise((resolve) => setImmediate(resolve));
+        fail(new Error('connection lost'));
+        await assert.rejects(failing, /connection lost/);
+        assert.deepEqual(kept, []);
+        void cached({ groupBy: 'roleName' });
+        await new Promise((resolve) => setImmediate(resolve));
         assert.equal(asked.length, 2);
     });
 });
