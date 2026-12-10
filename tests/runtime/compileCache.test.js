@@ -11,7 +11,13 @@ test('keeps the compile cache in the ignored .cache folder at the project root',
     assert.equal(COMPILE_CACHE_DIRECTORY, fileURLToPath(new URL('../../.cache/compile', import.meta.url)));
 });
 
-test('turns the cache on quietly and is left off while tests measure coverage', (t) => {
+test('turns the cache on quietly and leaves it off when NODE_DISABLE_COMPILE_CACHE is set', (t) => {
+    const before = process.env.NODE_DISABLE_COMPILE_CACHE;
+    process.env.NODE_DISABLE_COMPILE_CACHE = '1';
+    t.after(() => {
+        if (before === undefined) delete process.env.NODE_DISABLE_COMPILE_CACHE;
+        else process.env.NODE_DISABLE_COMPILE_CACHE = before;
+    });
     const logs = captureLogs(t);
     const asked = [];
     useCompileCache((directory) => {
@@ -20,7 +26,6 @@ test('turns the cache on quietly and is left off while tests measure coverage', 
     });
     useCompileCache();
     assert.deepEqual(asked, [COMPILE_CACHE_DIRECTORY]);
-    assert.equal(process.env.NODE_DISABLE_COMPILE_CACHE, '1');
     assert.equal(getCompileCacheDir(), undefined);
     assert.deepEqual(logs.lines, []);
 });
