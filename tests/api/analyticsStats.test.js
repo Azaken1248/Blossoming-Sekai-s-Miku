@@ -13,6 +13,7 @@ let database;
 let app;
 let User;
 let Assignment;
+let rateStore;
 
 before(async () => {
     for (const name of ['BOT_TOKEN', 'GUILD_ID']) Reflect.deleteProperty(process.env, name);
@@ -20,6 +21,7 @@ before(async () => {
     ({ default: app } = await import('../../API/app.ts'));
     ({ default: User } = await import('../../DB/Schemas/user.ts'));
     ({ default: Assignment } = await import('../../DB/Schemas/assignment.ts'));
+    ({ rateStore } = await import('../../API/stores.ts'));
 });
 
 beforeEach(() => database.reset());
@@ -73,5 +75,24 @@ describe('analytics statistics', () => {
         assert.match(response.body.detail, /Narrow the filters/);
         assert.equal(logs.lines.filter((entry) => entry.event === 'api.failed').length, 1);
         assert.equal(response.headers['retry-after'], '60');
+    });
+
+    test('a too-slow statistics query is answered from the shared cache for a minute without running again', async (t) => {
+        captureLogs(t);
+        const kept = new Map();
+        t.mock.method(rateStore.cache, 'get', async (key) => kept.get(key) ?? null);
+        t.mock.method(rateStore.cache, 'set', async (key, value, seconds) => {
+            kept.set(key, value);
+            assert.equal(seconds, 60);
+        });
+        const tooSlow = Object.assign(new Error('operation exceeded time limit'), { code: 50 });
+        const aggregate = t.mock.method(Assignment, 'aggregate', () => ({ option: () => Promise.reject(tooSlow) }));
+        for (const _attempt of [1, 2]) {
+            const response = await get('/api/v1/analytics/stats?groupBy=roleName');
+            assertProblem(response, 503, 'QUERY_TOO_SLOW');
+            assert.equal(response.headers['retry-after'], '60');
+        }
+        assert.equal(aggregate.mock.callCount(), 1);
+        assert.equal([...kept.keys()].filter((key) => key.endsWith(':failed')).length, 1);
     });
 });

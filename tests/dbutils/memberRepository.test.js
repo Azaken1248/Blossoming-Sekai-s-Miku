@@ -91,6 +91,23 @@ describe('members', () => {
         );
     });
 
+    test('a saved member keeps its search pieces in step with its name and id, and only rewrites them when those change', async () => {
+        const saved = await User.create({ discordId: '41', username: 'Miku' });
+        assert.deepEqual(await gramsOf('41'), searchGramsOf('41', 'Miku'));
+        const loaded = await User.findOne({ discordId: '41' }).select('+searchGrams');
+        loaded.searchGrams = ['kept'];
+        loaded.strikes = 1;
+        await loaded.save();
+        assert.deepEqual(await gramsOf('41'), ['kept']);
+        loaded.username = 'Rin';
+        await loaded.save();
+        assert.deepEqual(await gramsOf('41'), searchGramsOf('41', 'Rin'));
+        loaded.discordId = '42';
+        await loaded.save();
+        assert.deepEqual(await gramsOf('42'), searchGramsOf('42', 'Rin'));
+        assert.equal(saved.isNew, false);
+    });
+
     test('deboards once and reactivates, renaming only when asked', async () => {
         await member();
         const gone = await members.deboard('11', 'Bye');
