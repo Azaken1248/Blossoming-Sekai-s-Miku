@@ -72,7 +72,7 @@
   "dependencies": {
     "@expo-google-fonts/inter": "0.4.2",
     "@expo-google-fonts/jetbrains-mono": "0.4.1",
-    "@sentry/node": "11.20.0",
+    "@sentry/node": "11.23.0",
     "connect-mongo": "6.0.0",
     "cors": "2.8.6",
     "discord.js": "14.28.1",
@@ -81,12 +81,12 @@
     "express-rate-limit": "8.7.5",
     "express-session": "1.19.0",
     "helmet": "8.3.0",
-    "mongodb": "7.9.1",
-    "mongoose": "9.13.1",
+    "mongodb": "7.10.0",
+    "mongoose": "9.13.2",
     "pino": "10.4.0",
     "rate-limit-redis": "6.0.2",
     "redis": "6.4.0",
-    "sharp": "0.35.5",
+    "sharp": "0.35.6",
     "zod": "4.6.7"
   },
   "devDependencies": {
