@@ -47,6 +47,7 @@ describe('indexes', () => {
         assert.deepEqual(await keysOf(Assignment), [
             '{"_id":1}',
             '{"assignedAt":-1,"_id":1}',
+            '{"discordUserId":1,"assignedAt":-1,"_id":1}',
             '{"discordUserId":1,"status":1,"completedAt":-1,"deadline":-1}',
             '{"lateNotice":1,"_id":1}',
             '{"roleName":1,"status":1}',
@@ -57,7 +58,8 @@ describe('indexes', () => {
             '{"_id":1}',
             '{"discordId":1}',
             '{"joinedAt":-1,"_id":1}',
-            '{"strikes":-1}',
+            '{"searchGrams":1}',
+            '{"strikes":-1,"_id":1}',
         ]);
     });
 

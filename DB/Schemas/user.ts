@@ -1,5 +1,6 @@
 import mongoose, { type Types } from 'mongoose';
 import { DEFAULT_VISIBILITY, VISIBILITIES, type Visibility } from '../../Utils/domain/access.ts';
+import { searchGramsOf } from '../../Utils/domain/search.ts';
 
 export interface DiscordSnapshot {
     displayName: string | null;
@@ -23,6 +24,7 @@ export interface StoredMember {
     cardImage?: string | null | undefined;
     profileVisibility?: Visibility | undefined;
     discord?: DiscordSnapshot | undefined;
+    searchGrams?: string[] | undefined;
     createdAt?: Date | undefined;
     updatedAt?: Date | undefined;
 }
@@ -85,11 +87,18 @@ const userSchema = new mongoose.Schema<StoredMember>(
             default: DEFAULT_VISIBILITY,
         },
         discord: { type: discordSnapshotSchema, default: undefined },
+        searchGrams: { type: [String], default: undefined, select: false },
     },
     { timestamps: true },
 );
 
 userSchema.index({ joinedAt: -1, _id: 1 });
-userSchema.index({ strikes: -1 });
+userSchema.index({ strikes: -1, _id: 1 });
+userSchema.index({ searchGrams: 1 });
+
+userSchema.pre('save', function setSearchGrams() {
+    if (this.isNew || this.isModified('username') || this.isModified('discordId'))
+        this.searchGrams = searchGramsOf(this.discordId, this.username);
+});
 
 export default mongoose.model<StoredMember>('User', userSchema);

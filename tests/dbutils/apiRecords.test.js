@@ -17,14 +17,17 @@ after(() => database.stop());
 
 const member = (discordId, username, joinedAt) => User.create({ discordId, username, joinedAt: new Date(joinedAt) });
 
-test('listUsers searches username and id literally, newest first, with a bounded limit', async () => {
+test('listUsers searches username and id literally, newest first, with a bounded limit; one or two letters match the start', async () => {
     await member('31', 'alpha.one', '2026-01-01');
     await member('32', 'alphaxone', '2026-02-01');
     await member('4331', 'beta', '2026-03-01');
     const names = async (options) => (await listUsers(options)).map(({ username }) => username);
     assert.deepEqual(await names(), ['beta', 'alphaxone', 'alpha.one']);
     assert.deepEqual(await names({ search: '  alpha.  ' }), ['alpha.one']);
-    assert.deepEqual(await names({ search: '31' }), ['beta', 'alpha.one']);
+    assert.deepEqual(await names({ search: '331' }), ['beta']);
+    assert.deepEqual(await names({ search: '31' }), ['alpha.one']);
+    assert.deepEqual(await names({ search: 'AL' }), ['alphaxone', 'alpha.one']);
+    assert.deepEqual(await names({ search: 'lp' }), []);
     assert.deepEqual(await names({ search: null }), ['beta', 'alphaxone', 'alpha.one']);
     assert.deepEqual(await names({ limit: 1 }), ['beta']);
     assert.equal((await listUsers({ limit: -5 })).length, 1);

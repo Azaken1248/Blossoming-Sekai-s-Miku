@@ -19,6 +19,8 @@ before(async () => {
         '0005-timestamps',
         '0006-deboarded-names',
         '0007-free-members-index',
+        '0008-read-indexes',
+        '0009-member-search-grams',
     ]) {
         steps[id] = (await import(`../../DB/Migrations/${id}.ts`)).default;
     }

@@ -6,6 +6,7 @@ import { TASK_STATUS } from '../domain/model.ts';
 import { cursorFilter, sortWithId, type PageRequest } from '../domain/cursor.ts';
 import type { NewTask } from './types.ts';
 import { withExtended } from '../domain/extensions.ts';
+import { gramsToFind, SEARCH_TIME_MS } from '../domain/search.ts';
 
 export type ApiRecord = { readonly discordId: string; readonly [field: string]: unknown };
 
@@ -67,25 +68,29 @@ export const memberRecord = (discordId: string) => User.findOne({ discordId }).l
 
 const IN_GUILD = { 'discord.inGuild': { $ne: false } };
 
+const matching = (text: string) => {
+    if (!text) return {};
+    const pattern = containsText(text);
+    return { searchGrams: { $all: gramsToFind(text) }, $or: [{ username: pattern }, { discordId: pattern }] };
+};
+
 export const listUsers = ({ limit = DEFAULT_LIST_LIMIT, search = '' }: ListOptions = {}) => {
     const text = (search ?? '').trim();
-    const pattern = text ? containsText(text) : null;
-    const query = pattern ? { $or: [{ username: pattern }, { discordId: pattern }] } : {};
-    return User.find({ ...query, ...IN_GUILD })
+    return User.find({ ...matching(text), ...IN_GUILD })
         .sort('-joinedAt')
         .limit(Math.max(1, Math.min(Number(limit) || DEFAULT_LIST_LIMIT, MAX_LIST_LIMIT)))
         .select('discordId username strikes isOnHiatus roles joinedAt discord')
+        .maxTimeMS(SEARCH_TIME_MS)
         .lean<ApiRecord[]>();
 };
 
 export const pageUsers = ({ search, page }: { readonly search: string; readonly page: PageRequest }) => {
     const text = search.trim();
-    const pattern = text ? containsText(text) : null;
-    const query = pattern ? { $or: [{ username: pattern }, { discordId: pattern }] } : {};
-    return User.find({ $and: [query, IN_GUILD, cursorFilter(page)] })
+    return User.find({ $and: [matching(text), IN_GUILD, cursorFilter(page)] })
         .sort(sortWithId(page.sort))
         .limit(page.limit + 1)
         .select('discordId username strikes isOnHiatus roles joinedAt profileVisibility discord')
+        .maxTimeMS(SEARCH_TIME_MS)
         .lean<ApiRecord[]>();
 };
 

@@ -37,7 +37,7 @@ const auditEventSchema = new mongoose.Schema<StoredAuditEvent>(
     { versionKey: false, strict: 'throw' },
 );
 
-auditEventSchema.index({ 'target.discordId': 1, at: -1 });
+auditEventSchema.index({ 'target.discordId': 1, at: -1, _id: 1 });
 auditEventSchema.index({ action: 1, at: -1 });
 auditEventSchema.index({ 'actor.id': 1, at: -1 });
 
