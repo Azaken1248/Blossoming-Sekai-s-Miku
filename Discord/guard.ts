@@ -78,9 +78,9 @@ const isList = (answer: Answer): answer is readonly Payload[] => Array.isArray(a
 const messagesOf = (answer: Answer): readonly Payload[] => (isList(answer) ? answer : [answer]);
 
 export const sendAnswer = async (interaction: CommandInteraction, answer: Answer): Promise<void> => {
-    const [first = '', ...rest] = messagesOf(answer);
-    await interaction.editReply(first);
-    for (const more of rest) await interaction.followUp(more);
+    for (const [index, message] of messagesOf(answer).entries()) {
+        await (index === 0 ? interaction.editReply(message) : interaction.followUp(message));
+    }
 };
 
 export const guarded = async (
