@@ -21,7 +21,7 @@ module.exports = {
             kill_timeout: 15_000,
             treekill: false,
             wait_ready: true,
-            listen_timeout: 45_000,
+            listen_timeout: 120_000,
         },
     ],
 };
