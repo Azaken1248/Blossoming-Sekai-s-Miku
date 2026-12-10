@@ -1,4 +1,18 @@
 import baseline from './0001-baseline.ts';
+import dropMemberTaskList from './0002-drop-member-task-list.ts';
+import taskSourceId from './0003-task-source-id.ts';
+import extendedFromCount from './0004-extended-from-count.ts';
+import timestamps from './0005-timestamps.ts';
+import deboardedNames from './0006-deboarded-names.ts';
+import freeMembersIndex from './0007-free-members-index.ts';
 import type { Migration } from './types.ts';
 
-export const MIGRATIONS: readonly Migration[] = [baseline];
+export const MIGRATIONS: readonly Migration[] = [
+    baseline,
+    dropMemberTaskList,
+    taskSourceId,
+    extendedFromCount,
+    timestamps,
+    deboardedNames,
+    freeMembersIndex,
+];

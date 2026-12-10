@@ -25,8 +25,8 @@ describe('/profile', () => {
         await seedTask(state, va, { taskName: 'Old skit', status: 'COMPLETED' });
         await setUser(state, va, {
             isDeboarded: true,
-            deboarded_at: new Date(NOW - 10 * DAY),
-            deboarded_statusMessage: 'Moved on',
+            deboardedAt: new Date(NOW - 10 * DAY),
+            deboardedMessage: 'Moved on',
         });
         await run(state, command('profile', state.cast.owner, { user: va }));
         t.assert.snapshot(await recording(state));
@@ -34,7 +34,7 @@ describe('/profile', () => {
 
     test('shows a deboarded member with nothing completed', async (t) => {
         const { va } = state.cast;
-        await setUser(state, va, { isDeboarded: true, deboarded_at: new Date(NOW - DAY) });
+        await setUser(state, va, { isDeboarded: true, deboardedAt: new Date(NOW - DAY) });
         await run(state, command('profile', state.cast.owner, { user: va }));
         t.assert.snapshot(await recording(state));
     });
@@ -42,7 +42,7 @@ describe('/profile', () => {
     test('shows a busy member with crew roles, active, completed and late tasks', async (t) => {
         const { editor } = state.cast;
         for (let index = 0; index < 6; index += 1) {
-            await seedTask(state, editor, { taskName: `Pending ${index}`, hasExtended: index === 0 });
+            await seedTask(state, editor, { taskName: `Pending ${index}`, extensionCount: index === 0 ? 1 : 0 });
         }
         for (let index = 0; index < 4; index += 1) {
             await seedTask(state, editor, { taskName: `Done ${index}`, status: 'COMPLETED' });
@@ -196,7 +196,7 @@ describe('/onboard and /deboard', () => {
     });
 
     test('brings back a deboarded member', async (t) => {
-        await setUser(state, state.cast.va, { isDeboarded: true, deboarded_at: new Date(NOW - DAY), strikes: 2 });
+        await setUser(state, state.cast.va, { isDeboarded: true, deboardedAt: new Date(NOW - DAY), strikes: 2 });
         await run(state, command('onboard', state.cast.owner, { user: state.cast.va }));
         t.assert.snapshot(await recording(state));
     });
@@ -297,7 +297,6 @@ describe('/endhiatus', () => {
         await seedTask(state, editor, {
             taskName: 'Paused skit',
             deadline: new Date('2099-12-31'),
-            hasExtended: true,
             extensionCount: 1,
             firstReminderSent: true,
             finalReminderSent: true,

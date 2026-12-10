@@ -1,5 +1,6 @@
 import type { StoredTask } from '../../DB/Schemas/assignment.ts';
 import { DEFAULT_DEBOARDED_MESSAGE, type StoredMember } from '../../DB/Schemas/user.ts';
+import { isExtended } from '../domain/extensions.ts';
 import type { Member, Task } from '../domain/model.ts';
 import type { TaskWithMember } from './types.ts';
 
@@ -15,7 +16,7 @@ const taskFields = (stored: Omit<StoredTask, 'userId'>): Omit<Task, 'memberId'> 
     description: stored.description ?? '',
     assignedAt: stored.assignedAt ?? stored._id.getTimestamp(),
     deadline: stored.deadline,
-    hasExtended: stored.hasExtended ?? false,
+    hasExtended: isExtended(stored.extensionCount),
     extensionCount: stored.extensionCount ?? 0,
     customExtension: stored.customExtension ?? null,
     submissionChannelId: stored.submissionChannelId ?? null,
@@ -30,15 +31,15 @@ export const toTask = (stored: StoredTask): Task => ({
     memberId: stored.userId.toString(),
 });
 
-export const toMember = (stored: Omit<StoredMember, 'assignments'>): Member => ({
+export const toMember = (stored: StoredMember): Member => ({
     id: stored._id.toString(),
     discordId: stored.discordId,
     username: stored.username ?? null,
     strikes: stored.strikes ?? 0,
     isOnHiatus: stored.isOnHiatus ?? false,
     isDeboarded: stored.isDeboarded ?? false,
-    deboardedAt: stored.deboarded_at ?? null,
-    deboardedMessage: stored.deboarded_statusMessage ?? DEFAULT_DEBOARDED_MESSAGE,
+    deboardedAt: stored.deboardedAt ?? null,
+    deboardedMessage: stored.deboardedMessage ?? DEFAULT_DEBOARDED_MESSAGE,
     roles: stored.roles ?? [],
     joinedAt: stored.joinedAt ?? stored._id.getTimestamp(),
 });

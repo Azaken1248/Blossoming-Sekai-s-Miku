@@ -51,7 +51,6 @@ const task = async (owner, fields = {}) => {
         deadline: new Date(Date.now() + DAY),
         ...fields,
     });
-    await User.updateOne({ _id: owner._id }, { $push: { assignments: created._id } });
     return created;
 };
 

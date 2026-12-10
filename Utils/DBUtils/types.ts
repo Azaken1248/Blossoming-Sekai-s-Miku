@@ -21,6 +21,8 @@ export interface NewTask {
     readonly description?: string;
     readonly deadline: Date;
     readonly customExtension?: number | null;
+    readonly sourceId?: string | undefined;
+    readonly sourceHash?: string | undefined;
 }
 
 export interface HistoryFilters {
@@ -68,7 +70,7 @@ export interface HiatusEnd {
     readonly skipped: readonly Task[];
 }
 
-export type SeenTask = Pick<Task, 'deadline' | 'hasExtended' | 'extensionCount'>;
+export type SeenTask = Pick<Task, 'deadline' | 'extensionCount'>;
 
 export interface Clock {
     now(): Date;
@@ -76,6 +78,7 @@ export interface Clock {
 
 export interface TaskRepository {
     create(task: NewTask): Promise<Task>;
+    findBySource(sourceId: string): Promise<{ readonly value: Task; readonly hash: string | null } | null>;
     findById(id: string): Promise<TaskWithMember | null>;
     findByIdentifier(discordUserId: string, identifier: string): Promise<Task | null>;
     listOpen(discordUserId: string): Promise<Task[]>;

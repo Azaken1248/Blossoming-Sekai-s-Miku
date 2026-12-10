@@ -6,10 +6,12 @@ import { startDatabase } from '../support/database.js';
 
 let database;
 let requireMigrations;
+let ALL;
 
 before(async () => {
     database = await startDatabase('sekai_startup_check');
     ({ requireMigrations } = await import('../../DB/db.js'));
+    ALL = (await import('../../DB/Migrations/index.ts')).MIGRATIONS.map(({ id }) => id);
 });
 
 after(async () => {
@@ -31,7 +33,7 @@ describe('start-up migration check', () => {
         assert.equal(await requireMigrations(mongoose.connection.client.db('startup_behind')), false);
         assert.deepEqual(
             logs.lines.map(({ level, event, ids, msg }) => [level, event, ids, msg]),
-            [['fatal', 'db.migrations_pending', ['0001-baseline'], 'Run npm run migrate -- up before starting']],
+            [['fatal', 'db.migrations_pending', ALL, 'Run npm run migrate -- up before starting']],
         );
         assert.deepEqual(
             exit.mock.calls.map(({ arguments: args }) => args),
@@ -45,7 +47,7 @@ describe('start-up migration check', () => {
         assert.equal(await requireMigrations(mongoose.connection.db, []), true);
         assert.deepEqual(
             logs.lines.map(({ level, event, ids }) => [level, event, ids]),
-            [['warn', 'db.migrations_unknown', ['0001-baseline']]],
+            [['warn', 'db.migrations_unknown', ALL]],
         );
         assert.equal(exit.mock.callCount(), 0);
     });

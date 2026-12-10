@@ -109,7 +109,6 @@ describe('extension buttons', () => {
         const task = await pendingTask(editor, {
             roleCategoryId: ROLE.EDITOR,
             taskType: 'story',
-            hasExtended: true,
             extensionCount: 1,
             submissionChannelId: null,
         });
@@ -118,7 +117,7 @@ describe('extension buttons', () => {
     });
 
     test('refuse a third extension', async (t) => {
-        const task = await pendingTask(state.cast.va, { hasExtended: true, extensionCount: 2 });
+        const task = await pendingTask(state.cast.va, { extensionCount: 2 });
         await run(state, click(`extension_approve_${task._id}`, state.cast.manager));
         t.assert.snapshot(await recording(state));
     });

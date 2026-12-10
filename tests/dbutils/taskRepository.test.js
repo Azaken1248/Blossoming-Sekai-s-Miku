@@ -31,7 +31,7 @@ const collect = async (pages) => {
 };
 
 describe('creating a task', () => {
-    test('stores it, adds it to the member and returns plain data', async () => {
+    test('stores it without touching the member and returns plain data', async () => {
         const user = await member();
         const created = await tasks.create(newTask(user, { taskName: 'N', description: 'D', customExtension: DAY }));
         assertPlain(created);
@@ -55,15 +55,15 @@ describe('creating a task', () => {
             status: 'PENDING',
             completedAt: null,
         });
-        assert.deepEqual((await storedMember()).assignments.map(String), [created.id]);
+        assert.equal((await storedMember()).assignments, undefined);
         const plain = await tasks.create(newTask(user));
         assert.deepEqual([plain.taskName, plain.description, plain.customExtension], ['', '', null]);
     });
 
-    test('stores nothing when the member cannot be updated', async (t) => {
+    test('stores nothing when the member cannot be read', async (t) => {
         const user = await member();
         const original = await dump();
-        failing(t, User, 'updateOne');
+        failing(t, User, 'exists');
         await assert.rejects(tasks.create(newTask(user)), /write failed/);
         t.mock.reset();
         assert.equal(await dump(), original);
@@ -265,18 +265,18 @@ describe('single-task writes', () => {
         assert.equal(await tasks.complete(await task(user, { status: 'EXCUSED' })), null);
     });
 
-    test('extends up to twice, counting legacy rows as one', async () => {
+    test('extends up to twice', async () => {
         const id = await task(await member());
         const once = await tasks.extend(id, DAY);
         assert.deepEqual([once.extensionCount, once.hasExtended, once.deadline], [1, true, at(6 * DAY)]);
         assert.equal((await tasks.extend(id, DAY)).extensionCount, 2);
         await assert.rejects(tasks.extend(id, DAY), { message: 'ALREADY_EXTENDED' });
-        const legacy = await task(await member('12'), { hasExtended: true });
+        const unset = await task(await member('12'));
         await Assignment.collection.updateOne(
-            { _id: new mongoose.Types.ObjectId(legacy) },
+            { _id: new mongoose.Types.ObjectId(unset) },
             { $unset: { extensionCount: '' } },
         );
-        assert.equal((await tasks.extend(legacy, DAY)).extensionCount, 2);
+        assert.equal((await tasks.extend(unset, DAY)).extensionCount, 1);
     });
 
     test('refuses unusable lengths and missing tasks', async () => {
@@ -362,11 +362,14 @@ describe('marking late with a strike', () => {
 });
 
 describe('removing a task', () => {
-    test('deletes it and detaches it', async () => {
+    test('deletes only that task', async () => {
         const user = await member();
         const kept = await task(user);
         assert.equal(await tasks.remove(await task(user)), 'removed');
-        assert.deepEqual((await storedMember()).assignments.map(String), [kept]);
+        assert.deepEqual(
+            (await Assignment.find({}).lean()).map(({ _id }) => String(_id)),
+            [kept],
+        );
     });
 
     test('refuses a completed or missing task', async () => {
@@ -376,10 +379,10 @@ describe('removing a task', () => {
         assert.equal(await tasks.remove(MISSING), 'missing');
     });
 
-    test('changes nothing when it cannot be detached', async (t) => {
+    test('changes nothing when the delete fails', async (t) => {
         const id = await task(await member());
         const original = await dump();
-        failing(t, User, 'updateOne');
+        failing(t, Assignment, 'findOneAndDelete');
         await assert.rejects(tasks.remove(id), /write failed/);
         t.mock.reset();
         assert.equal(await dump(), original);

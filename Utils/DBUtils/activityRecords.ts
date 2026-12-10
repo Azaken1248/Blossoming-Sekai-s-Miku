@@ -1,3 +1,4 @@
+import { isExtended } from '../domain/extensions.ts';
 import Assignment, { type StoredTask } from '../../DB/Schemas/assignment.ts';
 import AuditEvent, { type StoredAuditEvent } from '../../DB/Schemas/auditEvent.ts';
 import HiatusRequest, { type StoredHiatusRequest } from '../../DB/Schemas/hiatusRequest.ts';
@@ -41,7 +42,7 @@ export interface ActivityRequest {
     readonly decidedAt: Date | null;
 }
 
-const TASK_FIELDS = 'taskName taskType roleName status assignedAt deadline completedAt extensionCount hasExtended';
+const TASK_FIELDS = 'taskName taskType roleName status assignedAt deadline completedAt extensionCount';
 
 const toTask = (stored: StoredTask): ActivityTask => ({
     _id: stored._id.toString(),
@@ -53,7 +54,7 @@ const toTask = (stored: StoredTask): ActivityTask => ({
     deadline: stored.deadline,
     completedAt: stored.completedAt ?? null,
     extensionCount: stored.extensionCount ?? 0,
-    hasExtended: Boolean(stored.hasExtended),
+    hasExtended: isExtended(stored.extensionCount),
 });
 
 const toEvent = (stored: StoredAuditEvent): ActivityEvent => ({

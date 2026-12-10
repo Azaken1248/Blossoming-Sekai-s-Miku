@@ -13,12 +13,18 @@ export interface AssignOptions {
     readonly extensionDays: number | null;
 }
 
-export const assignTo = async (guild: GuildPort, target: UserPort, request: AssignOptions): Promise<Task> => {
+export const assignTo = async (
+    guild: GuildPort,
+    target: UserPort,
+    request: AssignOptions,
+    sourceId: string,
+): Promise<Task> => {
     const member = await guild.members.fetch(target.id).catch(() => null);
     if (!member) throw new DomainError('MEMBER_NOT_IN_GUILD');
     return assignmentService.assign({
         ...request,
         target: { discordId: target.id, username: target.username },
         roleIds: roleIdsOf(member),
+        sourceId,
     });
 };

@@ -284,7 +284,7 @@ describe('a session', () => {
                 preflight.headers['access-control-allow-methods'],
                 preflight.headers['access-control-allow-headers'],
             ],
-            [SITE, 'true', 'GET,POST,PUT,DELETE,OPTIONS', 'Content-Type,x-api-key,x-csrf-token'],
+            [SITE, 'true', 'GET,POST,PUT,DELETE,OPTIONS', 'Content-Type,x-api-key,x-csrf-token,Idempotency-Key'],
         );
         const foreign = await request(app).get('/api/v1/users').set('origin', 'https://evil.test');
         assert.equal(foreign.headers['access-control-allow-origin'], undefined);

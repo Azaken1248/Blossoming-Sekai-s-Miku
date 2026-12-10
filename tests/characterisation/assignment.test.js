@@ -219,7 +219,7 @@ describe('/tasks', () => {
             taskType: 'color_mv',
             roleCategoryId: ROLE.EDITOR,
             description: 'Use the new palette',
-            hasExtended: true,
+            extensionCount: 1,
         });
         await seedTask(state, editor, { taskType: 'skit', status: 'LATE', deadline: new Date(NOW - 2 * DAY) });
         await run(state, command('tasks', editor));

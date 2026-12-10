@@ -98,7 +98,6 @@ describe('races', () => {
             const [approved, removed] = await Promise.all([tasks.completeAndForgive(id), tasks.remove(id)]);
             assert.equal(Boolean(approved), removed === 'completed');
             assert.equal(Boolean(await stored(id)), Boolean(approved));
-            assert.equal((await storedMember()).assignments.length, approved ? 1 : 0);
         }));
 
     test('a member created by many callers at once exists once', () =>
@@ -111,11 +110,23 @@ describe('races', () => {
             assert.equal(await User.countDocuments({ discordId: '31' }), 1);
         }));
 
-    test('tasks assigned at once are all attached', () =>
+    test('tasks assigned at once are all stored, and one source makes one task', () =>
         repeat(async () => {
             const user = await member();
             const created = await Promise.all(Array.from({ length: 5 }, () => tasks.create(newTask(user))));
-            assert.deepEqual((await storedMember()).assignments.map(String).sort(), created.map(({ id }) => id).sort());
+            assert.equal(new Set(created.map(({ id }) => id)).size, 5);
+            const sourceId = `discord:${String(Math.random())}`;
+            const results = await Promise.allSettled(
+                Array.from({ length: 5 }, () => tasks.create(newTask(user, { sourceId }))),
+            );
+            assert.equal(
+                count(results, ({ status }) => status === 'fulfilled'),
+                1,
+            );
+            for (const { reason } of results.filter(({ status }) => status === 'rejected')) {
+                assert.equal(reason.message, 'TASK_SOURCE_TAKEN');
+            }
+            assert.equal(await Assignment.countDocuments({ sourceId }), 1);
         }));
 
     test('one hiatus ends once, and one member is deboarded once', () =>

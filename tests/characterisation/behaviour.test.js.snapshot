@@ -21,10 +21,10 @@ exports[`/visibility > is only for onboarded members 1`] = `
     "users": [
       {
         "_id": "<id 1>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000001",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -32,14 +32,15 @@ exports[`/visibility > is only for onboarded members 1`] = `
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "owner.one"
       },
       {
         "_id": "<id 2>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000002",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -47,14 +48,15 @@ exports[`/visibility > is only for onboarded members 1`] = `
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "manager.one"
       },
       {
         "_id": "<id 3>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000003",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -62,14 +64,15 @@ exports[`/visibility > is only for onboarded members 1`] = `
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "va.one"
       },
       {
         "_id": "<id 4>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000004",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -77,14 +80,15 @@ exports[`/visibility > is only for onboarded members 1`] = `
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "editor.one"
       },
       {
         "_id": "<id 5>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000006",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -92,6 +96,7 @@ exports[`/visibility > is only for onboarded members 1`] = `
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "quiet.one"
       }
     ]
@@ -158,10 +163,10 @@ exports[`/visibility > shows a member their setting, private to start with, and 
     "users": [
       {
         "_id": "<id 1>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000001",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -169,14 +174,15 @@ exports[`/visibility > shows a member their setting, private to start with, and 
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "owner.one"
       },
       {
         "_id": "<id 2>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000002",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -184,14 +190,15 @@ exports[`/visibility > shows a member their setting, private to start with, and 
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "manager.one"
       },
       {
         "_id": "<id 3>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000003",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -199,14 +206,15 @@ exports[`/visibility > shows a member their setting, private to start with, and 
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "va.one"
       },
       {
         "_id": "<id 4>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000004",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -214,14 +222,15 @@ exports[`/visibility > shows a member their setting, private to start with, and 
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "editor.one"
       },
       {
         "_id": "<id 5>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000006",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -229,6 +238,7 @@ exports[`/visibility > shows a member their setting, private to start with, and 
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "quiet.one"
       }
     ]
@@ -289,10 +299,10 @@ exports[`Miku's profile > is recognised by the running bot user, not a fixed id 
     "users": [
       {
         "_id": "<id 1>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000001",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -300,14 +310,15 @@ exports[`Miku's profile > is recognised by the running bot user, not a fixed id 
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "owner.one"
       },
       {
         "_id": "<id 2>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000002",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -315,14 +326,15 @@ exports[`Miku's profile > is recognised by the running bot user, not a fixed id 
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "manager.one"
       },
       {
         "_id": "<id 3>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000003",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -330,14 +342,15 @@ exports[`Miku's profile > is recognised by the running bot user, not a fixed id 
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "va.one"
       },
       {
         "_id": "<id 4>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000004",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -345,14 +358,15 @@ exports[`Miku's profile > is recognised by the running bot user, not a fixed id 
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "editor.one"
       },
       {
         "_id": "<id 5>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000006",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -360,6 +374,7 @@ exports[`Miku's profile > is recognised by the running bot user, not a fixed id 
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "quiet.one"
       }
     ]
@@ -428,10 +443,10 @@ exports[`approval button edge cases > a hiatus decision that fails for another r
     "users": [
       {
         "_id": "<id 2>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000001",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -439,14 +454,15 @@ exports[`approval button edge cases > a hiatus decision that fails for another r
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "owner.one"
       },
       {
         "_id": "<id 3>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000002",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -454,14 +470,15 @@ exports[`approval button edge cases > a hiatus decision that fails for another r
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "manager.one"
       },
       {
         "_id": "<id 4>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000003",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -469,14 +486,15 @@ exports[`approval button edge cases > a hiatus decision that fails for another r
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "va.one"
       },
       {
         "_id": "<id 5>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000004",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -484,14 +502,15 @@ exports[`approval button edge cases > a hiatus decision that fails for another r
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "editor.one"
       },
       {
         "_id": "<id 6>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000006",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -499,6 +518,7 @@ exports[`approval button edge cases > a hiatus decision that fails for another r
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "quiet.one"
       }
     ]
@@ -532,6 +552,7 @@ exports[`approval buttons expire after 14 days > a press just inside the 14 days
         "_id": "<id 1>",
         "assignedAt": "2026-06-12T12:00:00.000Z",
         "completedAt": null,
+        "createdAt": "2026-06-15T12:00:00.000Z",
         "customExtension": null,
         "deadline": "2026-06-26T12:00:00.000Z",
         "description": "",
@@ -539,23 +560,23 @@ exports[`approval buttons expire after 14 days > a press just inside the 14 days
         "extensionCount": 0,
         "finalReminderSent": false,
         "firstReminderSent": false,
-        "hasExtended": false,
         "roleCategoryId": "1449411540351713503",
         "roleName": "VA",
         "status": "PENDING",
         "submissionChannelId": null,
         "taskName": "Recent skit",
         "taskType": "skit",
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "userId": "<id 2>"
       }
     ],
     "users": [
       {
         "_id": "<id 3>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000001",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -563,14 +584,15 @@ exports[`approval buttons expire after 14 days > a press just inside the 14 days
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "owner.one"
       },
       {
         "_id": "<id 4>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000002",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -578,16 +600,15 @@ exports[`approval buttons expire after 14 days > a press just inside the 14 days
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "manager.one"
       },
       {
         "_id": "<id 2>",
-        "assignments": [
-          "<id 1>"
-        ],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000003",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -595,14 +616,15 @@ exports[`approval buttons expire after 14 days > a press just inside the 14 days
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "va.one"
       },
       {
         "_id": "<id 5>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000004",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -610,14 +632,15 @@ exports[`approval buttons expire after 14 days > a press just inside the 14 days
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "editor.one"
       },
       {
         "_id": "<id 6>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000006",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -625,6 +648,7 @@ exports[`approval buttons expire after 14 days > a press just inside the 14 days
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "quiet.one"
       }
     ]
@@ -644,6 +668,7 @@ exports[`approval buttons expire after 14 days > a press just inside the 14 days
         "taskTitle": "Recent skit"
       },
       "context": {
+        "interactionId": "900000000000000001",
         "customId": "submit_deny_<id 1>"
       }
     }
@@ -678,6 +703,7 @@ exports[`approval buttons expire after 14 days > a press on an older request is 
         "_id": "<id 1>",
         "assignedAt": "2026-06-12T12:00:00.000Z",
         "completedAt": null,
+        "createdAt": "2026-06-15T12:00:00.000Z",
         "customExtension": null,
         "deadline": "2026-06-26T12:00:00.000Z",
         "description": "",
@@ -685,23 +711,23 @@ exports[`approval buttons expire after 14 days > a press on an older request is 
         "extensionCount": 0,
         "finalReminderSent": false,
         "firstReminderSent": false,
-        "hasExtended": false,
         "roleCategoryId": "1449411540351713503",
         "roleName": "VA",
         "status": "PENDING",
         "submissionChannelId": null,
         "taskName": "Old skit",
         "taskType": "skit",
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "userId": "<id 2>"
       }
     ],
     "users": [
       {
         "_id": "<id 3>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000001",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -709,14 +735,15 @@ exports[`approval buttons expire after 14 days > a press on an older request is 
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "owner.one"
       },
       {
         "_id": "<id 4>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000002",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -724,16 +751,15 @@ exports[`approval buttons expire after 14 days > a press on an older request is 
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "manager.one"
       },
       {
         "_id": "<id 2>",
-        "assignments": [
-          "<id 1>"
-        ],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000003",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -741,14 +767,15 @@ exports[`approval buttons expire after 14 days > a press on an older request is 
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "va.one"
       },
       {
         "_id": "<id 5>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000004",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -756,14 +783,15 @@ exports[`approval buttons expire after 14 days > a press on an older request is 
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "editor.one"
       },
       {
         "_id": "<id 6>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000006",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -771,6 +799,7 @@ exports[`approval buttons expire after 14 days > a press on an older request is 
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "quiet.one"
       }
     ]
@@ -797,10 +826,10 @@ exports[`approval buttons expire after 14 days > an expired message whose button
     "users": [
       {
         "_id": "<id 1>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000001",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -808,14 +837,15 @@ exports[`approval buttons expire after 14 days > an expired message whose button
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "owner.one"
       },
       {
         "_id": "<id 2>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000002",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -823,14 +853,15 @@ exports[`approval buttons expire after 14 days > an expired message whose button
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "manager.one"
       },
       {
         "_id": "<id 3>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000003",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -838,14 +869,15 @@ exports[`approval buttons expire after 14 days > an expired message whose button
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "va.one"
       },
       {
         "_id": "<id 4>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000004",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -853,14 +885,15 @@ exports[`approval buttons expire after 14 days > an expired message whose button
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "editor.one"
       },
       {
         "_id": "<id 5>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000006",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -868,6 +901,7 @@ exports[`approval buttons expire after 14 days > an expired message whose button
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "quiet.one"
       }
     ]
@@ -926,6 +960,7 @@ exports[`failed direct messages > /bulkassign names the members it could not DM 
         "_id": "<id 1>",
         "assignedAt": "2026-06-15T12:00:00.000Z",
         "completedAt": null,
+        "createdAt": "2026-06-15T12:00:00.000Z",
         "customExtension": null,
         "deadline": "2026-06-29T12:00:00.000Z",
         "description": "",
@@ -933,19 +968,20 @@ exports[`failed direct messages > /bulkassign names the members it could not DM 
         "extensionCount": 0,
         "finalReminderSent": false,
         "firstReminderSent": false,
-        "hasExtended": false,
         "roleCategoryId": "1449411540351713503",
         "roleName": "VA",
         "status": "PENDING",
         "submissionChannelId": null,
         "taskName": "",
         "taskType": "skit",
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "userId": "<id 2>"
       },
       {
         "_id": "<id 3>",
         "assignedAt": "2026-06-15T12:00:00.000Z",
         "completedAt": null,
+        "createdAt": "2026-06-15T12:00:00.000Z",
         "customExtension": null,
         "deadline": "2026-06-29T12:00:00.000Z",
         "description": "",
@@ -953,23 +989,23 @@ exports[`failed direct messages > /bulkassign names the members it could not DM 
         "extensionCount": 0,
         "finalReminderSent": false,
         "firstReminderSent": false,
-        "hasExtended": false,
         "roleCategoryId": "1449411540351713503",
         "roleName": "VA",
         "status": "PENDING",
         "submissionChannelId": null,
         "taskName": "",
         "taskType": "skit",
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "userId": "<id 4>"
       }
     ],
     "users": [
       {
         "_id": "<id 5>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000001",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -977,14 +1013,15 @@ exports[`failed direct messages > /bulkassign names the members it could not DM 
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "owner.one"
       },
       {
         "_id": "<id 6>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000002",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -992,16 +1029,15 @@ exports[`failed direct messages > /bulkassign names the members it could not DM 
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "manager.one"
       },
       {
         "_id": "<id 2>",
-        "assignments": [
-          "<id 1>"
-        ],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000003",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -1009,14 +1045,15 @@ exports[`failed direct messages > /bulkassign names the members it could not DM 
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "va.one"
       },
       {
         "_id": "<id 7>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000004",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -1024,14 +1061,15 @@ exports[`failed direct messages > /bulkassign names the members it could not DM 
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "editor.one"
       },
       {
         "_id": "<id 8>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000006",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -1039,16 +1077,15 @@ exports[`failed direct messages > /bulkassign names the members it could not DM 
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "quiet.one"
       },
       {
         "_id": "<id 4>",
-        "assignments": [
-          "<id 3>"
-        ],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000008",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -1056,6 +1093,7 @@ exports[`failed direct messages > /bulkassign names the members it could not DM 
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "closed.dms"
       }
     ]
@@ -1080,6 +1118,7 @@ exports[`failed direct messages > /bulkassign names the members it could not DM 
         }
       },
       "context": {
+        "interactionId": "900000000000000002",
         "customId": "bulkassign_select_<uuid>"
       }
     },
@@ -1102,6 +1141,7 @@ exports[`failed direct messages > /bulkassign names the members it could not DM 
         }
       },
       "context": {
+        "interactionId": "900000000000000002",
         "customId": "bulkassign_select_<uuid>"
       }
     }
@@ -1166,10 +1206,10 @@ exports[`failed direct messages > /strike tells the moderator when the demotion 
     "users": [
       {
         "_id": "<id 1>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000001",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -1177,14 +1217,15 @@ exports[`failed direct messages > /strike tells the moderator when the demotion 
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "owner.one"
       },
       {
         "_id": "<id 2>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000002",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -1192,14 +1233,15 @@ exports[`failed direct messages > /strike tells the moderator when the demotion 
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "manager.one"
       },
       {
         "_id": "<id 3>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000003",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -1207,14 +1249,15 @@ exports[`failed direct messages > /strike tells the moderator when the demotion 
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "va.one"
       },
       {
         "_id": "<id 4>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000004",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -1222,14 +1265,15 @@ exports[`failed direct messages > /strike tells the moderator when the demotion 
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "editor.one"
       },
       {
         "_id": "<id 5>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000006",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -1237,6 +1281,7 @@ exports[`failed direct messages > /strike tells the moderator when the demotion 
         "profileVisibility": "private",
         "roles": [],
         "strikes": 3,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "quiet.one"
       }
     ]
@@ -1261,6 +1306,7 @@ exports[`failed direct messages > /strike tells the moderator when the demotion 
         }
       },
       "context": {
+        "interactionId": "900000000000000001",
         "command": "strike"
       }
     },
@@ -1282,6 +1328,7 @@ exports[`failed direct messages > /strike tells the moderator when the demotion 
         "strikes": 3
       },
       "context": {
+        "interactionId": "900000000000000001",
         "command": "strike"
       }
     }
@@ -1372,10 +1419,10 @@ exports[`hiatus requests are stored > /hiatus stores the request and its buttons
     "users": [
       {
         "_id": "<id 2>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000001",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -1383,14 +1430,15 @@ exports[`hiatus requests are stored > /hiatus stores the request and its buttons
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "owner.one"
       },
       {
         "_id": "<id 3>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000002",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -1398,14 +1446,15 @@ exports[`hiatus requests are stored > /hiatus stores the request and its buttons
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "manager.one"
       },
       {
         "_id": "<id 4>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000003",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -1413,14 +1462,15 @@ exports[`hiatus requests are stored > /hiatus stores the request and its buttons
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "va.one"
       },
       {
         "_id": "<id 5>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000004",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -1428,14 +1478,15 @@ exports[`hiatus requests are stored > /hiatus stores the request and its buttons
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "editor.one"
       },
       {
         "_id": "<id 6>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000006",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -1443,6 +1494,7 @@ exports[`hiatus requests are stored > /hiatus stores the request and its buttons
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "quiet.one"
       }
     ]
@@ -1475,10 +1527,10 @@ exports[`hiatus requests are stored > a request that no longer exists closes the
     "users": [
       {
         "_id": "<id 1>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000001",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -1486,14 +1538,15 @@ exports[`hiatus requests are stored > a request that no longer exists closes the
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "owner.one"
       },
       {
         "_id": "<id 2>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000002",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -1501,14 +1554,15 @@ exports[`hiatus requests are stored > a request that no longer exists closes the
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "manager.one"
       },
       {
         "_id": "<id 3>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000003",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -1516,14 +1570,15 @@ exports[`hiatus requests are stored > a request that no longer exists closes the
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "va.one"
       },
       {
         "_id": "<id 4>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000004",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -1531,14 +1586,15 @@ exports[`hiatus requests are stored > a request that no longer exists closes the
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "editor.one"
       },
       {
         "_id": "<id 5>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000006",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -1546,6 +1602,7 @@ exports[`hiatus requests are stored > a request that no longer exists closes the
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "quiet.one"
       }
     ]
@@ -1590,10 +1647,10 @@ exports[`hiatus requests are stored > a second decision on the same request is r
     "users": [
       {
         "_id": "<id 2>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000001",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -1601,14 +1658,15 @@ exports[`hiatus requests are stored > a second decision on the same request is r
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "owner.one"
       },
       {
         "_id": "<id 3>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000002",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -1616,14 +1674,15 @@ exports[`hiatus requests are stored > a second decision on the same request is r
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "manager.one"
       },
       {
         "_id": "<id 4>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000003",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -1631,14 +1690,15 @@ exports[`hiatus requests are stored > a second decision on the same request is r
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "va.one"
       },
       {
         "_id": "<id 5>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000004",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -1646,14 +1706,15 @@ exports[`hiatus requests are stored > a second decision on the same request is r
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "editor.one"
       },
       {
         "_id": "<id 6>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000006",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -1661,6 +1722,7 @@ exports[`hiatus requests are stored > a second decision on the same request is r
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "quiet.one"
       }
     ]
@@ -1679,6 +1741,7 @@ exports[`hiatus requests are stored > a second decision on the same request is r
       },
       "reason": "Exams",
       "context": {
+        "interactionId": "900000000000000002",
         "customId": "hiatus_deny_<id 1>"
       }
     }
@@ -1726,6 +1789,7 @@ exports[`hiatus requests are stored > approving pauses tasks, records the decisi
         "_id": "<id 1>",
         "assignedAt": "2026-06-12T12:00:00.000Z",
         "completedAt": null,
+        "createdAt": "2026-06-15T12:00:00.000Z",
         "customExtension": null,
         "deadline": "2099-12-31T00:00:00.000Z",
         "description": "",
@@ -1733,13 +1797,13 @@ exports[`hiatus requests are stored > approving pauses tasks, records the decisi
         "extensionCount": 0,
         "finalReminderSent": true,
         "firstReminderSent": true,
-        "hasExtended": false,
         "roleCategoryId": "1449411540351713503",
         "roleName": "VA",
         "status": "PENDING",
         "submissionChannelId": null,
         "taskName": "Pending skit",
         "taskType": "skit",
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "userId": "<id 2>"
       }
     ],
@@ -1758,10 +1822,10 @@ exports[`hiatus requests are stored > approving pauses tasks, records the decisi
     "users": [
       {
         "_id": "<id 4>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000001",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -1769,14 +1833,15 @@ exports[`hiatus requests are stored > approving pauses tasks, records the decisi
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "owner.one"
       },
       {
         "_id": "<id 5>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000002",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -1784,16 +1849,15 @@ exports[`hiatus requests are stored > approving pauses tasks, records the decisi
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "manager.one"
       },
       {
         "_id": "<id 2>",
-        "assignments": [
-          "<id 1>"
-        ],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000003",
         "isDeboarded": false,
         "isOnHiatus": true,
@@ -1801,14 +1865,15 @@ exports[`hiatus requests are stored > approving pauses tasks, records the decisi
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "va.one"
       },
       {
         "_id": "<id 6>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000004",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -1816,14 +1881,15 @@ exports[`hiatus requests are stored > approving pauses tasks, records the decisi
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "editor.one"
       },
       {
         "_id": "<id 7>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000006",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -1831,6 +1897,7 @@ exports[`hiatus requests are stored > approving pauses tasks, records the decisi
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "quiet.one"
       }
     ]
@@ -1852,6 +1919,7 @@ exports[`hiatus requests are stored > approving pauses tasks, records the decisi
         "pausedTasks": 1
       },
       "context": {
+        "interactionId": "900000000000000002",
         "customId": "hiatus_approve_<id 3>"
       }
     }
@@ -1980,10 +2048,10 @@ exports[`profiles are for the crew > managers and owners use them without a reco
     "users": [
       {
         "_id": "<id 1>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000001",
         "isDeboarded": true,
         "isOnHiatus": false,
@@ -1991,14 +2059,15 @@ exports[`profiles are for the crew > managers and owners use them without a reco
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "owner.one"
       },
       {
         "_id": "<id 2>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000002",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -2006,14 +2075,15 @@ exports[`profiles are for the crew > managers and owners use them without a reco
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "manager.one"
       },
       {
         "_id": "<id 3>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000003",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -2021,14 +2091,15 @@ exports[`profiles are for the crew > managers and owners use them without a reco
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "va.one"
       },
       {
         "_id": "<id 4>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000004",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -2036,14 +2107,15 @@ exports[`profiles are for the crew > managers and owners use them without a reco
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "editor.one"
       },
       {
         "_id": "<id 5>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000006",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -2051,6 +2123,7 @@ exports[`profiles are for the crew > managers and owners use them without a reco
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "quiet.one"
       }
     ]
@@ -2085,10 +2158,10 @@ exports[`profiles are for the crew > someone who is not onboarded is told polite
     "users": [
       {
         "_id": "<id 1>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000001",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -2096,14 +2169,15 @@ exports[`profiles are for the crew > someone who is not onboarded is told polite
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "owner.one"
       },
       {
         "_id": "<id 2>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000002",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -2111,14 +2185,15 @@ exports[`profiles are for the crew > someone who is not onboarded is told polite
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "manager.one"
       },
       {
         "_id": "<id 3>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000003",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -2126,14 +2201,15 @@ exports[`profiles are for the crew > someone who is not onboarded is told polite
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "va.one"
       },
       {
         "_id": "<id 4>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000004",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -2141,14 +2217,15 @@ exports[`profiles are for the crew > someone who is not onboarded is told polite
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "editor.one"
       },
       {
         "_id": "<id 5>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000006",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -2156,6 +2233,7 @@ exports[`profiles are for the crew > someone who is not onboarded is told polite
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "quiet.one"
       }
     ]
@@ -2315,10 +2393,10 @@ exports[`role and task suggestions > a typed role that does not exist is refused
     "users": [
       {
         "_id": "<id 1>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000001",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -2326,14 +2404,15 @@ exports[`role and task suggestions > a typed role that does not exist is refused
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "owner.one"
       },
       {
         "_id": "<id 2>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000002",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -2341,14 +2420,15 @@ exports[`role and task suggestions > a typed role that does not exist is refused
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "manager.one"
       },
       {
         "_id": "<id 3>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000003",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -2356,14 +2436,15 @@ exports[`role and task suggestions > a typed role that does not exist is refused
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "va.one"
       },
       {
         "_id": "<id 4>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000004",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -2371,14 +2452,15 @@ exports[`role and task suggestions > a typed role that does not exist is refused
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "editor.one"
       },
       {
         "_id": "<id 5>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000006",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -2386,6 +2468,7 @@ exports[`role and task suggestions > a typed role that does not exist is refused
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "quiet.one"
       }
     ]
@@ -2475,10 +2558,10 @@ exports[`the approval channel is fetched when it is not cached > /hiatus withdra
     "users": [
       {
         "_id": "<id 1>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000001",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -2486,14 +2569,15 @@ exports[`the approval channel is fetched when it is not cached > /hiatus withdra
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "owner.one"
       },
       {
         "_id": "<id 2>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000002",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -2501,14 +2585,15 @@ exports[`the approval channel is fetched when it is not cached > /hiatus withdra
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "manager.one"
       },
       {
         "_id": "<id 3>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000003",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -2516,14 +2601,15 @@ exports[`the approval channel is fetched when it is not cached > /hiatus withdra
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "va.one"
       },
       {
         "_id": "<id 4>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000004",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -2531,14 +2617,15 @@ exports[`the approval channel is fetched when it is not cached > /hiatus withdra
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "editor.one"
       },
       {
         "_id": "<id 5>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000006",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -2546,6 +2633,7 @@ exports[`the approval channel is fetched when it is not cached > /hiatus withdra
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "quiet.one"
       }
     ]
@@ -2589,6 +2677,7 @@ exports[`the approval channel is fetched when it is not cached > /submit and /ex
         "_id": "<id 1>",
         "assignedAt": "2026-06-12T12:00:00.000Z",
         "completedAt": null,
+        "createdAt": "2026-06-15T12:00:00.000Z",
         "customExtension": null,
         "deadline": "2026-06-26T12:00:00.000Z",
         "description": "",
@@ -2596,23 +2685,23 @@ exports[`the approval channel is fetched when it is not cached > /submit and /ex
         "extensionCount": 0,
         "finalReminderSent": false,
         "firstReminderSent": false,
-        "hasExtended": false,
         "roleCategoryId": "1449411540351713503",
         "roleName": "VA",
         "status": "PENDING",
         "submissionChannelId": "700000000000000001",
         "taskName": "Stranded skit",
         "taskType": "skit",
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "userId": "<id 2>"
       }
     ],
     "users": [
       {
         "_id": "<id 3>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000001",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -2620,14 +2709,15 @@ exports[`the approval channel is fetched when it is not cached > /submit and /ex
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "owner.one"
       },
       {
         "_id": "<id 4>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000002",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -2635,16 +2725,15 @@ exports[`the approval channel is fetched when it is not cached > /submit and /ex
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "manager.one"
       },
       {
         "_id": "<id 2>",
-        "assignments": [
-          "<id 1>"
-        ],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000003",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -2652,14 +2741,15 @@ exports[`the approval channel is fetched when it is not cached > /submit and /ex
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "va.one"
       },
       {
         "_id": "<id 5>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000004",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -2667,14 +2757,15 @@ exports[`the approval channel is fetched when it is not cached > /submit and /ex
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "editor.one"
       },
       {
         "_id": "<id 6>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000006",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -2682,6 +2773,7 @@ exports[`the approval channel is fetched when it is not cached > /submit and /ex
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "quiet.one"
       }
     ]
@@ -2768,6 +2860,7 @@ exports[`the approval channel is fetched when it is not cached > /submit reaches
         "_id": "<id 1>",
         "assignedAt": "2026-06-12T12:00:00.000Z",
         "completedAt": null,
+        "createdAt": "2026-06-15T12:00:00.000Z",
         "customExtension": null,
         "deadline": "2026-06-26T12:00:00.000Z",
         "description": "",
@@ -2775,13 +2868,13 @@ exports[`the approval channel is fetched when it is not cached > /submit reaches
         "extensionCount": 0,
         "finalReminderSent": false,
         "firstReminderSent": false,
-        "hasExtended": false,
         "roleCategoryId": "1449411540351713503",
         "roleName": "VA",
         "status": "PENDING",
         "submissionChannelId": "700000000000000001",
         "taskName": "Fetched skit",
         "taskType": "skit",
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "userId": "<id 2>"
       }
     ],
@@ -2801,10 +2894,10 @@ exports[`the approval channel is fetched when it is not cached > /submit reaches
     "users": [
       {
         "_id": "<id 4>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000001",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -2812,14 +2905,15 @@ exports[`the approval channel is fetched when it is not cached > /submit reaches
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "owner.one"
       },
       {
         "_id": "<id 5>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000002",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -2827,16 +2921,15 @@ exports[`the approval channel is fetched when it is not cached > /submit reaches
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "manager.one"
       },
       {
         "_id": "<id 2>",
-        "assignments": [
-          "<id 1>"
-        ],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000003",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -2844,14 +2937,15 @@ exports[`the approval channel is fetched when it is not cached > /submit reaches
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "va.one"
       },
       {
         "_id": "<id 6>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000004",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -2859,14 +2953,15 @@ exports[`the approval channel is fetched when it is not cached > /submit reaches
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "editor.one"
       },
       {
         "_id": "<id 7>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000006",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -2874,6 +2969,7 @@ exports[`the approval channel is fetched when it is not cached > /submit reaches
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "quiet.one"
       }
     ]
@@ -2907,6 +3003,7 @@ exports[`the approval channel is fetched when it is not cached > picking tasks t
         "_id": "<id 1>",
         "assignedAt": "2026-06-12T12:00:00.000Z",
         "completedAt": null,
+        "createdAt": "2026-06-15T12:00:00.000Z",
         "customExtension": null,
         "deadline": "2026-06-26T12:00:00.000Z",
         "description": "",
@@ -2914,19 +3011,20 @@ exports[`the approval channel is fetched when it is not cached > picking tasks t
         "extensionCount": 0,
         "finalReminderSent": false,
         "firstReminderSent": false,
-        "hasExtended": false,
         "roleCategoryId": "1449411540351713503",
         "roleName": "VA",
         "status": "PENDING",
         "submissionChannelId": "700000000000000001",
         "taskName": "First",
         "taskType": "skit",
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "userId": "<id 2>"
       },
       {
         "_id": "<id 3>",
         "assignedAt": "2026-06-12T12:00:00.000Z",
         "completedAt": null,
+        "createdAt": "2026-06-15T12:00:00.000Z",
         "customExtension": null,
         "deadline": "2026-06-26T12:00:00.000Z",
         "description": "",
@@ -2934,23 +3032,23 @@ exports[`the approval channel is fetched when it is not cached > picking tasks t
         "extensionCount": 0,
         "finalReminderSent": false,
         "firstReminderSent": false,
-        "hasExtended": false,
         "roleCategoryId": "1449411540351713503",
         "roleName": "VA",
         "status": "PENDING",
         "submissionChannelId": "700000000000000001",
         "taskName": "Second",
         "taskType": "skit",
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "userId": "<id 2>"
       }
     ],
     "users": [
       {
         "_id": "<id 4>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000001",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -2958,14 +3056,15 @@ exports[`the approval channel is fetched when it is not cached > picking tasks t
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "owner.one"
       },
       {
         "_id": "<id 5>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000002",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -2973,17 +3072,15 @@ exports[`the approval channel is fetched when it is not cached > picking tasks t
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "manager.one"
       },
       {
         "_id": "<id 2>",
-        "assignments": [
-          "<id 1>",
-          "<id 3>"
-        ],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000003",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -2991,14 +3088,15 @@ exports[`the approval channel is fetched when it is not cached > picking tasks t
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "va.one"
       },
       {
         "_id": "<id 6>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000004",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -3006,14 +3104,15 @@ exports[`the approval channel is fetched when it is not cached > picking tasks t
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "editor.one"
       },
       {
         "_id": "<id 7>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000006",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -3021,6 +3120,7 @@ exports[`the approval channel is fetched when it is not cached > picking tasks t
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "quiet.one"
       }
     ]

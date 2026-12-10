@@ -26,7 +26,7 @@ after(() => database.stop());
 
 const seedMember = async () => {
     const user = await User.create({ discordId: MEMBER, username: 'member.one', strikes: 1 });
-    const task = await Assignment.create({
+    await Assignment.create({
         userId: user._id,
         discordUserId: MEMBER,
         roleCategoryId: '1',
@@ -35,7 +35,6 @@ const seedMember = async () => {
         status: 'COMPLETED',
         deadline: new Date('2026-07-01'),
     });
-    await User.updateOne({ _id: user._id }, { $push: { assignments: task._id } });
 };
 
 const read = async (t, path) => {

@@ -1,9 +1,14 @@
 import { parseArgs } from 'node:util';
 import type { MigrationRun, Migrator } from './migrator.ts';
 
-export const USAGE = 'Usage: npm run migrate -- status | up | down [--to <id>]';
+export const USAGE = 'Usage: npm run migrate -- status | up | down [--to <id>] [--database <name>_rehearsal]';
+export const REHEARSAL_SUFFIX = '_rehearsal';
 
-export type MigrateCommand = { readonly name: 'status' | 'up' } | { readonly name: 'down'; readonly to?: string };
+export interface MigrateCommand {
+    readonly name: 'status' | 'up' | 'down';
+    readonly to?: string;
+    readonly database?: string;
+}
 
 export class MigrateUsageError extends Error {
     constructor(problem: string) {
@@ -14,21 +19,31 @@ export class MigrateUsageError extends Error {
 
 const NAMES = new Set(['status', 'up', 'down']);
 
-export const parseMigrateArgs = (args: readonly string[]): MigrateCommand => {
-    let parsed;
+const readArgs = (args: readonly string[]) => {
     try {
-        parsed = parseArgs({ args: [...args], allowPositionals: true, options: { to: { type: 'string' } } });
+        return parseArgs({
+            args: [...args],
+            allowPositionals: true,
+            options: { to: { type: 'string' }, database: { type: 'string' } },
+        });
     } catch (error) {
         throw new MigrateUsageError((error as Error).message);
     }
-    const [name, ...extra] = parsed.positionals;
+};
+
+export const parseMigrateArgs = (args: readonly string[]): MigrateCommand => {
+    const { positionals, values } = readArgs(args);
+    const [name, ...extra] = positionals;
     if (name === undefined || !NAMES.has(name) || extra.length > 0) throw new MigrateUsageError('Give one command');
-    const { to } = parsed.values;
-    if (name !== 'down') {
-        if (to !== undefined) throw new MigrateUsageError('--to only goes with down');
-        return { name: name as 'status' | 'up' };
+    if (values.to !== undefined && name !== 'down') throw new MigrateUsageError('--to only goes with down');
+    if (values.database !== undefined && !values.database.endsWith(REHEARSAL_SUFFIX)) {
+        throw new MigrateUsageError(`--database only takes a rehearsal database, ending in ${REHEARSAL_SUFFIX}`);
     }
-    return to === undefined ? { name } : { name, to };
+    return {
+        name: name as MigrateCommand['name'],
+        ...(values.to === undefined ? {} : { to: values.to }),
+        ...(values.database === undefined ? {} : { database: values.database }),
+    };
 };
 
 const describeRun = (run: MigrationRun, verb: string, none: string): string =>

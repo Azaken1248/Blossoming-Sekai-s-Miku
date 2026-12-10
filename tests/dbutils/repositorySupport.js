@@ -62,7 +62,6 @@ export const task = async (user, overrides = {}) => {
         deadline: at(5 * DAY),
         ...overrides,
     });
-    await User.updateOne({ _id: user._id }, { $push: { assignments: created._id } });
     return created._id.toString();
 };
 

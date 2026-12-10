@@ -62,7 +62,6 @@ const seedTask = async (overrides = {}) => {
         deadline: new Date(NOW + 11 * DAY),
         ...overrides,
     });
-    await User.updateOne({ _id: user._id }, { $push: { assignments: task._id } });
     return task._id.toString();
 };
 
@@ -232,9 +231,8 @@ describe('POST /api/assignments/:taskId/extend', () => {
 
     for (const [name, overrides] of [
         ['a new task', {}],
-        ['a task extended once', { hasExtended: true, extensionCount: 1 }],
-        ['a legacy task that only has the flag', { hasExtended: true, extensionCount: 0 }],
-        ['a task extended twice', { hasExtended: true, extensionCount: 2 }],
+        ['a task extended once', { extensionCount: 1 }],
+        ['a task extended twice', { extensionCount: 2 }],
         ['a completed task', { status: 'COMPLETED' }],
         ['a late task', { status: 'LATE', deadline: new Date(NOW - DAY) }],
     ]) {
@@ -302,7 +300,7 @@ describe('analytics', () => {
     ]) {
         scenario(`GET ${path}`, async () => {
             await seedTask();
-            await seedTask({ taskName: 'Late one', status: 'LATE', hasExtended: true, extensionCount: 1 });
+            await seedTask({ taskName: 'Late one', status: 'LATE', extensionCount: 1 });
             if (path.startsWith('stats')) await seedTask({ taskName: 'Another pending' });
             return send('get', `/api/v1/analytics/${path}`);
         });

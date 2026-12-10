@@ -57,6 +57,7 @@
     "restore": "node scripts/restoreDatabase.js",
     "mirror": "node scripts/mirrorDatabase.js",
     "db:compare": "node scripts/compareDatabase.js",
+    "db:orphans": "node scripts/findOrphans.js",
     "prepare": "node .husky/install.mjs",
     "coverage:update": "c8 npm test && node tools/check-coverage.js --update",
     "mutation": "stryker run",

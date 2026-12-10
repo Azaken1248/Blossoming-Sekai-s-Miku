@@ -17,8 +17,6 @@ export type TaskAndStoredMember = Populated<StoredTask, 'userId', StoredMember |
 
 export const OPEN_STATUSES = [TASK_STATUS.Pending, TASK_STATUS.Late];
 
-export const WITHOUT_TASK_LIST = '-assignments';
-
 export const openTasksOf = (tasks: Model<StoredTask>, discordUserId: string) =>
     tasks
         .find({ discordUserId, status: { $in: OPEN_STATUSES } })

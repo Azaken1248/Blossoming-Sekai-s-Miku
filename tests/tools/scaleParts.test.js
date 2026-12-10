@@ -61,7 +61,7 @@ describe('the fixtures', () => {
         assert.deepEqual([isPublic(2), isPublic(3)], [true, false]);
         const members = Array.from({ length: 3000 }, (_, index) => memberAt(index, ANCHOR));
         assert.deepEqual(new Set(members.map(({ strikes }) => strikes)), new Set([0, 1, 2, 3]));
-        assert.ok(members.some(({ isDeboarded, deboarded_at }) => isDeboarded && deboarded_at < ANCHOR));
+        assert.ok(members.some(({ isDeboarded, deboardedAt }) => isDeboarded && deboardedAt < ANCHOR));
         assert.ok(members.some(({ isOnHiatus }) => isOnHiatus));
     });
 

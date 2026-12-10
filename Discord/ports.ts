@@ -49,6 +49,7 @@ export interface AvatarUser extends UserPort {
 export interface DirectUser extends UserPort, Sendable {}
 
 export interface Asker {
+    readonly id: string;
     readonly user: UserPort;
     readonly guild: GuildPort;
     readonly member?: InteractionMember | null;

@@ -43,7 +43,8 @@ export const buildCorsOptions = (settings: CorsSettings = {}): CorsOptions => {
         },
         credentials: true,
         methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-        allowedHeaders: ['Content-Type', 'x-api-key', 'x-csrf-token'],
+        allowedHeaders: ['Content-Type', 'x-api-key', 'x-csrf-token', 'Idempotency-Key'],
+        exposedHeaders: ['Idempotent-Replayed'],
         maxAge: 86400,
     };
 };

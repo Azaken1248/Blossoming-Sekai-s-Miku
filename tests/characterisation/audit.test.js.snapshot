@@ -44,10 +44,10 @@ exports[`admin overrides > an admin approving a hiatus request is recorded as us
     "users": [
       {
         "_id": "<id 1>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000001",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -55,14 +55,15 @@ exports[`admin overrides > an admin approving a hiatus request is recorded as us
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "owner.one"
       },
       {
         "_id": "<id 2>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000002",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -70,14 +71,15 @@ exports[`admin overrides > an admin approving a hiatus request is recorded as us
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "manager.one"
       },
       {
         "_id": "<id 3>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000003",
         "isDeboarded": false,
         "isOnHiatus": true,
@@ -85,14 +87,15 @@ exports[`admin overrides > an admin approving a hiatus request is recorded as us
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "va.one"
       },
       {
         "_id": "<id 4>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000004",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -100,14 +103,15 @@ exports[`admin overrides > an admin approving a hiatus request is recorded as us
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "editor.one"
       },
       {
         "_id": "<id 5>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000006",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -115,6 +119,7 @@ exports[`admin overrides > an admin approving a hiatus request is recorded as us
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "quiet.one"
       }
     ]
@@ -135,6 +140,7 @@ exports[`admin overrides > an admin approving a hiatus request is recorded as us
         "used": "hiatus decision"
       },
       "context": {
+        "interactionId": "900000000000000001",
         "customId": "hiatus_approve_100000000000000003"
       }
     },
@@ -153,6 +159,7 @@ exports[`admin overrides > an admin approving a hiatus request is recorded as us
         "pausedTasks": 0
       },
       "context": {
+        "interactionId": "900000000000000001",
         "customId": "hiatus_approve_100000000000000003"
       }
     }
@@ -190,10 +197,10 @@ exports[`admin overrides > an admin with no role who strikes a member is recorde
     "users": [
       {
         "_id": "<id 1>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000001",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -201,14 +208,15 @@ exports[`admin overrides > an admin with no role who strikes a member is recorde
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "owner.one"
       },
       {
         "_id": "<id 2>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000002",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -216,14 +224,15 @@ exports[`admin overrides > an admin with no role who strikes a member is recorde
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "manager.one"
       },
       {
         "_id": "<id 3>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000003",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -231,14 +240,15 @@ exports[`admin overrides > an admin with no role who strikes a member is recorde
         "profileVisibility": "private",
         "roles": [],
         "strikes": 1,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "va.one"
       },
       {
         "_id": "<id 4>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000004",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -246,14 +256,15 @@ exports[`admin overrides > an admin with no role who strikes a member is recorde
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "editor.one"
       },
       {
         "_id": "<id 5>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000006",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -261,6 +272,7 @@ exports[`admin overrides > an admin with no role who strikes a member is recorde
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "quiet.one"
       }
     ]
@@ -281,6 +293,7 @@ exports[`admin overrides > an admin with no role who strikes a member is recorde
         "used": "strike"
       },
       "context": {
+        "interactionId": "900000000000000001",
         "command": "strike"
       }
     },
@@ -303,6 +316,7 @@ exports[`admin overrides > an admin with no role who strikes a member is recorde
         }
       },
       "context": {
+        "interactionId": "900000000000000001",
         "command": "strike"
       }
     }
@@ -340,10 +354,10 @@ exports[`admin overrides > an owner acting through their role is not recorded as
     "users": [
       {
         "_id": "<id 1>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000001",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -351,14 +365,15 @@ exports[`admin overrides > an owner acting through their role is not recorded as
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "owner.one"
       },
       {
         "_id": "<id 2>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000002",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -366,14 +381,15 @@ exports[`admin overrides > an owner acting through their role is not recorded as
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "manager.one"
       },
       {
         "_id": "<id 3>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000003",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -381,14 +397,15 @@ exports[`admin overrides > an owner acting through their role is not recorded as
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "va.one"
       },
       {
         "_id": "<id 4>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000004",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -396,14 +413,15 @@ exports[`admin overrides > an owner acting through their role is not recorded as
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "editor.one"
       },
       {
         "_id": "<id 5>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000006",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -411,6 +429,7 @@ exports[`admin overrides > an owner acting through their role is not recorded as
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "quiet.one"
       }
     ]
@@ -430,6 +449,7 @@ exports[`admin overrides > an owner acting through their role is not recorded as
         "taskTitle": "Gone soon"
       },
       "context": {
+        "interactionId": "900000000000000001",
         "command": "removetask"
       }
     }

@@ -18,16 +18,11 @@ const config = {
     },
 };
 
-test('counts extensions, reading legacy rows that only set hasExtended as one', () => {
+test('counts extensions from extensionCount alone', () => {
     assert.equal(MAX_EXTENSIONS_PER_TASK, 2);
     assert.deepEqual(
-        [
-            {},
-            { hasExtended: true, extensionCount: 0 },
-            { hasExtended: true, extensionCount: 2 },
-            { hasExtended: false, extensionCount: 1 },
-        ].map(countExtensionsUsed),
-        [0, 1, 2, 1],
+        [{}, { extensionCount: 0 }, { extensionCount: 2 }, { extensionCount: 1 }].map(countExtensionsUsed),
+        [0, 0, 2, 1],
     );
     assert.deepEqual([{ extensionCount: 1 }, { extensionCount: 2 }].map(canExtend), [true, false]);
 });

@@ -164,7 +164,7 @@ describe('/extension', () => {
 
     test('refuses a task that has used both extensions', async (t) => {
         const { va } = state.cast;
-        await seedTask(state, va, { hasExtended: true, extensionCount: 2 });
+        await seedTask(state, va, { extensionCount: 2 });
         await run(state, command('extension', va, { reason: 'busy' }));
         t.assert.snapshot(await recording(state));
     });
@@ -178,7 +178,7 @@ describe('/extension', () => {
 
     test('sends a request for the role extension length', async (t) => {
         const { va } = state.cast;
-        await seedTask(state, va, { taskName: 'Morning skit', hasExtended: true, extensionCount: 1 });
+        await seedTask(state, va, { taskName: 'Morning skit', extensionCount: 1 });
         await run(state, command('extension', va, { reason: 'Exams this week', task: 'morning skit' }));
         t.assert.snapshot(await recording(state));
     });

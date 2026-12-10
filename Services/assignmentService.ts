@@ -9,9 +9,10 @@ import { type AssignmentRequest, isCompleted, planAssignment, taskTitle } from '
 import { type AuditTrail, taskTarget } from '../Utils/domain/audit.ts';
 import { DomainError } from '../Utils/domain/errors.ts';
 import type { RoleRules, Task } from '../Utils/domain/model.ts';
+import { createOnce } from './taskSource.ts';
 
 interface Dependencies {
-    readonly tasks: Pick<TaskRepository, 'create' | 'findByIdentifier' | 'remove' | 'listHistory'>;
+    readonly tasks: Pick<TaskRepository, 'create' | 'findBySource' | 'findByIdentifier' | 'remove' | 'listHistory'>;
     readonly members: Pick<MemberRepository, 'findOrCreate'>;
     readonly rules: () => RoleRules;
     readonly clock: Clock;
@@ -22,6 +23,7 @@ export interface AssignRequest extends AssignmentRequest {
     readonly target: { readonly discordId: string; readonly username: string };
     readonly taskName?: string;
     readonly description?: string;
+    readonly sourceId?: string;
 }
 
 export interface HistoryPage {
@@ -34,19 +36,31 @@ export interface HistoryPage {
 const HISTORY_PAGE_SIZE = 5;
 
 export const createAssignmentService = ({ tasks, members, rules, clock, audit }: Dependencies) => ({
-    assign: ({ target, taskName = '', description = '', ...request }: AssignRequest): Promise<Task> =>
+    assign: ({ target, taskName = '', description = '', sourceId, ...request }: AssignRequest): Promise<Task> =>
         audit.within(async (note) => {
             const plan = planAssignment(request, rules(), clock.now());
             const { member } = await members.findOrCreate(target.discordId, target.username);
-            const task = await tasks.create({
-                memberId: member.id,
-                discordUserId: member.discordId,
-                taskType: request.taskType,
-                taskName,
-                description,
-                ...plan,
-            });
-            note({ action: 'task.assigned', target: taskTarget(task), change: { deadline: { to: task.deadline } } });
+            const { value: task, replayed } = await createOnce(
+                sourceId === undefined ? undefined : { id: sourceId },
+                (id) => tasks.findBySource(id),
+                () =>
+                    tasks.create({
+                        memberId: member.id,
+                        discordUserId: member.discordId,
+                        taskType: request.taskType,
+                        taskName,
+                        description,
+                        ...plan,
+                        ...(sourceId === undefined ? {} : { sourceId }),
+                    }),
+            );
+            if (!replayed) {
+                note({
+                    action: 'task.assigned',
+                    target: taskTarget(task),
+                    change: { deadline: { to: task.deadline } },
+                });
+            }
             return task;
         }),
 

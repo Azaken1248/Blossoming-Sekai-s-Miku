@@ -12,7 +12,7 @@ export const createMemberLifecycle = ({ members, clock }: RepositoryDependencies
         if (existing) return { member: toMember(existing), created: false };
         const { upsertedCount } = await members.updateOne(
             { discordId },
-            { $setOnInsert: { username, strikes: 0, assignments: [], joinedAt: clock.now() } },
+            { $setOnInsert: { username, strikes: 0, joinedAt: clock.now() } },
             { upsert: true },
         );
         const stored = await members.findOne({ discordId }).orFail().lean<StoredMember>();
@@ -23,7 +23,7 @@ export const createMemberLifecycle = ({ members, clock }: RepositoryDependencies
         const stored = await members
             .findOneAndUpdate(
                 { discordId },
-                { isDeboarded: false, deboarded_at: null, ...(username ? { username } : {}) },
+                { isDeboarded: false, deboardedAt: null, ...(username ? { username } : {}) },
                 { returnDocument: 'after' },
             )
             .lean<StoredMember>();
@@ -34,7 +34,7 @@ export const createMemberLifecycle = ({ members, clock }: RepositoryDependencies
         const stored = await members
             .findOneAndUpdate(
                 { discordId, isDeboarded: { $ne: true } },
-                { isDeboarded: true, deboarded_at: clock.now(), deboarded_statusMessage: message },
+                { isDeboarded: true, deboardedAt: clock.now(), deboardedMessage: message },
                 { returnDocument: 'after' },
             )
             .lean<StoredMember>();

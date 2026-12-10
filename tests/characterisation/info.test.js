@@ -16,7 +16,7 @@ describe('/history', () => {
 
     test('shows one page with every filter described', async (t) => {
         const { va, editor } = state.cast;
-        await seedTask(state, va, { taskName: 'Morning skit', description: 'Short one', hasExtended: true });
+        await seedTask(state, va, { taskName: 'Morning skit', description: 'Short one', extensionCount: 1 });
         await seedTask(state, va, { taskName: 'Morning story', taskType: 'story', status: 'COMPLETED' });
         await seedTask(state, editor, { taskName: 'Morning skit' });
         await run(

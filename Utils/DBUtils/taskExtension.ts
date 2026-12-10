@@ -22,7 +22,6 @@ export const createTaskExtension = ({ tasks }: RepositoryDependencies): Pick<Tas
                 { _id: id, deadline: current.deadline, extensionCount: current.extensionCount ?? null },
                 {
                     deadline: new Date(current.deadline.getTime() + extensionMs),
-                    hasExtended: true,
                     extensionCount: used + 1,
                 },
                 { returnDocument: 'after' },

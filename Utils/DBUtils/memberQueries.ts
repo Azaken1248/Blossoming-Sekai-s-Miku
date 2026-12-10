@@ -2,7 +2,7 @@ import type { StoredTask } from '../../DB/Schemas/assignment.ts';
 import type { StoredMember } from '../../DB/Schemas/user.ts';
 import { TASK_STATUS } from '../domain/model.ts';
 import { statusCounts } from '../domain/taskGroups.ts';
-import { openTasksOf, WITHOUT_TASK_LIST, type RepositoryDependencies } from './dependencies.ts';
+import { openTasksOf, type RepositoryDependencies } from './dependencies.ts';
 import { toMember, toTask } from './mappers.ts';
 import type { MemberRepository } from './types.ts';
 
@@ -29,7 +29,7 @@ const strikeReads = (members: RepositoryDependencies['members']) => ({
             .sort({ strikes: -1, _id: 1 })
             .skip(skip)
             .limit(limit)
-            .select(WITHOUT_TASK_LIST)
+
             .lean<StoredMember[]>();
         return stored.map(toMember);
     },
@@ -37,20 +37,20 @@ const strikeReads = (members: RepositoryDependencies['members']) => ({
 
 export const createMemberQueries = ({ members, tasks }: RepositoryDependencies): MemberQueries => ({
     findByDiscordId: async (discordId) => {
-        const stored = await members.findOne({ discordId }).select(WITHOUT_TASK_LIST).lean<StoredMember>();
+        const stored = await members.findOne({ discordId }).lean<StoredMember>();
         return stored ? toMember(stored) : null;
     },
 
     findByIds: async (ids) => {
         const stored = await members
             .find({ _id: { $in: ids } })
-            .select(WITHOUT_TASK_LIST)
+
             .lean<StoredMember[]>();
         return stored.map(toMember);
     },
 
     findProfile: async (discordId) => {
-        const stored = await members.findOne({ discordId }).select(WITHOUT_TASK_LIST).lean<StoredMember>();
+        const stored = await members.findOne({ discordId }).lean<StoredMember>();
         if (!stored) return null;
         const [counts, open, recentCompleted] = await Promise.all([
             tasks.aggregate<StoredStatusCount>([

@@ -104,7 +104,7 @@ export const useApiWorld = (databaseName) => {
     world.seedTasks = async (discordId, tasks) => {
         const user = await world.User.findOne({ discordId });
         for (const [index, fields] of tasks.entries()) {
-            const task = await world.Assignment.create({
+            await world.Assignment.create({
                 userId: user._id,
                 discordUserId: discordId,
                 roleCategoryId: VA,
@@ -115,7 +115,6 @@ export const useApiWorld = (databaseName) => {
                 deadline: new Date(NOW + 7 * DAY),
                 ...fields,
             });
-            await world.User.updateOne({ _id: user._id }, { $push: { assignments: task._id } });
         }
     };
 

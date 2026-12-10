@@ -59,17 +59,19 @@ const indexSpecs = async (collection) => {
     return indexes.filter((index) => index.name !== '_id_').map(({ v, ns, ...spec }) => spec);
 };
 
+export const RUNTIME_COLLECTIONS = new Set(['leases']);
+
 const userCollections = async (db) =>
     (await db.listCollections({ type: 'collection' }, { nameOnly: true }).toArray())
         .map(({ name }) => name)
         .filter((name) => !name.startsWith('system.'))
         .sort();
 
-const writeDocuments = async (collection, file) => {
+const writeDocuments = async (documents, file) => {
     let count = 0;
     const lines = Readable.from(
         (async function* () {
-            for await (const document of collection.find({})) {
+            for await (const document of documents) {
                 count += 1;
                 yield `${EJSON.stringify(document, { relaxed: false })}\n`;
             }
@@ -117,7 +119,8 @@ export const createBackup = async (db, { directory, now = new Date() }) => {
             const collection = db.collection(name);
             const file = dataFileName(index);
             const indexes = await indexSpecs(collection);
-            const count = await writeDocuments(collection, path.join(partialPath, file));
+            const documents = RUNTIME_COLLECTIONS.has(name) ? [] : collection.find({});
+            const count = await writeDocuments(documents, path.join(partialPath, file));
             collections.push({ name, file, count, indexes });
         }
         const manifest = {
@@ -279,7 +282,11 @@ export const compareWithBackup = async (db, backupPath) => {
             count,
             missingIndexes,
             extraIndexes,
-            matches: exists && count === entry.count && missingIndexes.length === 0 && extraIndexes.length === 0,
+            matches:
+                exists &&
+                (count === entry.count || RUNTIME_COLLECTIONS.has(entry.name)) &&
+                missingIndexes.length === 0 &&
+                extraIndexes.length === 0,
         });
     }
     const named = new Set(manifest.collections.map(({ name }) => name));

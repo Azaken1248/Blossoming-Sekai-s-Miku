@@ -32,7 +32,7 @@ describe('tasks without a name', () => {
     test('/profile of a deboarded member lists unnamed completed work by type', async (t) => {
         const { va } = state.cast;
         await seedTask(state, va, { status: 'COMPLETED' });
-        await setUser(state, va, { isDeboarded: true, deboarded_at: new Date(NOW - DAY) });
+        await setUser(state, va, { isDeboarded: true, deboardedAt: new Date(NOW - DAY) });
         await run(state, command('profile', state.cast.owner, { user: va }));
         t.assert.snapshot(await recording(state));
     });
@@ -194,7 +194,7 @@ describe('limits and options', () => {
             const used = plainIds.reduce((sum, id) => sum + line(id, 'No prior tasks').length, 0);
             const nameLength = size - used - line(paddedId, 'Last: **').length;
             const padded = await state.User.create({ discordId: paddedId, username: 'padded', isOnHiatus: onHiatus });
-            const lastTask = await state.Assignment.create({
+            await state.Assignment.create({
                 userId: padded._id,
                 discordUserId: paddedId,
                 roleCategoryId: ROLE.VA,
@@ -205,7 +205,6 @@ describe('limits and options', () => {
                 deadline: new Date(NOW - DAY),
                 completedAt: new Date(NOW - DAY),
             });
-            await state.User.updateOne({ _id: padded._id }, { $push: { assignments: lastTask._id } });
             await run(state, command('checkfree', state.cast.manager));
             const recorded = await recording(state);
             const fields = recorded.discord.at(-1).payload.embeds[0].fields ?? [];
@@ -255,7 +254,7 @@ describe('limits and options', () => {
             { discordId: { $in: [va.id, editor.id] } },
             { $unset: { assignments: '' } },
         );
-        await setUser(state, editor, { isDeboarded: true, deboarded_at: new Date(NOW - DAY) });
+        await setUser(state, editor, { isDeboarded: true, deboardedAt: new Date(NOW - DAY) });
         await run(state, command('profile', va));
         await run(state, command('profile', state.cast.owner, { user: editor }));
         t.assert.snapshot(await recording(state));
