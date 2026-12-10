@@ -61,7 +61,7 @@ describe('the fixtures', () => {
         assert.deepEqual([isPublic(2), isPublic(3)], [true, false]);
         const members = Array.from({ length: 3000 }, (_, index) => memberAt(index, ANCHOR));
         assert.deepEqual(new Set(members.map(({ strikes }) => strikes)), new Set([0, 1, 2, 3]));
-        assert.ok(members.some(({ isDeboarded, deboarded_at }) => isDeboarded && deboarded_at < ANCHOR));
+        assert.ok(members.some(({ isDeboarded, deboardedAt }) => isDeboarded && deboardedAt < ANCHOR));
         assert.ok(members.some(({ isOnHiatus }) => isOnHiatus));
     });
 
@@ -77,7 +77,8 @@ describe('the fixtures', () => {
             seen.add(task.status);
             if (task.status === 'PENDING') seen.add(task.deadline < ANCHOR ? 'overdue' : 'upcoming');
             if (task.status === 'LATE') assert.equal(task.lateStrikes, 1);
-            assert.equal(task.hasExtended, task.extensionCount > 0);
+            assert.equal(task.hasExtended, undefined);
+            assert.deepEqual([task.createdAt, task.updatedAt], [task.assignedAt, task.assignedAt]);
         }
         assert.deepEqual(seen, new Set(['PENDING', 'LATE', 'EXCUSED', 'COMPLETED', 'overdue', 'upcoming']));
         const event = auditAt(25, ANCHOR, 10);

@@ -116,7 +116,7 @@ describe('the cors middleware built from the policy', () => {
                 response.headers['access-control-max-age'],
                 response.headers['access-control-allow-credentials'],
             ],
-            ['GET,POST,PUT,DELETE,OPTIONS', 'Content-Type,x-api-key,x-csrf-token', '86400', 'true'],
+            ['GET,POST,PUT,DELETE,OPTIONS', 'Content-Type,x-api-key,x-csrf-token,Idempotency-Key', '86400', 'true'],
         );
     });
 

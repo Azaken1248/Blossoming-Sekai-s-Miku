@@ -30,6 +30,7 @@ export class DiscordWorld extends EventEmitter {
         this.log = [];
         this.collectors = [];
         this.nextMessageId = 1;
+        this.nextInteractionId = 900000000000000001n;
         this.users = new Collection();
         this.channels = new Collection();
         this.roles = new Collection();
@@ -46,6 +47,7 @@ export class DiscordWorld extends EventEmitter {
         this.log = [];
         this.collectors = [];
         this.nextMessageId = 1;
+        this.nextInteractionId = 900000000000000001n;
         this.users.clear();
         this.channels.clear();
         this.roles.clear();
@@ -213,6 +215,7 @@ export class DiscordWorld extends EventEmitter {
         const channel = this.channels.first();
         const replyMessage = this.createMessage(channel?.id ?? 'reply', null);
         const interaction = {
+            id: String(this.nextInteractionId++),
             kind,
             user,
             member: dm ? null : (this.guild.members.cache.get(user.id) ?? null),

@@ -50,6 +50,13 @@ export const notFound = (what: string): ProblemError =>
 type DomainAnswer<Code extends DomainErrorCode> = (details: DomainErrorDetails[Code]) => Problem;
 
 const DOMAIN_PROBLEMS: { readonly [Code in DomainErrorCode]?: DomainAnswer<Code> } = {
+    IDEMPOTENCY_KEY_REUSED: () =>
+        problem(
+            422,
+            'IDEMPOTENCY_KEY_REUSED',
+            'Idempotency-Key already used',
+            'This key was already used with a different request body.',
+        ),
     MEMBER_NOT_FOUND: () => problem(404, 'MEMBER_NOT_FOUND', 'Member not found', 'Create the member first.'),
     MEMBER_DEBOARDED: () =>
         problem(409, 'MEMBER_DEBOARDED', 'Member has been deboarded', 'A deboarded member cannot get new tasks.'),

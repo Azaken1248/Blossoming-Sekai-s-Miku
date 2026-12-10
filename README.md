@@ -192,7 +192,7 @@ pm2 start bot.js --name miku
 - Permission is checked from the member data Discord sends with the command, before anything is posted. A refusal is a private reply only the person who asked can see; approval messages are never edited by a refusal.
 - `/profile` and `/card` are for onboarded members, managers and owners. Anyone else gets a private, friendly note that they are for the crew.
 - `/profile`, `/tasks`, `/history` and `/checkfree` can be used once every 10 seconds per member, `/card` once every 30. Managers and owners are not held back. A repeat inside the window gets a private "try again in N s".
-- `/strike list` shows 20 members per page, most strikes first, with Previous and Next buttons for whoever ran it (5 minutes). Other long lists (`/tasks`, `/checkfree`) are split at Discord's limits: 1024 characters per field, 25 fields and 6000 characters per message, extra messages sent as follow-ups.
+- `/strike list` and `/checkfree` show 20 members per page with Previous and Next buttons for whoever ran it (5 minutes): most strikes first, and free members before those on hiatus, each with their most recently completed task. `/tasks` is split at Discord's limits: 1024 characters per field, 25 fields and 6000 characters per message, extra messages sent as follow-ups.
 - Approve and Deny buttons stop working 14 days after the request was posted; pressing one then removes them.
 - A `/bulkassign` picker stays usable for 15 minutes, across bot restarts and deploys. Its session is kept in MongoDB (`bulkassignsessions`, removed by a TTL index) and taken once, so a second pick of the same picker gets "expired" and nobody is assigned twice.
 - The bot keeps each member's Discord name, avatar and role ids on their record (`discord` on `users`), updated as members join, change and leave, and checked against the whole server once at each start (`members.synced` in the log). Member lists on the API read this instead of asking Discord.
@@ -401,6 +401,27 @@ npm run migrate -- up                # apply everything pending, in order
 npm run migrate -- down              # revert the newest
 npm run migrate -- down --to <id>    # revert everything after <id>, newest first
 ```
+
+`--database <name>_rehearsal` runs any of these on another database of the same server, with no backup, so a migration can be tried up, down and up again on a restored copy before it touches live data. Only names ending in `_rehearsal` are accepted:
+
+```
+npm run restore -- <BACKUP_DIR>/sekai-<newest> MONGO_URI --database sekai_rehearsal
+npm run migrate -- up --database sekai_rehearsal
+npm run migrate -- down --to 0001-baseline --database sekai_rehearsal
+npm run migrate -- up --database sekai_rehearsal
+```
+
+| Migration                    | What it does                                                                                                                                                    |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `0001-baseline`              | Every collection and the indexes the app used to build at start-up                                                                                              |
+| `0002-drop-member-task-list` | Removes each member's `assignments` id list; tasks are found by `userId`. `down` rebuilds the lists from the tasks                                              |
+| `0003-task-source-id`        | Unique index on `sourceId`, so a repeated `/assign`, bulk assign or keyed API request makes one task                                                            |
+| `0004-extended-from-count`   | `extensionCount` is the only record of extensions; a task flagged `hasExtended` with no count gets 1, and the flag is removed. Answers still show `hasExtended` |
+| `0005-timestamps`            | `createdAt` and `updatedAt` on members and tasks, set from `joinedAt` or `assignedAt` (else the id's time). Mongoose keeps them current from then on            |
+| `0006-deboarded-names`       | `deboarded_at` and `deboarded_statusMessage` become `deboardedAt` and `deboardedMessage`                                                                        |
+| `0007-free-members-index`    | Replaces `{discordUserId, status}` with `{discordUserId, status, completedAt, deadline}`, which also serves "most recently completed task" for `/checkfree`     |
+
+`npm run db:orphans` lists tasks whose member no longer exists, oldest first, and changes nothing.
 
 `up` and `down` take a backup into `BACKUP_DIR` first (the same backup as the nightly one, verified) and record its name with each migration in the `migrations` collection; with nothing to do they take none. A lease named `migrations` keeps two runs from overlapping; it expires after 30 minutes if a run dies. A failed step stops the run, records nothing for that migration and names the backup to restore from. `up` refuses when the database has a migration the code does not know (deploy that code first) and when a pending migration is older than one already applied (give it a newer id).
 
@@ -612,6 +633,7 @@ See [PERMISSIONS.md](PERMISSIONS.md) for detailed permission documentation.
 ### Requests and headers
 
 - Writes take JSON only, at most 64 kB, and the key is checked before the body is read. A larger body is a 413 `BODY_TOO_LARGE` problem, and any other content type is a 415 `UNSUPPORTED_MEDIA_TYPE` problem.
+- `POST /api/v1/assignments` takes an optional `Idempotency-Key` header (1 to 255 visible ASCII characters), kept per key or login. Sending the same key and body again returns the first task with `200` and `Idempotent-Replayed: true` and makes no second task or audit event, even when the two requests arrive together. The same key with a different body is a 422 `IDEMPOTENCY_KEY_REUSED` problem. Retry a failed or timed-out create with the same key.
 - Past the rate limit, v1 answers a 429 `RATE_LIMITED` problem with `Retry-After`.
 - Every answer carries `Strict-Transport-Security: max-age=63072000` (this host only), `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY` and a Content Security Policy. JSON may load nothing. The landing and share pages allow only their own styles, by the SHA-256 hash of each style block, so every visitor gets the same page and Cloudflare can cache it. The card images can be embedded on other sites; everything else is same-origin only.
 - The pages use the system fonts. To use a hosted font, set it in `API/views/fonts.ts`; the pages and their policy both follow it.

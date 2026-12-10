@@ -29,7 +29,7 @@ const assign = async (interaction: CommandInteraction) => {
     const target = interaction.options.getUser('user', true);
     let task;
     try {
-        task = await assignTo(interaction.guild, target, assignOptions(interaction));
+        task = await assignTo(interaction.guild, target, assignOptions(interaction), `discord:${interaction.id}`);
     } catch (error) {
         return refusalFor(error, ASSIGN_REFUSALS);
     }

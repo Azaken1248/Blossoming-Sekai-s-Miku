@@ -24,6 +24,7 @@ exports[`submission and extension requests are stored > a request for a task pic
         "_id": "<id 1>",
         "assignedAt": "2026-06-12T12:00:00.000Z",
         "completedAt": null,
+        "createdAt": "2026-06-15T12:00:00.000Z",
         "customExtension": null,
         "deadline": "2026-06-26T12:00:00.000Z",
         "description": "",
@@ -31,19 +32,20 @@ exports[`submission and extension requests are stored > a request for a task pic
         "extensionCount": 0,
         "finalReminderSent": false,
         "firstReminderSent": false,
-        "hasExtended": false,
         "roleCategoryId": "1449411540351713503",
         "roleName": "VA",
         "status": "PENDING",
         "submissionChannelId": "700000000000000001",
         "taskName": "First",
         "taskType": "skit",
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "userId": "<id 2>"
       },
       {
         "_id": "<id 3>",
         "assignedAt": "2026-06-12T12:00:00.000Z",
         "completedAt": null,
+        "createdAt": "2026-06-15T12:00:00.000Z",
         "customExtension": null,
         "deadline": "2026-06-26T12:00:00.000Z",
         "description": "",
@@ -51,23 +53,23 @@ exports[`submission and extension requests are stored > a request for a task pic
         "extensionCount": 0,
         "finalReminderSent": false,
         "firstReminderSent": false,
-        "hasExtended": false,
         "roleCategoryId": "1449411540351713503",
         "roleName": "VA",
         "status": "PENDING",
         "submissionChannelId": null,
         "taskName": "Second",
         "taskType": "skit",
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "userId": "<id 2>"
       }
     ],
     "users": [
       {
         "_id": "<id 4>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000001",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -75,14 +77,15 @@ exports[`submission and extension requests are stored > a request for a task pic
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "owner.one"
       },
       {
         "_id": "<id 5>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000002",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -90,17 +93,15 @@ exports[`submission and extension requests are stored > a request for a task pic
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "manager.one"
       },
       {
         "_id": "<id 2>",
-        "assignments": [
-          "<id 1>",
-          "<id 3>"
-        ],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000003",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -108,14 +109,15 @@ exports[`submission and extension requests are stored > a request for a task pic
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "va.one"
       },
       {
         "_id": "<id 6>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000004",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -123,14 +125,15 @@ exports[`submission and extension requests are stored > a request for a task pic
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "editor.one"
       },
       {
         "_id": "<id 7>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000006",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -138,6 +141,7 @@ exports[`submission and extension requests are stored > a request for a task pic
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "quiet.one"
       }
     ]
@@ -309,6 +313,7 @@ exports[`submission and extension requests are stored > a submission is stored w
         "_id": "<id 1>",
         "assignedAt": "2026-06-12T12:00:00.000Z",
         "completedAt": "2026-06-15T12:00:00.000Z",
+        "createdAt": "2026-06-15T12:00:00.000Z",
         "customExtension": null,
         "deadline": "2026-06-26T12:00:00.000Z",
         "description": "",
@@ -316,13 +321,13 @@ exports[`submission and extension requests are stored > a submission is stored w
         "extensionCount": 0,
         "finalReminderSent": false,
         "firstReminderSent": false,
-        "hasExtended": false,
         "roleCategoryId": "1449411540351713503",
         "roleName": "VA",
         "status": "COMPLETED",
         "submissionChannelId": "700000000000000001",
         "taskName": "Morning skit",
         "taskType": "skit",
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "userId": "<id 2>"
       }
     ],
@@ -344,10 +349,10 @@ exports[`submission and extension requests are stored > a submission is stored w
     "users": [
       {
         "_id": "<id 4>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000001",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -355,14 +360,15 @@ exports[`submission and extension requests are stored > a submission is stored w
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "owner.one"
       },
       {
         "_id": "<id 5>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000002",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -370,16 +376,15 @@ exports[`submission and extension requests are stored > a submission is stored w
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "manager.one"
       },
       {
         "_id": "<id 2>",
-        "assignments": [
-          "<id 1>"
-        ],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000003",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -387,14 +392,15 @@ exports[`submission and extension requests are stored > a submission is stored w
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "va.one"
       },
       {
         "_id": "<id 6>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000004",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -402,14 +408,15 @@ exports[`submission and extension requests are stored > a submission is stored w
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "editor.one"
       },
       {
         "_id": "<id 7>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000006",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -417,6 +424,7 @@ exports[`submission and extension requests are stored > a submission is stored w
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "quiet.one"
       }
     ]
@@ -436,6 +444,7 @@ exports[`submission and extension requests are stored > a submission is stored w
         "taskTitle": "Morning skit"
       },
       "context": {
+        "interactionId": "900000000000000003",
         "customId": "submit_approve_<id 1>"
       }
     }
@@ -548,6 +557,7 @@ exports[`submission and extension requests are stored > an extension is stored w
         "_id": "<id 1>",
         "assignedAt": "2026-06-12T12:00:00.000Z",
         "completedAt": null,
+        "createdAt": "2026-06-15T12:00:00.000Z",
         "customExtension": null,
         "deadline": "2026-06-26T12:00:00.000Z",
         "description": "",
@@ -555,13 +565,13 @@ exports[`submission and extension requests are stored > an extension is stored w
         "extensionCount": 0,
         "finalReminderSent": false,
         "firstReminderSent": false,
-        "hasExtended": false,
         "roleCategoryId": "1449411540351713503",
         "roleName": "VA",
         "status": "PENDING",
         "submissionChannelId": "700000000000000001",
         "taskName": "Evening skit",
         "taskType": "skit",
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "userId": "<id 2>"
       }
     ],
@@ -583,10 +593,10 @@ exports[`submission and extension requests are stored > an extension is stored w
     "users": [
       {
         "_id": "<id 4>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000001",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -594,14 +604,15 @@ exports[`submission and extension requests are stored > an extension is stored w
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "owner.one"
       },
       {
         "_id": "<id 5>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000002",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -609,16 +620,15 @@ exports[`submission and extension requests are stored > an extension is stored w
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "manager.one"
       },
       {
         "_id": "<id 2>",
-        "assignments": [
-          "<id 1>"
-        ],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000003",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -626,14 +636,15 @@ exports[`submission and extension requests are stored > an extension is stored w
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "va.one"
       },
       {
         "_id": "<id 6>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000004",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -641,14 +652,15 @@ exports[`submission and extension requests are stored > an extension is stored w
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "editor.one"
       },
       {
         "_id": "<id 7>",
-        "assignments": [],
         "cardImage": null,
-        "deboarded_at": null,
-        "deboarded_statusMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000006",
         "isDeboarded": false,
         "isOnHiatus": false,
@@ -656,6 +668,7 @@ exports[`submission and extension requests are stored > an extension is stored w
         "profileVisibility": "private",
         "roles": [],
         "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
         "username": "quiet.one"
       }
     ]
@@ -675,6 +688,7 @@ exports[`submission and extension requests are stored > an extension is stored w
         "taskTitle": "Evening skit"
       },
       "context": {
+        "interactionId": "900000000000000002",
         "customId": "extension_deny_<id 1>"
       }
     }

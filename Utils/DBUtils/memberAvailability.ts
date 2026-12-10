@@ -1,7 +1,7 @@
 import type { StoredTask } from '../../DB/Schemas/assignment.ts';
 import type { StoredMember } from '../../DB/Schemas/user.ts';
 import { TASK_STATUS } from '../domain/model.ts';
-import { OPEN_STATUSES, WITHOUT_TASK_LIST, type RepositoryDependencies } from './dependencies.ts';
+import { OPEN_STATUSES, type RepositoryDependencies } from './dependencies.ts';
 import { toTask } from './mappers.ts';
 import type { MemberRepository } from './types.ts';
 
@@ -22,11 +22,7 @@ export const createMemberAvailability = ({ tasks, members }: RepositoryDependenc
                     from: tasks.collection.collectionName,
                     localField: 'discordId',
                     foreignField: 'discordUserId',
-                    pipeline: [
-                        { $match: { status: TASK_STATUS.Completed } },
-                        { $sort: { deadline: -1 } },
-                        { $limit: 1 },
-                    ],
+                    pipeline: [{ $match: { status: TASK_STATUS.Completed } }, { $sort: LATEST }, { $limit: 1 }],
                     as: 'lastTask',
                 },
             },
@@ -40,7 +36,7 @@ export const createMemberAvailability = ({ tasks, members }: RepositoryDependenc
     },
 
     findAvailability: async (discordId) => {
-        const stored = await members.findOne({ discordId }).select(WITHOUT_TASK_LIST).lean<StoredMember>();
+        const stored = await members.findOne({ discordId }).lean<StoredMember>();
         if (!stored) return null;
         const [activeTask, lastTask] = await Promise.all([
             tasks

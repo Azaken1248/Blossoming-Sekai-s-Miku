@@ -199,16 +199,13 @@ describe('hiatus', () => {
 
     test('restores tasks with a fresh deadline and leaves the rest paused', async () => {
         const user = await member('11', { isOnHiatus: true });
-        const paused = { hasExtended: true, extensionCount: 1, firstReminderSent: true, finalReminderSent: true };
+        const paused = { extensionCount: 1, firstReminderSent: true, finalReminderSent: true };
         const skit = await task(user, paused);
         const custom = await task(user, { taskType: 'custom', ...paused });
         const ended = await members.endHiatus('11', ({ taskType }) => (taskType === 'skit' ? at(DAY) : null));
         assert.deepEqual([ended.restored.map(({ id }) => id), ended.skipped.map(({ id }) => id)], [[skit], [custom]]);
         const restored = await stored(skit);
-        assert.deepEqual(
-            [restored.deadline, restored.hasExtended, restored.extensionCount, restored.firstReminderSent],
-            [at(DAY), false, 1, false],
-        );
+        assert.deepEqual([restored.deadline, restored.extensionCount, restored.firstReminderSent], [at(DAY), 1, false]);
         assert.equal((await stored(custom)).firstReminderSent, true);
         assert.equal((await storedMember()).isOnHiatus, false);
         assert.equal(await members.endHiatus('11', () => null), null);

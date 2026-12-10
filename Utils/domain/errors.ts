@@ -7,6 +7,7 @@ export interface DomainErrorDetails {
     CONFIG_MISSING_ROLE: undefined;
     CUSTOM_DURATION_REQUIRED: undefined;
     CUSTOM_FIELDS_NOT_ALLOWED: undefined;
+    IDEMPOTENCY_KEY_REUSED: undefined;
     HIATUS_REQUEST_DECIDED: undefined;
     HIATUS_REQUEST_NOT_FOUND: undefined;
     MEMBER_ALREADY_DEBOARDED: undefined;
@@ -28,6 +29,7 @@ export interface DomainErrorDetails {
     TASK_NAME_UNKNOWN: { readonly taskName: string };
     TASK_NOT_FOUND: undefined;
     TASK_RESOLVED: undefined;
+    TASK_SOURCE_TAKEN: undefined;
     TASK_TYPE_INVALID: {
         readonly taskType: string;
         readonly roleName: string;

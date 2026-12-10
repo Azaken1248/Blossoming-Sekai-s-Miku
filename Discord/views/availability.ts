@@ -2,7 +2,7 @@ import { EmbedBuilder } from 'discord.js';
 import { taskTitle } from '../../Utils/domain/assignments.ts';
 import type { Task } from '../../Utils/domain/model.ts';
 import type { AvatarUser } from '../ports.ts';
-import { type Field, listFields, paged } from './format.ts';
+import { listFields } from './format.ts';
 
 export interface FreeMemberView {
     readonly discordId: string;
@@ -67,15 +67,29 @@ const freeFrame = () =>
         .setTitle('🎵 Available Users')
         .setColor(0x39c5bb)
         .setDescription('Here are the users with no active tasks~ Time to make some music! 🎤')
-        .setTimestamp()
-        .setFooter({ text: "Let's create something amazing together! 💫" });
+        .setTimestamp();
 
-export const freeMembers = (active: readonly FreeMemberView[], onHiatus: readonly FreeMemberView[]) => {
-    const fields: Field[] = [
-        ...listFields('✨ Ready for Assignment', active.map(freeLine)),
-        ...listFields('🏝️ On Hiatus (Free)', onHiatus.map(freeLine)),
-    ];
-    return paged(freeFrame, fields);
+export const FREE_PAGE_SIZE = 20;
+export const FREE_PAGER = 'checkfree';
+
+export interface FreePage {
+    readonly rows: readonly FreeMemberView[];
+    readonly page: number;
+    readonly totalPages: number;
+    readonly total: number;
+}
+
+export const freePage = ({ rows, page, totalPages, total }: FreePage) => {
+    const active = rows.filter(({ isOnHiatus }) => !isOnHiatus).map(freeLine);
+    const onHiatus = rows.filter(({ isOnHiatus }) => isOnHiatus).map(freeLine);
+    return freeFrame()
+        .setFooter({
+            text: `Page ${String(page + 1)}/${String(totalPages)} | ${String(total)} free member(s) | Let's create something amazing together! 💫`,
+        })
+        .addFields(
+            ...(active.length === 0 ? [] : listFields('✨ Ready for Assignment', active)),
+            ...(onHiatus.length === 0 ? [] : listFields('🏝️ On Hiatus (Free)', onHiatus)),
+        );
 };
 
 export const notFound = (targetId: string) => ({

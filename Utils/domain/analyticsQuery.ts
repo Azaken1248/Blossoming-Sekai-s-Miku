@@ -92,6 +92,13 @@ const clauseFor = (spec: FieldSpec, raw: object, field: string): Filter => {
     return clause;
 };
 
+const extendedClause = (filter: Filter): Filter => {
+    if (!('hasExtended' in filter)) return filter;
+    const { hasExtended, ...rest } = filter;
+    if (typeof hasExtended !== 'boolean') throw new QueryError('hasExtended must be true or false');
+    return { ...rest, $and: [{ extensionCount: hasExtended ? { $gt: 0 } : { $not: { $gt: 0 } } }] };
+};
+
 export const buildFilter = (query: QueryInput = {}, fields = FILTERABLE_FIELDS): Filter => {
     const filter: Filter = {};
     for (const [field, spec] of Object.entries(fields)) {
@@ -104,7 +111,7 @@ export const buildFilter = (query: QueryInput = {}, fields = FILTERABLE_FIELDS):
         const clause = clauseFor(spec, raw, field);
         if (Object.keys(clause).length) filter[field] = clause;
     }
-    return filter;
+    return extendedClause(filter);
 };
 
 const sortClause = (entry: string): string => {

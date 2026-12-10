@@ -20,7 +20,7 @@ useLoginWorld('sekai_api_gated');
 
 const pending = async (discordId) => {
     const owner = await User.findOne({ discordId });
-    const task = await Assignment.create({
+    await Assignment.create({
         userId: owner._id,
         discordUserId: discordId,
         roleCategoryId: '1449411540351713503',
@@ -29,7 +29,6 @@ const pending = async (discordId) => {
         taskName: 'Skit',
         deadline: new Date(Date.now() + 24 * 60 * 60 * 1000),
     });
-    await User.updateOne({ _id: owner._id }, { $push: { assignments: task._id } });
 };
 
 const listed = async (caller) => (await caller.get('/api/v1/users').expect(200)).body.data.map((u) => u.discordId);

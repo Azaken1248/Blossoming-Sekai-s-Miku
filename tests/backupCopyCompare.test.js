@@ -130,6 +130,29 @@ describe('compareWithBackup', () => {
         );
     });
 
+    test('keeps the lock collection and its indexes but none of its locks, and ignores live locks', async () => {
+        const source = client.db('compare_locks_source');
+        await source.collection('leases').createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+        await source.collection('leases').insertOne({ _id: 'migrations', owner: 'migrate', expiresAt: new Date() });
+        const { path: backupPath, manifest } = await createBackup(source, {
+            directory: await freshDir('compare-locks'),
+        });
+        assert.deepEqual(
+            manifest.collections.map(({ name, count }) => [name, count]),
+            [['leases', 0]],
+        );
+        const target = client.db('compare_locks_target');
+        await restoreBackup(target, backupPath);
+        assert.equal(await target.collection('leases').countDocuments(), 0);
+        await target.collection('leases').insertOne({ _id: 'scheduler', owner: 'bot', expiresAt: new Date() });
+        const result = await compareWithBackup(target, backupPath);
+        assert.deepEqual(
+            result.collections.map(({ name, count, expected, matches }) => [name, count, expected, matches]),
+            [['leases', 1, 0, true]],
+        );
+        assert.equal(result.matches, true);
+    });
+
     test('an index with the same name but other options does not match', async () => {
         const { backupPath, target } = await prepare('options');
         await target.collection('users').dropIndex('discordId_1');

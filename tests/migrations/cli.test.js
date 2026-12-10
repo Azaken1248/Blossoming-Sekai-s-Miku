@@ -30,6 +30,10 @@ describe('migrate arguments', () => {
         assert.deepEqual(parseMigrateArgs(['up']), { name: 'up' });
         assert.deepEqual(parseMigrateArgs(['down']), { name: 'down' });
         assert.deepEqual(parseMigrateArgs(['down', '--to', '0001-baseline']), { name: 'down', to: '0001-baseline' });
+        assert.deepEqual(parseMigrateArgs(['up', '--database', 'sekai_rehearsal']), {
+            name: 'up',
+            database: 'sekai_rehearsal',
+        });
     });
 
     test('refuses anything else with the usage line', () => {
@@ -39,6 +43,7 @@ describe('migrate arguments', () => {
             [['up', 'down'], 'Give one command'],
             [['up', '--to', 'x'], '--to only goes with down'],
             [['down', '--nope'], "Unknown option '--nope'"],
+            [['up', '--database', 'sekai'], '--database only takes a rehearsal database, ending in _rehearsal'],
         ]) {
             assert.throws(
                 () => parseMigrateArgs(args),

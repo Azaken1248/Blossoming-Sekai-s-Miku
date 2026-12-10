@@ -166,10 +166,7 @@ describe('actions that lose a race', () => {
     test('a second extension approval that loses the race is told it was resolved', async (t) => {
         const task = await seedTask(state, state.cast.va, { taskName: 'Contested' });
         beforeQuery(t, state.Assignment, 'findOneAndUpdate', 1, () =>
-            state.Assignment.collection.updateOne(
-                { _id: task._id },
-                { $set: { extensionCount: 1, hasExtended: true } },
-            ),
+            state.Assignment.collection.updateOne({ _id: task._id }, { $set: { extensionCount: 1 } }),
         );
         await run(state, click(`extension_approve_${task._id}`, state.cast.manager));
         t.assert.snapshot(await recording(state));

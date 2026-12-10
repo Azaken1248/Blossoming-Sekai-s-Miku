@@ -1,3 +1,4 @@
+import { withExtended } from '../Utils/domain/extensions.ts';
 import type { AnalyticsRecords } from '../Utils/DBUtils/analyticsRecords.ts';
 import { buildFilter, buildSort, groupByOf, type QueryInput } from '../Utils/domain/analyticsQuery.ts';
 import { pageFrom, type PageRequest } from '../Utils/domain/cursor.ts';
@@ -12,7 +13,7 @@ export interface PageInput {
 export const createAnalyticsService = ({ records }: { readonly records: AnalyticsRecords }) => ({
     assignmentsPage: async (query: QueryInput, { limit, cursor }: PageInput) => {
         const page: PageRequest = { sort: buildSort(query['sort']), limit, cursor };
-        return pageFrom(await records.pageAssignments(buildFilter(query), page), page);
+        return pageFrom((await records.pageAssignments(buildFilter(query), page)).map(withExtended), page);
     },
 
     membersPage: async ({ limit, cursor }: PageInput) => {

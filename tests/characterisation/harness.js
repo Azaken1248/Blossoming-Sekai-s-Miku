@@ -157,7 +157,6 @@ export const seedTask = async (state, user, overrides = {}) => {
         deadline: new Date(NOW + 11 * DAY),
         ...overrides,
     });
-    await state.User.updateOne({ _id: record._id }, { $push: { assignments: task._id } });
     return task;
 };
 

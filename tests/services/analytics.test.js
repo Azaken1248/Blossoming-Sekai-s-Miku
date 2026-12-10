@@ -29,7 +29,7 @@ test('assignments are filtered, sorted and paged by cursor', async () => {
     const { calls, service } = recording();
     const result = await service.assignmentsPage({ status: 'LATE', sort: 'deadline' }, { limit: 1, cursor: 'c' });
     assert.deepEqual(result, {
-        data: [{ _id: 'a', deadline: 'd1' }],
+        data: [{ _id: 'a', deadline: 'd1', hasExtended: false }],
         next: encodeCursor('deadline', { _id: 'a', deadline: 'd1' }),
     });
     assert.deepEqual(calls, [['pageAssignments', { status: 'LATE' }, { sort: 'deadline', limit: 1, cursor: 'c' }]]);

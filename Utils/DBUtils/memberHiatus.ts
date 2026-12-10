@@ -43,7 +43,7 @@ export const createMemberHiatus = ({
                     skipped.push(task);
                     continue;
                 }
-                const changes = { deadline, hasExtended: false, firstReminderSent: false, finalReminderSent: false };
+                const changes = { deadline, firstReminderSent: false, finalReminderSent: false };
                 await tasks.updateOne({ _id: stored._id }, changes, { session });
                 restored.push({ ...task, ...changes });
             }

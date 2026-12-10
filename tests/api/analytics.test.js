@@ -32,7 +32,6 @@ const insertMembers = (count) =>
             Array.from({ length: count }, (_, index) => ({
                 discordId: `10000000000000${String(index).padStart(4, '0')}`,
                 username: `member.${index}`,
-                assignments: [],
                 joinedAt: new Date(Date.UTC(2026, 0, 1) + index * 1000),
             })),
         );
@@ -87,9 +86,9 @@ test('counts assignments by status unless told otherwise, honouring filters', as
         .db()
         .collection('assignments')
         .insertMany([
-            { status: 'LATE', roleName: 'VA', hasExtended: true, firstReminderSent: true, extensionCount: 2 },
-            { status: 'LATE', roleName: 'VA', hasExtended: false, firstReminderSent: false, extensionCount: 0 },
-            { status: 'PENDING', roleName: 'Editor', hasExtended: false, firstReminderSent: false, extensionCount: 0 },
+            { status: 'LATE', roleName: 'VA', firstReminderSent: true, extensionCount: 2 },
+            { status: 'LATE', roleName: 'VA', firstReminderSent: false, extensionCount: 0 },
+            { status: 'PENDING', roleName: 'Editor', firstReminderSent: false, extensionCount: 0 },
         ]);
     const { body } = await get('/stats').expect(200);
     assert.deepEqual(body, {
@@ -104,6 +103,14 @@ test('counts assignments by status unless told otherwise, honouring filters', as
     assert.deepEqual(
         grouped.body.data.map(({ _id, totalTasks }) => [_id, totalTasks]),
         [['Editor', 1]],
+    );
+    const extended = await get('/stats', { groupBy: 'hasExtended' }).expect(200);
+    assert.deepEqual(
+        extended.body.data.map(({ _id, totalTasks }) => [_id, totalTasks]),
+        [
+            [false, 2],
+            [true, 1],
+        ],
     );
 });
 

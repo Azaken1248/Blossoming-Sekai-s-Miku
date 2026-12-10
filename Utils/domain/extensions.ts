@@ -3,8 +3,17 @@ import { DomainError } from './errors.ts';
 
 export const MAX_EXTENSIONS_PER_TASK = 2;
 
+export const isExtended = (extensionCount: unknown): boolean =>
+    typeof extensionCount === 'number' && extensionCount > 0;
+
+export const withExtended = <Row extends Readonly<Record<string, unknown>>>(
+    row: Row,
+): Row & { hasExtended: boolean } => ({
+    ...row,
+    hasExtended: isExtended(row['extensionCount']),
+});
+
 interface ExtensionUse {
-    readonly hasExtended?: boolean | undefined;
     readonly extensionCount?: number | undefined;
 }
 
@@ -34,8 +43,7 @@ export class ConfigError extends DomainError<'CONFIG_MISSING_ROLE'> {
     }
 }
 
-export const countExtensionsUsed = ({ hasExtended, extensionCount }: ExtensionUse): number =>
-    extensionCount || (hasExtended ? 1 : 0);
+export const countExtensionsUsed = ({ extensionCount }: ExtensionUse): number => extensionCount ?? 0;
 
 export const canExtend = (task: ExtensionUse): boolean => countExtensionsUsed(task) < MAX_EXTENSIONS_PER_TASK;
 

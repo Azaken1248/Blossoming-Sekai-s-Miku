@@ -25,7 +25,7 @@ const assignEach = async (interaction: PeoplePickInteraction, request: AssignOpt
     const undelivered: string[] = [];
     for (const [, user] of interaction.users) {
         try {
-            await assignTo(interaction.guild, user, request);
+            await assignTo(interaction.guild, user, request, `discord:${interaction.id}:${user.id}`);
         } catch (error) {
             failures.push({ userId: user.id, reason: refusalFor(error, ASSIGN_REFUSALS).content });
             continue;

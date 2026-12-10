@@ -1,11 +1,11 @@
 import Assignment from '../../DB/Schemas/assignment.ts';
 import User from '../../DB/Schemas/user.ts';
 import { members, tasks } from './index.ts';
-import { WITHOUT_TASK_LIST } from './dependencies.ts';
 import { containsText } from './searchPattern.ts';
 import { TASK_STATUS } from '../domain/model.ts';
 import { cursorFilter, sortWithId, type PageRequest } from '../domain/cursor.ts';
 import type { NewTask } from './types.ts';
+import { withExtended } from '../domain/extensions.ts';
 
 export type ApiRecord = { readonly discordId: string; readonly [field: string]: unknown };
 
@@ -21,6 +21,11 @@ const taskRecord = (id: string) => Assignment.findById(id);
 
 export const createAssignment = async (task: NewTask) => taskRecord((await tasks.create(task)).id);
 
+export const findAssignmentBySource = async (sourceId: string) => {
+    const found = await tasks.findBySource(sourceId);
+    return found ? { value: await taskRecord(found.value.id), hash: found.hash } : null;
+};
+
 export const completeAssignment = async (id: string) => {
     const completed = await tasks.complete(id);
     return completed ? taskRecord(completed.id) : null;
@@ -34,12 +39,14 @@ export const fetchPendingTask = async (discordUserId: string) => {
     return Assignment.findOne({ discordUserId, status: TASK_STATUS.Pending }).sort({ deadline: 1 });
 };
 
-export const pageOverdueTasks = (page: PageRequest, now: Date) =>
-    Assignment.find({ $and: [{ status: TASK_STATUS.Pending, deadline: { $lt: now } }, cursorFilter(page)] })
-        .populate('userId')
-        .sort(sortWithId(page.sort))
-        .limit(page.limit + 1)
-        .lean<ApiRecord[]>();
+export const pageOverdueTasks = async (page: PageRequest, now: Date) =>
+    (
+        await Assignment.find({ $and: [{ status: TASK_STATUS.Pending, deadline: { $lt: now } }, cursorFilter(page)] })
+            .populate('userId')
+            .sort(sortWithId(page.sort))
+            .limit(page.limit + 1)
+            .lean<ApiRecord[]>()
+    ).map(withExtended);
 
 export const fetchOverdueTasks = () =>
     Assignment.find({ status: TASK_STATUS.Pending, deadline: { $lt: new Date() } }).populate('userId');
@@ -56,8 +63,7 @@ export const findOrCreateUser = async (discordId: string, username: string) => {
     return User.findOne({ discordId });
 };
 
-export const memberRecord = (discordId: string) =>
-    User.findOne({ discordId }).select(WITHOUT_TASK_LIST).lean<ApiRecord>();
+export const memberRecord = (discordId: string) => User.findOne({ discordId }).lean<ApiRecord>();
 
 const IN_GUILD = { 'discord.inGuild': { $ne: false } };
 
@@ -88,5 +94,4 @@ export const summaryRecord = (discordId: string) =>
         .select('discordId username strikes isOnHiatus isDeboarded roles joinedAt')
         .lean<ApiRecord>();
 
-export const storedMember = (discordId: string) =>
-    User.findOne({ discordId }).select(WITHOUT_TASK_LIST).lean<ApiRecord>();
+export const storedMember = (discordId: string) => User.findOne({ discordId }).lean<ApiRecord>();

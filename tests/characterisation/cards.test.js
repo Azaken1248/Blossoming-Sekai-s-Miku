@@ -10,8 +10,8 @@ describe('/card', () => {
         const { va } = state.cast;
         await setUser(state, va, {
             isDeboarded: true,
-            deboarded_at: new Date(NOW - DAY),
-            deboarded_statusMessage: 'Graduated',
+            deboardedAt: new Date(NOW - DAY),
+            deboardedMessage: 'Graduated',
         });
         const fetch = t.mock.method(globalThis, 'fetch', async () => new Response('unused'));
         await run(state, command('card', state.cast.owner, { user: va }));

@@ -32,18 +32,21 @@ describe('buildFilter', () => {
             }),
             {
                 status: 'LATE',
-                hasExtended: true,
                 extensionCount: 2,
                 deadline: new Date('2026-01-01T00:00:00Z'),
                 taskType: 'skit',
+                $and: [{ extensionCount: { $gt: 0 } }],
             },
         );
-        assert.deepEqual(buildFilter({ hasExtended: 'false' }), { hasExtended: false });
+        assert.deepEqual(buildFilter({ hasExtended: 'false' }), {
+            $and: [{ extensionCount: { $not: { $gt: 0 } } }],
+        });
     });
 
     test('refuses values that do not fit the field', () => {
         rejects(() => buildFilter({ status: 'DONE' }), 'status must be one of: PENDING, COMPLETED, LATE, EXCUSED');
         rejects(() => buildFilter({ hasExtended: 'yes' }), 'hasExtended must be true or false');
+        rejects(() => buildFilter({ hasExtended: { in: ['true'] } }), 'hasExtended must be true or false');
         rejects(() => buildFilter({ extensionCount: 'many' }), 'extensionCount must be a number');
         rejects(() => buildFilter({ deadline: 'soon' }), 'deadline must be a valid date');
     });

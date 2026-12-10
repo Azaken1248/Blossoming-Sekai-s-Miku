@@ -20,6 +20,7 @@ import { cachedOnce } from '../sharedCache.ts';
 import { rateStore } from '../stores.ts';
 import { keyedWrite, requireJson } from './auth.ts';
 import { endpoint, sendData, sendPage, unknownRoute, problemHandler } from './http.ts';
+import { REPLAYED_HEADER, sourceOf } from './idempotency.ts';
 import { notFound, problem, ProblemError } from './problem.ts';
 import {
     analyticsQuery,
@@ -152,14 +153,14 @@ const tasks = express.Router();
 tasks.post(
     '/',
     keyedWrite,
-    endpoint({ body: newTaskBody }, async ({ body }, res) => {
+    endpoint({ body: newTaskBody }, async ({ body }, res, req) => {
         const { deadlineHours, ...task } = body;
-        const created = await recordService.assign({
-            ...task,
-            roleName: task.roleName,
-            duration: deadlineHours === undefined ? null : deadlineHours * HOUR,
-        });
-        sendData(res, created, 201);
+        const { value, replayed } = await recordService.assignOnce(
+            { ...task, roleName: task.roleName, duration: deadlineHours === undefined ? null : deadlineHours * HOUR },
+            sourceOf(req, res, body),
+        );
+        if (replayed) res.set(REPLAYED_HEADER, 'true');
+        sendData(res, value, replayed ? 200 : 201);
     }),
 );
 

@@ -10,6 +10,16 @@ import { MongoMemoryReplSet } from 'mongodb-memory-server';
 const run = promisify(execFile);
 const REPO = path.resolve(import.meta.dirname, '..', '..');
 const SCRIPT = path.join(REPO, 'scripts', 'migrate.js');
+const IDS = [
+    '0001-baseline',
+    '0002-drop-member-task-list',
+    '0003-task-source-id',
+    '0004-extended-from-count',
+    '0005-timestamps',
+    '0006-deboarded-names',
+    '0007-free-members-index',
+];
+const PENDING = `${IDS.map((id) => `pending  ${id}\n`).join('')}7 pending\n`;
 
 let server;
 let workDir;
@@ -38,14 +48,42 @@ describe('migrate script', () => {
     test('status, up, status, up again and down on a fresh database', async () => {
         const backups = path.join(workDir, 'backups');
         const env = { MONGO_URI: server.getUri('migrate_script'), BACKUP_DIR: backups };
-        assert.equal((await migrate(['status'], env)).stdout, 'pending  0001-baseline\n1 pending\n');
-        const applied = await migrate(['up'], env);
-        assert.match(applied.stdout, /^Applied 0001-baseline \(backup sekai-\d{8}T\d{6}Z\)\n$/);
+        assert.equal((await migrate(['status'], env)).stdout, PENDING);
+        const applied = (await migrate(['up'], env)).stdout;
+        assert.ok(applied.startsWith(`Applied ${IDS.join(', ')} (backup sekai-`));
         assert.equal((await readdir(backups)).length, 1);
-        const status = (await migrate(['status'], env)).stdout;
-        assert.match(status, /^applied {2}0001-baseline {2}\S+ {2}backup sekai-\S+\nUp to date\n$/);
+        const status = (await migrate(['status'], env)).stdout.split('\n');
+        assert.equal(status.length, IDS.length + 2);
+        assert.match(status[0], /^applied {2}0001-baseline {2}\S+ {2}backup sekai-\S+$/);
+        assert.equal(status.at(-2), 'Up to date');
         assert.equal((await migrate(['up'], env)).stdout, 'Nothing to apply\n');
-        assert.match((await migrate(['down'], env)).stdout, /^Reverted 0001-baseline \(backup sekai-\S+\)\n$/);
+        assert.match(
+            (await migrate(['down'], env)).stdout,
+            /^Reverted 0007-free-members-index \(backup sekai-\S+\)\n$/,
+        );
+    });
+
+    test('rehearses on another database of the same server without a backup', async () => {
+        const backups = path.join(workDir, 'rehearsal-backups');
+        const env = { MONGO_URI: server.getUri('migrate_live'), BACKUP_DIR: backups };
+        const rehearse = (args) => migrate([...args, '--database', 'migrate_rehearsal'], env);
+        const noBackup = '(backup none (rehearsal on migrate_rehearsal))';
+        assert.equal((await rehearse(['status'])).stdout, PENDING);
+        assert.equal((await rehearse(['up'])).stdout, `Applied ${IDS.join(', ')} ${noBackup}\n`);
+        assert.equal(
+            (await rehearse(['down', '--to', '0001-baseline'])).stdout,
+            `Reverted ${IDS.slice(1).reverse().join(', ')} ${noBackup}\n`,
+        );
+        await rehearse(['up']);
+        assert.equal((await migrate(['status'], env)).stdout, PENDING);
+        await assert.rejects(readdir(backups), { code: 'ENOENT' });
+        await assert.rejects(migrate(['up', '--database', 'sekai'], env), (error) => {
+            assert.match(
+                error.stderr,
+                /^MigrateUsageError: --database only takes a rehearsal database, ending in _rehearsal/,
+            );
+            return true;
+        });
     });
 
     test('exits 1 and explains a wrong command', async () => {

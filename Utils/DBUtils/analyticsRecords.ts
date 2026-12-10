@@ -25,17 +25,19 @@ export const pageRoster = (page: PageRequest) =>
         .select(ROSTER_FIELDS)
         .lean<StoredRecord[]>();
 
-const countWhere = (field: string) => ({ $sum: { $cond: [{ $eq: [field, true] }, 1, 0] } });
+const countWhere = (field: unknown) => ({ $sum: { $cond: [{ $eq: [field, true] }, 1, 0] } });
+
+const EXTENDED = { $gt: [{ $ifNull: ['$extensionCount', 0] }, 0] };
 
 export const groupAssignments = (match: Filter, field: string) =>
     Assignment.aggregate<StoredRecord>([
         { $match: match },
         {
             $group: {
-                _id: `$${field}`,
+                _id: field === 'hasExtended' ? EXTENDED : `$${field}`,
                 totalTasks: { $sum: 1 },
                 avgExtensions: { $avg: '$extensionCount' },
-                extendedTasks: countWhere('$hasExtended'),
+                extendedTasks: countWhere(EXTENDED),
                 firstRemindersSent: countWhere('$firstReminderSent'),
             },
         },
