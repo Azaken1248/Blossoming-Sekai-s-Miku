@@ -2,6 +2,7 @@ import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import mongoose, { Types } from 'mongoose';
 import { startDatabase } from '../support/database.js';
+import { searchGramsOf } from '../../Utils/domain/search.ts';
 
 let database;
 let baseline;
@@ -244,6 +245,69 @@ describe('0007-free-members-index', () => {
         await steps['0007-free-members-index'].verify(context, 'down');
         assert.ok((await names(context)).includes('discordUserId_1_status_1'));
         await rejectsCheck(steps['0007-free-members-index'].verify(context, 'up'));
+    });
+});
+
+const indexesOf = async ({ db }, collection) =>
+    (await db.collection(collection).listIndexes().toArray()).map(({ name }) => name);
+
+describe('0008-read-indexes', () => {
+    test('adds the tie-broken strikes, member history and audit indexes in place of the old ones, and back', async () => {
+        const context = await emptyDatabase();
+        await steps['0007-free-members-index'].up(context);
+        await steps['0008-read-indexes'].up(context);
+        await steps['0008-read-indexes'].verify(context, 'up');
+        assert.ok((await indexesOf(context, 'users')).includes('strikes_-1__id_1'));
+        assert.ok(!(await indexesOf(context, 'users')).includes('strikes_-1'));
+        assert.ok((await indexesOf(context, 'assignments')).includes('discordUserId_1_assignedAt_-1__id_1'));
+        assert.ok((await indexesOf(context, 'auditevents')).includes('target.discordId_1_at_-1__id_1'));
+        assert.ok(!(await indexesOf(context, 'auditevents')).includes('target.discordId_1_at_-1'));
+        await rejectsCheck(steps['0008-read-indexes'].verify(context, 'down'));
+        await steps['0008-read-indexes'].down(context);
+        await steps['0008-read-indexes'].verify(context, 'down');
+        assert.ok((await indexesOf(context, 'users')).includes('strikes_-1'));
+        assert.ok(!(await indexesOf(context, 'assignments')).includes('discordUserId_1_assignedAt_-1__id_1'));
+        await rejectsCheck(steps['0008-read-indexes'].verify(context, 'up'));
+    });
+});
+
+describe('0009-member-search-grams', () => {
+    test('stores search pieces for every member in batches, and down removes them', async () => {
+        const context = await emptyDatabase();
+        await steps['0007-free-members-index'].up(context);
+        const users = context.db.collection('users');
+        await users.insertMany(
+            Array.from({ length: 1_001 }, (_unused, index) => ({
+                discordId: String(1_000 + index),
+                username: index === 0 ? 'Hatsune Miku' : `member${String(index)}`,
+            })),
+        );
+        await users.insertOne({ discordId: '9', username: null });
+        await rejectsCheck(steps['0009-member-search-grams'].verify(context, 'up'));
+        await steps['0009-member-search-grams'].up(context);
+        await steps['0009-member-search-grams'].verify(context, 'up');
+        assert.deepEqual(
+            (await users.findOne({ discordId: '1000' })).searchGrams,
+            searchGramsOf('1000', 'Hatsune Miku'),
+        );
+        assert.deepEqual((await users.findOne({ discordId: '9' })).searchGrams, ['^9']);
+        assert.equal(await users.countDocuments({ searchGrams: { $exists: false } }), 0);
+        assert.ok((await indexesOf(context, 'users')).includes('searchGrams_1'));
+        await rejectsCheck(steps['0009-member-search-grams'].verify(context, 'down'));
+        await steps['0009-member-search-grams'].down(context);
+        await steps['0009-member-search-grams'].verify(context, 'down');
+        assert.equal(await users.countDocuments({ searchGrams: { $exists: true } }), 0);
+        assert.ok(!(await indexesOf(context, 'users')).includes('searchGrams_1'));
+        await rejectsCheck(steps['0009-member-search-grams'].verify(context, 'up'));
+    });
+
+    test('an empty members collection needs no writes', async () => {
+        const context = await emptyDatabase();
+        await steps['0007-free-members-index'].up(context);
+        await steps['0009-member-search-grams'].up(context);
+        await steps['0009-member-search-grams'].verify(context, 'up');
+        await steps['0009-member-search-grams'].down(context);
+        await steps['0009-member-search-grams'].verify(context, 'down');
     });
 });
 
