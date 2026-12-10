@@ -33,7 +33,13 @@ export const findOrphanTasks = (db: Db): Promise<OrphanTask[]> =>
 const describe = ({ _id, discordUserId, status, taskName, taskType }: OrphanTask): string =>
     `${String(_id)}  ${discordUserId ?? '-'}  ${status ?? '-'}  ${taskName || taskType || '-'}`;
 
-export const runOrphansCli = async (output: MigrateOutput): Promise<number> => {
+export const ORPHANS_USAGE = 'Usage: npm run db:orphans (it takes no arguments)';
+
+export const runOrphansCli = async (args: readonly string[], output: MigrateOutput): Promise<number> => {
+    if (args.length > 0) {
+        output.error(ORPHANS_USAGE);
+        return 1;
+    }
     try {
         await connectDB({ checkMigrations: false });
         try {

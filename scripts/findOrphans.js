@@ -5,7 +5,7 @@ import { runOrphansCli } from '../Utils/Migrations/orphans.ts';
 
 nameService('db-orphans');
 startOrExit('migrate');
-process.exitCode = await runOrphansCli({
+process.exitCode = await runOrphansCli(process.argv.slice(2), {
     print: (line) => console.log(line),
     error: (line) => console.error(line),
 });

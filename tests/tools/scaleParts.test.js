@@ -77,7 +77,8 @@ describe('the fixtures', () => {
             seen.add(task.status);
             if (task.status === 'PENDING') seen.add(task.deadline < ANCHOR ? 'overdue' : 'upcoming');
             if (task.status === 'LATE') assert.equal(task.lateStrikes, 1);
-            assert.equal(task.hasExtended, task.extensionCount > 0);
+            assert.equal(task.hasExtended, undefined);
+            assert.deepEqual([task.createdAt, task.updatedAt], [task.assignedAt, task.assignedAt]);
         }
         assert.deepEqual(seen, new Set(['PENDING', 'LATE', 'EXCUSED', 'COMPLETED', 'overdue', 'upcoming']));
         const event = auditAt(25, ANCHOR, 10);

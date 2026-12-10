@@ -104,6 +104,14 @@ test('counts assignments by status unless told otherwise, honouring filters', as
         grouped.body.data.map(({ _id, totalTasks }) => [_id, totalTasks]),
         [['Editor', 1]],
     );
+    const extended = await get('/stats', { groupBy: 'hasExtended' }).expect(200);
+    assert.deepEqual(
+        extended.body.data.map(({ _id, totalTasks }) => [_id, totalTasks]),
+        [
+            [false, 2],
+            [true, 1],
+        ],
+    );
 });
 
 test('refuses grouping by a field that is not allowed', async () => {

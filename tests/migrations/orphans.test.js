@@ -26,9 +26,9 @@ after(async () => {
     await server.stop();
 });
 
-const findOrphans = (uri) => {
+const findOrphans = (uri, args = []) => {
     const { MONGO_URI, ...env } = process.env;
-    return run(process.execPath, [SCRIPT], {
+    return run(process.execPath, [SCRIPT, ...args], {
         cwd: REPO,
         env: { ...env, MONGO_URI: uri, BACKUP_DIR: path.join(REPO, 'unused'), LOG_LEVEL: 'silent', SENTRY_DSN: '' },
     });
@@ -64,12 +64,25 @@ describe('db:orphans', () => {
         assert.equal((await findOrphans(server.getUri('orphans_none'))).stdout, '0 task(s) without a member\n');
     });
 
+    test('refuses arguments with the usage line', async () => {
+        await assert.rejects(findOrphans(server.getUri('orphans_none'), ['--fix']), (error) => {
+            assert.equal(error.code, 1);
+            assert.equal(error.stderr, 'Usage: npm run db:orphans (it takes no arguments)\n');
+            return true;
+        });
+    });
+
     test('reports a failure while reading and exits 1', async (t) => {
         const { default: mongoose } = await import('mongoose');
         const { runOrphansCli } = await import('../../Utils/Migrations/orphans.ts');
         t.mock.method(mongoose, 'connect', async () => mongoose);
+        const previous = process.env.MONGO_URI;
+        process.env.MONGO_URI = server.getUri('orphans_never');
+        t.after(() => {
+            process.env.MONGO_URI = previous;
+        });
         const errors = [];
-        const code = await runOrphansCli({
+        const code = await runOrphansCli([], {
             print: () => assert.fail('nothing to print'),
             error: (line) => errors.push(line),
         });
