@@ -94,7 +94,7 @@ const userSchema = new mongoose.Schema<StoredMember>(
 
 userSchema.index({ joinedAt: -1, _id: 1 });
 userSchema.index({ strikes: -1, _id: 1 });
-userSchema.index({ searchGrams: 1 });
+userSchema.index({ searchGrams: 1, joinedAt: -1, _id: 1 });
 
 userSchema.pre('save', function setSearchGrams() {
     if (this.isNew || this.isModified('username') || this.isModified('discordId'))

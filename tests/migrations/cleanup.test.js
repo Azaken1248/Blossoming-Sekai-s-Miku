@@ -292,12 +292,12 @@ describe('0009-member-search-grams', () => {
         );
         assert.deepEqual((await users.findOne({ discordId: '9' })).searchGrams, ['^9']);
         assert.equal(await users.countDocuments({ searchGrams: { $exists: false } }), 0);
-        assert.ok((await indexesOf(context, 'users')).includes('searchGrams_1'));
+        assert.ok((await indexesOf(context, 'users')).includes('searchGrams_1_joinedAt_-1__id_1'));
         await rejectsCheck(steps['0009-member-search-grams'].verify(context, 'down'));
         await steps['0009-member-search-grams'].down(context);
         await steps['0009-member-search-grams'].verify(context, 'down');
         assert.equal(await users.countDocuments({ searchGrams: { $exists: true } }), 0);
-        assert.ok(!(await indexesOf(context, 'users')).includes('searchGrams_1'));
+        assert.ok(!(await indexesOf(context, 'users')).includes('searchGrams_1_joinedAt_-1__id_1'));
         await rejectsCheck(steps['0009-member-search-grams'].verify(context, 'up'));
     });
 

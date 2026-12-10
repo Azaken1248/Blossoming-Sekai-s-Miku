@@ -3,7 +3,7 @@ import { searchGramsOf } from '../../Utils/domain/search.ts';
 import { requireIndexes, requireNone } from './checks.ts';
 import type { Migration } from './types.ts';
 
-const INDEX = 'searchGrams_1';
+const INDEX = 'searchGrams_1_joinedAt_-1__id_1';
 const BATCH = 1_000;
 
 const migration: Migration = {
@@ -11,7 +11,7 @@ const migration: Migration = {
     description: 'Indexed name pieces so member search finds any part of a name without reading every member',
     up: async ({ db }) => {
         const users = db.collection('users');
-        await users.createIndex({ searchGrams: 1 });
+        await users.createIndex({ searchGrams: 1, joinedAt: -1, _id: 1 });
         let batch: AnyBulkWriteOperation[] = [];
         for await (const { _id, discordId, username } of users.find(
             {},
