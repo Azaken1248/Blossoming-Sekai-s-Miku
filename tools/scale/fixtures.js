@@ -48,6 +48,7 @@ export const memberAt = (index, anchor) => {
         discordId: discordIdOf(index),
         username: `member${String(index)}`,
         searchGrams: searchGramsOf(discordIdOf(index), `member${String(index)}`),
+        displayNameGrams: searchGramsOf(`Member ${String(index)}`),
         strikes: strikesOf(unit(index, 4)),
         isOnHiatus: !deboarded && unit(index, 5) < 0.03,
         isDeboarded: deboarded,

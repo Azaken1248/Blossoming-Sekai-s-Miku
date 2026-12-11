@@ -1,5 +1,6 @@
 import type { Model } from 'mongoose';
 import type { StoredMember } from '../../DB/Schemas/user.ts';
+import { searchGramsOf } from '../domain/search.ts';
 
 export interface DiscordProfile {
     readonly discordId: string;
@@ -17,7 +18,12 @@ export interface MemberDirectory {
 const presence = ({ discordId, displayName, avatar, roleIds }: DiscordProfile, at: Date) => ({
     updateOne: {
         filter: { discordId },
-        update: { $set: { discord: { displayName, avatar, roleIds: [...roleIds], inGuild: true, syncedAt: at } } },
+        update: {
+            $set: {
+                discord: { displayName, avatar, roleIds: [...roleIds], inGuild: true, syncedAt: at },
+                displayNameGrams: searchGramsOf(displayName),
+            },
+        },
     },
 });
 

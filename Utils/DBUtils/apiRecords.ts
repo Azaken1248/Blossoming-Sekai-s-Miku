@@ -68,15 +68,25 @@ export const memberRecord = (discordId: string) => User.findOne({ discordId }).l
 
 const IN_GUILD = { 'discord.inGuild': { $ne: false } };
 
-const matching = (text: string) => {
-    if (!text) return {};
+const searching = (text: string) => {
+    if (!text) return [];
     const pattern = containsText(text);
-    return { searchGrams: { $all: gramsToFind(text) }, $or: [{ username: pattern }, { discordId: pattern }] };
+    const pieces = gramsToFind(text);
+    const first = { $in: pieces.slice(0, 1) };
+    return [
+        { $or: [{ searchGrams: first }, { displayNameGrams: first }] },
+        {
+            $or: [
+                { searchGrams: { $all: pieces }, $or: [{ username: pattern }, { discordId: pattern }] },
+                { displayNameGrams: { $all: pieces }, 'discord.displayName': pattern },
+            ],
+        },
+    ];
 };
 
 export const listUsers = ({ limit = DEFAULT_LIST_LIMIT, search = '' }: ListOptions = {}) => {
     const text = (search ?? '').trim();
-    return User.find({ ...matching(text), ...IN_GUILD })
+    return User.find({ $and: [...searching(text), IN_GUILD] })
         .sort('-joinedAt')
         .limit(Math.max(1, Math.min(Number(limit) || DEFAULT_LIST_LIMIT, MAX_LIST_LIMIT)))
         .select('discordId username strikes isOnHiatus roles joinedAt discord')
@@ -86,7 +96,7 @@ export const listUsers = ({ limit = DEFAULT_LIST_LIMIT, search = '' }: ListOptio
 
 export const pageUsers = ({ search, page }: { readonly search: string; readonly page: PageRequest }) => {
     const text = search.trim();
-    return User.find({ $and: [matching(text), IN_GUILD, cursorFilter(page)] })
+    return User.find({ $and: [...searching(text), IN_GUILD, cursorFilter(page)] })
         .sort(sortWithId(page.sort))
         .limit(page.limit + 1)
         .select('discordId username strikes isOnHiatus roles joinedAt profileVisibility discord')

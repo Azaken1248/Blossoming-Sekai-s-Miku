@@ -20,8 +20,9 @@ const IDS = [
     '0007-free-members-index',
     '0008-read-indexes',
     '0009-member-search-grams',
+    '0010-display-name-grams',
 ];
-const PENDING = `${IDS.map((id) => `pending  ${id}\n`).join('')}9 pending\n`;
+const PENDING = `${IDS.map((id) => `pending  ${id}\n`).join('')}10 pending\n`;
 
 let server;
 let workDir;
@@ -61,7 +62,7 @@ describe('migrate script', () => {
         assert.equal((await migrate(['up'], env)).stdout, 'Nothing to apply\n');
         assert.match(
             (await migrate(['down'], env)).stdout,
-            /^Reverted 0009-member-search-grams \(backup sekai-\S+\)\n$/,
+            /^Reverted 0010-display-name-grams \(backup sekai-\S+\)\n$/,
         );
     });
 
