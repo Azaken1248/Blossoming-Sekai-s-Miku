@@ -26,6 +26,22 @@ describe('the report', () => {
         pending: 3,
     });
 
+    test('a scheduler scan stopped by its guard is not finished, never 0 ms', () => {
+        const stopped = {
+            ...result(1_000_000, 100_000_000, 7_704),
+            scheduler: {
+                'due reminders': { p50: null, max: null, error: 'stopped after 120 s' },
+                overdue: { p50: 1, max: 7_704 },
+            },
+        };
+        const text = renderReport({ results: [stopped], load: null, bot: null });
+        assert.match(
+            text,
+            /Scheduler: not finished, due reminders stopped \(stopped after 120 s\); the finished scans took 7,704 ms \(target under 10,000 ms, \*\*missed\*\*\)/,
+        );
+        assert.doesNotMatch(text, /for all three scans/);
+    });
+
     test('says what has not run yet', () => {
         const text = renderReport({ results: [], load: null, bot: null });
         assert.match(text, /No step has finished yet/);

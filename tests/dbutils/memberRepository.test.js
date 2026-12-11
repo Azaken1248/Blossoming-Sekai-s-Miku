@@ -6,6 +6,7 @@ import {
     MISSING,
     at,
     Assignment,
+    User,
     members,
     member,
     task,
@@ -16,8 +17,11 @@ import {
     assertPlain,
     useRepositories,
 } from './repositorySupport.js';
+import { searchGramsOf } from '../../Utils/domain/search.ts';
 
 useRepositories();
+
+const gramsOf = async (discordId) => (await User.findOne({ discordId }).select('+searchGrams').lean()).searchGrams;
 
 describe('members', () => {
     test('finds or creates', async (t) => {
@@ -27,6 +31,7 @@ describe('members', () => {
         assert.deepEqual([created, made.username, made.strikes, made.joinedAt], [true, 'new.one', 0, NOW]);
         const again = await members.findOrCreate('21', 'renamed');
         assert.deepEqual([again.created, again.member.username], [false, 'new.one']);
+        assert.deepEqual(await gramsOf('21'), searchGramsOf('21', 'new.one'));
         assert.equal(await members.findByDiscordId('99'), null);
         assert.equal(await members.findProfile('99'), null);
         assert.equal(await members.findAvailability('99'), null);
@@ -47,13 +52,14 @@ describe('members', () => {
         assert.deepEqual(await members.findByIds([]), []);
     });
 
-    test('reads a profile as counts, its open tasks oldest first and its five newest finished', async () => {
+    test('reads a profile as counts, its open tasks oldest first and its five most recently finished', async () => {
         const user = await member();
         const other = await member('12');
         await task(other, { status: 'COMPLETED' });
         const open = [await task(user), await task(user, { status: 'LATE' }), await task(user)];
         const done = [];
-        for (let index = 0; index < 6; index += 1) done.push(await task(user, { status: 'COMPLETED' }));
+        for (let index = 0; index < 6; index += 1)
+            done.push(await task(user, { status: 'COMPLETED', completedAt: new Date(Date.UTC(2026, 0, 10 - index)) }));
         await task(user, { status: 'EXCUSED' });
         const profile = await members.findProfile('11');
         assertPlain(profile);
@@ -65,7 +71,7 @@ describe('members', () => {
         );
         assert.deepEqual(
             profile.recentCompleted.map(({ id }) => id),
-            done.slice(1).reverse(),
+            done.slice(0, 5),
         );
         [...profile.open, ...profile.recentCompleted].forEach(assertPlain);
         await member('13');
@@ -85,6 +91,23 @@ describe('members', () => {
         );
     });
 
+    test('a saved member keeps its search pieces in step with its name and id, and only rewrites them when those change', async () => {
+        const saved = await User.create({ discordId: '41', username: 'Miku' });
+        assert.deepEqual(await gramsOf('41'), searchGramsOf('41', 'Miku'));
+        const loaded = await User.findOne({ discordId: '41' }).select('+searchGrams');
+        loaded.searchGrams = ['kept'];
+        loaded.strikes = 1;
+        await loaded.save();
+        assert.deepEqual(await gramsOf('41'), ['kept']);
+        loaded.username = 'Rin';
+        await loaded.save();
+        assert.deepEqual(await gramsOf('41'), searchGramsOf('41', 'Rin'));
+        loaded.discordId = '42';
+        await loaded.save();
+        assert.deepEqual(await gramsOf('42'), searchGramsOf('42', 'Rin'));
+        assert.equal(saved.isNew, false);
+    });
+
     test('deboards once and reactivates, renaming only when asked', async () => {
         await member();
         const gone = await members.deboard('11', 'Bye');
@@ -93,7 +116,10 @@ describe('members', () => {
         assert.equal(await members.deboard('99', 'x'), null);
         const back = await members.reactivate('11');
         assert.deepEqual([back.isDeboarded, back.deboardedAt, back.username], [false, null, 'member.11']);
+        assert.deepEqual(await gramsOf('11'), searchGramsOf('11', 'member.11'));
         assert.equal((await members.reactivate('11', 'renamed')).username, 'renamed');
+        assert.deepEqual(await gramsOf('11'), searchGramsOf('11', 'renamed'));
+        assert.equal('searchGrams' in (await User.findOne({ discordId: '11' }).lean()), false);
         assert.equal(await members.reactivate('99', 'x'), null);
     });
 

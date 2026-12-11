@@ -5292,7 +5292,7 @@ exports[`/profile > shows a busy member with crew roles, active, completed and l
               },
               {
                 "name": "✅ Recently Completed",
-                "value": "• Done 3 (VA)\\n• Done 2 (VA)\\n• Done 1 (VA)",
+                "value": "• Done 0 (VA)\\n• Done 1 (VA)\\n• Done 2 (VA)",
                 "inline": false
               },
               {

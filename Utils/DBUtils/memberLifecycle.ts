@@ -1,4 +1,5 @@
 import type { StoredMember } from '../../DB/Schemas/user.ts';
+import { searchGramsOf } from '../domain/search.ts';
 import type { RepositoryDependencies } from './dependencies.ts';
 import { toMember } from './mappers.ts';
 import { decrementStrikes, incrementStrikes } from './strikeUpdates.ts';
@@ -12,7 +13,14 @@ export const createMemberLifecycle = ({ members, clock }: RepositoryDependencies
         if (existing) return { member: toMember(existing), created: false };
         const { upsertedCount } = await members.updateOne(
             { discordId },
-            { $setOnInsert: { username, strikes: 0, joinedAt: clock.now() } },
+            {
+                $setOnInsert: {
+                    username,
+                    searchGrams: searchGramsOf(discordId, username),
+                    strikes: 0,
+                    joinedAt: clock.now(),
+                },
+            },
             { upsert: true },
         );
         const stored = await members.findOne({ discordId }).orFail().lean<StoredMember>();
@@ -23,7 +31,11 @@ export const createMemberLifecycle = ({ members, clock }: RepositoryDependencies
         const stored = await members
             .findOneAndUpdate(
                 { discordId },
-                { isDeboarded: false, deboardedAt: null, ...(username ? { username } : {}) },
+                {
+                    isDeboarded: false,
+                    deboardedAt: null,
+                    ...(username ? { username, searchGrams: searchGramsOf(discordId, username) } : {}),
+                },
                 { returnDocument: 'after' },
             )
             .lean<StoredMember>();

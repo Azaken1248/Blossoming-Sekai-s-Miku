@@ -25,6 +25,7 @@ const stepSection = (result) => {
     const scans = Object.values(hot).filter((read) => read.collectionScan).length;
     const coldOnly = Object.values(hot).some((read) => read.coldP95 === undefined);
     const schedulerMs = Object.values(scheduler).reduce((total, scan) => total + (scan.max ?? 0), 0);
+    const stopped = Object.keys(scheduler).filter((name) => scheduler[name].error !== undefined);
     return [
         `### ${step.name}: ${number(step.members)} members, ${number(step.tasks)} tasks`,
         '',
@@ -34,7 +35,9 @@ const stepSection = (result) => {
         coldOnly
             ? 'This step was timed before the warm-up pass existed, so its p95 includes reading cold pages from disk.'
             : 'The p95 is from a second pass over the same members; cold p95 is the first pass, as after a restart.',
-        `Scheduler: ${number(schedulerMs)} ms for all three scans (target under ${number(TARGETS.schedulerMs)} ms, ${verdict(schedulerMs < TARGETS.schedulerMs)}).`,
+        stopped.length > 0
+            ? `Scheduler: not finished, ${stopped.join(', ')} stopped (${stopped.map((name) => scheduler[name].error).join('; ')}); the finished scans took ${number(schedulerMs)} ms (target under ${number(TARGETS.schedulerMs)} ms, ${verdict(false)}).`
+            : `Scheduler: ${number(schedulerMs)} ms for all three scans (target under ${number(TARGETS.schedulerMs)} ms, ${verdict(schedulerMs < TARGETS.schedulerMs)}).`,
         '',
         ...table(
             ['read', 'p50 ms', 'p95 ms', 'max ms', 'cold p95 ms', 'docs examined', 'keys examined', 'collection scan'],

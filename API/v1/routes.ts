@@ -21,7 +21,7 @@ import { rateStore } from '../stores.ts';
 import { keyedWrite, requireJson } from './auth.ts';
 import { endpoint, sendData, sendPage, unknownRoute, problemHandler } from './http.ts';
 import { REPLAYED_HEADER, sourceOf } from './idempotency.ts';
-import { notFound, problem, ProblemError } from './problem.ts';
+import { isTooSlow, notFound, problem, ProblemError, problemFor, TOO_SLOW } from './problem.ts';
 import {
     analyticsQuery,
     ANALYTICS_MEMBERS_DEFAULT,
@@ -203,6 +203,7 @@ tasks.get(
 );
 
 export const STATS_SECONDS = 300;
+export const STATS_FAILURE_SECONDS = 60;
 
 const analytics = express.Router();
 
@@ -228,10 +229,14 @@ const statsOf = cachedOnce({
     cache: rateStore.cache,
     compute: (query: QueryInput) => analyticsService.stats(query),
     seconds: STATS_SECONDS,
+    failure: { matches: isTooSlow, seconds: STATS_FAILURE_SECONDS, remembered: () => new ProblemError(TOO_SLOW) },
 });
 
 analytics.get('/stats', async (req, res) => {
-    const { groupBy, data } = await statsOf(req.query);
+    const { groupBy, data } = await statsOf(req.query).catch((error: unknown) => {
+        if (problemFor(error) === TOO_SLOW) res.setHeader('Retry-After', String(STATS_FAILURE_SECONDS));
+        throw error;
+    });
     res.json({ ...ANALYTICS_COMPAT, groupBy, data });
 });
 

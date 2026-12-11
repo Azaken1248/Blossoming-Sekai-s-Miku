@@ -1,6 +1,7 @@
 import { Types } from 'mongoose';
 import { ROLE_TABLE } from '../../Config/roleTable.ts';
 import { AUDIT_VIAS } from '../../Utils/domain/audit.ts';
+import { searchGramsOf } from '../../Utils/domain/search.ts';
 
 const DAY = 24 * 60 * 60 * 1000;
 const HISTORY_DAYS = 3 * 365;
@@ -46,6 +47,7 @@ export const memberAt = (index, anchor) => {
         _id: idOf('member', index),
         discordId: discordIdOf(index),
         username: `member${String(index)}`,
+        searchGrams: searchGramsOf(discordIdOf(index), `member${String(index)}`),
         strikes: strikesOf(unit(index, 4)),
         isOnHiatus: !deboarded && unit(index, 5) < 0.03,
         isDeboarded: deboarded,

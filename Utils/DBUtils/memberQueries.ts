@@ -60,7 +60,7 @@ export const createMemberQueries = ({ members, tasks }: RepositoryDependencies):
             openTasksOf(tasks, discordId),
             tasks
                 .find({ discordUserId: discordId, status: TASK_STATUS.Completed })
-                .sort({ _id: -1 })
+                .sort({ completedAt: -1 })
                 .limit(RECENT_COMPLETED)
                 .lean<StoredTask[]>(),
         ]);
