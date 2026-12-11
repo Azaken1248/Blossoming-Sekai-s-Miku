@@ -22,6 +22,7 @@ before(async () => {
         '0007-free-members-index',
         '0008-read-indexes',
         '0009-member-search-grams',
+        '0010-display-name-grams',
     ]) {
         steps[id] = (await import(`../../DB/Migrations/${id}.ts`)).default;
     }
@@ -308,6 +309,42 @@ describe('0009-member-search-grams', () => {
         await steps['0009-member-search-grams'].verify(context, 'up');
         await steps['0009-member-search-grams'].down(context);
         await steps['0009-member-search-grams'].verify(context, 'down');
+    });
+});
+
+describe('0010-display-name-grams', () => {
+    test('stores pieces for every Discord display name in batches, and down removes them', async () => {
+        const context = await emptyDatabase();
+        await steps['0009-member-search-grams'].up(context);
+        const users = context.db.collection('users');
+        await users.insertMany(
+            Array.from({ length: 1_001 }, (_unused, index) => ({
+                discordId: String(1_000 + index),
+                discord: { displayName: index === 0 ? 'Reese' : `Member ${String(index)}` },
+            })),
+        );
+        await users.insertMany([{ discordId: '8' }, { discordId: '9', discord: { displayName: null } }]);
+        const step = steps['0010-display-name-grams'];
+        await rejectsCheck(step.verify(context, 'up'));
+        await step.up(context);
+        await step.verify(context, 'up');
+        assert.deepEqual((await users.findOne({ discordId: '1000' })).displayNameGrams, searchGramsOf('Reese'));
+        assert.equal(await users.countDocuments({ displayNameGrams: { $exists: true } }), 1_001);
+        assert.ok((await indexesOf(context, 'users')).includes('displayNameGrams_1_joinedAt_-1__id_1'));
+        await rejectsCheck(step.verify(context, 'down'));
+        await step.down(context);
+        await step.verify(context, 'down');
+        assert.equal(await users.countDocuments({ displayNameGrams: { $exists: true } }), 0);
+        assert.ok(!(await indexesOf(context, 'users')).includes('displayNameGrams_1_joinedAt_-1__id_1'));
+        await users.updateOne({ discordId: '8' }, { $set: { displayNameGrams: [] } });
+        await rejectsCheck(step.verify(context, 'down'));
+    });
+
+    test('an empty members collection needs no writes', async () => {
+        const context = await emptyDatabase();
+        await steps['0009-member-search-grams'].up(context);
+        await steps['0010-display-name-grams'].up(context);
+        await steps['0010-display-name-grams'].verify(context, 'up');
     });
 });
 

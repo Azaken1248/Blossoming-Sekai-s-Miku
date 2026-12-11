@@ -57,6 +57,7 @@ describe('indexes', () => {
         assert.deepEqual(await keysOf(User), [
             '{"_id":1}',
             '{"discordId":1}',
+            '{"displayNameGrams":1,"joinedAt":-1,"_id":1}',
             '{"joinedAt":-1,"_id":1}',
             '{"searchGrams":1,"joinedAt":-1,"_id":1}',
             '{"strikes":-1,"_id":1}',
@@ -204,7 +205,10 @@ describe('reads served in index order, with no in-memory sort', () => {
             ['31'],
         );
         const [read] = plans.filter(({ ns }) => ns.endsWith('.users'));
-        assert.equal(read.planSummary, 'IXSCAN { searchGrams: 1, joinedAt: -1, _id: 1 }');
+        assert.equal(
+            read.planSummary,
+            'IXSCAN { searchGrams: 1, joinedAt: -1, _id: 1 }, IXSCAN { displayNameGrams: 1, joinedAt: -1, _id: 1 }',
+        );
         assert.equal(read.hasSortStage ?? false, false);
         assert.equal(read.docsExamined, 1);
     });

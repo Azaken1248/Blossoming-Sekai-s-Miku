@@ -25,6 +25,7 @@ export interface StoredMember {
     profileVisibility?: Visibility | undefined;
     discord?: DiscordSnapshot | undefined;
     searchGrams?: string[] | undefined;
+    displayNameGrams?: string[] | undefined;
     createdAt?: Date | undefined;
     updatedAt?: Date | undefined;
 }
@@ -88,6 +89,7 @@ const userSchema = new mongoose.Schema<StoredMember>(
         },
         discord: { type: discordSnapshotSchema, default: undefined },
         searchGrams: { type: [String], default: undefined, select: false },
+        displayNameGrams: { type: [String], default: undefined, select: false },
     },
     { timestamps: true },
 );
@@ -95,6 +97,7 @@ const userSchema = new mongoose.Schema<StoredMember>(
 userSchema.index({ joinedAt: -1, _id: 1 });
 userSchema.index({ strikes: -1, _id: 1 });
 userSchema.index({ searchGrams: 1, joinedAt: -1, _id: 1 });
+userSchema.index({ displayNameGrams: 1, joinedAt: -1, _id: 1 });
 
 userSchema.pre('save', function setSearchGrams() {
     if (this.isNew || this.isModified('username') || this.isModified('discordId'))

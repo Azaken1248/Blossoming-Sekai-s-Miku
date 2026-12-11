@@ -1,6 +1,7 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { HOUR, NOW, User, at, member, useRepositories } from './repositorySupport.js';
+import { searchGramsOf } from '../../Utils/domain/search.ts';
 
 useRepositories();
 
@@ -32,6 +33,20 @@ describe('member directory records', () => {
         });
         assert.equal(await User.countDocuments({ discordId: '99' }), 0);
         assert.equal(await records.present([], NOW), 0);
+    });
+
+    test('stores the search pieces of the display name and replaces them when it changes', async () => {
+        await member('11');
+        const records = await directory();
+        const pieces = async () =>
+            (await User.findOne({ discordId: '11' }).select('+displayNameGrams').lean()).displayNameGrams;
+        await records.present([{ discordId: '11', displayName: 'Reese', avatar: null, roleIds: [] }], NOW);
+        assert.deepEqual(await pieces(), searchGramsOf('Reese'));
+        await records.present([{ discordId: '11', displayName: 'Mizuki', avatar: null, roleIds: [] }], NOW);
+        assert.deepEqual(await pieces(), searchGramsOf('Mizuki'));
+        await records.present([{ discordId: '11', displayName: null, avatar: null, roleIds: [] }], NOW);
+        assert.deepEqual(await pieces(), []);
+        assert.equal('displayNameGrams' in (await User.findOne({ discordId: '11' }).lean()), false);
     });
 
     test('a new member has no Discord block until one is stored', async () => {

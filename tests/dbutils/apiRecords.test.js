@@ -42,6 +42,23 @@ test('listUsers searches username and id literally, newest first, with a bounded
     ]);
 });
 
+test('listUsers also finds members by the Discord display name the website shows', async () => {
+    await member('41', 'zz.user', '2026-01-01');
+    await member('42', 'reed', '2026-02-01');
+    const { createMemberDirectory } = await import('../../Utils/DBUtils/memberDirectory.ts');
+    await createMemberDirectory({ members: User }).present(
+        [{ discordId: '41', displayName: 'Reese', avatar: null, roleIds: [] }],
+        new Date('2026-06-01'),
+    );
+    const names = async (search) => (await listUsers({ search })).map(({ username }) => username);
+    assert.deepEqual(await names('r'), ['reed', 'zz.user']);
+    assert.deepEqual(await names('Re'), ['reed', 'zz.user']);
+    assert.deepEqual(await names('ree'), ['reed', 'zz.user']);
+    assert.deepEqual(await names('REESE'), ['zz.user']);
+    assert.deepEqual(await names('eese'), ['zz.user']);
+    assert.deepEqual(await names('reez'), []);
+});
+
 test('listUsers returns 100 members by default and never more than 500', async () => {
     await User.insertMany(
         Array.from({ length: 501 }, (_, index) => ({
