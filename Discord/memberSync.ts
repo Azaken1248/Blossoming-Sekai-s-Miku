@@ -6,6 +6,7 @@ import { MEMBER_PAGE, memberDirectoryService, type RawGuildMember } from '../Ser
 export interface EventMember {
     readonly id: string;
     readonly guild: { readonly id: string };
+    readonly nickname?: string | null;
     readonly user: {
         readonly username: string;
         readonly globalName?: string | null;
@@ -31,6 +32,7 @@ export const rawMemberOf = (member: EventMember): RawGuildMember => ({
         global_name: member.user.globalName ?? null,
         avatar: member.user.avatar ?? null,
     },
+    nick: member.nickname ?? null,
     roles: [...member.roles.cache.keys()].filter((roleId) => roleId !== member.guild.id),
 });
 

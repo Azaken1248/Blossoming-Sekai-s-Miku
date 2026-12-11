@@ -19,14 +19,22 @@ const service = (answers = {}) => {
 describe('member directory', () => {
     test('stores a member from their server name, avatar and roles', async () => {
         const run = service();
-        await run.seen({ user: { id: '1', username: 'u1', global_name: 'One', avatar: 'a' }, roles: ['r1'] });
+        await run.seen({
+            user: { id: '1', username: 'u1', global_name: 'One', avatar: 'a' },
+            nick: 'Uno',
+            roles: ['r1'],
+        });
         await run.seen({ user: { id: '2', username: 'u2' } });
         await run.seen({ user: { id: '3', global_name: '' } });
         await run.seen({ roles: ['r1'] });
         assert.deepEqual(run.calls, [
-            ['present', [{ discordId: '1', displayName: 'One', avatar: 'a', roleIds: ['r1'] }], NOW],
-            ['present', [{ discordId: '2', displayName: 'u2', avatar: null, roleIds: [] }], NOW],
-            ['present', [{ discordId: '3', displayName: null, avatar: null, roleIds: [] }], NOW],
+            [
+                'present',
+                [{ discordId: '1', displayName: 'One', names: ['Uno', 'One', 'u1'], avatar: 'a', roleIds: ['r1'] }],
+                NOW,
+            ],
+            ['present', [{ discordId: '2', displayName: 'u2', names: ['u2'], avatar: null, roleIds: [] }], NOW],
+            ['present', [{ discordId: '3', displayName: null, names: [], avatar: null, roleIds: [] }], NOW],
             ['present', [], NOW],
         ]);
     });

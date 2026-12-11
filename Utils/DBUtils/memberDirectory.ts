@@ -5,6 +5,7 @@ import { searchGramsOf } from '../domain/search.ts';
 export interface DiscordProfile {
     readonly discordId: string;
     readonly displayName: string | null;
+    readonly names: readonly string[];
     readonly avatar: string | null;
     readonly roleIds: readonly string[];
 }
@@ -15,13 +16,20 @@ export interface MemberDirectory {
     leftUnlessSeenSince(since: Date, at: Date): Promise<number>;
 }
 
-const presence = ({ discordId, displayName, avatar, roleIds }: DiscordProfile, at: Date) => ({
+const presence = ({ discordId, displayName, names, avatar, roleIds }: DiscordProfile, at: Date) => ({
     updateOne: {
         filter: { discordId },
         update: {
             $set: {
-                discord: { displayName, avatar, roleIds: [...roleIds], inGuild: true, syncedAt: at },
-                displayNameGrams: searchGramsOf(displayName),
+                discord: {
+                    displayName,
+                    names: [...names],
+                    avatar,
+                    roleIds: [...roleIds],
+                    inGuild: true,
+                    syncedAt: at,
+                },
+                discordNameGrams: searchGramsOf(...names),
             },
         },
     },

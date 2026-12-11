@@ -74,11 +74,11 @@ const searching = (text: string) => {
     const pieces = gramsToFind(text);
     const first = { $in: pieces.slice(0, 1) };
     return [
-        { $or: [{ searchGrams: first }, { displayNameGrams: first }] },
+        { $or: [{ searchGrams: first }, { discordNameGrams: first }] },
         {
             $or: [
                 { searchGrams: { $all: pieces }, $or: [{ username: pattern }, { discordId: pattern }] },
-                { displayNameGrams: { $all: pieces }, 'discord.displayName': pattern },
+                { discordNameGrams: { $all: pieces }, 'discord.names': pattern },
             ],
         },
     ];

@@ -48,7 +48,7 @@ export const memberAt = (index, anchor) => {
         discordId: discordIdOf(index),
         username: `member${String(index)}`,
         searchGrams: searchGramsOf(discordIdOf(index), `member${String(index)}`),
-        displayNameGrams: searchGramsOf(`Member ${String(index)}`),
+        discordNameGrams: searchGramsOf(`Member ${String(index)}`, `member${String(index)}`),
         strikes: strikesOf(unit(index, 4)),
         isOnHiatus: !deboarded && unit(index, 5) < 0.03,
         isDeboarded: deboarded,
@@ -60,6 +60,7 @@ export const memberAt = (index, anchor) => {
         profileVisibility: isPublic(index) ? 'public' : 'private',
         discord: {
             displayName: `Member ${String(index)}`,
+            names: [`Member ${String(index)}`, `member${String(index)}`],
             avatar: null,
             roleIds: [],
             inGuild: !deboarded,

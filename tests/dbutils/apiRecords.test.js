@@ -42,12 +42,12 @@ test('listUsers searches username and id literally, newest first, with a bounded
     ]);
 });
 
-test('listUsers also finds members by the Discord display name the website shows', async () => {
+test('listUsers also finds members by their server nickname, display name and Discord username', async () => {
     await member('41', 'zz.user', '2026-01-01');
     await member('42', 'reed', '2026-02-01');
     const { createMemberDirectory } = await import('../../Utils/DBUtils/memberDirectory.ts');
     await createMemberDirectory({ members: User }).present(
-        [{ discordId: '41', displayName: 'Reese', avatar: null, roleIds: [] }],
+        [{ discordId: '41', displayName: 'Rosie', names: ['reese', 'Rosie', 'headmusic'], avatar: null, roleIds: [] }],
         new Date('2026-06-01'),
     );
     const names = async (search) => (await listUsers({ search })).map(({ username }) => username);
@@ -56,6 +56,10 @@ test('listUsers also finds members by the Discord display name the website shows
     assert.deepEqual(await names('ree'), ['reed', 'zz.user']);
     assert.deepEqual(await names('REESE'), ['zz.user']);
     assert.deepEqual(await names('eese'), ['zz.user']);
+    assert.deepEqual(await names('ROSIE'), ['zz.user']);
+    assert.deepEqual(await names('music'), ['zz.user']);
+    assert.deepEqual(await names('h'), ['zz.user']);
+    assert.deepEqual(await names('zz.u'), ['zz.user']);
     assert.deepEqual(await names('reez'), []);
 });
 

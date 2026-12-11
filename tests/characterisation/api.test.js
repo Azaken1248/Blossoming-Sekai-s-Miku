@@ -74,7 +74,7 @@ const record = async (t, call) => {
     const logs = captureLogs(t);
     const response = await call;
     const users = await User.collection
-        .find({}, { projection: { searchGrams: 0, displayNameGrams: 0 } })
+        .find({}, { projection: { searchGrams: 0, discordNameGrams: 0 } })
         .sort({ discordId: 1 })
         .toArray();
     const assignments = await Assignment.collection.find({}).sort({ assignedAt: 1, taskName: 1 }).toArray();
