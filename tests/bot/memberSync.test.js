@@ -8,9 +8,10 @@ let database;
 let User;
 let sync;
 
-const eventMember = (id, { guildId = GUILD, globalName, avatar, roles = [] } = {}) => ({
+const eventMember = (id, { guildId = GUILD, nickname, globalName, avatar, roles = [] } = {}) => ({
     id,
     guild: { id: guildId },
+    nickname,
     user: { username: `u${id}`, globalName, avatar },
     roles: { cache: new Map([[guildId, {}], ...roles.map((role) => [role, {}])]) },
 });
@@ -36,12 +37,17 @@ after(() => database.stop());
 
 describe('member events', () => {
     test('reads a discord.js member as Discord sends it, without the everyone role', () => {
-        assert.deepEqual(sync.rawMemberOf(eventMember('11', { globalName: 'Eleven', avatar: 'a', roles: ['r1'] })), {
-            user: { id: '11', username: 'u11', global_name: 'Eleven', avatar: 'a' },
-            roles: ['r1'],
-        });
+        assert.deepEqual(
+            sync.rawMemberOf(eventMember('11', { nickname: 'Elf', globalName: 'Eleven', avatar: 'a', roles: ['r1'] })),
+            {
+                user: { id: '11', username: 'u11', global_name: 'Eleven', avatar: 'a' },
+                nick: 'Elf',
+                roles: ['r1'],
+            },
+        );
         assert.deepEqual(sync.rawMemberOf(eventMember('11')), {
             user: { id: '11', username: 'u11', global_name: null, avatar: null },
+            nick: null,
             roles: [],
         });
     });
@@ -49,8 +55,9 @@ describe('member events', () => {
     test('keeps the stored member up to date as people join, change and leave', async () => {
         const client = fakeClient();
         sync.watchMembers(client, GUILD);
-        await client.handlers.get('guildMemberAdd')(eventMember('11', { globalName: 'Eleven' }));
+        await client.handlers.get('guildMemberAdd')(eventMember('11', { nickname: 'Elf', globalName: 'Eleven' }));
         assert.equal((await discordOf('11')).displayName, 'Eleven');
+        assert.deepEqual((await discordOf('11')).names, ['Elf', 'Eleven', 'u11']);
         await client.handlers.get('guildMemberUpdate')(eventMember('11'), eventMember('11', { roles: ['r2'] }));
         assert.deepEqual((await discordOf('11')).roleIds, ['r2']);
         await client.handlers.get('guildMemberRemove')(eventMember('11'));

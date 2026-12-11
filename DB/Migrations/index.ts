@@ -7,7 +7,7 @@ import deboardedNames from './0006-deboarded-names.ts';
 import freeMembersIndex from './0007-free-members-index.ts';
 import readIndexes from './0008-read-indexes.ts';
 import memberSearchGrams from './0009-member-search-grams.ts';
-import displayNameGrams from './0010-display-name-grams.ts';
+import discordNameGrams from './0010-discord-name-grams.ts';
 import type { Migration } from './types.ts';
 
 export const MIGRATIONS: readonly Migration[] = [
@@ -20,5 +20,5 @@ export const MIGRATIONS: readonly Migration[] = [
     freeMembersIndex,
     readIndexes,
     memberSearchGrams,
-    displayNameGrams,
+    discordNameGrams,
 ];

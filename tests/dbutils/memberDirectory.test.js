@@ -18,14 +18,15 @@ describe('member directory records', () => {
         const records = await directory();
         const stored = await records.present(
             [
-                { discordId: '11', displayName: 'Eleven', avatar: 'a', roleIds: ['r1'] },
-                { discordId: '99', displayName: 'Stranger', avatar: null, roleIds: [] },
+                { discordId: '11', displayName: 'Eleven', names: ['Eleven'], avatar: 'a', roleIds: ['r1'] },
+                { discordId: '99', displayName: 'Stranger', names: ['Stranger'], avatar: null, roleIds: [] },
             ],
             NOW,
         );
         assert.equal(stored, 1);
         assert.deepEqual(await discordOf('11'), {
             displayName: 'Eleven',
+            names: ['Eleven'],
             avatar: 'a',
             roleIds: ['r1'],
             inGuild: true,
@@ -35,18 +36,21 @@ describe('member directory records', () => {
         assert.equal(await records.present([], NOW), 0);
     });
 
-    test('stores the search pieces of the display name and replaces them when it changes', async () => {
+    test('stores the search pieces of every Discord name and replaces them when they change', async () => {
         await member('11');
         const records = await directory();
         const pieces = async () =>
-            (await User.findOne({ discordId: '11' }).select('+displayNameGrams').lean()).displayNameGrams;
-        await records.present([{ discordId: '11', displayName: 'Reese', avatar: null, roleIds: [] }], NOW);
-        assert.deepEqual(await pieces(), searchGramsOf('Reese'));
-        await records.present([{ discordId: '11', displayName: 'Mizuki', avatar: null, roleIds: [] }], NOW);
+            (await User.findOne({ discordId: '11' }).select('+discordNameGrams').lean()).discordNameGrams;
+        const names = (...list) => [
+            { discordId: '11', displayName: list[1] ?? null, names: list, avatar: null, roleIds: [] },
+        ];
+        await records.present(names('reese', 'Reese', 'headmusic'), NOW);
+        assert.deepEqual(await pieces(), searchGramsOf('reese', 'Reese', 'headmusic'));
+        await records.present(names('Mizuki'), NOW);
         assert.deepEqual(await pieces(), searchGramsOf('Mizuki'));
-        await records.present([{ discordId: '11', displayName: null, avatar: null, roleIds: [] }], NOW);
+        await records.present(names(), NOW);
         assert.deepEqual(await pieces(), []);
-        assert.equal('displayNameGrams' in (await User.findOne({ discordId: '11' }).lean()), false);
+        assert.equal('discordNameGrams' in (await User.findOne({ discordId: '11' }).lean()), false);
     });
 
     test('a new member has no Discord block until one is stored', async () => {
@@ -57,10 +61,14 @@ describe('member directory records', () => {
     test('marks a member who left', async () => {
         await member('11');
         const records = await directory();
-        await records.present([{ discordId: '11', displayName: 'Eleven', avatar: 'a', roleIds: [] }], NOW);
+        await records.present(
+            [{ discordId: '11', displayName: 'Eleven', names: ['Eleven'], avatar: 'a', roleIds: [] }],
+            NOW,
+        );
         await records.left('11', at(HOUR));
         assert.deepEqual(await discordOf('11'), {
             displayName: 'Eleven',
+            names: ['Eleven'],
             avatar: 'a',
             roleIds: [],
             inGuild: false,
@@ -71,8 +79,11 @@ describe('member directory records', () => {
     test('after a sync, marks everyone not seen since it began as left, once', async () => {
         for (const id of ['11', '12', '13', '14']) await member(id);
         const records = await directory();
-        await records.present([{ discordId: '11', displayName: null, avatar: null, roleIds: [] }], at(-HOUR));
-        await records.present([{ discordId: '12', displayName: null, avatar: null, roleIds: [] }], NOW);
+        await records.present(
+            [{ discordId: '11', displayName: null, names: [], avatar: null, roleIds: [] }],
+            at(-HOUR),
+        );
+        await records.present([{ discordId: '12', displayName: null, names: [], avatar: null, roleIds: [] }], NOW);
         await records.left('13', at(-HOUR));
         assert.equal(await records.leftUnlessSeenSince(NOW, at(HOUR)), 2);
         const states = {};

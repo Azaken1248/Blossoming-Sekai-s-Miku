@@ -10,6 +10,7 @@ export interface RawGuildMember {
         readonly global_name?: string | null;
         readonly avatar?: string | null;
     };
+    readonly nick?: string | null;
     readonly roles?: readonly string[];
 }
 
@@ -22,12 +23,15 @@ export interface SyncSummary {
 }
 
 const profilesOf = (members: readonly RawGuildMember[]): DiscordProfile[] =>
-    members.flatMap(({ user, roles }) =>
+    members.flatMap(({ user, nick, roles }) =>
         user?.id
             ? [
                   {
                       discordId: user.id,
                       displayName: user.global_name || user.username || null,
+                      names: [
+                          ...new Set([nick, user.global_name, user.username].filter((name): name is string => !!name)),
+                      ],
                       avatar: user.avatar ?? null,
                       roleIds: roles ?? [],
                   },
