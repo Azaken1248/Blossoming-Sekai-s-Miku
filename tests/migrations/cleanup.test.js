@@ -1,57 +1,9 @@
-import { after, before, describe, test } from 'node:test';
+import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import mongoose, { Types } from 'mongoose';
-import { startDatabase } from '../support/database.js';
-import { searchGramsOf } from '../../Utils/domain/search.ts';
+import { Types } from 'mongoose';
+import { useMigrationSteps } from './stepSupport.js';
 
-let database;
-let baseline;
-let MigrationCheckError;
-const steps = {};
-
-before(async () => {
-    database = await startDatabase('sekai_cleanup');
-    ({ default: baseline } = await import('../../DB/Migrations/0001-baseline.ts'));
-    ({ MigrationCheckError } = await import('../../DB/Migrations/checks.ts'));
-    for (const id of [
-        '0002-drop-member-task-list',
-        '0003-task-source-id',
-        '0004-extended-from-count',
-        '0005-timestamps',
-        '0006-deboarded-names',
-        '0007-free-members-index',
-        '0008-read-indexes',
-        '0009-member-search-grams',
-        '0010-discord-name-grams',
-    ]) {
-        steps[id] = (await import(`../../DB/Migrations/${id}.ts`)).default;
-    }
-});
-
-after(async () => {
-    await database.stop();
-});
-
-let fresh = 0;
-const emptyDatabase = async () => {
-    fresh += 1;
-    const db = mongoose.connection.client.db(`cleanup_${String(fresh)}`);
-    await baseline.up({ db });
-    return { db };
-};
-
-const roundTrip = async (migration, context) => {
-    await migration.up(context);
-    await migration.verify(context, 'up');
-    await migration.down(context);
-    await migration.verify(context, 'down');
-};
-
-const rejectsCheck = (promise) =>
-    assert.rejects(promise, (error) => {
-        assert.ok(error instanceof MigrationCheckError);
-        return true;
-    });
+const { steps, emptyDatabase, roundTrip, rejectsCheck, indexesOf } = useMigrationSteps('sekai_cleanup');
 
 const names = async ({ db }) => (await db.collection('assignments').listIndexes().toArray()).map(({ name }) => name);
 
@@ -249,9 +201,6 @@ describe('0007-free-members-index', () => {
     });
 });
 
-const indexesOf = async ({ db }, collection) =>
-    (await db.collection(collection).listIndexes().toArray()).map(({ name }) => name);
-
 describe('0008-read-indexes', () => {
     test('adds the tie-broken strikes, member history and audit indexes in place of the old ones, and back', async () => {
         const context = await emptyDatabase();
@@ -269,90 +218,6 @@ describe('0008-read-indexes', () => {
         assert.ok((await indexesOf(context, 'users')).includes('strikes_-1'));
         assert.ok(!(await indexesOf(context, 'assignments')).includes('discordUserId_1_assignedAt_-1__id_1'));
         await rejectsCheck(steps['0008-read-indexes'].verify(context, 'up'));
-    });
-});
-
-describe('0009-member-search-grams', () => {
-    test('stores search pieces for every member in batches, and down removes them', async () => {
-        const context = await emptyDatabase();
-        await steps['0007-free-members-index'].up(context);
-        const users = context.db.collection('users');
-        await users.insertMany(
-            Array.from({ length: 1_001 }, (_unused, index) => ({
-                discordId: String(1_000 + index),
-                username: index === 0 ? 'Hatsune Miku' : `member${String(index)}`,
-            })),
-        );
-        await users.insertOne({ discordId: '9', username: null });
-        await rejectsCheck(steps['0009-member-search-grams'].verify(context, 'up'));
-        await steps['0009-member-search-grams'].up(context);
-        await steps['0009-member-search-grams'].verify(context, 'up');
-        assert.deepEqual(
-            (await users.findOne({ discordId: '1000' })).searchGrams,
-            searchGramsOf('1000', 'Hatsune Miku'),
-        );
-        assert.deepEqual((await users.findOne({ discordId: '9' })).searchGrams, ['^9']);
-        assert.equal(await users.countDocuments({ searchGrams: { $exists: false } }), 0);
-        assert.ok((await indexesOf(context, 'users')).includes('searchGrams_1_joinedAt_-1__id_1'));
-        await rejectsCheck(steps['0009-member-search-grams'].verify(context, 'down'));
-        await steps['0009-member-search-grams'].down(context);
-        await steps['0009-member-search-grams'].verify(context, 'down');
-        assert.equal(await users.countDocuments({ searchGrams: { $exists: true } }), 0);
-        assert.ok(!(await indexesOf(context, 'users')).includes('searchGrams_1_joinedAt_-1__id_1'));
-        await rejectsCheck(steps['0009-member-search-grams'].verify(context, 'up'));
-    });
-
-    test('an empty members collection needs no writes', async () => {
-        const context = await emptyDatabase();
-        await steps['0007-free-members-index'].up(context);
-        await steps['0009-member-search-grams'].up(context);
-        await steps['0009-member-search-grams'].verify(context, 'up');
-        await steps['0009-member-search-grams'].down(context);
-        await steps['0009-member-search-grams'].verify(context, 'down');
-    });
-});
-
-describe('0010-discord-name-grams', () => {
-    test('stores names and pieces for every Discord display name in batches, and down removes them', async () => {
-        const context = await emptyDatabase();
-        await steps['0009-member-search-grams'].up(context);
-        const users = context.db.collection('users');
-        await users.insertMany(
-            Array.from({ length: 1_001 }, (_unused, index) => ({
-                discordId: String(1_000 + index),
-                discord: { displayName: index === 0 ? 'Reese' : `Member ${String(index)}` },
-            })),
-        );
-        await users.insertMany([{ discordId: '8' }, { discordId: '9', discord: { displayName: null } }]);
-        const step = steps['0010-discord-name-grams'];
-        await rejectsCheck(step.verify(context, 'up'));
-        await step.up(context);
-        await step.verify(context, 'up');
-        const reese = await users.findOne({ discordId: '1000' });
-        assert.deepEqual(reese.discordNameGrams, searchGramsOf('Reese'));
-        assert.deepEqual(reese.discord.names, ['Reese']);
-        assert.equal(await users.countDocuments({ discordNameGrams: { $exists: true } }), 1_001);
-        assert.ok((await indexesOf(context, 'users')).includes('discordNameGrams_1_joinedAt_-1__id_1'));
-        await rejectsCheck(step.verify(context, 'down'));
-        await step.down(context);
-        await step.verify(context, 'down');
-        assert.equal(await users.countDocuments({ discordNameGrams: { $exists: true } }), 0);
-        assert.equal(await users.countDocuments({ 'discord.names': { $exists: true } }), 0);
-        assert.ok(!(await indexesOf(context, 'users')).includes('discordNameGrams_1_joinedAt_-1__id_1'));
-        await users.updateOne({ discordId: '8' }, { $set: { discordNameGrams: [] } });
-        await rejectsCheck(step.verify(context, 'down'));
-        await users.updateOne({ discordId: '8' }, { $unset: { discordNameGrams: '' }, $set: { 'discord.names': [] } });
-        await rejectsCheck(step.verify(context, 'down'));
-        await step.up(context);
-        await users.updateOne({ discordId: '1000' }, { $unset: { 'discord.names': '' } });
-        await rejectsCheck(step.verify(context, 'up'));
-    });
-
-    test('an empty members collection needs no writes', async () => {
-        const context = await emptyDatabase();
-        await steps['0009-member-search-grams'].up(context);
-        await steps['0010-discord-name-grams'].up(context);
-        await steps['0010-discord-name-grams'].verify(context, 'up');
     });
 });
 
