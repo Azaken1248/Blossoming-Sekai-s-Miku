@@ -524,6 +524,8 @@ The `scale:` scripts prove the data layer, API and bot at production size agains
 - `npm run scale:bot -- --out DIR` adds 10k, 100k and 1M members to a bot client that uses the real cache limits. It records the heap after each, and again after an idle sweep.
 - `npm run scale:report -- --out DIR` writes `DIR/report.md`, which compares every number with its target. A load run that did not finish is marked partial, with what it reached.
 
+On the server's 5400 rpm disk, with MongoDB's cache at 1.5 GB, the 1M-member run (100M tasks, 16 GB of indexes) found no read scanning a collection. Member search answered in 204 ms. The reads that pass 100 ms there are the ones that fetch many of one member's tasks: the task tally behind the summary (1.4 s p95 for 269 tasks), member history (364 ms for 50), task by name (237 ms) and the member tasks page (149 ms). Each already reads only the tasks it returns, so the time is disk seeks, not the query; at 10k members the tally takes 16 ms. A covering index would add several GB more to the same cache, so it waits until a real server nears that size. The scheduler and the analytics full passes are the other limits on this disk (see Reminder System and the stats `503`).
+
 ## Permission Roles
 
 ### Owner
