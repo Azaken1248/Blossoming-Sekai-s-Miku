@@ -5,6 +5,17 @@ import { toTask } from './mappers.ts';
 import { addStrikeOnce, decrementStrikes } from './strikeUpdates.ts';
 import type { TaskRepository } from './types.ts';
 
+const completion = (now: Date) => [
+    {
+        $set: {
+            status: TASK_STATUS.Completed,
+            completedAt: now,
+            deadline: { $ifNull: ['$deadline', now] },
+            pausedAt: null,
+        },
+    },
+];
+
 type TaskResolution = Pick<TaskRepository, 'complete' | 'completeAndForgive' | 'markLateAndStrike'>;
 
 export const createTaskResolution = ({
@@ -15,11 +26,10 @@ export const createTaskResolution = ({
 }: RepositoryDependencies): TaskResolution => ({
     complete: async (id) => {
         const stored = await tasks
-            .findOneAndUpdate(
-                { _id: id, status: { $in: OPEN_STATUSES } },
-                { status: TASK_STATUS.Completed, completedAt: clock.now() },
-                { returnDocument: 'after' },
-            )
+            .findOneAndUpdate({ _id: id, status: { $in: OPEN_STATUSES } }, completion(clock.now()), {
+                returnDocument: 'after',
+                updatePipeline: true,
+            })
             .lean<StoredTask>();
         return stored ? toTask(stored) : null;
     },
@@ -27,11 +37,11 @@ export const createTaskResolution = ({
     completeAndForgive: (id) =>
         transaction(async (session) => {
             const stored = await tasks
-                .findOneAndUpdate(
-                    { _id: id, status: { $in: OPEN_STATUSES } },
-                    { status: TASK_STATUS.Completed, completedAt: clock.now() },
-                    { returnDocument: 'after', session },
-                )
+                .findOneAndUpdate({ _id: id, status: { $in: OPEN_STATUSES } }, completion(clock.now()), {
+                    returnDocument: 'after',
+                    session,
+                    updatePipeline: true,
+                })
                 .lean<StoredTask>();
             if (!stored) return null;
             const strikes = await decrementStrikes(members, { _id: stored.userId });

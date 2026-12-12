@@ -2,6 +2,7 @@ import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import mongoose from 'mongoose';
 import {
+    NOW,
     HOUR,
     DAY,
     ROUNDS,
@@ -30,7 +31,7 @@ describe('a transaction that cannot commit leaves no trace of', () => {
         ['marking a task late', async (_user, id) => aborted.tasks.markLateAndStrike(id)],
         ['removing a task', async (_user, id) => aborted.tasks.remove(id)],
         ['starting a hiatus', async () => aborted.members.startHiatus('11')],
-        ['ending a hiatus', async () => aborted.members.endHiatus('11', () => at(DAY))],
+        ['ending a hiatus', async () => aborted.members.endHiatus('11')],
     ]) {
         test(name, async () => {
             const user = await member('11', { strikes: 1, isOnHiatus: name === 'ending a hiatus' });
@@ -131,8 +132,8 @@ describe('races', () => {
 
     test('one hiatus ends once, and one member is deboarded once', () =>
         repeat(async () => {
-            await task(await member('11', { isOnHiatus: true }));
-            const ended = await Promise.all([1, 2].map(() => members.endHiatus('11', () => at(DAY))));
+            await task(await member('11', { isOnHiatus: true }), { deadline: null, pausedAt: NOW, durationMs: DAY });
+            const ended = await Promise.all([1, 2].map(() => members.endHiatus('11')));
             assert.equal(count(ended, Boolean), 1);
             const deboarded = await Promise.all([1, 2].map(() => members.deboard('11', 'Bye')));
             assert.equal(count(deboarded, Boolean), 1);

@@ -3,7 +3,9 @@ import { config } from '../support/guild.js';
 import {
     HIATUS_CHANNEL_ID,
     NOW,
+    PAUSED,
     ROLE,
+    WEEK,
     recording,
     run,
     seedTask,
@@ -155,7 +157,7 @@ describe('actions that lose a race', () => {
     test('/endhiatus reports a hiatus ended by someone else meanwhile', async (t) => {
         const { va } = state.cast;
         await setUser(state, va, { isOnHiatus: true });
-        await seedTask(state, va, { deadline: new Date('2099-12-31') });
+        await seedTask(state, va, { ...PAUSED, durationMs: 2 * WEEK });
         beforeQuery(t, state.User, 'updateOne', 1, () =>
             state.User.collection.updateOne({ discordId: va.id }, { $set: { isOnHiatus: false } }),
         );

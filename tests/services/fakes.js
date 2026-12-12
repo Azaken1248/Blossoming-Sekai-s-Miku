@@ -38,6 +38,7 @@ export const task = (id, extra = {}) => ({
     hasExtended: false,
     extensionCount: 0,
     customExtension: null,
+    deadline: new Date('2026-07-01T00:00:00Z'),
     ...extra,
 });
 export const member = (extra = {}) => ({

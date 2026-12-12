@@ -2,7 +2,7 @@ import { EmbedBuilder } from 'discord.js';
 import { taskTitle } from '../../Utils/domain/assignments.ts';
 import type { Task } from '../../Utils/domain/model.ts';
 import type { AvatarUser } from '../ports.ts';
-import { listFields } from './format.ts';
+import { listFields, PAUSED_DEADLINE } from './format.ts';
 
 export interface FreeMemberView {
     readonly discordId: string;
@@ -15,7 +15,7 @@ export interface AvailabilityView extends FreeMemberView {
     readonly activeTask: Task | null;
 }
 
-const floorUnix = (date: Date): string => String(Math.floor(new Date(date).getTime() / 1000));
+const floorUnix = (date: Date | null): string => String(Math.floor(Number(date) / 1000));
 
 const statusLine = ({ isFree, isOnHiatus }: AvailabilityView): string =>
     `${isFree ? '✨' : '🔥'} Current Status: ${isFree ? '**FREE**' : '**BUSY**'}${isOnHiatus ? ` (On Hiatus 🏝️)` : ''}`;
@@ -26,7 +26,7 @@ const workField = ({ isOnHiatus, activeTask }: AvailabilityView) =>
               name: 'Current Task',
               value: `**${taskTitle(activeTask)}**
 Role: ${activeTask.roleName}
-Deadline: <t:${floorUnix(activeTask.deadline)}:R>`,
+Deadline: ${activeTask.deadline ? `<t:${floorUnix(activeTask.deadline)}:R>` : PAUSED_DEADLINE}`,
               inline: false,
           }
         : {

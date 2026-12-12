@@ -11,7 +11,9 @@ export interface StoredTask {
     taskName?: string | undefined;
     description?: string | undefined;
     assignedAt?: Date | undefined;
-    deadline: Date;
+    deadline: Date | null;
+    pausedAt?: Date | null | undefined;
+    durationMs?: number | undefined;
     extensionCount?: number | undefined;
     customExtension?: number | null | undefined;
     submissionChannelId?: string | null | undefined;
@@ -64,8 +66,13 @@ const assignmentSchema = new mongoose.Schema<StoredTask>(
         },
         deadline: {
             type: Date,
-            required: true,
+            default: null,
         },
+        pausedAt: {
+            type: Date,
+            default: null,
+        },
+        durationMs: Number,
         extensionCount: {
             type: Number,
             default: 0,

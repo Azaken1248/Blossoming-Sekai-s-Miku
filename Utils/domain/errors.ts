@@ -28,6 +28,7 @@ export interface DomainErrorDetails {
     TASK_IS_PERMANENT: { readonly title: string };
     TASK_NAME_UNKNOWN: { readonly taskName: string };
     TASK_NOT_FOUND: undefined;
+    TASK_PAUSED: undefined;
     TASK_RESOLVED: undefined;
     TASK_SOURCE_TAKEN: undefined;
     TASK_TYPE_INVALID: {

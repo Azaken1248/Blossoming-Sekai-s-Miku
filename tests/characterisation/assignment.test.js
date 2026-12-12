@@ -1,5 +1,5 @@
 import { describe, test } from 'node:test';
-import { DAY, NOW, ROLE, recording, run, seedTask, useCharacterisation, BULK_ID } from './harness.js';
+import { DAY, NOW, PAUSED, ROLE, WEEK, recording, run, seedTask, useCharacterisation, BULK_ID } from './harness.js';
 
 const state = useCharacterisation('assignment');
 const command = (name, user, options = {}, subcommand = null) =>
@@ -226,10 +226,10 @@ describe('/tasks', () => {
         t.assert.snapshot(await recording(state));
     });
 
-    test('shows N/A deadlines for a member on hiatus', async (t) => {
+    test('shows paused tasks without a deadline for a member on hiatus', async (t) => {
         const { va } = state.cast;
         await state.User.updateOne({ discordId: va.id }, { isOnHiatus: true });
-        await seedTask(state, va, { taskName: 'Paused one', deadline: new Date('2099-12-31') });
+        await seedTask(state, va, { taskName: 'Paused one', ...PAUSED, durationMs: 2 * WEEK });
         await run(state, command('tasks', va));
         t.assert.snapshot(await recording(state));
     });

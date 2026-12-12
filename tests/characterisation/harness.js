@@ -9,6 +9,7 @@ import { hideDataUris } from '../support/discordRest.js';
 export const NOW = Date.parse('2026-06-15T12:00:00.000Z');
 export const DAY = 24 * 60 * 60 * 1000;
 export const WEEK = 7 * DAY;
+export const PAUSED = { deadline: null, pausedAt: new Date(NOW - DAY) };
 export const BULK_ID = '00000000-0000-4000-8000-000000000001';
 export const ROLE = {
     VA: '1449411540351713503',

@@ -1,7 +1,7 @@
 import type { DueReminder, ReminderThresholds, Task } from './model.ts';
 
-const thresholdFor = (task: Task, thresholds: ReminderThresholds) => {
-    const duration = task.deadline.getTime() - task.assignedAt.getTime();
+const thresholdFor = (task: Task, deadline: Date, thresholds: ReminderThresholds) => {
+    const duration = task.durationMs ?? deadline.getTime() - task.assignedAt.getTime();
     if (duration <= thresholds.SHORT_TASK.duration) return thresholds.SHORT_TASK;
     if (duration <= thresholds.MEDIUM_TASK.duration) return thresholds.MEDIUM_TASK;
     return thresholds.LONG_TASK;
@@ -15,9 +15,9 @@ export const reminderWindow = (thresholds: ReminderThresholds): number =>
     );
 
 export const dueReminder = (task: Task, thresholds: ReminderThresholds, now: Date): DueReminder | null => {
-    if (task.finalReminderSent) return null;
+    if (task.finalReminderSent || !task.deadline) return null;
     const remaining = task.deadline.getTime() - now.getTime();
-    const { firstReminder, finalReminder } = thresholdFor(task, thresholds);
+    const { firstReminder, finalReminder } = thresholdFor(task, task.deadline, thresholds);
     if (remaining <= finalReminder) return { task, reminderType: 'final' };
     if (!task.firstReminderSent && remaining <= firstReminder) return { task, reminderType: 'first' };
     return null;

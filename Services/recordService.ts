@@ -1,5 +1,5 @@
 import type { Clock, NewTask } from '../Utils/DBUtils/types.ts';
-import { plannedDeadline } from '../Utils/domain/assignments.ts';
+import { plannedDuration } from '../Utils/domain/assignments.ts';
 import type { AuditTarget, AuditTrail } from '../Utils/domain/audit.ts';
 import { pageFrom, type PageRequest } from '../Utils/domain/cursor.ts';
 import { DomainError } from '../Utils/domain/errors.ts';
@@ -53,11 +53,11 @@ const recordTarget = (record: TaskRecord): AuditTarget => {
 };
 
 const assignWith =
-    ({ records, rules, clock, audit }: Dependencies) =>
+    ({ records, rules, audit }: Dependencies) =>
     ({ discordId, roleName, taskName, description, ...request }: StoredAssignment, source?: TaskSource) =>
         audit.within(async (note) => {
             const table = rules();
-            const deadline = plannedDeadline(request, table, clock.now());
+            const durationMs = plannedDuration(request, table);
             const owner = await records.taskOwner(discordId);
             if (!owner) throw new DomainError('MEMBER_NOT_FOUND');
             if (owner.isDeboarded) throw new DomainError('MEMBER_DEBOARDED');
@@ -70,7 +70,7 @@ const assignWith =
                     taskType: request.taskType,
                     taskName,
                     description,
-                    deadline,
+                    durationMs,
                     ...(source === undefined ? {} : { sourceId: source.id, sourceHash: source.hash }),
                 }),
             );
@@ -78,7 +78,7 @@ const assignWith =
                 note({
                     action: 'task.assigned',
                     target: recordTarget(once.value as TaskRecord),
-                    change: { deadline: { to: deadline } },
+                    change: { deadline: { to: (once.value as TaskRecord)['deadline'] } },
                 });
             }
             return once;

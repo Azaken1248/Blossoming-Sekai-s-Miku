@@ -19,7 +19,7 @@ export interface NewTask {
     readonly taskType: string;
     readonly taskName?: string;
     readonly description?: string;
-    readonly deadline: Date;
+    readonly durationMs: number;
     readonly customExtension?: number | null;
     readonly sourceId?: string | undefined;
     readonly sourceHash?: string | undefined;
@@ -72,6 +72,8 @@ export interface HiatusEnd {
 
 export type SeenTask = Pick<Task, 'deadline' | 'extensionCount'>;
 
+export type ScheduledTask = Task & { readonly deadline: Date };
+
 export interface Clock {
     now(): Date;
 }
@@ -91,7 +93,7 @@ export interface TaskRepository {
     setSubmissionChannel(id: string, channelId: string): Promise<void>;
     complete(id: string): Promise<Task | null>;
     completeAndForgive(id: string): Promise<CompletedTask | null>;
-    extend(id: string, extensionMs: number, seen?: SeenTask): Promise<Task>;
+    extend(id: string, extensionMs: number, seen?: SeenTask): Promise<ScheduledTask>;
     markLateAndStrike(id: string): Promise<MarkLateResult>;
     remove(id: string): Promise<RemoveResult>;
 }
@@ -111,5 +113,5 @@ export interface MemberRepository {
     listFree(): Promise<FreeMember[]>;
     findAvailability(discordId: string): Promise<Availability | null>;
     startHiatus(discordId: string): Promise<number>;
-    endHiatus(discordId: string, freshDeadline: (task: Task) => Date | null): Promise<HiatusEnd | null>;
+    endHiatus(discordId: string): Promise<HiatusEnd | null>;
 }

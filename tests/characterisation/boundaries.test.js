@@ -1,6 +1,18 @@
 import { describe, mock, test } from 'node:test';
 import { config } from '../support/guild.js';
-import { DAY, NOW, ROLE, recording, run, seedTask, setUser, useCharacterisation, BULK_ID } from './harness.js';
+import {
+    DAY,
+    NOW,
+    PAUSED,
+    ROLE,
+    WEEK,
+    recording,
+    run,
+    seedTask,
+    setUser,
+    useCharacterisation,
+    BULK_ID,
+} from './harness.js';
 import { HOUR, withConfig, boundaryActions } from './boundaryHelpers.js';
 
 const state = useCharacterisation('boundaries');
@@ -56,7 +68,7 @@ describe('tasks without a name', () => {
     test('/endhiatus restores unnamed standard tasks and reports only restored ones', async (t) => {
         const { va } = state.cast;
         await setUser(state, va, { isOnHiatus: true });
-        await seedTask(state, va, { deadline: new Date('2099-12-31') });
+        await seedTask(state, va, { ...PAUSED, durationMs: 2 * WEEK });
         await run(state, command('endhiatus', va));
         t.assert.snapshot(await recording(state));
     });
@@ -64,7 +76,7 @@ describe('tasks without a name', () => {
     test('/endhiatus names an unnamed custom task by type when leaving it paused', async (t) => {
         const { va } = state.cast;
         await setUser(state, va, { isOnHiatus: true });
-        await seedTask(state, va, { taskType: 'custom', deadline: new Date('2099-12-31') });
+        await seedTask(state, va, { taskType: 'custom', ...PAUSED });
         await run(state, command('endhiatus', va));
         t.assert.snapshot(await recording(state));
     });

@@ -75,6 +75,13 @@ const DOMAIN_PROBLEMS: { readonly [Code in DomainErrorCode]?: DomainAnswer<Code>
     TASK_CHANGED: () =>
         problem(409, 'TASK_CHANGED', 'Task changed', 'Another request changed this task; read it again and retry.'),
     TASK_NOT_FOUND: () => problem(404, 'TASK_NOT_FOUND', 'Task not found'),
+    TASK_PAUSED: () =>
+        problem(
+            409,
+            'TASK_PAUSED',
+            'Task is paused',
+            'The member is on hiatus; the task has no deadline until they return.',
+        ),
 };
 
 const domainProblem = (error: DomainError): Problem | null => {

@@ -1,7 +1,7 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder } from 'discord.js';
 import { taskTitle } from '../../Utils/domain/assignments.ts';
 import type { Member, Task } from '../../Utils/domain/model.ts';
-import { clip, FIELD_LIMIT, unix } from './format.ts';
+import { clip, dueAt, FIELD_LIMIT } from './format.ts';
 
 export interface HistoryFilterView {
     readonly targetUser: { readonly username: string } | null;
@@ -38,7 +38,7 @@ const filterLine = ({ targetUser, taskName, status, roleName }: HistoryFilterVie
 const historyField = (task: HistoryPageView['tasks'][number]) => {
     const icon = STATUS_ICONS[task.status] ?? 'ℹ️';
     const extended = task.hasExtended ? ' [Extended]' : '';
-    let value = `**User:** ${task.member?.username || 'Unknown'}\n**Role:** ${task.roleName}\n**Type:** ${task.taskType}\n**Status:** ${task.status}${extended}\n**Assigned:** ${new Date(task.assignedAt).toLocaleString()}\n**Deadline:** <t:${String(unix(task.deadline))}:F>`;
+    let value = `**User:** ${task.member?.username || 'Unknown'}\n**Role:** ${task.roleName}\n**Type:** ${task.taskType}\n**Status:** ${task.status}${extended}\n**Assigned:** ${new Date(task.assignedAt).toLocaleString()}\n**Deadline:** ${dueAt(task.deadline, 'F')}`;
     if (task.description) value += `\n**Description:** ${task.description}`;
     return { name: `${icon} ${taskTitle(task)}`, value: clip(value, FIELD_LIMIT), inline: false };
 };

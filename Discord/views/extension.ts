@@ -2,10 +2,13 @@ import { EmbedBuilder } from 'discord.js';
 import { taskTitle } from '../../Utils/domain/assignments.ts';
 import { MAX_EXTENSIONS_PER_TASK, msToDays } from '../../Utils/domain/extensions.ts';
 import type { Task } from '../../Utils/domain/model.ts';
-import { unix } from './format.ts';
+import { dueAt } from './format.ts';
 import type { Reply } from './permissions.ts';
 import type { Wording } from './refusals.ts';
 import { decisionRow } from './submission.ts';
+
+export const PAUSED_REFUSAL =
+    '⚠️ This task is paused while you are on hiatus, so it has no deadline to extend. Its full time restarts when you return~ ♪';
 
 export const EXTENSION_REFUSALS: Wording = {
     ALREADY_EXTENDED: () =>
@@ -18,6 +21,7 @@ export const EXTENSION_REFUSALS: Wording = {
         return `⚠️ Please specify which task:\n${taskList}\n\nUse: \`/extension task:<task_name> reason:<reason>\``;
     },
     TASK_NAME_UNKNOWN: ({ taskName }) => `⚠️ Task '${taskName}' not found.`,
+    TASK_PAUSED: () => PAUSED_REFUSAL,
 };
 
 export const extensionReview = (discordId: string, task: Task, extensionMs: number | undefined, reason: string) => {
@@ -31,7 +35,7 @@ export const extensionReview = (discordId: string, task: Task, extensionMs: numb
             { name: 'Task', value: taskTitle(task), inline: true },
             { name: 'Role', value: task.roleName, inline: true },
             { name: 'Extension', value: `${String(msToDays(Number(extensionMs)))} days`, inline: true },
-            { name: 'Current Deadline', value: `<t:${String(unix(task.deadline))}:F>`, inline: false },
+            { name: 'Current Deadline', value: dueAt(task.deadline, 'F'), inline: false },
             { name: 'Reason', value: reason, inline: false },
         )
         .setTimestamp();

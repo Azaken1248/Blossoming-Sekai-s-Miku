@@ -87,6 +87,6 @@ export const newTask = (user, extra = {}) => ({
     roleCategoryId: '1',
     roleName: 'VA',
     taskType: 'skit',
-    deadline: at(DAY),
+    durationMs: DAY,
     ...extra,
 });

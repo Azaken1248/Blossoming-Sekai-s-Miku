@@ -4,7 +4,7 @@ import type { Member, Task } from '../../Utils/domain/model.ts';
 import type { StatusCounts } from '../../Utils/domain/taskGroups.ts';
 import { MAX_STRIKES, formatStrikes } from '../../Utils/domain/strikes.ts';
 import type { AvatarUser } from '../ports.ts';
-import { clip, EMBED_LIMITS, localDate, unix } from './format.ts';
+import { clip, dueAt, EMBED_LIMITS, localDate, unix } from './format.ts';
 
 export interface ProfileView {
     readonly member: Member;
@@ -80,7 +80,7 @@ const activeList = (pending: readonly Task[]): string => {
         .slice(0, 5)
         .map(
             (task) =>
-                `• **${taskTitle(task)}** (${task.roleName}) - <t:${String(unix(task.deadline))}:R>${task.hasExtended ? ' [Ext]' : ''}`,
+                `• **${taskTitle(task)}** (${task.roleName}) - ${dueAt(task.deadline, 'R')}${task.hasExtended ? ' [Ext]' : ''}`,
         )
         .join('\n');
     return lines + (pending.length > 5 ? `\n*...and ${String(pending.length - 5)} more*` : '');

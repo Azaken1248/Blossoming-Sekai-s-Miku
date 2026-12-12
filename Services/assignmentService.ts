@@ -1,10 +1,4 @@
-import type {
-    Clock,
-    HistoryFilters,
-    MemberRepository,
-    TaskRepository,
-    TaskWithMember,
-} from '../Utils/DBUtils/types.ts';
+import type { HistoryFilters, MemberRepository, TaskRepository, TaskWithMember } from '../Utils/DBUtils/types.ts';
 import { type AssignmentRequest, isCompleted, planAssignment, taskTitle } from '../Utils/domain/assignments.ts';
 import { type AuditTrail, taskTarget } from '../Utils/domain/audit.ts';
 import { DomainError } from '../Utils/domain/errors.ts';
@@ -15,7 +9,6 @@ interface Dependencies {
     readonly tasks: Pick<TaskRepository, 'create' | 'findBySource' | 'findByIdentifier' | 'remove' | 'listHistory'>;
     readonly members: Pick<MemberRepository, 'findOrCreate'>;
     readonly rules: () => RoleRules;
-    readonly clock: Clock;
     readonly audit: AuditTrail;
 }
 
@@ -35,10 +28,10 @@ export interface HistoryPage {
 
 const HISTORY_PAGE_SIZE = 5;
 
-export const createAssignmentService = ({ tasks, members, rules, clock, audit }: Dependencies) => ({
+export const createAssignmentService = ({ tasks, members, rules, audit }: Dependencies) => ({
     assign: ({ target, taskName = '', description = '', sourceId, ...request }: AssignRequest): Promise<Task> =>
         audit.within(async (note) => {
-            const plan = planAssignment(request, rules(), clock.now());
+            const plan = planAssignment(request, rules());
             const { member } = await members.findOrCreate(target.discordId, target.username);
             const { value: task, replayed } = await createOnce(
                 sourceId === undefined ? undefined : { id: sourceId },

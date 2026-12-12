@@ -46,13 +46,13 @@ export const endedLog = (targetId: string, restored: number, skipped: number): s
     restored === 0 && skipped === 0
         ? `🌸 Welcome back! Ended hiatus for <@${targetId}>`
         : `🌸 Welcome back! Ended hiatus for <@${targetId}> - restored ${String(restored)} task(s)` +
-          (skipped ? `, ${String(skipped)} need a manual deadline` : '');
+          (skipped ? `, ${String(skipped)} still paused with no stored length` : '');
 
 export const ended = (targetId: string, restored: number, skipped: readonly string[]): Reply => {
     if (restored === 0 && skipped.length === 0) return { content: `✅ Hiatus ended for <@${targetId}>.` };
-    let content = `✅ Hiatus ended for <@${targetId}>.\n⏰ Set new deadlines for ${String(restored)} task(s) based on their task types. Welcome back! ♪`;
+    let content = `✅ Hiatus ended for <@${targetId}>.\n⏰ Restarted ${String(restored)} task(s) with their full time. Welcome back! ♪`;
     if (skipped.length) {
-        content += `\n\n⚠️ These task(s) have no configured duration and are still paused — please set their deadlines manually with a new assignment:\n${skipped.map((name) => `• **${name}**`).join('\n')}`;
+        content += `\n\n⚠️ These task(s) have no stored length and are still paused — please remove them and assign them again:\n${skipped.map((name) => `• **${name}**`).join('\n')}`;
     }
     return { content };
 };

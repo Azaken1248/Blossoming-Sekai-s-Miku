@@ -46,6 +46,8 @@ describe('creating a task', () => {
             description: 'D',
             assignedAt: NOW,
             deadline: at(DAY),
+            pausedAt: null,
+            durationMs: DAY,
             hasExtended: false,
             extensionCount: 0,
             customExtension: DAY,
@@ -63,7 +65,7 @@ describe('creating a task', () => {
     test('stores nothing when the member cannot be read', async (t) => {
         const user = await member();
         const original = await dump();
-        failing(t, User, 'exists');
+        failing(t, User, 'findById');
         await assert.rejects(tasks.create(newTask(user)), /write failed/);
         t.mock.reset();
         assert.equal(await dump(), original);

@@ -1,7 +1,7 @@
 import { ActionRowBuilder, UserSelectMenuBuilder } from 'discord.js';
 import type { Task } from '../../Utils/domain/model.ts';
 import type { Reply } from './permissions.ts';
-import { unix } from './format.ts';
+import { dueFull } from './format.ts';
 import type { Wording } from './refusals.ts';
 
 export const ASSIGN_REFUSALS: Wording = {
@@ -19,12 +19,9 @@ export const ASSIGN_REFUSALS: Wording = {
 export const assignedLog = (task: Task, targetId: string): string =>
     `✨ Assigned **${task.taskType}** to <@${targetId}> - Let's create something wonderful!`;
 
-export const assigned = (task: Task, targetId: string): Reply => {
-    const ts = String(unix(task.deadline));
-    return {
-        content: `✨ Assigned **${task.taskType}** to <@${targetId}>! Let's create something wonderful together!\n📅 Deadline: <t:${ts}:F> (<t:${ts}:R>)`,
-    };
-};
+export const assigned = (task: Task, targetId: string): Reply => ({
+    content: `✨ Assigned **${task.taskType}** to <@${targetId}>! Let's create something wonderful together!\n📅 Deadline: ${dueFull(task.deadline)}`,
+});
 
 export const removeRefusals = (targetId: string): Wording => ({
     TASK_NOT_FOUND: () => `❌ Task not found for <@${targetId}>. Use \`/tasks @user\` to see available tasks.`,

@@ -16,7 +16,7 @@ export type ActivityTask = {
     readonly roleName: string;
     readonly status: TaskStatus;
     readonly assignedAt: Date | null;
-    readonly deadline: Date;
+    readonly deadline: Date | null;
     readonly completedAt: Date | null;
     readonly extensionCount: number;
     readonly hasExtended: boolean;
@@ -51,7 +51,7 @@ const toTask = (stored: StoredTask): ActivityTask => ({
     roleName: stored.roleName ?? '',
     status: stored.status ?? TASK_STATUS.Pending,
     assignedAt: stored.assignedAt ?? null,
-    deadline: stored.deadline,
+    deadline: stored.deadline ?? null,
     completedAt: stored.completedAt ?? null,
     extensionCount: stored.extensionCount ?? 0,
     hasExtended: isExtended(stored.extensionCount),

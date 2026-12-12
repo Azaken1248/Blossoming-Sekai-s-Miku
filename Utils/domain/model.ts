@@ -19,7 +19,9 @@ export interface Task {
     readonly taskName: string;
     readonly description: string;
     readonly assignedAt: Date;
-    readonly deadline: Date;
+    readonly deadline: Date | null;
+    readonly pausedAt: Date | null;
+    readonly durationMs: number | null;
     readonly hasExtended: boolean;
     readonly extensionCount: number;
     readonly customExtension: number | null;

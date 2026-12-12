@@ -5,9 +5,10 @@ import type { RepositoryDependencies } from './dependencies.ts';
 import { toTask } from './mappers.ts';
 import type { SeenTask, TaskRepository } from './types.ts';
 
+const timeOf = (date: Date | null | undefined): number | null => date?.getTime() ?? null;
+
 const changedSince = (seen: SeenTask, current: StoredTask): boolean =>
-    current.deadline.getTime() !== seen.deadline.getTime() ||
-    countExtensionsUsed(current) !== countExtensionsUsed(seen);
+    timeOf(current.deadline) !== timeOf(seen.deadline) || countExtensionsUsed(current) !== countExtensionsUsed(seen);
 
 export const createTaskExtension = ({ tasks }: RepositoryDependencies): Pick<TaskRepository, 'extend'> => ({
     extend: async (id, extensionMs, seen) => {
@@ -15,19 +16,18 @@ export const createTaskExtension = ({ tasks }: RepositoryDependencies): Pick<Tas
         const current = await tasks.findById(id).lean<StoredTask>();
         if (!current) throw new DomainError('TASK_NOT_FOUND');
         if (seen && changedSince(seen, current)) throw new DomainError('TASK_CHANGED');
+        if (!current.deadline) throw new DomainError('TASK_PAUSED');
         const used = countExtensionsUsed(current);
         if (used >= MAX_EXTENSIONS_PER_TASK) throw new DomainError('ALREADY_EXTENDED');
+        const deadline = new Date(current.deadline.getTime() + extensionMs);
         const updated = await tasks
             .findOneAndUpdate(
                 { _id: id, deadline: current.deadline, extensionCount: current.extensionCount ?? null },
-                {
-                    deadline: new Date(current.deadline.getTime() + extensionMs),
-                    extensionCount: used + 1,
-                },
+                { deadline, extensionCount: used + 1 },
                 { returnDocument: 'after' },
             )
             .lean<StoredTask>();
-        if (updated) return toTask(updated);
+        if (updated) return { ...toTask(updated), deadline };
         throw new DomainError((await tasks.exists({ _id: id })) ? 'TASK_CHANGED' : 'TASK_NOT_FOUND');
     },
 });

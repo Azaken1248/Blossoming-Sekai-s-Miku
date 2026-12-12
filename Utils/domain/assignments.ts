@@ -15,7 +15,7 @@ export interface AssignmentRequest {
 export interface AssignmentPlan {
     readonly roleCategoryId: string;
     readonly roleName: string;
-    readonly deadline: Date;
+    readonly durationMs: number;
     readonly customExtension: number | null;
 }
 
@@ -29,29 +29,16 @@ export const taskTitle = ({ taskName, taskType }: Pick<Task, 'taskName' | 'taskT
 const durationOf = (rule: RoleRule, taskType: string): number | undefined =>
     Object.hasOwn(rule.tasks, taskType) ? rule.tasks[taskType] : undefined;
 
-const after = (now: Date, duration: number): Date => new Date(now.getTime() + duration);
-
-export const freshDeadline = (
-    { roleCategoryId, taskType }: Pick<Task, 'roleCategoryId' | 'taskType'>,
-    rules: RoleRules,
-    now: Date,
-): Date | null => {
-    const rule = rules[roleCategoryId];
-    const duration = rule && durationOf(rule, taskType);
-    return duration ? after(now, duration) : null;
-};
-
 export interface StoredAssignmentRequest {
     readonly roleCategoryId: string;
     readonly taskType: string;
     readonly duration: number | null;
 }
 
-export const plannedDeadline = (
+export const plannedDuration = (
     { roleCategoryId, taskType, duration }: StoredAssignmentRequest,
     rules: RoleRules,
-    now: Date,
-): Date => {
+): number => {
     if (!Object.hasOwn(rules, roleCategoryId)) throw new DomainError('ROLE_UNKNOWN', { roleCategoryId });
     const rule = rules[roleCategoryId] as RoleRule;
     const ruled = durationOf(rule, taskType);
@@ -64,7 +51,7 @@ export const plannedDeadline = (
     }
     const chosen = duration ?? ruled;
     if (chosen === undefined) throw new DomainError('CUSTOM_DURATION_REQUIRED');
-    return after(now, chosen);
+    return chosen;
 };
 
 const rulesNamed = (rules: RoleRules, roleName: string) =>
@@ -73,7 +60,6 @@ const rulesNamed = (rules: RoleRules, roleName: string) =>
 export const planAssignment = (
     { taskType, roleName, roleIds, durationDays, extensionDays }: AssignmentRequest,
     rules: RoleRules,
-    now: Date,
 ): AssignmentPlan => {
     const isCustom = taskType === CUSTOM_TASK_TYPE;
     const customDuration = (durationDays ?? 0) * DAY;
@@ -92,7 +78,7 @@ export const planAssignment = (
             return {
                 roleCategoryId,
                 roleName: rule.name,
-                deadline: after(now, duration),
+                durationMs: duration,
                 customExtension: isCustom && extensionDays ? extensionDays * DAY : null,
             };
         }

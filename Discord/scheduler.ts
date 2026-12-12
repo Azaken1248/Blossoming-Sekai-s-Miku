@@ -66,7 +66,7 @@ const runReminders = async (guild: GuildPort, tally: RunTally, keepGoing: KeepGo
     const summary = await reminderService.sendReminders(
         {
             send: async (task, reminderType) => {
-                const daysLeft = Math.ceil((task.deadline.getTime() - Date.now()) / DAY);
+                const daysLeft = Math.ceil((Number(task.deadline) - Date.now()) / DAY);
                 const sent = await post(guild, 'reminder', task, reminder(task, reminderType, daysLeft));
                 if (sent) {
                     tally.reminders.sent += 1;

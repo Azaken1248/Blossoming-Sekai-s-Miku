@@ -116,6 +116,7 @@ const EXTENSION_REFUSALS: readonly (readonly [string, number, string])[] = [
     ['ALREADY_EXTENDED', 409, 'This assignment has already used all of its extensions'],
     ['TASK_CHANGED', 409, 'This assignment was changed by another request'],
     ['TASK_NOT_FOUND', 404, 'Assignment not found'],
+    ['TASK_PAUSED', 409, 'This assignment is paused for a hiatus and has no deadline to extend'],
 ];
 
 const refuseExtension = (error: unknown, res: Response) => {
