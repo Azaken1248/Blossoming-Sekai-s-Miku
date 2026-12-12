@@ -51,7 +51,7 @@ const toTask = (stored: StoredTask): ActivityTask => ({
     roleName: stored.roleName ?? '',
     status: stored.status ?? TASK_STATUS.Pending,
     assignedAt: stored.assignedAt ?? null,
-    deadline: stored.deadline ?? null,
+    deadline: stored.deadline,
     completedAt: stored.completedAt ?? null,
     extensionCount: stored.extensionCount ?? 0,
     hasExtended: isExtended(stored.extensionCount),

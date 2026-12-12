@@ -69,6 +69,15 @@ describe('problemFor', () => {
                 [409, 'TASK_CHANGED', 'Task changed', 'Another request changed this task; read it again and retry.'],
             ],
             [new DomainError('TASK_NOT_FOUND'), [404, 'TASK_NOT_FOUND', 'Task not found', undefined]],
+            [
+                new DomainError('TASK_PAUSED'),
+                [
+                    409,
+                    'TASK_PAUSED',
+                    'Task is paused',
+                    'The member is on hiatus; the task has no deadline until they return.',
+                ],
+            ],
         ];
         for (const [error, expected] of cases) assert.deepEqual(summary(problemFor(error)), expected, error.code);
     });
