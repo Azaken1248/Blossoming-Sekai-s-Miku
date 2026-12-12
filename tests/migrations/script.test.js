@@ -21,8 +21,9 @@ const IDS = [
     '0008-read-indexes',
     '0009-member-search-grams',
     '0010-discord-name-grams',
+    '0011-task-pause-and-length',
 ];
-const PENDING = `${IDS.map((id) => `pending  ${id}\n`).join('')}10 pending\n`;
+const PENDING = `${IDS.map((id) => `pending  ${id}\n`).join('')}11 pending\n`;
 
 let server;
 let workDir;
@@ -62,7 +63,7 @@ describe('migrate script', () => {
         assert.equal((await migrate(['up'], env)).stdout, 'Nothing to apply\n');
         assert.match(
             (await migrate(['down'], env)).stdout,
-            /^Reverted 0010-discord-name-grams \(backup sekai-\S+\)\n$/,
+            /^Reverted 0011-task-pause-and-length \(backup sekai-\S+\)\n$/,
         );
     });
 

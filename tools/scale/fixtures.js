@@ -104,6 +104,7 @@ export const taskAt = (index, anchor, steps) => {
         createdAt: new Date(assignedAt),
         updatedAt: new Date(assignedAt),
         deadline: new Date(deadline),
+        durationMs: length,
         extensionCount: extensions,
         customExtension: null,
         submissionChannelId: null,
