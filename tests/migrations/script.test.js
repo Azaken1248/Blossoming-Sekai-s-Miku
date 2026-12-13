@@ -22,8 +22,9 @@ const IDS = [
     '0009-member-search-grams',
     '0010-discord-name-grams',
     '0011-task-pause-and-length',
+    '0012-write-validation',
 ];
-const PENDING = `${IDS.map((id) => `pending  ${id}\n`).join('')}11 pending\n`;
+const PENDING = `${IDS.map((id) => `pending  ${id}\n`).join('')}12 pending\n`;
 
 let server;
 let workDir;
@@ -61,10 +62,7 @@ describe('migrate script', () => {
         assert.match(status[0], /^applied {2}0001-baseline {2}\S+ {2}backup sekai-\S+$/);
         assert.equal(status.at(-2), 'Up to date');
         assert.equal((await migrate(['up'], env)).stdout, 'Nothing to apply\n');
-        assert.match(
-            (await migrate(['down'], env)).stdout,
-            /^Reverted 0011-task-pause-and-length \(backup sekai-\S+\)\n$/,
-        );
+        assert.match((await migrate(['down'], env)).stdout, /^Reverted 0012-write-validation \(backup sekai-\S+\)\n$/);
     });
 
     test('rehearses on another database of the same server without a backup', async () => {
@@ -88,6 +86,15 @@ describe('migrate script', () => {
             );
             return true;
         });
+    });
+
+    test('connects as the migration user when MIGRATE_MONGO_URI is set', async () => {
+        const env = {
+            MONGO_URI: 'mongodb://127.0.0.1:9/migrate_split?serverSelectionTimeoutMS=500',
+            MIGRATE_MONGO_URI: server.getUri('migrate_split'),
+            BACKUP_DIR: path.join(workDir, 'split-backups'),
+        };
+        assert.equal((await migrate(['status'], env)).stdout, PENDING);
     });
 
     test('exits 1 and explains a wrong command', async () => {

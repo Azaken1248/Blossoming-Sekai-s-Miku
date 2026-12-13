@@ -129,7 +129,7 @@ describe('findConfigProblems', () => {
             },
             migrate: {
                 required: ['MONGO_URI', 'BACKUP_DIR'],
-                optional: ['NODE_ENV', 'LOG_LEVEL'],
+                optional: ['NODE_ENV', 'LOG_LEVEL', 'MIGRATE_MONGO_URI'],
                 guild: false,
             },
         });

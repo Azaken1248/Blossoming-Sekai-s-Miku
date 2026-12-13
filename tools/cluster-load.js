@@ -49,6 +49,8 @@ await User.collection.insertMany(
         username: `member${String(index)}`,
         strikes: index % 3,
         isOnHiatus: false,
+        isDeboarded: false,
+        profileVisibility: 'private',
         joinedAt: new Date(Date.UTC(2026, 0, 1) + index * 60_000),
     })),
 );

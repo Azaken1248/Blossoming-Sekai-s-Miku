@@ -54,6 +54,14 @@ export const plannedDuration = (
     return chosen;
 };
 
+export const storedRoleName = (sent: string | undefined, rule: RoleRule): string => {
+    const name = sent?.trim();
+    if (name && name.toLowerCase() !== rule.name.toLowerCase()) {
+        throw new DomainError('ROLE_NAME_MISMATCH', { roleName: name, expected: rule.name });
+    }
+    return rule.name;
+};
+
 const rulesNamed = (rules: RoleRules, roleName: string) =>
     Object.entries(rules).filter(([, rule]) => rule.name === roleName);
 

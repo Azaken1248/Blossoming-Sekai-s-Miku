@@ -60,6 +60,7 @@ const seedTask = async (overrides = {}) => {
         taskName: 'Morning skit',
         assignedAt: new Date(NOW - 3 * DAY),
         deadline: new Date(NOW + 11 * DAY),
+        durationMs: 14 * DAY,
         ...overrides,
     });
     return task._id.toString();
@@ -128,7 +129,11 @@ describe('GET /api/users/:discordId', () => {
         return send('get', `/api/users/${MEMBER}`);
     });
     scenario('returns a legacy member with no assignments field', async () => {
-        await User.collection.updateOne({ discordId: MEMBER }, { $unset: { assignments: '', strikes: '' } });
+        await User.collection.updateOne(
+            { discordId: MEMBER },
+            { $unset: { assignments: '', strikes: '' } },
+            { bypassDocumentValidation: true },
+        );
         return send('get', `/api/users/${MEMBER}`);
     });
     scenario('reports a missing member', () => send('get', '/api/users/999'));
@@ -184,8 +189,9 @@ describe('POST /api/assignments', () => {
 
     scenario('creates a task with defaults', () => create({}));
     scenario('creates a task with every field', () =>
-        create({ roleName: 'Lead VA', taskName: 'Named', description: 'Notes', deadlineHours: '0.5' }),
+        create({ roleName: ' va ', taskName: 'Named', description: 'Notes', deadlineHours: '0.5' }),
     );
+    scenario('refuses a role name that is not the role it names', () => create({ roleName: 'Lead VA' }));
     scenario('lists the missing fields', () => send('post', '/api/assignments'));
     scenario('refuses an id that is not a snowflake', () => create({ discordId: 'abc' }));
     scenario('refuses a zero deadline', () => create({ deadlineHours: 0 }));

@@ -144,10 +144,13 @@ const seedMembers = async (state) => {
     }
 };
 
+const lengthOf = ({ assignedAt, deadline }) =>
+    deadline instanceof Date && deadline > assignedAt ? deadline.getTime() - assignedAt.getTime() : 14 * DAY;
+
 export const seedTask = async (state, user, overrides = {}) => {
     const record = await state.User.findOne({ discordId: user.id });
     const roleCategoryId = overrides.roleCategoryId ?? ROLE.VA;
-    const task = await state.Assignment.create({
+    const fields = {
         userId: record._id,
         discordUserId: user.id,
         roleCategoryId,
@@ -157,7 +160,15 @@ export const seedTask = async (state, user, overrides = {}) => {
         assignedAt: new Date(NOW - 3 * DAY),
         deadline: new Date(NOW + 11 * DAY),
         ...overrides,
-    });
+    };
+    const task = await state.Assignment.create({ ...fields, durationMs: overrides.durationMs ?? lengthOf(fields) });
+    if (overrides.durationMs === null) {
+        await state.Assignment.collection.updateOne(
+            { _id: task._id },
+            { $unset: { durationMs: '' } },
+            { bypassDocumentValidation: true },
+        );
+    }
     return task;
 };
 

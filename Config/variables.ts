@@ -102,6 +102,7 @@ export const VARIABLES = {
     BACKUP_DIR: text,
     BACKUP_COPY_DIR: text,
     MIRROR_URI: mongoUri,
+    MIGRATE_MONGO_URI: mongoUri,
     DEV_USER_IDS: parsedBy(readIdList),
     LOG_LEVEL: z
         .string()

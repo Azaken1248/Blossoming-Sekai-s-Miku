@@ -34,6 +34,7 @@ const insertMembers = (count) =>
                 username: `member.${index}`,
                 joinedAt: new Date(Date.UTC(2026, 0, 1) + index * 1000),
             })),
+            { bypassDocumentValidation: true },
         );
 
 test('lists assignments with their member and the paging used', async () => {
@@ -45,6 +46,7 @@ test('lists assignments with their member and the paging used', async () => {
         roleName: 'VA',
         taskType: 'skit',
         deadline: new Date('2026-07-01'),
+        durationMs: 14 * 24 * 60 * 60 * 1000,
     });
     const { body } = await get('/assignments', { status: 'PENDING' }).expect(200);
     assert.deepEqual([body.success, body.data.length, body.page], [true, 1, { next: null, limit: 100 }]);
@@ -85,11 +87,14 @@ test('counts assignments by status unless told otherwise, honouring filters', as
     await database
         .db()
         .collection('assignments')
-        .insertMany([
-            { status: 'LATE', roleName: 'VA', firstReminderSent: true, extensionCount: 2 },
-            { status: 'LATE', roleName: 'VA', firstReminderSent: false, extensionCount: 0 },
-            { status: 'PENDING', roleName: 'Editor', firstReminderSent: false, extensionCount: 0 },
-        ]);
+        .insertMany(
+            [
+                { status: 'LATE', roleName: 'VA', firstReminderSent: true, extensionCount: 2 },
+                { status: 'LATE', roleName: 'VA', firstReminderSent: false, extensionCount: 0 },
+                { status: 'PENDING', roleName: 'Editor', firstReminderSent: false, extensionCount: 0 },
+            ],
+            { bypassDocumentValidation: true },
+        );
     const { body } = await get('/stats').expect(200);
     assert.deepEqual(body, {
         success: true,

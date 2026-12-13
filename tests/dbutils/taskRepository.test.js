@@ -22,6 +22,8 @@ import {
     useRepositories,
 } from './repositorySupport.js';
 
+const LEGACY = { bypassDocumentValidation: true };
+
 useRepositories();
 
 const collect = async (pages) => {
@@ -195,23 +197,26 @@ describe('reading tasks', () => {
     }
 
     test('fills defaults for legacy rows', async () => {
-        const { insertedId } = await Assignment.collection.insertOne({
-            userId: new mongoose.Types.ObjectId(),
-            discordUserId: '11',
-            roleCategoryId: '1',
-            taskType: 'skit',
-            deadline: at(DAY),
-            status: 'PENDING',
-        });
+        const { insertedId } = await Assignment.collection.insertOne(
+            {
+                userId: new mongoose.Types.ObjectId(),
+                discordUserId: '11',
+                roleCategoryId: '1',
+                taskType: 'skit',
+                deadline: at(DAY),
+                status: 'PENDING',
+            },
+            LEGACY,
+        );
         const legacy = await tasks.findById(insertedId.toString());
         assert.deepEqual(
             [legacy.roleName, legacy.taskName, legacy.description, legacy.extensionCount, legacy.completedAt],
             ['', '', '', 0, null],
         );
         assert.deepEqual(legacy.assignedAt, insertedId.getTimestamp());
-        await Assignment.collection.updateOne({ _id: insertedId }, { $unset: { status: '' } });
+        await Assignment.collection.updateOne({ _id: insertedId }, { $unset: { status: '' } }, LEGACY);
         assert.equal((await tasks.findByIdentifier('11', 'skit')).status, 'PENDING');
-        await User.collection.insertOne({ discordId: '11' });
+        await User.collection.insertOne({ discordId: '11' }, LEGACY);
         const person = await members.findByDiscordId('11');
         assert.deepEqual(
             [person.username, person.strikes, person.isOnHiatus, person.isDeboarded, person.deboardedAt, person.roles],
@@ -274,10 +279,8 @@ describe('single-task writes', () => {
         assert.equal((await tasks.extend(id, DAY)).extensionCount, 2);
         await assert.rejects(tasks.extend(id, DAY), { message: 'ALREADY_EXTENDED' });
         const unset = await task(await member('12'));
-        await Assignment.collection.updateOne(
-            { _id: new mongoose.Types.ObjectId(unset) },
-            { $unset: { extensionCount: '' } },
-        );
+        const _id = new mongoose.Types.ObjectId(unset);
+        await Assignment.collection.updateOne({ _id }, { $unset: { extensionCount: '' } }, LEGACY);
         assert.equal((await tasks.extend(unset, DAY)).extensionCount, 1);
     });
 
@@ -348,7 +351,10 @@ describe('marking late with a strike', () => {
     });
 
     test('counts a member record with no strike field as none, as adding a strike does', async () => {
-        const { insertedId } = await User.collection.insertOne({ discordId: '11' });
+        const { insertedId } = await User.collection.insertOne(
+            { discordId: '11', isOnHiatus: false, isDeboarded: false, profileVisibility: 'private' },
+            LEGACY,
+        );
         const id = await task({ _id: insertedId, discordId: '11' }, { deadline: at(-HOUR) });
         assert.deepEqual(await tasks.markLateAndStrike(id), { outcome: 'late', change: { from: 0, to: 0 } });
         assert.equal((await stored(id)).lateStrikes, 0);

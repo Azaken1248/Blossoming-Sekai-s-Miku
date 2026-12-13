@@ -51,7 +51,11 @@ describe('tasks without a name', () => {
 
     test('/tasks shows N/A for a legacy task with no role name', async (t) => {
         const task = await seedTask(state, state.cast.va, { taskName: 'Roleless' });
-        await state.Assignment.collection.updateOne({ _id: task._id }, { $unset: { roleName: '' } });
+        await state.Assignment.collection.updateOne(
+            { _id: task._id },
+            { $unset: { roleName: '' } },
+            { bypassDocumentValidation: true },
+        );
         await run(state, command('tasks', state.cast.va));
         t.assert.snapshot(await recording(state));
     });
@@ -76,7 +80,7 @@ describe('tasks without a name', () => {
     test('/endhiatus names an unnamed custom task by type when leaving it paused', async (t) => {
         const { va } = state.cast;
         await setUser(state, va, { isOnHiatus: true });
-        await seedTask(state, va, { taskType: 'custom', ...PAUSED });
+        await seedTask(state, va, { taskType: 'custom', ...PAUSED, durationMs: null });
         await run(state, command('endhiatus', va));
         t.assert.snapshot(await recording(state));
     });
@@ -216,6 +220,7 @@ describe('limits and options', () => {
                 status: 'COMPLETED',
                 deadline: new Date(NOW - DAY),
                 completedAt: new Date(NOW - DAY),
+                durationMs: 14 * DAY,
             });
             await run(state, command('checkfree', state.cast.manager));
             const recorded = await recording(state);

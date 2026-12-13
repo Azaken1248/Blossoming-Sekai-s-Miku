@@ -375,16 +375,17 @@ describe('assigning through the API', () => {
         ]);
     });
 
-    test('a given duration and role name win', async () => {
+    test('a given duration wins, and a given role name is stored as the role names it', async () => {
         const { calls, service } = recordWorld(owner);
-        await service.assign(request({ duration: 5, roleName: 'Lead' }));
-        assert.equal(calls[1][1].roleName, 'Lead');
-        assert.equal(calls[1][1].durationMs, 5);
+        await service.assign(request({ duration: 5, roleName: ' va ' }));
+        assert.deepEqual([calls[1][1].roleName, calls[1][1].durationMs], ['VA', 5]);
     });
 
     test('refuses before looking the member up', async () => {
         const { calls, service } = recordWorld(owner);
         await assert.rejects(service.assign(request({ taskType: 'nope' })), { code: 'TASK_TYPE_INVALID' });
+        const mismatch = { code: 'ROLE_NAME_MISMATCH', details: { roleName: 'Lead', expected: 'VA' } };
+        await assert.rejects(service.assign(request({ roleName: 'Lead' })), mismatch);
         assert.deepEqual(calls, []);
     });
 

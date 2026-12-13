@@ -51,8 +51,11 @@ export const useRepositories = () => {
 export const member = (discordId = '11', extra = {}) =>
     User.create({ discordId, username: `member.${discordId}`, joinedAt: at(-30 * DAY), ...extra });
 
+const lengthOf = ({ assignedAt, deadline }) =>
+    deadline instanceof Date && deadline > assignedAt ? deadline.getTime() - assignedAt.getTime() : 8 * DAY;
+
 export const task = async (user, overrides = {}) => {
-    const created = await Assignment.create({
+    const fields = {
         userId: user._id,
         discordUserId: user.discordId,
         roleCategoryId: '1',
@@ -61,9 +64,22 @@ export const task = async (user, overrides = {}) => {
         assignedAt: at(-3 * DAY),
         deadline: at(5 * DAY),
         ...overrides,
+    };
+    const unrecorded = fields.status === 'COMPLETED' && !fields.completedAt;
+    const created = await Assignment.create({
+        durationMs: lengthOf(fields),
+        ...(unrecorded ? { createdAt: fields.assignedAt } : {}),
+        ...fields,
     });
     return created._id.toString();
 };
+
+export const withoutLength = (id) =>
+    Assignment.collection.updateOne(
+        { _id: new mongoose.Types.ObjectId(id) },
+        { $unset: { durationMs: '' } },
+        { bypassDocumentValidation: true },
+    );
 
 export const stored = (id) => Assignment.findById(id).lean();
 export const storedMember = (discordId = '11') => User.findOne({ discordId }).lean();

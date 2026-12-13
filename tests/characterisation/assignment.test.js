@@ -1,4 +1,5 @@
 import { describe, test } from 'node:test';
+import assert from 'node:assert/strict';
 import { DAY, NOW, PAUSED, ROLE, WEEK, recording, run, seedTask, useCharacterisation, BULK_ID } from './harness.js';
 
 const state = useCharacterisation('assignment');
@@ -146,7 +147,10 @@ describe('/bulkassign', () => {
             run(state, state.world.userSelect(`bulkassign_select_${BULK_ID}`, { user: owner, users: [va] })),
             run(state, state.world.userSelect(`bulkassign_select_${BULK_ID}`, { user: owner, users: [va] })),
         ]);
-        t.assert.snapshot(await recording(state));
+        const recorded = JSON.stringify(await recording(state));
+        const winners = recorded.match(/"interactionId":"(900000000000000002|900000000000000003)"/g) ?? [];
+        assert.equal(new Set(winners).size, 1);
+        t.assert.snapshot(JSON.parse(recorded.replaceAll(winners[0], '"interactionId":"<either picker>"')));
     });
 
     test('treats a finished bulk assign as expired when the menu is used again', async (t) => {

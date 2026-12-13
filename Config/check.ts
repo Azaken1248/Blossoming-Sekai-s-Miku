@@ -52,7 +52,7 @@ export const NEEDS: Readonly<Record<ProcessKind, Needs>> = {
     },
     migrate: {
         required: ['MONGO_URI', 'BACKUP_DIR'],
-        optional: ['NODE_ENV', 'LOG_LEVEL'],
+        optional: ['NODE_ENV', 'LOG_LEVEL', 'MIGRATE_MONGO_URI'],
         guild: false,
     },
 };
@@ -117,6 +117,20 @@ const backupProblems = (kind: ProcessKind, env: NodeJS.ProcessEnv): string[] => 
     ];
 };
 
+const databaseOf = (uri: string | undefined): string | undefined => {
+    const match = /^mongodb(?:\+srv)?:\/\/[^/?]*\/?([^?]*)/.exec(uri?.trim() ?? '');
+    return match ? match[1] || 'test' : undefined;
+};
+
+const migrateProblems = (kind: ProcessKind, env: NodeJS.ProcessEnv): string[] => {
+    if (kind !== 'migrate') return [];
+    const target = databaseOf(rawValue(env, 'MIGRATE_MONGO_URI'));
+    const live = databaseOf(rawValue(env, 'MONGO_URI'));
+    return target === undefined || live === undefined || target === live
+        ? []
+        : ['MIGRATE_MONGO_URI: must name the same database as MONGO_URI'];
+};
+
 export const RETIRED: Readonly<Record<string, { readonly by: ProcessKind; readonly note: string }>> = {
     API_KEY: {
         by: 'api',
@@ -139,6 +153,7 @@ export const findConfigProblems = (kind: ProcessKind, env: NodeJS.ProcessEnv = p
         ...loginProblems(kind, env),
         ...workerProblems(kind, env),
         ...backupProblems(kind, env),
+        ...migrateProblems(kind, env),
         ...(guild ? readGuildSettings(env).problems : []),
     ];
 };
