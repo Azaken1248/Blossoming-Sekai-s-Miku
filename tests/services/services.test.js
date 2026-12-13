@@ -7,7 +7,7 @@ import { createMemberService } from '../../Services/memberService.ts';
 import { createStrikeService, STRIKES_PAGE_SIZE } from '../../Services/strikeService.ts';
 import { WEEK } from '../../Utils/domain/durations.ts';
 import { fakeAudit } from '../support/audit.js';
-import { at, clock, RULES, fakes, task, member, refuses } from './fakes.js';
+import { RULES, fakes, task, member, refuses } from './fakes.js';
 
 describe('layering', () => {
     test('no service imports Discord, Express, Mongoose or a schema', async () => {
@@ -208,7 +208,7 @@ describe('assignments', () => {
             tasks: tasks.calls,
             members: members.calls,
             entries: audit.entries,
-            ...createAssignmentService({ tasks: tasks.port, members: members.port, rules: () => RULES, clock, audit }),
+            ...createAssignmentService({ tasks: tasks.port, members: members.port, rules: () => RULES, audit }),
         };
     };
     const request = { target: { discordId: '1', username: 'one' }, taskType: 'skit', roleName: 'VA', roleIds: ['va'] };
@@ -229,7 +229,7 @@ describe('assignments', () => {
                     description: 'D',
                     roleCategoryId: 'va',
                     roleName: 'VA',
-                    deadline: at(2 * WEEK),
+                    durationMs: 2 * WEEK,
                     customExtension: null,
                 },
             ],
@@ -239,7 +239,7 @@ describe('assignments', () => {
         assert.deepEqual(run.entries[0], {
             action: 'task.assigned',
             target: { discordId: '1', taskId: 'new', taskTitle: 'skit' },
-            change: { deadline: { to: undefined } },
+            change: { deadline: { to: created.deadline } },
         });
     });
 

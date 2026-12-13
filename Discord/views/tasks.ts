@@ -1,7 +1,7 @@
 import { EmbedBuilder } from 'discord.js';
 import { taskTitle } from '../../Utils/domain/assignments.ts';
 import type { Member, Task } from '../../Utils/domain/model.ts';
-import { clip, FIELD_LIMIT, paged, unix } from './format.ts';
+import { clip, dueFull, FIELD_LIMIT, paged } from './format.ts';
 import type { Wording } from './refusals.ts';
 
 export const tasksRefusals = (targetId: string): Wording => ({
@@ -12,9 +12,8 @@ export const tasksRefusals = (targetId: string): Wording => ({
     NO_ACTIVE_TASKS: () => `<@${targetId}> has no active tasks.`,
 });
 
-const taskField = (task: Task, onHiatus: boolean) => {
-    const ts = String(unix(task.deadline));
-    const deadline = onHiatus ? 'N/A (On Hiatus)' : `<t:${ts}:F> (<t:${ts}:R>)`;
+const taskField = (task: Task) => {
+    const deadline = dueFull(task.deadline);
     const extended = task.hasExtended ? ' [Extended]' : '';
     const late = task.status === 'LATE' ? ' ⚠️ [LATE]' : '';
     const role = task.roleName || 'N/A';
@@ -30,5 +29,5 @@ export const activeTasks = (member: Member, tasks: readonly Task[]) =>
                 .setTitle(`🎶 ${String(member.username)}'s Active Tasks ♪`)
                 .setDescription("Here are all the wonderful things you're working on! Keep up the great work~ ✨")
                 .setColor(0x39c5bb),
-        tasks.map((task) => taskField(task, member.isOnHiatus)),
+        tasks.map(taskField),
     );

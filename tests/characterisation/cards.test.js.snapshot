@@ -203,6 +203,7 @@ exports[`/card > draws the card in Miku from the database and the server 1`] = `
         "extensionCount": 0,
         "finalReminderSent": false,
         "firstReminderSent": false,
+        "pausedAt": null,
         "roleCategoryId": "1449411540351713503",
         "roleName": "VA",
         "status": "COMPLETED",

@@ -200,18 +200,20 @@ describe('members', () => {
 });
 
 describe('hiatus', () => {
-    test('pauses pending tasks only', async () => {
+    test('pauses pending tasks only, leaving no deadline', async () => {
         const user = await member();
-        const pending = await task(user);
+        const pending = await task(user, { firstReminderSent: true });
         const late = await task(user, { status: 'LATE' });
+        const already = await task(user, { deadline: null, pausedAt: at(-DAY) });
         assert.equal(await members.startHiatus('11'), 1);
         assert.equal((await storedMember()).isOnHiatus, true);
         const paused = await stored(pending);
         assert.deepEqual(
-            [paused.deadline, paused.firstReminderSent, paused.finalReminderSent],
-            [new Date('2099-12-31'), true, true],
+            [paused.deadline, paused.pausedAt, paused.firstReminderSent, paused.finalReminderSent],
+            [null, NOW, true, false],
         );
-        assert.deepEqual((await stored(late)).deadline, at(5 * DAY));
+        assert.deepEqual([(await stored(late)).deadline, (await stored(late)).pausedAt], [at(5 * DAY), null]);
+        assert.deepEqual((await stored(already)).pausedAt, at(-DAY));
         assert.equal(await members.startHiatus('99'), 0);
     });
 
@@ -223,25 +225,41 @@ describe('hiatus', () => {
         assert.equal(await dump(), original);
     });
 
-    test('restores tasks with a fresh deadline and leaves the rest paused', async () => {
+    test('restarts paused tasks with their full length and leaves those without one paused', async () => {
         const user = await member('11', { isOnHiatus: true });
-        const paused = { extensionCount: 1, firstReminderSent: true, finalReminderSent: true };
-        const skit = await task(user, paused);
+        const paused = {
+            deadline: null,
+            pausedAt: at(-DAY),
+            extensionCount: 1,
+            firstReminderSent: true,
+            finalReminderSent: true,
+        };
+        const skit = await task(user, { ...paused, durationMs: 2 * DAY });
         const custom = await task(user, { taskType: 'custom', ...paused });
-        const ended = await members.endHiatus('11', ({ taskType }) => (taskType === 'skit' ? at(DAY) : null));
+        const running = await task(user, { firstReminderSent: true });
+        const ended = await members.endHiatus('11');
         assert.deepEqual([ended.restored.map(({ id }) => id), ended.skipped.map(({ id }) => id)], [[skit], [custom]]);
+        assert.deepEqual(ended.restored[0].deadline, at(2 * DAY));
         const restored = await stored(skit);
-        assert.deepEqual([restored.deadline, restored.extensionCount, restored.firstReminderSent], [at(DAY), 1, false]);
-        assert.equal((await stored(custom)).firstReminderSent, true);
+        assert.deepEqual(
+            [restored.deadline, restored.pausedAt, restored.extensionCount, restored.firstReminderSent],
+            [at(2 * DAY), null, 1, false],
+        );
+        assert.equal(restored.finalReminderSent, false);
+        assert.deepEqual([(await stored(custom)).deadline, (await stored(custom)).firstReminderSent], [null, true]);
+        assert.deepEqual(
+            [(await stored(running)).deadline, (await stored(running)).firstReminderSent],
+            [at(5 * DAY), true],
+        );
         assert.equal((await storedMember()).isOnHiatus, false);
-        assert.equal(await members.endHiatus('11', () => null), null);
-        assert.equal(await members.endHiatus('99', () => null), null);
+        assert.equal(await members.endHiatus('11'), null);
+        assert.equal(await members.endHiatus('99'), null);
     });
 
     test('changes nothing when a later task cannot be restored', async (t) => {
         const user = await member('11', { isOnHiatus: true });
-        await task(user);
-        await task(user);
+        await task(user, { deadline: null, pausedAt: at(-DAY), durationMs: DAY });
+        await task(user, { deadline: null, pausedAt: at(-DAY), durationMs: DAY });
         const original = await dump();
         const updateOne = Assignment.updateOne;
         let calls = 0;
@@ -250,10 +268,7 @@ describe('hiatus', () => {
             if (calls === 2) throw new Error('write failed');
             return updateOne.apply(this, args);
         });
-        await assert.rejects(
-            members.endHiatus('11', () => at(DAY)),
-            /write failed/,
-        );
+        await assert.rejects(members.endHiatus('11'), /write failed/);
         assert.equal(await dump(), original);
     });
 });

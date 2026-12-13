@@ -53,7 +53,7 @@ export const apiKeyService = createApiKeyService({
 });
 export const approvalService = createApprovalService({ tasks, members, rules, audit, requests: taskRequests });
 export const auditService = createAuditService({ audit });
-export const assignmentService = createAssignmentService({ tasks, members, rules, clock, audit });
+export const assignmentService = createAssignmentService({ tasks, members, rules, audit });
 export const bulkAssignSessionService = createBulkAssignSessionService({
     sessions: bulkAssignSessions,
     clock,
@@ -62,7 +62,7 @@ export const bulkAssignSessionService = createBulkAssignSessionService({
 });
 export const cardService = createCardService({ members, render: renderCard });
 export const extensionService = createExtensionService({ tasks, rules, requests: taskRequests });
-export const hiatusService = createHiatusService({ members, requests: hiatusRequests, rules, clock, audit });
+export const hiatusService = createHiatusService({ members, requests: hiatusRequests, audit });
 export const leaseService = createLeaseService({
     leases,
     owner: `${hostname()}:${String(process.pid)}:${randomUUID()}`,

@@ -347,14 +347,14 @@ test('a task record is titled by its name, or by its type when the name is missi
 describe('assigning through the API', () => {
     const owner = { memberId: 'm', discordId: '1', isDeboarded: false };
 
-    test('takes the deadline and role name from the rules, and records the assignment', async () => {
+    test('takes the length and role name from the rules, and records the stored deadline', async () => {
         const { calls, entries, service } = recordWorld(owner);
         assert.equal(await service.assign(request()), RECORD);
         assert.deepEqual(entries, [
             {
                 action: 'task.assigned',
                 target: RECORD_TARGET,
-                change: { deadline: { to: new Date(NOW.getTime() + 1000) } },
+                change: { deadline: { to: 'later' } },
             },
         ]);
         assert.deepEqual(calls, [
@@ -369,7 +369,7 @@ describe('assigning through the API', () => {
                     taskType: 'skit',
                     taskName: 'n',
                     description: 'd',
-                    deadline: new Date(NOW.getTime() + 1000),
+                    durationMs: 1000,
                 },
             ],
         ]);
@@ -379,7 +379,7 @@ describe('assigning through the API', () => {
         const { calls, service } = recordWorld(owner);
         await service.assign(request({ duration: 5, roleName: 'Lead' }));
         assert.equal(calls[1][1].roleName, 'Lead');
-        assert.deepEqual(calls[1][1].deadline, new Date(NOW.getTime() + 5));
+        assert.equal(calls[1][1].durationMs, 5);
     });
 
     test('refuses before looking the member up', async () => {

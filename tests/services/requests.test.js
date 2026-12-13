@@ -5,7 +5,7 @@ import { createExtensionService } from '../../Services/extensionService.ts';
 import { createHiatusService } from '../../Services/hiatusService.ts';
 import { createSubmissionService } from '../../Services/submissionService.ts';
 import { DAY, WEEK } from '../../Utils/domain/durations.ts';
-import { at, clock, RULES, fakes, task, member, profile, refuses } from './fakes.js';
+import { at, RULES, fakes, task, member, profile, refuses } from './fakes.js';
 import { fakeAudit } from '../support/audit.js';
 
 const openTasks = (found) => (found?.assignments ?? []).filter(({ status }) => ['PENDING', 'LATE'].includes(status));
@@ -170,6 +170,7 @@ describe('extensions', () => {
         const pair = [task('a'), task('b')];
         await refuses(ask(profile(...pair)), 'TASK_AMBIGUOUS', { tasks: pair });
         await refuses(ask(profile(task('a', { extensionCount: 2 }))), 'ALREADY_EXTENDED');
+        await refuses(ask(profile(task('a', { deadline: null, extensionCount: 2 }))), 'TASK_PAUSED');
     });
 
     test('answers without a length when the role has no window for a skit, as it always has', async () => {
@@ -194,7 +195,7 @@ describe('hiatus', () => {
         return {
             calls,
             entries: audit.entries,
-            ...createHiatusService({ members: port, requests: port, rules: () => RULES, clock, audit }),
+            ...createHiatusService({ members: port, requests: port, audit }),
         };
     };
 
@@ -268,16 +269,16 @@ describe('hiatus', () => {
         assert.deepEqual(run.entries, [{ action: 'hiatus.denied', target: { discordId: '1' } }]);
     });
 
-    test('ends with fresh deadlines from the rules, reporting titles', async () => {
+    test('ends the hiatus, reporting restored and skipped titles', async () => {
         const paused = [task('a', { taskName: 'Intro' }), task('b', { taskType: 'custom' })];
-        const deadlines = [];
-        const endHiatus = (_id, fresh) => {
-            deadlines.push(...paused.map(fresh));
+        const asked = [];
+        const endHiatus = (...args) => {
+            asked.push(args);
             return { restored: [paused[0]], skipped: [paused[1]] };
         };
         const run = service({ findByDiscordId: member({ isOnHiatus: true }), endHiatus });
         assert.deepEqual(await run.end('1'), { restored: ['Intro'], skipped: ['custom'] });
-        assert.deepEqual(deadlines, [at(2 * WEEK), null]);
+        assert.deepEqual(asked, [['1']]);
         assert.deepEqual(run.entries, [
             { action: 'hiatus.ended', target: { discordId: '1' }, change: { restoredTasks: 1, skippedTasks: 1 } },
         ]);

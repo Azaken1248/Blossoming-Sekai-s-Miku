@@ -23,6 +23,7 @@ before(async () => {
         '0008-read-indexes',
         '0009-member-search-grams',
         '0010-discord-name-grams',
+        '0011-task-pause-and-length',
     ]) {
         steps[id] = (await import(`../../DB/Migrations/${id}.ts`)).default;
     }

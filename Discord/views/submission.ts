@@ -1,7 +1,7 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, StringSelectMenuBuilder } from 'discord.js';
 import { taskTitle } from '../../Utils/domain/assignments.ts';
 import type { Task } from '../../Utils/domain/model.ts';
-import { unix } from './format.ts';
+import { dueAt } from './format.ts';
 import type { Reply } from './permissions.ts';
 import type { Wording } from './refusals.ts';
 
@@ -20,7 +20,7 @@ export const taskPicker = (discordId: string, tasks: readonly Task[]) => {
         .addOptions(
             tasks.map((task) => ({
                 label: `${taskTitle(task).substring(0, 90)}${task.status === 'LATE' ? ' [LATE]' : ''}`,
-                description: `Role: ${task.roleName} | Due: ${new Date(task.deadline).toLocaleDateString()}`,
+                description: `Role: ${task.roleName} | Due: ${task.deadline ? task.deadline.toLocaleDateString() : 'Paused'}`,
                 value: task.id,
             })),
         );
@@ -54,7 +54,7 @@ export const submissionReview = (discordId: string, task: Task) => {
     const isLate = task.status === 'LATE';
     const embed = reviewEmbed(discordId, task, isLate);
     if (isLate) {
-        embed.addFields({ name: '⏰ Original Deadline', value: `<t:${String(unix(task.deadline))}:R>`, inline: true });
+        embed.addFields({ name: '⏰ Original Deadline', value: dueAt(task.deadline, 'R'), inline: true });
     }
     if (task.description) {
         embed.addFields({ name: 'Description', value: task.description, inline: false });

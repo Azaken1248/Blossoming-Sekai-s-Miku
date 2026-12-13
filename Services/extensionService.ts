@@ -52,6 +52,7 @@ export const createExtensionService = ({ tasks, rules, requests }: Dependencies)
         if (!isNonEmpty(pending)) throw new DomainError('NO_PENDING_TASKS');
         if (reason.trim() === '') throw new DomainError('REASON_REQUIRED');
         const task = choose(pending, taskName);
+        if (!task.deadline) throw new DomainError('TASK_PAUSED');
         if (!canExtend(task)) throw new DomainError('ALREADY_EXTENDED');
         const extensionMs = resolveExtensionMs(task, { RULES: rules() });
         if (channelId) await tasks.setSubmissionChannel(task.id, channelId);

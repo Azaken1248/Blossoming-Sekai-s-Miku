@@ -2,6 +2,14 @@ import type { EmbedBuilder } from 'discord.js';
 
 export const unix = (date: Date | null): number => Math.round(Number(date) / 1000);
 
+export const PAUSED_DEADLINE = 'Paused (On Hiatus), full time restarts on return';
+
+export const dueAt = (deadline: Date | null, style: 'F' | 'R'): string =>
+    deadline ? `<t:${String(unix(deadline))}:${style}>` : PAUSED_DEADLINE;
+
+export const dueFull = (deadline: Date | null): string =>
+    deadline ? `${dueAt(deadline, 'F')} (${dueAt(deadline, 'R')})` : PAUSED_DEADLINE;
+
 export const localDate = (date: Date | null): string => new Date(Number(date)).toLocaleDateString();
 
 export const EMBED_LIMITS = {

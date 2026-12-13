@@ -1,13 +1,12 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-    freshDeadline,
     isCompleted,
     isLate,
     isOpen,
     isPending,
     planAssignment,
-    plannedDeadline,
+    plannedDuration,
     taskTitle,
 } from '../../Utils/domain/assignments.ts';
 import { DAY, HOUR, MINUTE, WEEK } from '../../Utils/domain/durations.ts';
@@ -70,23 +69,8 @@ describe('task status', () => {
     });
 });
 
-describe('fresh deadline', () => {
-    const fresh = (roleCategoryId, taskType) => freshDeadline({ roleCategoryId, taskType }, RULES, NOW);
-
-    test('is the full duration from now', () => {
-        assert.deepEqual(fresh('va1', 'skit'), at(2 * WEEK));
-    });
-
-    test('is none for an unknown role, unknown type, inherited name or zero duration', () => {
-        assert.deepEqual(
-            [fresh('gone', 'skit'), fresh('va1', 'custom'), fresh('va1', 'constructor'), fresh('ed', 'zero')],
-            [null, null, null, null],
-        );
-    });
-});
-
 describe('planning an assignment', () => {
-    const plan = (request) => planAssignment({ roleName: 'VA', roleIds: ['va1', 'va2'], ...request }, RULES, NOW);
+    const plan = (request) => planAssignment({ roleName: 'VA', roleIds: ['va1', 'va2'], ...request }, RULES);
     const refuses = (request, code, details) =>
         assert.throws(
             () => plan(request),
@@ -101,18 +85,18 @@ describe('planning an assignment', () => {
         assert.deepEqual(plan({ taskType: 'skit' }), {
             roleCategoryId: 'va1',
             roleName: 'VA',
-            deadline: at(2 * WEEK),
+            durationMs: 2 * WEEK,
             customExtension: null,
         });
         assert.equal(plan({ taskType: 'story' }).roleCategoryId, 'va2');
-        assert.deepEqual(plan({ taskType: 'skit', roleIds: ['va2'] }).deadline, at(WEEK));
+        assert.equal(plan({ taskType: 'skit', roleIds: ['va2'] }).durationMs, WEEK);
     });
 
     test('a custom task uses its own length and optional extension', () => {
         assert.deepEqual(plan({ taskType: 'custom', durationDays: 10, extensionDays: 4 }), {
             roleCategoryId: 'va1',
             roleName: 'VA',
-            deadline: at(10 * DAY),
+            durationMs: 10 * DAY,
             customExtension: 4 * DAY,
         });
         assert.equal(plan({ taskType: 'custom', durationDays: 0.5 }).customExtension, null);
@@ -123,6 +107,14 @@ describe('planning an assignment', () => {
         for (const durationDays of [undefined, null, 0, -1, Number.NaN]) {
             refuses({ taskType: 'custom', durationDays }, 'CUSTOM_DURATION_REQUIRED', undefined);
         }
+    });
+
+    test('a task type with no length in the rule is not offered', () => {
+        refuses({ taskType: 'zero', roleName: 'Editor', roleIds: ['ed'] }, 'TASK_TYPE_INVALID', {
+            taskType: 'zero',
+            roleName: 'Editor',
+            validTasks: ['mv', 'zero'],
+        });
     });
 
     test('a standard task takes no length or extension', () => {
@@ -188,6 +180,17 @@ describe('reminders', () => {
         });
     }
 
+    test('the stored length picks the thresholds, so an extension keeps them', () => {
+        const extended = { deadline: at(4 * DAY), assignedAt: at(-30 * DAY), durationMs: 7 * DAY };
+        assert.equal(dueReminder(extended, THRESHOLDS, NOW), null);
+        assert.equal(dueReminder({ ...extended, deadline: at(2 * DAY) }, THRESHOLDS, NOW)?.reminderType, 'first');
+        assert.equal(dueReminder({ ...extended, durationMs: null }, THRESHOLDS, NOW)?.reminderType, 'first');
+    });
+
+    test('a paused task, with no deadline, is never reminded', () => {
+        assert.equal(dueReminder({ deadline: null, assignedAt: at(-DAY), durationMs: DAY }, THRESHOLDS, NOW), null);
+    });
+
     test('the window covers the earliest reminder of any task length', () => {
         assert.equal(reminderWindow(THRESHOLDS), 7 * DAY);
         const finalLongest = {
@@ -229,16 +232,15 @@ describe('held roles', () => {
     });
 });
 
-describe('plannedDeadline', () => {
+describe('plannedDuration', () => {
     const rules = { 10: { name: 'VA', tasks: { skit: 1000 }, extension: 0 } };
-    const now = new Date('2026-06-15T12:00:00.000Z');
     const plan = (changes) =>
-        plannedDeadline({ roleCategoryId: '10', taskType: 'skit', duration: null, ...changes }, rules, now);
+        plannedDuration({ roleCategoryId: '10', taskType: 'skit', duration: null, ...changes }, rules);
 
     test('uses the role rule unless a duration is given', () => {
-        assert.deepEqual(plan({}), new Date(now.getTime() + 1000));
-        assert.deepEqual(plan({ duration: 7 }), new Date(now.getTime() + 7));
-        assert.deepEqual(plan({ taskType: 'custom', duration: 9 }), new Date(now.getTime() + 9));
+        assert.equal(plan({}), 1000);
+        assert.equal(plan({ duration: 7 }), 7);
+        assert.equal(plan({ taskType: 'custom', duration: 9 }), 9);
     });
 
     test('refuses an unknown role, an unknown task and a custom task with no duration', () => {

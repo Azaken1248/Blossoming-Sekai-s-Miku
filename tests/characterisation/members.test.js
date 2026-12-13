@@ -1,6 +1,6 @@
 import { describe, test } from 'node:test';
 import { config } from '../support/guild.js';
-import { DAY, NOW, ROLE, recording, run, seedTask, setUser, useCharacterisation } from './harness.js';
+import { DAY, NOW, PAUSED, ROLE, WEEK, recording, run, seedTask, setUser, useCharacterisation } from './harness.js';
 
 const state = useCharacterisation('members');
 const command = (name, user, options = {}, subcommand = null) =>
@@ -291,12 +291,13 @@ describe('/endhiatus', () => {
         t.assert.snapshot(await recording(state));
     });
 
-    test('restores standard tasks and leaves custom ones paused', async (t) => {
+    test('restarts paused tasks with their full length, leaving one without a length paused', async (t) => {
         const { owner, editor } = state.cast;
         await setUser(state, editor, { isOnHiatus: true });
         await seedTask(state, editor, {
             taskName: 'Paused skit',
-            deadline: new Date('2099-12-31'),
+            ...PAUSED,
+            durationMs: 2 * WEEK,
             extensionCount: 1,
             firstReminderSent: true,
             finalReminderSent: true,
@@ -305,12 +306,19 @@ describe('/endhiatus', () => {
             taskName: 'Paused MV',
             roleCategoryId: ROLE.EDITOR,
             taskType: 'color_mv',
-            deadline: new Date('2099-12-31'),
+            ...PAUSED,
+            durationMs: 3 * WEEK,
         });
         await seedTask(state, editor, {
             taskName: 'Custom chorus',
             taskType: 'custom',
-            deadline: new Date('2099-12-31'),
+            ...PAUSED,
+        });
+        await seedTask(state, editor, {
+            taskName: 'Custom verse',
+            taskType: 'custom',
+            ...PAUSED,
+            durationMs: 10 * DAY,
         });
         await run(state, command('endhiatus', owner, { user: editor }));
         t.assert.snapshot(await recording(state));

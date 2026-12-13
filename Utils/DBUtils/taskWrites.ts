@@ -1,4 +1,5 @@
 import type { StoredTask } from '../../DB/Schemas/assignment.ts';
+import type { StoredMember } from '../../DB/Schemas/user.ts';
 import { DomainError } from '../domain/errors.ts';
 import { TASK_STATUS } from '../domain/model.ts';
 import type { RepositoryDependencies } from './dependencies.ts';
@@ -9,6 +10,9 @@ type TaskWrites = Pick<TaskRepository, 'create' | 'findBySource' | 'setSubmissio
 
 const DUPLICATE_KEY = 11000;
 
+const schedule = (paused: boolean, now: Date, durationMs: number) =>
+    paused ? { deadline: null, pausedAt: now } : { deadline: new Date(now.getTime() + durationMs), pausedAt: null };
+
 const isSourceTaken = (error: unknown): boolean => {
     const { code, keyPattern } = error as { code?: unknown; keyPattern?: Record<string, unknown> };
     return code === DUPLICATE_KEY && keyPattern?.['sourceId'] !== undefined;
@@ -17,9 +21,13 @@ const isSourceTaken = (error: unknown): boolean => {
 export const createTaskWrites = ({ tasks, members, transaction, clock }: RepositoryDependencies): TaskWrites => ({
     create: (task) =>
         transaction(async (session) => {
-            if (!(await members.exists({ _id: task.memberId }).session(session))) {
-                throw new DomainError('MEMBER_NOT_FOUND');
-            }
+            const owner = await members
+                .findById(task.memberId)
+                .select('isOnHiatus')
+                .session(session)
+                .lean<Pick<StoredMember, 'isOnHiatus'>>();
+            if (!owner) throw new DomainError('MEMBER_NOT_FOUND');
+            const now = clock.now();
             const document = new tasks({
                 userId: task.memberId,
                 discordUserId: task.discordUserId,
@@ -28,8 +36,9 @@ export const createTaskWrites = ({ tasks, members, transaction, clock }: Reposit
                 taskType: task.taskType,
                 taskName: task.taskName ?? '',
                 description: task.description ?? '',
-                assignedAt: clock.now(),
-                deadline: task.deadline,
+                assignedAt: now,
+                durationMs: task.durationMs,
+                ...schedule(owner.isOnHiatus === true, now, task.durationMs),
                 customExtension: task.customExtension ?? null,
                 ...(task.sourceId === undefined ? {} : { sourceId: task.sourceId }),
                 ...(task.sourceHash === undefined ? {} : { sourceHash: task.sourceHash }),

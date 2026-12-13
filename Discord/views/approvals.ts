@@ -21,6 +21,7 @@ export const EXTENSION_REFUSALS: Partial<Record<string, string>> = {
     ALREADY_EXTENDED: '⚠️ That task has already used all of its extensions.',
     TASK_NOT_FOUND: '⚠️ That task no longer exists.',
     TASK_CHANGED: ALREADY_RESOLVED,
+    TASK_PAUSED: '⚠️ That task is paused for a hiatus, so it has no deadline to extend.',
 };
 
 export const configProblem = (message: string): string =>

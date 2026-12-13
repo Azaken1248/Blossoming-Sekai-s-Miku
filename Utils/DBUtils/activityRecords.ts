@@ -16,7 +16,7 @@ export type ActivityTask = {
     readonly roleName: string;
     readonly status: TaskStatus;
     readonly assignedAt: Date | null;
-    readonly deadline: Date;
+    readonly deadline: Date | null;
     readonly completedAt: Date | null;
     readonly extensionCount: number;
     readonly hasExtended: boolean;

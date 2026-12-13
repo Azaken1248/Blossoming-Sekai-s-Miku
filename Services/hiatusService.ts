@@ -1,15 +1,13 @@
 import type { HiatusRequestRepository, NewHiatusRequest } from '../Utils/DBUtils/hiatusRequests.ts';
-import type { Clock, MemberRepository } from '../Utils/DBUtils/types.ts';
-import { freshDeadline, taskTitle } from '../Utils/domain/assignments.ts';
+import type { MemberRepository } from '../Utils/DBUtils/types.ts';
+import { taskTitle } from '../Utils/domain/assignments.ts';
 import type { AuditTrail } from '../Utils/domain/audit.ts';
 import { DomainError } from '../Utils/domain/errors.ts';
-import type { HiatusDecision, HiatusRequest, RoleRules } from '../Utils/domain/model.ts';
+import type { HiatusDecision, HiatusRequest } from '../Utils/domain/model.ts';
 
 interface Dependencies {
     readonly members: Pick<MemberRepository, 'findByDiscordId' | 'startHiatus' | 'endHiatus'>;
     readonly requests: HiatusRequestRepository;
-    readonly rules: () => RoleRules;
-    readonly clock: Clock;
     readonly audit: AuditTrail;
 }
 
@@ -43,7 +41,7 @@ const decideRequest =
             return { request, pausedCount };
         });
 
-export const createHiatusService = ({ members, requests, rules, clock, audit }: Dependencies) => ({
+export const createHiatusService = ({ members, requests, audit }: Dependencies) => ({
     request: (request: NewHiatusRequest): Promise<HiatusRequest> => requests.open(request),
 
     withdraw: (id: string): Promise<void> => requests.discard(id),
@@ -69,9 +67,7 @@ export const createHiatusService = ({ members, requests, rules, clock, audit }: 
         audit.within(async (note) => {
             const member = await members.findByDiscordId(discordId);
             if (!member) throw new DomainError('MEMBER_NOT_FOUND');
-            const ended = member.isOnHiatus
-                ? await members.endHiatus(discordId, (task) => freshDeadline(task, rules(), clock.now()))
-                : null;
+            const ended = member.isOnHiatus ? await members.endHiatus(discordId) : null;
             if (!ended) throw new DomainError('NOT_ON_HIATUS');
             note({
                 action: 'hiatus.ended',
