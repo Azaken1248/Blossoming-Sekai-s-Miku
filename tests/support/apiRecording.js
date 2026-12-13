@@ -113,6 +113,7 @@ export const useApiWorld = (databaseName) => {
                 taskName: `Task ${String(index + 1)}`,
                 assignedAt: new Date(NOW - (index + 2) * DAY),
                 deadline: new Date(NOW + 7 * DAY),
+                durationMs: (index + 9) * DAY,
                 ...fields,
             });
         }

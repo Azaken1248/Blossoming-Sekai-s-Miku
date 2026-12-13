@@ -1,5 +1,5 @@
 import type { Clock, NewTask } from '../Utils/DBUtils/types.ts';
-import { plannedDuration } from '../Utils/domain/assignments.ts';
+import { plannedDuration, storedRoleName } from '../Utils/domain/assignments.ts';
 import type { AuditTarget, AuditTrail } from '../Utils/domain/audit.ts';
 import { pageFrom, type PageRequest } from '../Utils/domain/cursor.ts';
 import { DomainError } from '../Utils/domain/errors.ts';
@@ -58,6 +58,7 @@ const assignWith =
         audit.within(async (note) => {
             const table = rules();
             const durationMs = plannedDuration(request, table);
+            const storedName = storedRoleName(roleName, table[request.roleCategoryId] as RoleRule);
             const owner = await records.taskOwner(discordId);
             if (!owner) throw new DomainError('MEMBER_NOT_FOUND');
             if (owner.isDeboarded) throw new DomainError('MEMBER_DEBOARDED');
@@ -66,7 +67,7 @@ const assignWith =
                     memberId: owner.memberId,
                     discordUserId: owner.discordId,
                     roleCategoryId: request.roleCategoryId,
-                    roleName: roleName || (table[request.roleCategoryId] as RoleRule).name,
+                    roleName: storedName,
                     taskType: request.taskType,
                     taskName,
                     description,

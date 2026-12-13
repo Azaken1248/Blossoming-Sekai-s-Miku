@@ -39,4 +39,17 @@ if (sekai.getUser('miku')) {
     sekai.createUser({ user: 'miku', pwd: mikuPassword, roles });
 }
 
-print(`ready: ${rs.status().set} primary ${hello().me}, users admin and miku`);
+const migratePassword = secret('migrate-password');
+const migrateRoles = [
+    { role: 'readWrite', db: 'sekai' },
+    { role: 'dbAdmin', db: 'sekai' },
+    { role: 'readWrite', db: 'sekai_rehearsal' },
+    { role: 'dbAdmin', db: 'sekai_rehearsal' },
+];
+if (sekai.getUser('miku-migrate')) {
+    sekai.updateUser('miku-migrate', { pwd: migratePassword, roles: migrateRoles });
+} else {
+    sekai.createUser({ user: 'miku-migrate', pwd: migratePassword, roles: migrateRoles });
+}
+
+print(`ready: ${rs.status().set} primary ${hello().me}, users admin, miku and miku-migrate`);

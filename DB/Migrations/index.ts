@@ -9,6 +9,7 @@ import readIndexes from './0008-read-indexes.ts';
 import memberSearchGrams from './0009-member-search-grams.ts';
 import discordNameGrams from './0010-discord-name-grams.ts';
 import taskPauseAndLength from './0011-task-pause-and-length.ts';
+import writeValidation from './0012-write-validation.ts';
 import type { Migration } from './types.ts';
 
 export const MIGRATIONS: readonly Migration[] = [
@@ -23,4 +24,5 @@ export const MIGRATIONS: readonly Migration[] = [
     memberSearchGrams,
     discordNameGrams,
     taskPauseAndLength,
+    writeValidation,
 ];

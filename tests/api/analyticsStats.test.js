@@ -41,6 +41,7 @@ const task = (owner) =>
         taskType: 'skit',
         taskName: 'Skit',
         deadline: new Date(Date.now() + DAY),
+        durationMs: 14 * DAY,
     });
 
 const assertProblem = (response, status, code) => {

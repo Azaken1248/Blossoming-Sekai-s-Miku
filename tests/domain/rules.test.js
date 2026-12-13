@@ -7,6 +7,7 @@ import {
     isPending,
     planAssignment,
     plannedDuration,
+    storedRoleName,
     taskTitle,
 } from '../../Utils/domain/assignments.ts';
 import { DAY, HOUR, MINUTE, WEEK } from '../../Utils/domain/durations.ts';
@@ -254,5 +255,23 @@ describe('plannedDuration', () => {
             details: { taskType: 'nope', roleName: 'VA', validTasks: ['skit'] },
         });
         assert.throws(() => plan({ taskType: 'custom' }), { code: 'CUSTOM_DURATION_REQUIRED' });
+    });
+});
+
+describe('storedRoleName', () => {
+    const rule = { name: 'BOT DEV', tasks: {}, extension: 0 };
+
+    test('takes the role name from the role, whatever case or spacing was sent', () => {
+        assert.equal(storedRoleName(undefined, rule), 'BOT DEV');
+        assert.equal(storedRoleName('', rule), 'BOT DEV');
+        assert.equal(storedRoleName('  ', rule), 'BOT DEV');
+        assert.equal(storedRoleName(' bot dev ', rule), 'BOT DEV');
+    });
+
+    test('refuses a name that is another role', () => {
+        assert.throws(() => storedRoleName('BOT', rule), {
+            code: 'ROLE_NAME_MISMATCH',
+            details: { roleName: 'BOT', expected: 'BOT DEV' },
+        });
     });
 });

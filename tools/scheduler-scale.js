@@ -40,6 +40,8 @@ try {
                 discordId: String(100000000000000000n + BigInt(offset + index)),
                 strikes: 0,
                 isOnHiatus: false,
+                isDeboarded: false,
+                profileVisibility: 'private',
             })),
             { ordered: false },
         );
@@ -60,6 +62,9 @@ try {
                     status: 'PENDING',
                     assignedAt: new Date(deadline.getTime() - 14 * DAY),
                     deadline,
+                    pausedAt: null,
+                    durationMs: 14 * DAY,
+                    extensionCount: 0,
                     firstReminderSent: false,
                     finalReminderSent: false,
                 };

@@ -51,6 +51,10 @@ type ApiRefusals = {
 
 const ASSIGN_REFUSALS: ApiRefusals = {
     ROLE_UNKNOWN: ({ roleCategoryId }) => [400, `Unknown roleCategoryId: ${roleCategoryId}`],
+    ROLE_NAME_MISMATCH: ({ roleName, expected }) => [
+        400,
+        `roleName "${roleName}" does not match roleCategoryId, whose role is ${expected}; send ${expected} or leave roleName out`,
+    ],
     TASK_TYPE_INVALID: ({ taskType, roleName, validTasks }) => [
         400,
         `taskType "${taskType}" is not a ${roleName} task. Use one of: ${validTasks.join(', ')}, or custom with deadlineHours`,

@@ -50,6 +50,7 @@ const task = async (fields = {}) => {
         taskType: 'skit',
         assignedAt: ago(5 * DAY),
         deadline: new Date(Date.now() + DAY),
+        durationMs: 6 * DAY,
         ...fields,
     });
 };
@@ -59,13 +60,16 @@ describe('a member stats', () => {
         await task({ status: 'COMPLETED', completedAt: ago(DAY), deadline: new Date() });
         await task({ status: 'COMPLETED', completedAt: new Date(), deadline: ago(DAY), roleName: 'Editor' });
         await task({ status: 'LATE', deadline: ago(DAY), extensionCount: 1 });
-        await Assignment.collection.insertOne({
-            userId: (await User.findOne({ discordId: MEMBER }))._id,
-            discordUserId: MEMBER,
-            roleCategoryId: VA,
-            taskType: 'skit',
-            deadline: new Date(),
-        });
+        await Assignment.collection.insertOne(
+            {
+                userId: (await User.findOne({ discordId: MEMBER }))._id,
+                discordUserId: MEMBER,
+                roleCategoryId: VA,
+                taskType: 'skit',
+                deadline: new Date(),
+            },
+            { bypassDocumentValidation: true },
+        );
         await task({ discordUserId: OTHER, status: 'COMPLETED', completedAt: new Date() });
         const { data } = (await get(`/api/v1/users/${MEMBER}/stats`).expect(200)).body;
         assert.deepEqual(

@@ -68,6 +68,15 @@ describe('problemFor', () => {
                 new DomainError('TASK_CHANGED'),
                 [409, 'TASK_CHANGED', 'Task changed', 'Another request changed this task; read it again and retry.'],
             ],
+            [
+                new DomainError('ROLE_NAME_MISMATCH', { roleName: 'Lead VA', expected: 'VA' }),
+                [
+                    400,
+                    'ROLE_NAME_MISMATCH',
+                    'Role name does not match the role',
+                    '"Lead VA" is not the name of this role, which is VA. Send VA or leave roleName out.',
+                ],
+            ],
             [new DomainError('TASK_NOT_FOUND'), [404, 'TASK_NOT_FOUND', 'Task not found', undefined]],
             [
                 new DomainError('TASK_PAUSED'),

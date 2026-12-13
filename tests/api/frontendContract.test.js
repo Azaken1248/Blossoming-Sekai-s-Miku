@@ -34,6 +34,8 @@ const seedMember = async () => {
         taskType: 'skit',
         status: 'COMPLETED',
         deadline: new Date('2026-07-01'),
+        completedAt: new Date('2026-06-30'),
+        durationMs: 14 * 24 * 60 * 60 * 1000,
     });
 };
 
@@ -84,7 +86,10 @@ describe('analytics page', () => {
         await database
             .db()
             .collection('assignments')
-            .insertMany(Array.from({ length: 101 }, (_, index) => ({ taskName: `task ${index}` })));
+            .insertMany(
+                Array.from({ length: 101 }, (_, index) => ({ taskName: `task ${index}` })),
+                { bypassDocumentValidation: true },
+            );
         assert.equal((await read(t, `${ANALYTICS}/assignments?sort=-createdAt`)).length, 100);
     });
 

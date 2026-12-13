@@ -313,6 +313,7 @@ describe('/endhiatus', () => {
             taskName: 'Custom chorus',
             taskType: 'custom',
             ...PAUSED,
+            durationMs: null,
         });
         await seedTask(state, editor, {
             taskName: 'Custom verse',

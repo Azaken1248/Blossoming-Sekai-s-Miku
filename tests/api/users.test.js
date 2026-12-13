@@ -20,7 +20,10 @@ after(async () => {
 });
 
 test('GET /api/users lists members from the database', async () => {
-    await database.db().collection('users').insertOne({ discordId: '100000000000000001', username: 'member.one' });
+    await database
+        .db()
+        .collection('users')
+        .insertOne({ discordId: '100000000000000001', username: 'member.one' }, { bypassDocumentValidation: true });
     const response = await request(app).get('/api/users').expect(200);
     assert.equal(response.body.success, true);
     assert.deepEqual(

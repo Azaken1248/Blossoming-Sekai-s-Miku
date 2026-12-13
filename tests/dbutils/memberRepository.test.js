@@ -15,6 +15,7 @@ import {
     dump,
     failing,
     assertPlain,
+    withoutLength,
     useRepositories,
 } from './repositorySupport.js';
 import { searchGramsOf } from '../../Utils/domain/search.ts';
@@ -236,6 +237,7 @@ describe('hiatus', () => {
         };
         const skit = await task(user, { ...paused, durationMs: 2 * DAY });
         const custom = await task(user, { taskType: 'custom', ...paused });
+        await withoutLength(custom);
         const running = await task(user, { firstReminderSent: true });
         const ended = await members.endHiatus('11');
         assert.deepEqual([ended.restored.map(({ id }) => id), ended.skipped.map(({ id }) => id)], [[skit], [custom]]);

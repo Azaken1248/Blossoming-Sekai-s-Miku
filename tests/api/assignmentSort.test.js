@@ -18,11 +18,14 @@ beforeEach(async () => {
     await database
         .db()
         .collection('assignments')
-        .insertMany([
-            { taskName: 'middle', assignedAt: new Date('2026-02-01'), deadline: new Date('2026-03-03') },
-            { taskName: 'oldest', assignedAt: new Date('2026-01-01'), deadline: new Date('2026-03-01') },
-            { taskName: 'newest', assignedAt: new Date('2026-03-01'), deadline: new Date('2026-03-02') },
-        ]);
+        .insertMany(
+            [
+                { taskName: 'middle', assignedAt: new Date('2026-02-01'), deadline: new Date('2026-03-03') },
+                { taskName: 'oldest', assignedAt: new Date('2026-01-01'), deadline: new Date('2026-03-01') },
+                { taskName: 'newest', assignedAt: new Date('2026-03-01'), deadline: new Date('2026-03-02') },
+            ],
+            { bypassDocumentValidation: true },
+        );
 });
 
 after(() => database.stop());

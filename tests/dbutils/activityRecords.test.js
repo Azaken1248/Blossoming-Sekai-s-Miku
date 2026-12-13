@@ -8,14 +8,17 @@ useRepositories();
 const records = () => import('../../Utils/DBUtils/activityRecords.ts');
 
 const raw = async (fields) => {
-    const { insertedId } = await Assignment.collection.insertOne({
-        userId: new mongoose.Types.ObjectId(),
-        discordUserId: '11',
-        roleCategoryId: '1',
-        taskType: 'skit',
-        deadline: at(DAY),
-        ...fields,
-    });
+    const { insertedId } = await Assignment.collection.insertOne(
+        {
+            userId: new mongoose.Types.ObjectId(),
+            discordUserId: '11',
+            roleCategoryId: '1',
+            taskType: 'skit',
+            deadline: at(DAY),
+            ...fields,
+        },
+        { bypassDocumentValidation: true },
+    );
     return insertedId.toString();
 };
 

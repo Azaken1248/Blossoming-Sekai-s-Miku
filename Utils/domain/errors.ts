@@ -20,6 +20,7 @@ export interface DomainErrorDetails {
     NOT_ON_HIATUS: undefined;
     REASON_REQUIRED: undefined;
     ROLE_MISSING: { readonly roleName: string };
+    ROLE_NAME_MISMATCH: { readonly roleName: string; readonly expected: string };
     ROLE_NAME_UNKNOWN: { readonly roleName: string };
     ROLE_UNKNOWN: { readonly roleCategoryId: string };
     TASK_AMBIGUOUS: { readonly tasks: readonly Pick<Task, 'taskName' | 'taskType' | 'roleName'>[] };

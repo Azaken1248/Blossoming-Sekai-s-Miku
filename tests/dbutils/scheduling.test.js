@@ -174,6 +174,10 @@ describe('scheduler reads', () => {
                 roleName: 'VA',
                 taskType: 'skit',
                 assignedAt: at(-DAY),
+                durationMs: 31 * DAY,
+                extensionCount: 0,
+                firstReminderSent: false,
+                finalReminderSent: false,
                 ...fields,
             }));
         await Assignment.insertMany(bulk({ status: 'PENDING', deadline: at(30 * DAY) }), { lean: true });

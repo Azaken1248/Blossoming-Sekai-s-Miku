@@ -49,6 +49,7 @@ const task = async (owner, fields = {}) => {
         taskType: 'skit',
         taskName: 'Skit',
         deadline: new Date(Date.now() + DAY),
+        durationMs: 14 * DAY,
         ...fields,
     });
     return created;
@@ -173,6 +174,13 @@ describe('tasks', () => {
             taskType: 'skit',
         }).expect(201);
         assert.deepEqual([created.body.data.roleName, created.body.data.taskName], ['VA', '']);
+        const named = await post('/api/v1/assignments', {
+            discordId: MEMBER,
+            roleCategoryId: VA,
+            taskType: 'skit',
+            roleName: 'va',
+        }).expect(201);
+        assert.equal(named.body.data.roleName, 'VA');
         const custom = await post('/api/v1/assignments', {
             discordId: MEMBER,
             roleCategoryId: VA,
@@ -185,6 +193,7 @@ describe('tasks', () => {
             [{ discordId: MISSING, roleCategoryId: VA, taskType: 'skit' }, 404, 'MEMBER_NOT_FOUND'],
             [{ discordId: MEMBER, roleCategoryId: '100000000000000777', taskType: 'skit' }, 400, 'ROLE_UNKNOWN'],
             [{ discordId: MEMBER, roleCategoryId: VA, taskType: 'mv' }, 400, 'TASK_TYPE_INVALID'],
+            [{ discordId: MEMBER, roleCategoryId: VA, taskType: 'skit', roleName: 'SVA' }, 400, 'ROLE_NAME_MISMATCH'],
             [{ discordId: MEMBER, roleCategoryId: VA, taskType: 'custom' }, 400, 'CUSTOM_DURATION_REQUIRED'],
             [{ discordId: MEMBER, roleCategoryId: VA, taskType: 'skit', deadlineHours: 0 }, 400, 'VALIDATION_FAILED'],
         ];

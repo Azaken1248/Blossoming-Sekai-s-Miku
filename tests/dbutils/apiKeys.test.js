@@ -97,7 +97,7 @@ describe('profile visibility', () => {
     test('is private for a new member and for a record from before the setting existed', async () => {
         const { User, visibility } = await records();
         await User.create({ discordId: '11', username: 'new' });
-        await User.collection.insertOne({ discordId: '12', username: 'old' });
+        await User.collection.insertOne({ discordId: '12', username: 'old' }, { bypassDocumentValidation: true });
         assert.equal(await visibility.visibility('11'), 'private');
         assert.equal(await visibility.visibility('12'), 'private');
         assert.equal(await visibility.visibility('13'), null);

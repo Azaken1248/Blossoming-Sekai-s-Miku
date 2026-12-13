@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 import connectDB, { disconnectDB } from '../../DB/db.js';
 import { MIGRATIONS } from '../../DB/Migrations/index.ts';
 import Lease from '../../DB/Schemas/lease.ts';
+import { rawValue } from '../../Config/variables.ts';
 import { logger } from '../../Runtime/logger.ts';
 import { readBackupConfig } from '../Backup/backupConfig.js';
 import { createBackup, verifyBackup } from '../Backup/backupStore.js';
@@ -43,7 +44,7 @@ export const runMigrateCli = async (
     try {
         const command = parseMigrateArgs(args);
         const { directory } = readBackupConfig(env) as { readonly directory: string };
-        await connectDB({ checkMigrations: false });
+        await connectDB({ checkMigrations: false, uri: rawValue(env, 'MIGRATE_MONGO_URI')?.trim() });
         try {
             await runMigrateCommand(command, migratorFor(command, directory), (line) => {
                 output.print(line);

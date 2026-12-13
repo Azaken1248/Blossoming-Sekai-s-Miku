@@ -1251,7 +1251,7 @@ exports[`/bulkassign > assigns once when the same picker is used twice at the sa
         }
       },
       "context": {
-        "interactionId": "900000000000000002",
+        "interactionId": "<either picker>",
         "customId": "bulkassign_select_<uuid>"
       }
     }
@@ -2294,6 +2294,7 @@ exports[`/removetask > refuses a member who is not a manager or owner 1`] = `
         "deadline": "2026-06-26T12:00:00.000Z",
         "description": "",
         "discordUserId": "100000000000000003",
+        "durationMs": 1209600000,
         "extensionCount": 0,
         "finalReminderSent": false,
         "firstReminderSent": false,
@@ -2423,6 +2424,7 @@ exports[`/removetask > refuses to remove a completed task 1`] = `
         "deadline": "2026-06-26T12:00:00.000Z",
         "description": "",
         "discordUserId": "100000000000000003",
+        "durationMs": 1209600000,
         "extensionCount": 0,
         "finalReminderSent": false,
         "firstReminderSent": false,
@@ -2809,6 +2811,7 @@ exports[`/tasks > lists pending and late tasks with their details 1`] = `
         "deadline": "2026-06-13T12:00:00.000Z",
         "description": "",
         "discordUserId": "100000000000000004",
+        "durationMs": 86400000,
         "extensionCount": 0,
         "finalReminderSent": false,
         "firstReminderSent": false,
@@ -2831,6 +2834,7 @@ exports[`/tasks > lists pending and late tasks with their details 1`] = `
         "deadline": "2026-06-26T12:00:00.000Z",
         "description": "Use the new palette",
         "discordUserId": "100000000000000004",
+        "durationMs": 1209600000,
         "extensionCount": 1,
         "finalReminderSent": false,
         "firstReminderSent": false,
@@ -3278,6 +3282,7 @@ exports[`/tasks > reports a member with only finished tasks 1`] = `
         "deadline": "2026-06-26T12:00:00.000Z",
         "description": "",
         "discordUserId": "100000000000000003",
+        "durationMs": 1209600000,
         "extensionCount": 0,
         "finalReminderSent": false,
         "firstReminderSent": false,

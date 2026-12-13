@@ -62,6 +62,13 @@ const DOMAIN_PROBLEMS: { readonly [Code in DomainErrorCode]?: DomainAnswer<Code>
         problem(409, 'MEMBER_DEBOARDED', 'Member has been deboarded', 'A deboarded member cannot get new tasks.'),
     ROLE_UNKNOWN: ({ roleCategoryId }) =>
         problem(400, 'ROLE_UNKNOWN', 'Unknown role', `No role has the id ${roleCategoryId}.`),
+    ROLE_NAME_MISMATCH: ({ roleName, expected }) =>
+        problem(
+            400,
+            'ROLE_NAME_MISMATCH',
+            'Role name does not match the role',
+            `"${roleName}" is not the name of this role, which is ${expected}. Send ${expected} or leave roleName out.`,
+        ),
     TASK_TYPE_INVALID: ({ taskType, roleName, validTasks }) =>
         problem(
             400,

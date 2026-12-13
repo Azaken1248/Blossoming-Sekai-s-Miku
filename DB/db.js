@@ -16,9 +16,10 @@ export const requireMigrations = async (db, migrations = MIGRATIONS) => {
     return false;
 };
 
-const connectDB = async ({ checkMigrations = true } = {}) => {
+/** @param {{ checkMigrations?: boolean, uri?: string | undefined }} [options] */
+const connectDB = async ({ checkMigrations = true, uri } = {}) => {
     try {
-        await mongoose.connect(requiredVariable('MONGO_URI'), {
+        await mongoose.connect(uri ?? requiredVariable('MONGO_URI'), {
             serverSelectionTimeoutMS: SERVER_SELECTION_TIMEOUT_MS,
             maxPoolSize: MAX_POOL_SIZE,
             autoIndex: false,
