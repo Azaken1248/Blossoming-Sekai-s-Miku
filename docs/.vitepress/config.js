@@ -53,6 +53,7 @@ export default defineConfig({
                 ['Backups and restore', 'backups'],
                 ['Observability', 'observability'],
                 ['Runbooks', 'runbooks'],
+                ['Pre-deploy checklist', 'pre-deploy-checklist'],
                 ['Capacity', 'capacity'],
             ]),
             section('Security', '/security', [

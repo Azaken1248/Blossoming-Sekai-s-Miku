@@ -89,6 +89,9 @@ npm run coverage
 - Change the characterisation recordings (`--test-update-snapshots`) only when a change is meant to alter what members
   see or what is stored, and say so in the pull request.
 - Tests that depend on Linux signals, processes or timing must pass on Linux, which is what CI runs.
+- A change to the bot's behaviour also goes through the
+  [pre-deploy checklist](https://sekaiapi.azaken.com/api/v1/docs/operations/pre-deploy-checklist.html) in a test
+  Discord server before it is deployed, with its sign-off pasted into the pull request.
 
 ## Commits
 

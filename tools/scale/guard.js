@@ -10,16 +10,21 @@ const parse = (uri) => {
     }
 };
 
-export const scratchDatabase = (uri) => {
+export const localDatabase = (uri, { allowed, tools, rule }) => {
     const url = parse(uri);
     if (url.protocol !== 'mongodb:')
         throw new Error(`refusing ${url.protocol}// addresses: use mongodb:// on this machine`);
     if (!LOCAL_HOSTS.has(url.hostname)) {
-        throw new Error(`refusing host ${url.hostname}: the scale tools only write to a MongoDB on this machine`);
+        throw new Error(`refusing host ${url.hostname}: ${tools} only write to a MongoDB on this machine`);
     }
     const name = url.pathname.slice(1);
-    if (!name.startsWith(SCRATCH_PREFIX)) {
-        throw new Error(`refusing database "${name}": its name must start with ${SCRATCH_PREFIX}`);
-    }
+    if (!allowed(name)) throw new Error(`refusing database "${name}": ${rule}`);
     return name;
 };
+
+export const scratchDatabase = (uri) =>
+    localDatabase(uri, {
+        allowed: (name) => name.startsWith(SCRATCH_PREFIX),
+        tools: 'the scale tools',
+        rule: `its name must start with ${SCRATCH_PREFIX}`,
+    });

@@ -1,6 +1,6 @@
 import type { DueReminder, ReminderThresholds, Task } from './model.ts';
 
-const thresholdFor = (task: Task, deadline: Date, thresholds: ReminderThresholds) => {
+export const thresholdFor = (task: Task, deadline: Date, thresholds: ReminderThresholds) => {
     const duration = task.durationMs ?? deadline.getTime() - task.assignedAt.getTime();
     if (duration <= thresholds.SHORT_TASK.duration) return thresholds.SHORT_TASK;
     if (duration <= thresholds.MEDIUM_TASK.duration) return thresholds.MEDIUM_TASK;
