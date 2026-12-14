@@ -1,7 +1,7 @@
 # Contributing
 
-Setup, settings and every command are in the [README](README.md). The decisions below are explained in
-[docs/adr](docs/adr/README.md).
+Setup, settings and every command are in the [documentation](https://sekaiapi.azaken.com/api/v1/docs/) (source in `docs/`). The decisions below
+are explained in the [decision records](https://sekaiapi.azaken.com/api/v1/docs/adr/).
 
 ## Layers
 
@@ -18,11 +18,11 @@ crosses a line.
 | Settings and runtime | `Config/`, `Runtime/`                   | No app layer                                                                                       |
 
 - Wording members see lives in `Discord/views/`, never in command or component handlers.
-- Services refuse with a `DomainError` code ([0003](docs/adr/0003-domain-errors.md)); each adapter turns codes into
+- Services refuse with a `DomainError` code ([0003](https://sekaiapi.azaken.com/api/v1/docs/adr/0003-domain-errors.html)); each adapter turns codes into
   words.
-- Services get the time from the injected `clock`, never `Date.now()` ([0006](docs/adr/0006-injected-time.md)).
+- Services get the time from the injected `clock`, never `Date.now()` ([0006](https://sekaiapi.azaken.com/api/v1/docs/adr/0006-injected-time.html)).
 - A change that writes several records goes through the transaction helper
-  ([0005](docs/adr/0005-transactions-for-multi-record-writes.md)), and Discord messages are sent after it commits.
+  ([0005](https://sekaiapi.azaken.com/api/v1/docs/adr/0005-transactions-for-multi-record-writes.html)), and Discord messages are sent after it commits.
 
 ## Adding a slash command
 
@@ -36,7 +36,7 @@ crosses a line.
 6. Register the handler in `COMMANDS` in `Discord/router.ts`. A test fails if a registered command has no policy or no
    handler.
 7. Add a note for it in `tools/permissionsDoc.js` and run `npm run docs:permissions`.
-8. Record its behaviour in `tests/characterisation/` and add it to the README's command tables.
+8. Record its behaviour in `tests/characterisation/` and add it to `docs/functional/commands.md`.
 
 The bot registers changed command definitions itself when it starts.
 
@@ -46,16 +46,29 @@ The bot registers changed command definitions itself when it starts.
 2. Add the route to `API/v1/routes.ts` behind the guard its access needs.
 3. List it in `ROUTES` (`API/v1/docs/catalogue.ts`) with its access, answer and the problem codes it can return. A
    test fails if the API serves a route the catalogue does not list, or the other way round.
-4. Run `npm run docs:api` to rewrite the reference in `docs/api`, and add the route to the README's API table
-   ([0010](docs/adr/0010-api-reference-site.md)).
+4. Run `npm run docs:api` to rewrite the reference in `docs/api`
+   ([0010](https://sekaiapi.azaken.com/api/v1/docs/adr/0010-api-reference-site.html)).
+
+## Changing the role table
+
+Edit `Config/roleTable.ts` and run `npm run docs:roles` to rewrite `docs/functional/role-table.md`. Role names and task
+types are checked by the app, so no migration is needed.
+
+## Changing the documentation
+
+The site in `docs/` is the project's documentation; the README only points to it. Pages under `docs/api/`,
+`docs/functional/role-table.md` and `PERMISSIONS.md` are generated, so change their source instead. Check a change
+with `npm run docs:build`, which fails on a broken link, or preview it with `npx vitepress dev docs`. Diagrams are SVG
+files in `docs/diagrams/` drawn with presentation attributes only (no `style`), so the site's security policy needs no
+change.
 
 ## Changing the database
 
 - Indexes, collection rules and data rewrites go in a new numbered file in `DB/Migrations/`, registered in
   `DB/Migrations/index.ts`, with `up`, `down` and `verify` and its own tests
-  ([0008](docs/adr/0008-numbered-migrations.md)).
+  ([0008](https://sekaiapi.azaken.com/api/v1/docs/adr/0008-numbered-migrations.html)).
 - Never rename or edit a migration once it is on `main`; fix it with a new one.
-- Records must pass the collection rules ([0009](docs/adr/0009-database-enforces-record-shape.md)). Test fixtures
+- Records must pass the collection rules ([0009](https://sekaiapi.azaken.com/api/v1/docs/adr/0009-database-enforces-record-shape.html)). Test fixtures
   write complete records.
 
 ## Checks

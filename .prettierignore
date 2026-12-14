@@ -6,4 +6,4 @@ config.js
 configProd.js
 reports
 .stryker-tmp
-docs/api/.vitepress/cache
+docs/.vitepress/cache

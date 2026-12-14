@@ -1,0 +1,62 @@
+:root {
+    --miku-blush: #fed4e0;
+    --miku-petal: #fdf0f7;
+    --miku-rose-mist: #fee2f1;
+    --miku-cyan: #c9f7f7;
+    --miku-rose: #a8326a;
+    --miku-rose-deep: #9c2c62;
+    --miku-teal: #0e6b69;
+
+    --vp-c-bg: #ffffff;
+    --vp-c-bg-alt: var(--miku-petal);
+    --vp-c-bg-soft: var(--miku-rose-mist);
+    --vp-c-divider: var(--miku-blush);
+    --vp-c-gutter: var(--miku-blush);
+
+    --vp-c-brand-1: var(--miku-rose);
+    --vp-c-brand-2: var(--miku-rose-deep);
+    --vp-c-brand-3: var(--miku-rose);
+    --vp-c-brand-soft: var(--miku-rose-mist);
+
+    --vp-c-tip-1: var(--miku-teal);
+    --vp-c-tip-2: var(--miku-teal);
+    --vp-c-tip-3: var(--miku-teal);
+    --vp-c-tip-soft: var(--miku-cyan);
+
+    --vp-button-brand-text: #ffffff;
+    --vp-button-brand-hover-text: #ffffff;
+    --vp-button-brand-active-text: #ffffff;
+    --vp-home-hero-name-color: var(--miku-rose);
+    --vp-sidebar-bg-color: var(--miku-petal);
+    --vp-code-block-bg: var(--miku-petal);
+    --vp-local-search-highlight-bg: var(--miku-cyan);
+}
+
+.dark {
+    --miku-rose: #f7a8c8;
+    --miku-rose-deep: #fed4e0;
+    --miku-teal: #c9f7f7;
+
+    --vp-c-bg: #1b1719;
+    --vp-c-bg-alt: #171315;
+    --vp-c-bg-soft: #2b2228;
+    --vp-c-divider: #3a2e35;
+    --vp-c-gutter: #120f11;
+
+    --vp-c-brand-soft: rgba(247, 168, 200, 0.16);
+    --vp-c-tip-soft: rgba(201, 247, 247, 0.12);
+
+    --vp-button-brand-text: #1b1719;
+    --vp-button-brand-hover-text: #1b1719;
+    --vp-button-brand-active-text: #1b1719;
+    --vp-sidebar-bg-color: #171315;
+    --vp-code-block-bg: #221c20;
+    --vp-local-search-highlight-bg: rgba(201, 247, 247, 0.25);
+}
+
+.diagram {
+    display: block;
+    margin: 16px auto;
+    max-width: 100%;
+    border-radius: 12px;
+}

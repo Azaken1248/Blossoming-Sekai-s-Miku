@@ -7,7 +7,7 @@
 `API/v1/docs/catalogue.ts` lists every v1 route with its access, answer and problem codes, and points at the zod
 schemas the route itself parses. `buildSpec` turns it into OpenAPI 3.0 with `z.toJSONSchema`; the API serves that at
 `/api/v1/openapi.json`. `npm run docs:api` writes the spec and one Markdown page per route group into `docs/api`, and
-`npm run docs:build` builds them with VitePress into a static site the API serves at `/api/v1/docs/`.
+`npm run docs:build` builds them, with the rest of the project documentation under `docs/`, into a static site the API serves at `/api/v1/docs/`.
 
 ## Why
 

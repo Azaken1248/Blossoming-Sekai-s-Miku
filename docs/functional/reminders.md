@@ -1,0 +1,25 @@
+# Reminders and deadlines
+
+The bot's scheduler runs every hour. Each run sends reminders for tasks close to their deadline and marks tasks whose
+deadline has passed as late. How it does this safely is on [Scheduler](../architecture/scheduler.md).
+
+## Reminders
+
+- Every task can get two reminders: a first one and a final one, as a direct message.
+- When each is sent depends on how long the task was given, from the [role table](./role-table.md#reminder-times):
+  a week-long task is first reminded 2 days before its deadline, a three-week task 5 days before, a longer one a week
+  before. The final reminder is a day before for all of them.
+- If both are due in the same run, only the final one is sent.
+- Each reminder is sent once. A message Discord refuses is tried again on the next run.
+- A paused task gets no reminders. When a hiatus ends, the reminders are set again from the new deadline.
+- Extending a task does not resend a reminder already sent.
+
+## Missed deadlines
+
+- A pending task whose deadline has passed becomes `LATE`, and its member gets one strike for it. A task gives at most
+  one strike however long it stays late.
+- The log channel announces the missed deadline. If the strike was the third, the member's crew roles are removed in
+  the same step (see [Strikes](./strikes.md)).
+- The notice stays on the task until the announcement and any role removal succeed, so a Discord outage delays them but
+  never loses them.
+- A late task can still be submitted. Approving it completes the task and takes a strike off.

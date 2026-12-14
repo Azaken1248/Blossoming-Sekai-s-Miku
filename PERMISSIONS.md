@@ -93,7 +93,7 @@ that, it is written to the audit trail as `admin.override`.
 
 Role and user IDs are set in the root `.env`:
 
-```env
+```dotenv
 OWNER_ROLE_ID=123456789012345678
 MANAGER_ROLE_IDS=123456789012345679,123456789012345680
 ADMIN_USER_IDS=123456789012345681

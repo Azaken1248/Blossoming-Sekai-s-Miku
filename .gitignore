@@ -10,5 +10,5 @@ reports
 .stryker-tmp
 .cache
 
-docs/api/.vitepress/dist
-docs/api/.vitepress/cache
+docs/.vitepress/dist
+docs/.vitepress/cache

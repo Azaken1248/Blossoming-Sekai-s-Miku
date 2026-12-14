@@ -6,7 +6,7 @@ import express, { type RequestHandler } from 'express';
 import { problem, ProblemError } from '../problem.ts';
 import { buildSpec } from './spec.ts';
 
-export const SITE_DIST = fileURLToPath(new URL('../../../docs/api/.vitepress/dist', import.meta.url));
+export const SITE_DIST = fileURLToPath(new URL('../../../docs/.vitepress/dist', import.meta.url));
 export const ASSET_CACHE = 'public, max-age=31536000, immutable';
 export const PAGE_CACHE = 'public, max-age=300';
 export const NOT_BUILT = problem(
