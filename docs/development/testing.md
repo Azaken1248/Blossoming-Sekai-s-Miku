@@ -85,4 +85,9 @@ different cards in a burst is a deliberate worst case, already bounded by each w
 waiting), and a 4-core runner running MongoDB, the API and the load tool at once cannot show production throughput. The full report and the raw results are kept as the
 run's `weekly-load-report` artifact for 90 days. GitHub emails the repository owner when a scheduled run fails.
 
+## In Discord
+
+Before a change to the bot is deployed, it runs in a private test server with its own bot and an empty database: see
+the [pre-deploy checklist](../operations/pre-deploy-checklist.md).
+
 The production-size scale proof is on [Capacity](../operations/capacity.md).

@@ -73,7 +73,8 @@
     "scale:load": "node --import ./tests/support/environment.js tools/scale-load.js",
     "scale:bot": "node --expose-gc --import ./tests/support/environment.js tools/scale-bot.js",
     "scale:report": "node tools/scale-report.js",
-    "scale:gate": "node tools/scale-gate.js"
+    "scale:gate": "node tools/scale-gate.js",
+    "rehearsal:due": "node tools/rehearsal-due.js"
   },
   "dependencies": {
     "@expo-google-fonts/inter": "0.4.2",
