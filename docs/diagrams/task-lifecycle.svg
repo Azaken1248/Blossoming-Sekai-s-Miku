@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" font-family="Inter, system-ui, sans-serif" font-size="14" role="img" aria-labelledby="t">
+  <title id="t">Task lifecycle: pending, paused, late and completed</title>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#a8326a"/>
+    </marker>
+  </defs>
+  <rect width="760" height="340" rx="14" fill="#ffffff"/>
+  <g stroke="#a8326a" stroke-width="1.5">
+    <rect x="40" y="130" width="150" height="60" rx="10" fill="#fed4e0"/>
+    <rect x="300" y="24" width="170" height="60" rx="10" fill="#c9f7f7" stroke="#0e6b69"/>
+    <rect x="300" y="236" width="170" height="60" rx="10" fill="#fee2f1"/>
+    <rect x="570" y="130" width="150" height="60" rx="10" fill="#fdf0f7"/>
+  </g>
+  <g fill="#3c3c43" text-anchor="middle" font-weight="600">
+    <text x="115" y="156">PENDING</text>
+    <text x="385" y="50">PAUSED</text>
+    <text x="385" y="262">LATE</text>
+    <text x="645" y="156">COMPLETED</text>
+  </g>
+  <g fill="#6b5b63" text-anchor="middle" font-size="12">
+    <text x="115" y="176">has a deadline</text>
+    <text x="385" y="70">on hiatus, no deadline</text>
+    <text x="385" y="282">past its deadline</text>
+    <text x="645" y="176">permanent</text>
+  </g>
+  <g fill="none" stroke="#a8326a" stroke-width="1.5">
+    <path d="M150 128 L296 66" marker-start="url(#a)" marker-end="url(#a)"/>
+    <path d="M150 192 L296 252" marker-end="url(#a)"/>
+    <path d="M190 160 L566 160" marker-end="url(#a)"/>
+    <path d="M470 70 L590 128" marker-end="url(#a)"/>
+    <path d="M470 250 L590 192" marker-end="url(#a)"/>
+  </g>
+  <g fill="#9c2c62" font-size="12">
+    <text x="60" y="86">hiatus starts / ends</text>
+    <text x="60" y="102">(full length again)</text>
+    <text x="40" y="236">deadline passes:</text>
+    <text x="40" y="252">scheduler, 1 strike</text>
+    <text x="378" y="152" text-anchor="middle">submission approved, or completed through the API</text>
+    <text x="548" y="84">approved</text>
+    <text x="548" y="240">approved</text>
+  </g>
+  <text x="380" y="326" text-anchor="middle" fill="#6b5b63" font-size="12">Any task that is not completed can be removed with /removetask.</text>
+</svg>
