@@ -21,6 +21,7 @@ import { rateStore } from '../stores.ts';
 import { keyedWrite, requireJson } from './auth.ts';
 import { endpoint, sendData, sendPage, unknownRoute, problemHandler } from './http.ts';
 import { REPLAYED_HEADER, sourceOf } from './idempotency.ts';
+import { docsSite, sendSpec } from './docs/site.ts';
 import { isTooSlow, notFound, problem, ProblemError, problemFor, TOO_SLOW } from './problem.ts';
 import {
     analyticsQuery,
@@ -260,5 +261,7 @@ v1.use('/users', members);
 v1.use('/assignments', tasks);
 v1.use('/analytics', analytics);
 v1.use('/me', me);
+v1.get('/openapi.json', sendSpec);
+v1.use('/docs', docsSite());
 v1.use(unknownRoute);
 v1.use(problemHandler);

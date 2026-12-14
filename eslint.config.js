@@ -20,7 +20,16 @@ const layer = (files, banned) => ({
 
 export default tseslint.config(
     {
-        ignores: ['node_modules/', 'dist/', 'coverage/', 'reports/', '.stryker-tmp/', 'configProd.js'],
+        ignores: [
+            'node_modules/',
+            'dist/',
+            'coverage/',
+            'reports/',
+            '.stryker-tmp/',
+            'configProd.js',
+            'docs/api/.vitepress/dist/',
+            'docs/api/.vitepress/cache/',
+        ],
     },
     js.configs.recommended,
     tseslint.configs.strict,
