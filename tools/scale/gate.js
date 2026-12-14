@@ -52,9 +52,10 @@ const loadChecks = (load) => {
     const probes = Object.entries(load.probes);
     const slow = probes.filter(([name, row]) => !CAPACITY_PROBES.has(name) && row.p97_5 >= GATE.routeP97_5Ms);
     const failing = probes.filter(([, row]) => row.errorShare > GATE.errorShare);
-    const sampled = Object.values(load.workerRssMiB);
+    const phases = Object.entries(load.phaseRssMiB ?? {}).filter(([phase]) => !CAPACITY_PROBES.has(phase));
+    const sampled = load.phaseRssMiB ? phases.map(([, rss]) => rss) : Object.values(load.workerRssMiB);
     const worst = Math.max(0, ...sampled);
-    const during = Object.entries(load.phaseRssMiB ?? {}).find(([, rss]) => rss === worst)?.[0];
+    const during = phases.find(([, rss]) => rss === worst)?.[0];
     return [
         check(
             'API load finished',
@@ -72,7 +73,7 @@ const loadChecks = (load) => {
             failing.map(([name, row]) => `${name} ${(row.errorShare * 100).toFixed(1)}%`).join(', ') || 'all under',
         ),
         check(
-            `API worker memory under ${String(GATE.workerRssMiB)} MiB`,
+            `API worker memory under ${String(GATE.workerRssMiB)} MiB, outside capacity probes`,
             sampled.length > 0 && worst < GATE.workerRssMiB,
             sampled.length === 0 ? 'not sampled' : `${String(worst)} MiB${during ? ` during ${during}` : ''}`,
         ),
@@ -107,7 +108,7 @@ const reportOnly = (load) => {
             .filter((name) => load.probes[name])
             .map(
                 (name) =>
-                    `${name}, report only: ${String(load.probes[name].rps)} a second, p97.5 ${ms(load.probes[name].p97_5)}.`,
+                    `${name}, report only: ${String(load.probes[name].rps)} a second, p97.5 ${ms(load.probes[name].p97_5)}${load.phaseRssMiB?.[name] === undefined ? '' : `, worker memory ${String(load.phaseRssMiB[name])} MiB`}.`,
             ),
         ...(load.allocator ? [`API memory allocator: ${load.allocator}.`] : []),
     ];

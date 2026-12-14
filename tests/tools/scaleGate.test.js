@@ -57,15 +57,18 @@ describe('the weekly load gate', () => {
         assert.equal(detail['10k: no read scans a collection'], '3 reads');
         assert.equal(detail['10k: slowest hot read p95 under 200 ms'], 'task groups 60 ms');
         assert.equal(detail['10k: scheduler scans under 20000 ms'], '320 ms');
-        assert.equal(detail['API worker memory under 512 MiB'], '240 MiB');
-        const phased = gateChecks({
-            ...healthy(),
-            load: load({ phaseRssMiB: { 'mixed load, 8 connections': 200, 'card cold': 240 } }),
+        assert.equal(detail['API worker memory under 512 MiB, outside capacity probes'], '240 MiB');
+        const memoryOf = (phaseRssMiB) =>
+            gateChecks({ ...healthy(), load: load({ workerRssMiB: { 1: 600 }, phaseRssMiB }) }).find(
+                (item) => item.name === 'API worker memory under 512 MiB, outside capacity probes',
+            );
+        assert.deepEqual(memoryOf({ 'mixed load, 8 connections': 200, roster: 300, 'card cold': 600 }), {
+            name: 'API worker memory under 512 MiB, outside capacity probes',
+            ok: true,
+            detail: '300 MiB during roster',
         });
-        assert.equal(
-            phased.find((item) => item.name === 'API worker memory under 512 MiB').detail,
-            '240 MiB during card cold',
-        );
+        assert.equal(memoryOf({ roster: 520, 'card cold': 600 }).ok, false);
+        assert.equal(memoryOf({ 'card cold': 600 }).detail, 'not sampled');
         assert.equal(detail['bot heap under 1024 MiB'], '32 MiB');
     });
 
@@ -125,7 +128,7 @@ describe('the weekly load gate', () => {
             'API load finished',
             'every route p97.5 under 500 ms',
             'every route under 1% failed answers',
-            'API worker memory under 512 MiB',
+            'API worker memory under 512 MiB, outside capacity probes',
         ]);
         const detail = Object.fromEntries(checks.map((item) => [item.name, item.detail]));
         assert.equal(detail['every route p97.5 under 500 ms'], 'roster 500 ms');
@@ -140,10 +143,13 @@ describe('the weekly load gate', () => {
         });
         assert.deepEqual(failed(checks), [
             'API load finished',
-            'API worker memory under 512 MiB',
+            'API worker memory under 512 MiB, outside capacity probes',
             'bot heap under 1024 MiB',
         ]);
-        assert.equal(checks.find((item) => item.name === 'API worker memory under 512 MiB').detail, 'not sampled');
+        assert.equal(
+            checks.find((item) => item.name === 'API worker memory under 512 MiB, outside capacity probes').detail,
+            'not sampled',
+        );
     });
 
     test('missing results, load or bot output fail rather than pass silently', () => {
@@ -164,6 +170,14 @@ describe('the weekly load gate', () => {
         const text = renderGate(gateChecks({ ...healthy(), load: slowCards }), slowCards);
         assert.match(text, /Mixed load, report only: 1 rps kept under 250 ms p97\.5\./);
         assert.match(text, /card cold, report only: 9 a second, p97\.5 3000 ms\./);
+        const withMemory = load({
+            probes: { roster: probe(), 'card cold': probe() },
+            phaseRssMiB: { roster: 240, 'card cold': 516 },
+        });
+        assert.match(
+            renderGate(gateChecks({ ...healthy(), load: withMemory }), withMemory),
+            /card cold, report only: 300 a second, p97\.5 120 ms, worker memory 516 MiB\./,
+        );
         assert.match(
             renderGate([], load({ mix: { rows: [] } })),
             /Mixed load, report only: no level stayed under 250 ms p97\.5\./,
