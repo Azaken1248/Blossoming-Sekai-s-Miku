@@ -108,6 +108,8 @@ describe('the report', () => {
                 },
             },
             workerRssMiB: { 11: 300 },
+            memorySeconds: 1,
+            phaseRssMiB: { 'mixed load, 8 connections': 250, 'card cold': 300 },
             memory: [
                 { at: '2026-12-07T00:00:00.000Z', primaryMiB: 60, workersMiB: { 11: 200, 12: 250 } },
                 { at: '2026-12-07T00:00:05.000Z', primaryMiB: null, workersMiB: { 11: 300 } },
@@ -120,7 +122,18 @@ describe('the report', () => {
         );
         assert.match(stopped, /\| card cold \| 5 \| 900 \| 2,000 \| 12 \| 200: 70, 503: 10, timed out: 2 \|/);
         assert.match(stopped, /\| roster page \| 900 \| 1 \| 2 \| 0 \| {2}\|/);
-        assert.match(stopped, /Memory sampled every 5 s, 2 samples: .* was 510 MiB\./);
+        assert.match(stopped, /Memory sampled every 1 s and at the end of each phase, 2 samples: .* was 510 MiB\./);
+        assert.match(
+            stopped,
+            /\| phase \| peak worker MiB \|\n\|---\|---\|\n\| mixed load, 8 connections \| 250 \|\n\| card cold \| 300 \|/,
+        );
+        const unphased = renderReport({
+            results: [],
+            load: { ...load, memorySeconds: undefined, phaseRssMiB: undefined },
+            bot: null,
+        });
+        assert.match(unphased, /Memory sampled every 5 s/);
+        assert.doesNotMatch(unphased, /peak worker MiB/);
         const ended = renderReport({ results: [], load: { ...load, stoppedBy: null }, bot: null });
         assert.match(ended, /It ended before finishing after 1 load level/);
     });

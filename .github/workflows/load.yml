@@ -67,7 +67,7 @@ jobs:
         run: npm run scale:run -- --uri "$SCALE_URI" --out "$SCALE_OUT" --steps 10000:1000000
 
       - name: Load the API
-        run: npm run scale:load -- --uri "$SCALE_URI" --out "$SCALE_OUT" --workers 2 --levels 8,16,32,64 --seconds 20
+        run: npm run scale:load -- --uri "$SCALE_URI" --out "$SCALE_OUT" --workers 2 --levels 8,16,32,64 --seconds 20 --memory-seconds 1
 
       - name: Measure the bot's memory
         run: npm run scale:bot -- --out "$SCALE_OUT" --checkpoints 10000
@@ -88,4 +88,8 @@ jobs:
           retention-days: 90
 
       - name: Apply the limits
-        run: test ! -e "$SCALE_OUT/gate.failed"
+        run: |
+          if [ -e "$SCALE_OUT/gate.failed" ]; then
+            cat "$SCALE_OUT/gate.md"
+            exit 1
+          fi

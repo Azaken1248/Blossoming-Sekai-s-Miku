@@ -58,6 +58,14 @@ describe('the weekly load gate', () => {
         assert.equal(detail['10k: slowest hot read p95 under 200 ms'], 'task groups 60 ms');
         assert.equal(detail['10k: scheduler scans under 20000 ms'], '320 ms');
         assert.equal(detail['API worker memory under 512 MiB'], '240 MiB');
+        const phased = gateChecks({
+            ...healthy(),
+            load: load({ phaseRssMiB: { 'mixed load, 8 connections': 200, 'card cold': 240 } }),
+        });
+        assert.equal(
+            phased.find((item) => item.name === 'API worker memory under 512 MiB').detail,
+            '240 MiB during card cold',
+        );
         assert.equal(detail['bot heap under 1024 MiB'], '32 MiB');
     });
 

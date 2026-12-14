@@ -54,6 +54,7 @@ const loadChecks = (load) => {
     const failing = probes.filter(([, row]) => row.errorShare > GATE.errorShare);
     const sampled = Object.values(load.workerRssMiB);
     const worst = Math.max(0, ...sampled);
+    const during = Object.entries(load.phaseRssMiB ?? {}).find(([, rss]) => rss === worst)?.[0];
     return [
         check(
             'API load finished',
@@ -73,7 +74,7 @@ const loadChecks = (load) => {
         check(
             `API worker memory under ${String(GATE.workerRssMiB)} MiB`,
             sampled.length > 0 && worst < GATE.workerRssMiB,
-            sampled.length > 0 ? `${String(worst)} MiB` : 'not sampled',
+            sampled.length === 0 ? 'not sampled' : `${String(worst)} MiB${during ? ` during ${during}` : ''}`,
         ),
     ];
 };
