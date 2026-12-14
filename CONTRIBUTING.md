@@ -40,6 +40,15 @@ crosses a line.
 
 The bot registers changed command definitions itself when it starts.
 
+## Adding an API route
+
+1. Put its params, query and body schemas in `API/v1/schemas.ts` and parse them with `endpoint(...)`.
+2. Add the route to `API/v1/routes.ts` behind the guard its access needs.
+3. List it in `ROUTES` (`API/v1/docs/catalogue.ts`) with its access, answer and the problem codes it can return. A
+   test fails if the API serves a route the catalogue does not list, or the other way round.
+4. Run `npm run docs:api` to rewrite the reference in `docs/api`, and add the route to the README's API table
+   ([0010](docs/adr/0010-api-reference-site.md)).
+
 ## Changing the database
 
 - Indexes, collection rules and data rewrites go in a new numbered file in `DB/Migrations/`, registered in

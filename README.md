@@ -68,6 +68,7 @@ blossoming-sekai's-miku/
 ├── PERMISSIONS.md          # Who may run which command (generated: npm run docs:permissions)
 ├── CONTRIBUTING.md         # Layer rules, adding a command, the checks a change must pass
 ├── docs/adr/               # Architecture decision records
+├── docs/api/               # API reference site (generated pages, VitePress)
 ├── .github/workflows/      # CI, nightly mutation testing, CodeQL
 │
 ├── Cards/                  # the ID card, drawn to PNG with sharp for /card and the API; fonts.conf
@@ -150,7 +151,13 @@ It prints `ok` for the bot, the API, the backup, the key tool and migrations, or
 npm run migrate -- up
 ```
 
-6. Start the bot and the API:
+6. Build the API reference site, which the API serves at `/api/v1/docs/`. Run it again after each deploy:
+
+```bash
+npm run docs:build
+```
+
+7. Start the bot and the API:
 
 ```bash
 npm run start:bot
@@ -527,7 +534,7 @@ npm run docs:check
 npm run coverage
 ```
 
-`npm run docs:check` fails when `PERMISSIONS.md` no longer matches the permission policies and command definitions; `npm run docs:permissions` rewrites it. How to make a change, and the rules each layer follows, are in [CONTRIBUTING.md](CONTRIBUTING.md).
+`npm run docs:check` fails when `PERMISSIONS.md` no longer matches the permission policies and command definitions, or when the API reference in `docs/api` (its `openapi.json` and one page per route group) no longer matches the routes and request schemas in `API/v1/docs/catalogue.ts`; `npm run docs:permissions` and `npm run docs:api` rewrite them. A test fails if a route the API serves is missing from the catalogue, or the catalogue lists one it does not serve. `npm run docs:build` builds the reference site into `docs/api/.vitepress/dist`, which is not committed. How to make a change, and the rules each layer follows, are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 `npm run coverage` runs the tests and then the coverage gate. Every file must be fully covered unless `coverage-floors.json` lists it with the number of lines, branches, functions and statements it may leave uncovered. The gate fails if any file goes over its cap, and also if a file improves without its cap being lowered, so the caps always match reality. After adding tests, run `npm run coverage:update` to lower the caps; it never raises them. A cap can only go up by editing the file, which shows in review.
 
@@ -647,6 +654,8 @@ See [PERMISSIONS.md](PERMISSIONS.md) for detailed permission documentation.
 
 `npm run start:api` starts it. Every route is under `/api/v1`. Routes marked _key_ need an `x-api-key` header with the `write` scope. Who may read what is in [Access](#access).
 
+The full reference, with every parameter, body field and problem code, is at `/api/v1/docs/`, and the same description as OpenAPI 3.0 is at `/api/v1/openapi.json`. Both are built from the request schemas the API checks and are open to anyone; the reference site needs `npm run docs:build` on the server, and answers 503 `DOCS_NOT_BUILT` until then.
+
 | Route                                                        | What it does                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `GET /health/live`, `GET /health/ready`                      | See [Health](#health)                                                                                                                                                                                                                                                                                                                                                                                                                 |
@@ -668,6 +677,7 @@ See [PERMISSIONS.md](PERMISSIONS.md) for detailed permission documentation.
 | `GET /api/v1/analytics/assignments?…&sort&limit&cursor`      | Filtered and sorted tasks                                                                                                                                                                                                                                                                                                                                                                                                             |
 | `GET /api/v1/analytics/users?limit&cursor`                   | Members, newest first, 200 a page by default                                                                                                                                                                                                                                                                                                                                                                                          |
 | `GET /api/v1/analytics/stats?groupBy&…`                      | Grouped totals, kept in Redis for 5 minutes per query; one computation per query at a time. Analytics queries stop after 10 s with `503 QUERY_TOO_SLOW`; for stats that answer is kept for 60 s with `Retry-After: 60`, so repeats don't start the scan again                                                                                                                                                                         |
+| `GET /api/v1/openapi.json`, `GET /api/v1/docs/`              | This API as OpenAPI 3.0, and the reference site built from it                                                                                                                                                                                                                                                                                                                                                                         |
 | `GET /share/user/:discordId`, `/card.svg`                    | Share page and its SVG card                                                                                                                                                                                                                                                                                                                                                                                                           |
 | `PUT /api/v1/me/visibility` _session_                        | Set your own profile `public` or `private`. Needs a login session, the `x-csrf-token` from `/auth/me`, and an allowed `Origin`                                                                                                                                                                                                                                                                                                        |
 | `GET /auth/discord/login?return=/path`                       | Starts "Log in with Discord" (`identify` only), returning to that path on the site afterwards                                                                                                                                                                                                                                                                                                                                         |
