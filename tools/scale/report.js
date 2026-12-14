@@ -85,12 +85,22 @@ const partialNote = (load) => {
 const sampleTotal = ({ primaryMiB, workersMiB }) =>
     (primaryMiB ?? 0) + Object.values(workersMiB).reduce((total, rss) => total + rss, 0);
 
-const memoryNote = (memory = []) => {
+const memoryNote = ({ memory = [], memorySeconds = 5, phaseRssMiB = {} }) => {
     if (memory.length === 0) return [];
     const peak = Math.max(...memory.map(sampleTotal));
+    const phases = Object.entries(phaseRssMiB);
     return [
-        `Memory sampled every 5 s, ${number(memory.length)} samples: the API's peak total, primary and workers together, was ${number(peak)} MiB.`,
+        `Memory sampled every ${String(memorySeconds)} s and at the end of each phase, ${number(memory.length)} samples: the API's peak total, primary and workers together, was ${number(peak)} MiB.`,
         '',
+        ...(phases.length === 0
+            ? []
+            : [
+                  ...table(
+                      ['phase', 'peak worker MiB'],
+                      phases.map(([phase, rss]) => [phase, number(rss)]),
+                  ),
+                  '',
+              ]),
     ];
 };
 
@@ -105,7 +115,8 @@ const loadSection = (load) => {
         ...partialNote(load),
         `${String(load.workers)} workers against ${number(load.members)} members. Highest rate kept under ${String(TARGETS.loadLatencyMs)} ms p97.5 and 1% errors: ${number(rps)} rps (target ${number(TARGETS.rps)}, ${verdict(rps >= TARGETS.rps)}). Peak worker memory ${number(worst)} MiB (target under ${String(TARGETS.workerRssMiB)}, ${verdict(worst < TARGETS.workerRssMiB)}).`,
         '',
-        ...memoryNote(load.memory),
+        ...(load.allocator ? [`Memory allocator: ${load.allocator}.`, ''] : []),
+        ...memoryNote(load),
         ...table(
             ['connections', 'rps', 'p50 ms', 'p90 ms', 'p97.5 ms', 'p99 ms', 'failed', 'answers'],
             load.mix.rows.map((row) => [

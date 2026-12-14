@@ -59,4 +59,30 @@ CodeQL scans every pull request with the `security-extended` queries and reports
 
 Dependabot opens weekly update PRs for npm packages and GitHub Actions. It holds back major versions of TypeScript and `@types/node`, which move with typescript-eslint support and the Node runtime.
 
+## Weekly load test
+
+Every Sunday at 03:30 UTC, by hand from the Actions tab, and on pull requests that change it or the scale tools, the
+**Weekly load test** workflow
+(`.github/workflows/load.yml`) runs the scale suite at 10,000 members with 1,000,000 tasks on a GitHub runner:
+`scale:run` (hot reads with the collection-scan check, full passes, scheduler scans), `scale:load` (2 workers,
+8 to 64 connections, then each route on its own) and `scale:bot`. The runner installs `libjemalloc2`, so the API runs with the same allocator as in production. `npm run scale:gate -- --out DIR` then applies the
+limits, writes them to the run's summary, and fails the job if any check fails:
+
+| Check                               | Fails when                                                                          |
+| ----------------------------------- | ----------------------------------------------------------------------------------- |
+| Collection scans                    | Any hot read scans a collection                                                     |
+| Reads, full passes, scheduler scans | Any of them errors or is stopped by its budget                                      |
+| Slowest hot read                    | p95 at or over 200 ms (twice the 100 ms target)                                     |
+| Scheduler                           | The three scans take 20 s or more (twice 10 s)                                      |
+| Each route                          | p97.5 at or over 500 ms (twice 250 ms), or over 1% failed answers                   |
+| API load                            | It did not finish, or no route was probed                                           |
+| API worker memory                   | 512 MiB or more in any phase but drawing cards from scratch, or nothing was sampled |
+| Bot heap                            | 1 GiB or more                                                                       |
+
+Speed limits are twice the targets because shared runners vary in speed; the report still marks each target met or
+missed. Mixed-load throughput and cold card drawing (its speed and its memory) are reported, never checked. Drawing 200
+different cards in a burst is a deliberate worst case, already bounded by each worker's render queue (2 drawing, 32
+waiting), and a 4-core runner running MongoDB, the API and the load tool at once cannot show production throughput. The full report and the raw results are kept as the
+run's `weekly-load-report` artifact for 90 days. GitHub emails the repository owner when a scheduled run fails.
+
 The production-size scale proof is on [Capacity](../operations/capacity.md).

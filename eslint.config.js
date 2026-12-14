@@ -108,7 +108,7 @@ export default tseslint.config(
         rules: { '@typescript-eslint/no-require-imports': 'off', 'no-console': 'off' },
     },
     {
-        files: ['ecosystem.config.cjs'],
+        files: ['ecosystem.config.cjs', 'Runtime/allocator.cjs'],
         languageOptions: { sourceType: 'commonjs' },
         rules: { '@typescript-eslint/no-require-imports': 'off' },
     },

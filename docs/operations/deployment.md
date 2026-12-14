@@ -25,6 +25,11 @@ nvm use 26 && pm2 start ecosystem.config.cjs && pm2 save
   deploy needs no clean-up; `NODE_DISABLE_COMPILE_CACHE=1` turns it off.
 - **Fonts.** The config sets `FONTCONFIG_FILE` to `Cards/fonts.conf`, so cards use the bundled fonts. After changing
   the config, apply it with `pm2 startOrReload ecosystem.config.cjs --update-env`.
+- **Memory allocator.** Drawing cards makes many short-lived image buffers, and glibc's allocator keeps much of that
+  memory after it is freed. When `libjemalloc2` is installed (`apt install libjemalloc2`), the config preloads jemalloc
+  into both processes, which returns it. Without the package the processes use the normal allocator. Starting PM2 with
+  `MIKU_ALLOCATOR=system` turns jemalloc off. To check which one a process uses:
+  `grep -c libjemalloc /proc/$(pm2 pid <api>)/maps` prints a number above 0 for jemalloc.
 
 ## Restart or reload
 

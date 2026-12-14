@@ -13,7 +13,11 @@ import {
 import { createLoadRecord, EXIT_CODES, onStopSignal, stopChild, stopRun } from '../../tools/scale/load.js';
 import { currentOperations, describeStatus, health, longOperations } from '../../tools/scale/status.js';
 
-const sampler = (peaks = {}, samples = []) => ({ peaks: () => peaks, samples: () => samples });
+const sampler = (peaks = {}, samples = [], phasePeaks = {}) => ({
+    peaks: () => peaks,
+    phasePeaks: () => phasePeaks,
+    samples: () => samples,
+});
 
 const fakeChild = (exitCode = null) => {
     const child = new EventEmitter();
@@ -37,7 +41,7 @@ describe('the load record', () => {
         record.mix({ rows: [row], sustained: row }, sampler());
         record.probe('roster page', row, sampler());
         record.memory(sampler({ 11: 100 }, [{ at: 'now', primaryMiB: 50, workersMiB: { 11: 100 } }]));
-        await record.finish(sampler({ 11: 120 }));
+        await record.finish(sampler({ 11: 120 }, [], { 'card cold': 120 }));
         assert.deepEqual(
             written.map(({ complete, mix, probes, workerRssMiB }) => [
                 complete,
@@ -54,6 +58,8 @@ describe('the load record', () => {
             ],
         );
         assert.equal(written[3].memory.length, 1);
+        assert.deepEqual(written[3].phaseRssMiB, {});
+        assert.deepEqual(written[4].phaseRssMiB, { 'card cold': 120 });
         assert.deepEqual(written[0].mix.sustained, null);
         assert.deepEqual(written[1].mix.sustained, row);
     });

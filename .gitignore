@@ -12,3 +12,5 @@ reports
 
 docs/.vitepress/dist
 docs/.vitepress/cache
+
+scale-out

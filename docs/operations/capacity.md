@@ -13,6 +13,9 @@ Measured on the production server (5400 rpm disk, MongoDB cache 1.5 GB) with the
 Targets are 100 ms p95 for hot reads and 10 s for the scheduler. Every target is met at 10,000 members, well above
 today's size. Past that the limit is disk seeks, not query shape: no read scans a collection at any size.
 
+A smaller run, 10,000 members with 1,000,000 tasks, repeats every week in CI and fails on a collection scan, a
+stopped query or a large slowdown. See [Weekly load test](../development/testing.md#weekly-load-test).
+
 ## Scale proof
 
 The `scale:` scripts prove the data layer, API and bot at production size against a real MongoDB on the same machine. They refuse any address that is not `127.0.0.1`, `localhost` or `[::1]`, and any database whose name does not start with `sekai_scale`, so they cannot touch the live database.

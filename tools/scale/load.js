@@ -97,8 +97,13 @@ export const MEMORY_SAMPLE_MS = 5000;
 
 export const createRssSampler = (pid, read, now = () => new Date()) => {
     const peaks = {};
+    const phasePeaks = {};
     const samples = [];
+    let phase = 'starting';
     return {
+        phase: (name) => {
+            phase = name;
+        },
         sample: async () => {
             const workersMiB = {};
             for (const worker of await childPids(pid, read)) {
@@ -106,10 +111,12 @@ export const createRssSampler = (pid, read, now = () => new Date()) => {
                 if (rss === null) continue;
                 workersMiB[worker] = rss;
                 peaks[worker] = Math.max(peaks[worker] ?? 0, rss);
+                phasePeaks[phase] = Math.max(phasePeaks[phase] ?? 0, rss);
             }
-            samples.push({ at: now().toISOString(), primaryMiB: await rssMiB(pid, read), workersMiB });
+            samples.push({ at: now().toISOString(), phase, primaryMiB: await rssMiB(pid, read), workersMiB });
         },
         peaks: () => ({ ...peaks }),
+        phasePeaks: () => ({ ...phasePeaks }),
         samples: () => [...samples],
     };
 };
@@ -118,7 +125,11 @@ export const createLoadRecord = (base, write) => {
     const record = { ...base, complete: false, stoppedBy: null, mix: { rows: [], sustained: null }, probes: {} };
     let saving = Promise.resolve();
     const save = (change, sampler) => {
-        Object.assign(record, change, { workerRssMiB: sampler.peaks(), memory: sampler.samples() });
+        Object.assign(record, change, {
+            workerRssMiB: sampler.peaks(),
+            phaseRssMiB: sampler.phasePeaks(),
+            memory: sampler.samples(),
+        });
         const copy = structuredClone(record);
         saving = saving.then(() => write(copy));
         return saving;

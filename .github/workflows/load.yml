@@ -1,0 +1,98 @@
+name: Weekly load test
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/load.yml
+      - tools/scale/**
+      - tools/scale-*.js
+  schedule:
+    - cron: '30 3 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: weekly-load-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  scale:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    services:
+      redis:
+        image: redis:8.4-alpine@sha256:c64b96d6536e15e0ab770ad32fd52e8022ba87cd2c3bcc97c031e50a75176ad3
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 2s
+          --health-timeout 2s
+          --health-retries 15
+    env:
+      SCALE_URI: mongodb://127.0.0.1:27017/sekai_scale?directConnection=true
+      SCALE_OUT: scale-out
+      SCALE_REDIS_URL: redis://127.0.0.1:6379
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: Install jemalloc, as on the server
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq libjemalloc2
+
+      - name: Start MongoDB as a single-node replica set
+        run: |
+          docker run -d --name scale-mongo -p 127.0.0.1:27017:27017 \
+            mongo:8.0.38@sha256:9441accde1ef1963cd2c03f8b375d0e68fd0eec1ee087fb5735a4a688023e4f4 \
+            --replSet rs0 --bind_ip_all --wiredTigerCacheSizeGB 1.5
+          for attempt in $(seq 1 30); do
+            docker exec scale-mongo mongosh --quiet --eval 'db.adminCommand("ping").ok' && break
+            sleep 2
+          done
+          docker exec scale-mongo mongosh --quiet --eval \
+            'rs.initiate({ _id: "rs0", members: [{ _id: 0, host: "127.0.0.1:27017" }] })'
+          for attempt in $(seq 1 30); do
+            [ "$(docker exec scale-mongo mongosh --quiet --eval 'db.hello().isWritablePrimary')" = "true" ] && break
+            sleep 2
+          done
+
+      - name: Seed 10,000 members with 1,000,000 tasks, then time reads, full passes and the scheduler
+        run: npm run scale:run -- --uri "$SCALE_URI" --out "$SCALE_OUT" --steps 10000:1000000
+
+      - name: Load the API
+        run: npm run scale:load -- --uri "$SCALE_URI" --out "$SCALE_OUT" --workers 2 --levels 8,16,32,64 --seconds 20 --memory-seconds 1
+
+      - name: Measure the bot's memory
+        run: npm run scale:bot -- --out "$SCALE_OUT" --checkpoints 10000
+
+      - name: Report
+        if: always()
+        run: |
+          npm run -s scale:report -- --out "$SCALE_OUT"
+          npm run -s scale:gate -- --out "$SCALE_OUT" > "$SCALE_OUT/gate.md" || echo "failed" > "$SCALE_OUT/gate.failed"
+          cat "$SCALE_OUT/gate.md" >> "$GITHUB_STEP_SUMMARY"
+          cat "$SCALE_OUT/gate.md"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: weekly-load-report
+          path: scale-out/
+          retention-days: 90
+
+      - name: Apply the limits
+        run: |
+          if [ -e "$SCALE_OUT/gate.failed" ]; then
+            cat "$SCALE_OUT/gate.md"
+            exit 1
+          fi

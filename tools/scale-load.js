@@ -7,6 +7,7 @@ import autocannon from 'autocannon';
 import dotenv from 'dotenv';
 import mongoose from 'mongoose';
 import User from '../DB/Schemas/user.ts';
+import { allocatorEnv, allocatorName } from '../Runtime/allocator.cjs';
 import { scratchDatabase } from './scale/guard.js';
 import { STUB_GUILD_ID } from './scale/discordStub.js';
 import {
@@ -61,6 +62,7 @@ const keysIn = (name) => {
     dotenv.config({ path: fileURLToPath(new URL(name, import.meta.url)), processEnv: found, quiet: true });
     return Object.keys(found);
 };
+const ALLOCATOR = allocatorEnv(process.env);
 const BLANK = Object.fromEntries([...keysIn('../.env.example'), ...keysIn('../.env')].map((name) => [name, '']));
 const GUILD = Object.fromEntries(Object.entries(process.env).filter(([name]) => GUILD_VARIABLE.test(name)));
 
@@ -78,6 +80,7 @@ const api = spawn(command, args, {
         ...process.env,
         ...BLANK,
         ...GUILD,
+        ...ALLOCATOR,
         NODE_ENV: 'production',
         MONGO_URI: values.uri,
         PORT: values.port,
@@ -94,7 +97,15 @@ const api = spawn(command, args, {
     stdio: ['ignore', 'ignore', 'inherit', 'ipc'],
 });
 const rss = createRssSampler(api.pid, (file) => readFile(file, 'utf8'));
-const record = createLoadRecord({ members, workers: Number(values.workers) }, (value) => output.named('load', value));
+const record = createLoadRecord(
+    {
+        members,
+        workers: Number(values.workers),
+        memorySeconds: Number(values['memory-seconds']),
+        allocator: allocatorName({ ...process.env, ...ALLOCATOR }),
+    },
+    (value) => output.named('load', value),
+);
 onStopSignal(process, stopRun, { record, sampler: rss, child: api, log, exit: process.exit });
 await once(api, 'message', { signal: AbortSignal.timeout(START_MS) });
 log({ event: 'scale.load_ready', members, pid: api.pid });
@@ -118,7 +129,12 @@ const hit = async (connections, seconds, options) =>
 try {
     const mix = await ramp({
         levels: levelsFrom(values.levels),
-        measure: (connections) => hit(connections, values.seconds, { requests: mixFor(members, 600) }),
+        measure: async (connections) => {
+            rss.phase(`mixed load, ${String(connections)} connections`);
+            const row = await hit(connections, values.seconds, { requests: mixFor(members, 600) });
+            await rss.sample();
+            return row;
+        },
         limits: { ...LIMITS, latencyMs: Number(values['latency-ms']) },
         report: (row) => {
             log({ event: 'scale.load_level', ...row });
@@ -127,10 +143,13 @@ try {
     });
     await record.mix(mix, rss);
     for (const [name, requests] of Object.entries(probesFor(members))) {
+        rss.phase(name);
         const row = await hit(Number(values['probe-connections']), values['probe-seconds'], { requests });
+        await rss.sample();
         log({ event: 'scale.load_probe', name, ...row });
         await record.probe(name, row, rss);
     }
+    rss.phase('after the probes');
     await rss.sample();
     await record.finish(rss);
     log({ event: 'scale.load_done', sustained: mix.sustained });

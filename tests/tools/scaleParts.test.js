@@ -314,14 +314,19 @@ describe('the load plan', () => {
         assert.equal(await rssMiB(13, read), null);
         const sampler = createRssSampler(10, read);
         await sampler.sample();
+        sampler.phase('card cold');
         files['/proc/11/status'] = 'VmRSS:\t  102400 kB\n';
         await sampler.sample();
+        files['/proc/11/status'] = 'VmRSS:\t  153600 kB\n';
+        await sampler.sample();
         assert.deepEqual(sampler.peaks(), { 11: 200 });
+        assert.deepEqual(sampler.phasePeaks(), { starting: 200, 'card cold': 150 });
         assert.deepEqual(
-            sampler.samples().map(({ primaryMiB, workersMiB }) => [primaryMiB, workersMiB]),
+            sampler.samples().map(({ phase, primaryMiB, workersMiB }) => [phase, primaryMiB, workersMiB]),
             [
-                [null, { 11: 200 }],
-                [null, { 11: 100 }],
+                ['starting', null, { 11: 200 }],
+                ['card cold', null, { 11: 100 }],
+                ['card cold', null, { 11: 150 }],
             ],
         );
         assert.match(sampler.samples()[0].at, /^\d{4}-\d\d-\d\dT/);
