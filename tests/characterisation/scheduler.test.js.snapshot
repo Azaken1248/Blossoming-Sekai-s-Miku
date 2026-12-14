@@ -1649,7 +1649,7 @@ exports[`startup > registers every slash command, runs the scheduler once and sc
               }
             ],
             "name": "removetask",
-            "description": "Remove a task from a user (admins/owners only)",
+            "description": "Remove a task from a user (managers and owners)",
             "type": 1
           },
           {

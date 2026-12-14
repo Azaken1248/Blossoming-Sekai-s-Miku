@@ -29,15 +29,19 @@ Key features include:
 
 ### Additional Dependencies
 
-- **Express 4** - Web server framework for the API
-- **sharp** - Renders the profile card PNG
-- **dotenv** - Environment variable management
-- **cors** - Cross-origin resource sharing
+- **Express 5** - Web server framework for the API, with `helmet`, `cors` and `express-rate-limit`
+- **express-session** and **connect-mongo** - "Log in with Discord" sessions, stored in MongoDB
+- **redis** and **rate-limit-redis** - Rate-limit counts shared between API workers
+- **zod** - Validates every setting and every API request body
+- **pino** - JSON logs
+- **@sentry/node** - Error reports to the self-hosted GlitchTip
+- **sharp** - Draws the ID card PNG
+- **dotenv** - Reads the root `.env`
 
 ### Development Tools
 
 - **ESLint, Prettier, node:test, c8, Stryker** - Lint, format, tests, coverage and mutation testing
-- **PM2** - Process management (recommended for deployment)
+- **PM2** - Runs the bot and the API in production from `ecosystem.config.cjs`
 
 ## Directory Structure
 
@@ -60,12 +64,20 @@ blossoming-sekai's-miku/
 ├── ecosystem.config.cjs    # pm2 settings for both processes
 ├── ops/glitchtip/          # Compose file for the self-hosted GlitchTip
 ├── ops/mongo/              # Compose file, config and setup for Miku's own MongoDB
-├── PERMISSIONS.md          # Who may run which command
+├── ops/redis/              # Redis config for the shared API rate-limit counts
+├── PERMISSIONS.md          # Who may run which command (generated: npm run docs:permissions)
+├── CONTRIBUTING.md         # Layer rules, adding a command, the checks a change must pass
+├── docs/adr/               # Architecture decision records
+├── .github/workflows/      # CI, nightly mutation testing, CodeQL
 │
 ├── Cards/                  # the ID card, drawn to PNG with sharp for /card and the API; fonts.conf
 ├── API/                    # Express API: no schemas or data layer, only Services
 │   ├── api.js              # Entry point (pm2 runs this); starts server.ts
 │   ├── app.ts              # Middleware and routes
+│   ├── v1/                 # /api/v1: request schemas, problem answers, routes
+│   ├── access/             # Who may read what: API keys, logins, gated reads
+│   ├── auth/               # "Log in with Discord"
+│   ├── middleware/         # Request logs and the old-path deprecation headers
 │   ├── routes/, controllers/  # Read the request, call a service, answer
 │   ├── discord/            # Discord REST client and guild lookup
 │   ├── cards/              # ID card, profile card and share pages
@@ -93,6 +105,9 @@ blossoming-sekai's-miku/
 │   ├── domain/             # Plain rules and types shared by every layer
 │   └── permissions.ts      # Permission levels and policies
 │
+├── scripts/                # npm run backup, restore, mirror, migrate, keys, check:config, db:*
+├── tools/                  # Coverage, lint and docs gates; load and scale tools
+└── tests/                  # node:test suites; tests/characterisation records the bot's behaviour
 ```
 
 ## Installation
@@ -100,8 +115,9 @@ blossoming-sekai's-miku/
 ### Prerequisites
 
 - Node.js 26 (see `.nvmrc`; `nvm use` picks it up)
-- MongoDB instance (local or cloud)
-- Discord Bot Token
+- MongoDB 8 as a replica set, because task writes use transactions (`ops/mongo/setup.sh` starts one; see [Database](#database))
+- A Discord bot token
+- Redis, only if the API runs more than one worker (`API_WORKERS`)
 
 ### Setup Steps
 
@@ -134,40 +150,46 @@ It prints `ok` for the bot, the API, the backup, the key tool and migrations, or
 npm run migrate -- up
 ```
 
-6. Start the bot:
+6. Start the bot and the API:
 
 ```bash
-node bot.js
+npm run start:bot
+npm run start:api
 ```
 
-For production deployment, use PM2:
+In production PM2 runs both, with the settings in `ecosystem.config.cjs` (see [Running in production](#running-in-production)):
 
 ```bash
-pm2 start bot.js --name miku
+pm2 start ecosystem.config.cjs
 ```
 
 ## Commands
 
 ### Task Management
 
-| Command      | Description                  | Permission                  | Usage                                                   |
-| ------------ | ---------------------------- | --------------------------- | ------------------------------------------------------- |
-| `/assign`    | Assign a task to a user      | Owners only                 | `/assign user:@user role:VA task:skit name:"Task Name"` |
-| `/submit`    | Submit a completed task      | Onboarded users (self only) | `/submit task:"Task Name"`                              |
-| `/extension` | Request a deadline extension | Onboarded users (self only) | `/extension task:"Task Name" reason:"Reason"`           |
-| `/tasks`     | View detailed task list      | Everyone                    | `/tasks user:@user`                                     |
-| `/history`   | View task completion history | Everyone                    | `/history user:@user status:COMPLETED`                  |
+| Command       | Description                                           | Permission                  | Usage                                                   |
+| ------------- | ----------------------------------------------------- | --------------------------- | ------------------------------------------------------- |
+| `/assign`     | Assign a task to a user                               | Owners only                 | `/assign user:@user role:VA task:skit name:"Task Name"` |
+| `/bulkassign` | Assign one task to up to 25 members, picked in a menu | Owners only                 | `/bulkassign role:VA task:skit name:"Task Name"`        |
+| `/removetask` | Remove a task that is not completed                   | Managers & Owners           | `/removetask user:@user task:"Task Name"`               |
+| `/submit`     | Submit a completed task                               | Onboarded users (self only) | `/submit task:"Task Name"`                              |
+| `/extension`  | Request a deadline extension                          | Onboarded users (self only) | `/extension task:"Task Name" reason:"Reason"`           |
+| `/tasks`      | View detailed task list                               | Everyone                    | `/tasks user:@user`                                     |
+| `/history`    | View task completion history                          | Everyone                    | `/history user:@user status:COMPLETED`                  |
 
 ### User Management
 
-| Command          | Description                                 | Permission                                 | Usage                                    |
-| ---------------- | ------------------------------------------- | ------------------------------------------ | ---------------------------------------- |
-| `/onboard`       | Onboard a new user                          | Owners only                                | `/onboard user:@user`                    |
-| `/profile`       | View user profile                           | Crew (onboarded members, managers, owners) | `/profile user:@user`                    |
-| `/visibility`    | Make your website profile public or private | Onboarded members (self)                   | `/visibility setting:Public`             |
-| `/strike list`   | View users with strikes, 20 per page        | Managers & Owners                          | `/strike list`                           |
-| `/strike add`    | Add a strike to a user                      | Managers & Owners                          | `/strike add user:@user reason:"Reason"` |
-| `/strike remove` | Remove a strike from a user                 | Managers & Owners                          | `/strike remove user:@user`              |
+| Command          | Description                                 | Permission                                 | Usage                                     |
+| ---------------- | ------------------------------------------- | ------------------------------------------ | ----------------------------------------- |
+| `/onboard`       | Onboard a new user                          | Owners only                                | `/onboard user:@user`                     |
+| `/deboard`       | Deboard a member, keeping their work        | Owners only                                | `/deboard user:@user message:"Thank you"` |
+| `/card`          | Show a member's ID card                     | Crew (onboarded members, managers, owners) | `/card user:@user`                        |
+| `/checkfree`     | Members with no active task, or one member  | Everyone                                   | `/checkfree user:@user`                   |
+| `/profile`       | View user profile                           | Crew (onboarded members, managers, owners) | `/profile user:@user`                     |
+| `/visibility`    | Make your website profile public or private | Onboarded members (self)                   | `/visibility setting:Public`              |
+| `/strike list`   | View users with strikes, 20 per page        | Managers & Owners                          | `/strike list`                            |
+| `/strike add`    | Add a strike to a user                      | Managers & Owners                          | `/strike add user:@user reason:"Reason"`  |
+| `/strike remove` | Remove a strike from a user                 | Managers & Owners                          | `/strike remove user:@user`               |
 
 ### Hiatus Management
 
@@ -501,8 +523,11 @@ CI runs the same checks on every pull request. Run them locally with:
 npm run typecheck
 npm run lint
 npm run format:check
+npm run docs:check
 npm run coverage
 ```
+
+`npm run docs:check` fails when `PERMISSIONS.md` no longer matches the permission policies and command definitions; `npm run docs:permissions` rewrites it. How to make a change, and the rules each layer follows, are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 `npm run coverage` runs the tests and then the coverage gate. Every file must be fully covered unless `coverage-floors.json` lists it with the number of lines, branches, functions and statements it may leave uncovered. The gate fails if any file goes over its cap, and also if a file improves without its cap being lowered, so the caps always match reality. After adding tests, run `npm run coverage:update` to lower the caps; it never raises them. A cap can only go up by editing the file, which shows in review.
 
@@ -514,7 +539,7 @@ The rate-limit tests against a real Redis run when `REDIS_TEST_URL` points at a 
 
 `npm run load:api` starts the API with 1, 2, 4 and 8 workers against a throwaway in-memory MongoDB and prints requests per second and latency for three routes (`--workers`, `--seconds`, `--connections`, `--members`, `--redis`). It blanks every `.env` value it does not set, so it never reaches Discord, GlitchTip or `MONGO_URI`.
 
-`npm run mutation` runs Stryker over `Utils/domain/` and `Services/` against their unit tests and fails below a 95% mutation score. The HTML report goes to `reports/mutation/`. CI runs it on pull requests that touch that code and every night.
+`npm run mutation` runs Stryker over `Utils/domain/`, `Services/`, `Config/` and `Runtime/` against their unit tests and fails below a 95% mutation score. The HTML report goes to `reports/mutation/`. CI runs it on pull requests that touch that code and every night.
 
 CI also fails on:
 
@@ -524,7 +549,7 @@ CI also fails on:
 
 CodeQL scans every pull request with the `security-extended` queries and reports what it finds as a code scanning check on the PR.
 
-Dependabot opens weekly update PRs for npm packages and GitHub Actions. It holds back major versions of Express, TypeScript and `@types/node`, which move with the API rewrite, typescript-eslint support and the Node runtime.
+Dependabot opens weekly update PRs for npm packages and GitHub Actions. It holds back major versions of TypeScript and `@types/node`, which move with typescript-eslint support and the Node runtime.
 
 ### Scale proof
 
@@ -578,10 +603,12 @@ See [PERMISSIONS.md](PERMISSIONS.md) for detailed permission documentation.
 
 - Discord user ID and username
 - Strike count (0-3)
-- Hiatus status
-- Join date
+- Hiatus status, and whether and when they were deboarded, with the deboard message
+- Their crew roles and join date
 - Profile visibility on the website: `private` (default, including records from before the setting) or `public`
-- Associated assignments (referenced)
+- The Discord snapshot (`discord`: names, avatar, role ids, whether they are in the server) and its search pieces
+- `createdAt` and `updatedAt`
+- Tasks are not listed on the member; they are found by `userId` and `discordUserId` on each task
 
 ### Hiatus Request Schema
 
@@ -610,10 +637,11 @@ See [PERMISSIONS.md](PERMISSIONS.md) for detailed permission documentation.
 - Description
 - Assignment and deadline dates; `deadline` is `null` while the task is paused for a hiatus, with `pausedAt` set
 - `durationMs`, the length the task was given, which sets its reminder times and its restart after a hiatus
-- Extension status and custom extension days
-- Reminder tracking flags
+- `extensionCount` (0 to 2) and, for custom tasks, the extension length
+- Reminder tracking flags, and the late notice and strikes for an overdue task
 - Submission channel ID for notifications
-- Status (PENDING, COMPLETED, LATE, EXCUSED)
+- Status (PENDING, COMPLETED, LATE, EXCUSED) and `completedAt`
+- `createdAt` and `updatedAt`
 
 ## API Endpoints
 

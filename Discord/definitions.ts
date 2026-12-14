@@ -127,7 +127,7 @@ const OTHER_COMMANDS = [
         ),
     new SlashCommandBuilder()
         .setName('removetask')
-        .setDescription('Remove a task from a user (admins/owners only)')
+        .setDescription('Remove a task from a user (managers and owners)')
         .addUserOption((o) => o.setName('user').setDescription('User').setRequired(true))
         .addStringOption((o) => o.setName('task').setDescription('Task name or type').setRequired(true)),
     new SlashCommandBuilder()
