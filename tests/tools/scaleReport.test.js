@@ -109,6 +109,7 @@ describe('the report', () => {
             },
             workerRssMiB: { 11: 300 },
             memorySeconds: 1,
+            allocator: 'jemalloc',
             phaseRssMiB: { 'mixed load, 8 connections': 250, 'card cold': 300 },
             memory: [
                 { at: '2026-12-07T00:00:00.000Z', primaryMiB: 60, workersMiB: { 11: 200, 12: 250 } },
@@ -134,6 +135,11 @@ describe('the report', () => {
         });
         assert.match(unphased, /Memory sampled every 5 s/);
         assert.doesNotMatch(unphased, /peak worker MiB/);
+        assert.match(stopped, /Memory allocator: jemalloc\./);
+        assert.doesNotMatch(
+            renderReport({ results: [], load: { ...load, allocator: undefined }, bot: null }),
+            /allocator/,
+        );
         const ended = renderReport({ results: [], load: { ...load, stoppedBy: null }, bot: null });
         assert.match(ended, /It ended before finishing after 1 load level/);
     });

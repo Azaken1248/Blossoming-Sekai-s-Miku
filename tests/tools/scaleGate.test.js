@@ -168,7 +168,8 @@ describe('the weekly load gate', () => {
             renderGate([], load({ mix: { rows: [] } })),
             /Mixed load, report only: no level stayed under 250 ms p97\.5\./,
         );
-        assert.doesNotMatch(renderGate([], load()), /card cold/);
+        assert.doesNotMatch(renderGate([], load()), /card cold|allocator/);
+        assert.match(renderGate([], load({ allocator: 'jemalloc' })), /API memory allocator: jemalloc\./);
     });
 
     test('the summary says whether it passed and lists every check', () => {

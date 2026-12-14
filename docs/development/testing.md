@@ -65,7 +65,7 @@ Every Sunday at 03:30 UTC, by hand from the Actions tab, and on pull requests th
 **Weekly load test** workflow
 (`.github/workflows/load.yml`) runs the scale suite at 10,000 members with 1,000,000 tasks on a GitHub runner:
 `scale:run` (hot reads with the collection-scan check, full passes, scheduler scans), `scale:load` (2 workers,
-8 to 64 connections, then each route on its own) and `scale:bot`. `npm run scale:gate -- --out DIR` then applies the
+8 to 64 connections, then each route on its own) and `scale:bot`. The runner installs `libjemalloc2`, so the API runs with the same allocator as in production. `npm run scale:gate -- --out DIR` then applies the
 limits, writes them to the run's summary, and fails the job if any check fails:
 
 | Check                               | Fails when                                                        |

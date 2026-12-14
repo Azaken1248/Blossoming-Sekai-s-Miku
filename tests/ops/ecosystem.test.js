@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { PRIMARY_DEADLINE_MS, READY_MS } from '../../API/cluster.ts';
 import { SHUTDOWN_DEADLINE_MS } from '../../Runtime/shutdown.ts';
+import { JEMALLOC_PATHS, allocatorEnv, allocatorName } from '../../Runtime/allocator.cjs';
 
 const require = createRequire(import.meta.url);
 const root = path.resolve(import.meta.dirname, '../..');
@@ -44,4 +45,22 @@ test('pm2 runs the API as one process on this Node, which starts its own workers
     assert.equal(api.kill_timeout, 15_000);
     assert.ok(api.kill_timeout > PRIMARY_DEADLINE_MS);
     assert.ok(api.listen_timeout > READY_MS);
+});
+
+test('pm2 preloads jemalloc for both processes when it is installed, and never otherwise', () => {
+    const [x86, arm] = JEMALLOC_PATHS;
+    const only = (file) => (candidate) => candidate === file;
+    assert.deepEqual(allocatorEnv({}, only(x86)), { LD_PRELOAD: x86 });
+    assert.deepEqual(allocatorEnv({}, only(arm)), { LD_PRELOAD: arm });
+    assert.deepEqual(
+        allocatorEnv({}, () => false),
+        {},
+    );
+    assert.deepEqual(allocatorEnv({ MIKU_ALLOCATOR: 'system' }, only(x86)), {});
+    assert.deepEqual(allocatorEnv({ LD_PRELOAD: '/opt/other.so' }, only(x86)), { LD_PRELOAD: `/opt/other.so ${x86}` });
+    assert.deepEqual(allocatorEnv({ LD_PRELOAD: `${x86}:/opt/other.so` }, only(x86)), {});
+    assert.equal(allocatorName({ LD_PRELOAD: x86 }), 'jemalloc');
+    assert.equal(allocatorName({}), 'system');
+    const { apps } = require('../../ecosystem.config.cjs');
+    for (const app of apps) assert.deepEqual(app.env, { FONTCONFIG_FILE: app.env.FONTCONFIG_FILE, ...allocatorEnv() });
 });

@@ -109,6 +109,7 @@ const reportOnly = (load) => {
                 (name) =>
                     `${name}, report only: ${String(load.probes[name].rps)} a second, p97.5 ${ms(load.probes[name].p97_5)}.`,
             ),
+        ...(load.allocator ? [`API memory allocator: ${load.allocator}.`] : []),
     ];
 };
 

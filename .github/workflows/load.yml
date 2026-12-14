@@ -47,6 +47,9 @@ jobs:
 
       - run: npm ci
 
+      - name: Install jemalloc, as on the server
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq libjemalloc2
+
       - name: Start MongoDB as a single-node replica set
         run: |
           docker run -d --name scale-mongo -p 127.0.0.1:27017:27017 \

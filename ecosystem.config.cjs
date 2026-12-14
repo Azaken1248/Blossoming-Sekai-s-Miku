@@ -1,4 +1,5 @@
 const path = require('node:path');
+const { allocatorEnv } = require('./Runtime/allocator.cjs');
 
 const shared = {
     interpreter: process.execPath,
@@ -7,7 +8,7 @@ const shared = {
     exp_backoff_restart_delay: 1_000,
     autorestart: true,
     merge_logs: true,
-    env: { FONTCONFIG_FILE: path.join(__dirname, 'Cards', 'fonts.conf') },
+    env: { FONTCONFIG_FILE: path.join(__dirname, 'Cards', 'fonts.conf'), ...allocatorEnv() },
 };
 
 module.exports = {

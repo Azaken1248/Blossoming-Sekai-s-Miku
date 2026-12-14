@@ -115,6 +115,7 @@ const loadSection = (load) => {
         ...partialNote(load),
         `${String(load.workers)} workers against ${number(load.members)} members. Highest rate kept under ${String(TARGETS.loadLatencyMs)} ms p97.5 and 1% errors: ${number(rps)} rps (target ${number(TARGETS.rps)}, ${verdict(rps >= TARGETS.rps)}). Peak worker memory ${number(worst)} MiB (target under ${String(TARGETS.workerRssMiB)}, ${verdict(worst < TARGETS.workerRssMiB)}).`,
         '',
+        ...(load.allocator ? [`Memory allocator: ${load.allocator}.`, ''] : []),
         ...memoryNote(load),
         ...table(
             ['connections', 'rps', 'p50 ms', 'p90 ms', 'p97.5 ms', 'p99 ms', 'failed', 'answers'],

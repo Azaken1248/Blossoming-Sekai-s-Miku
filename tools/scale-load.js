@@ -7,6 +7,7 @@ import autocannon from 'autocannon';
 import dotenv from 'dotenv';
 import mongoose from 'mongoose';
 import User from '../DB/Schemas/user.ts';
+import { allocatorEnv, allocatorName } from '../Runtime/allocator.cjs';
 import { scratchDatabase } from './scale/guard.js';
 import { STUB_GUILD_ID } from './scale/discordStub.js';
 import {
@@ -61,6 +62,7 @@ const keysIn = (name) => {
     dotenv.config({ path: fileURLToPath(new URL(name, import.meta.url)), processEnv: found, quiet: true });
     return Object.keys(found);
 };
+const ALLOCATOR = allocatorEnv(process.env);
 const BLANK = Object.fromEntries([...keysIn('../.env.example'), ...keysIn('../.env')].map((name) => [name, '']));
 const GUILD = Object.fromEntries(Object.entries(process.env).filter(([name]) => GUILD_VARIABLE.test(name)));
 
@@ -78,6 +80,7 @@ const api = spawn(command, args, {
         ...process.env,
         ...BLANK,
         ...GUILD,
+        ...ALLOCATOR,
         NODE_ENV: 'production',
         MONGO_URI: values.uri,
         PORT: values.port,
@@ -95,7 +98,12 @@ const api = spawn(command, args, {
 });
 const rss = createRssSampler(api.pid, (file) => readFile(file, 'utf8'));
 const record = createLoadRecord(
-    { members, workers: Number(values.workers), memorySeconds: Number(values['memory-seconds']) },
+    {
+        members,
+        workers: Number(values.workers),
+        memorySeconds: Number(values['memory-seconds']),
+        allocator: allocatorName({ ...process.env, ...ALLOCATOR }),
+    },
     (value) => output.named('load', value),
 );
 onStopSignal(process, stopRun, { record, sampler: rss, child: api, log, exit: process.exit });
