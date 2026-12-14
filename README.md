@@ -43,8 +43,8 @@ sharp, GlitchTip, PM2, and VitePress for this documentation.
 npm run typecheck && npm run lint && npm run format:check && npm run docs:check && npm run coverage
 ```
 
-CI runs these on every pull request, plus the docs site build, dependency audits, gitleaks, CodeQL and nightly mutation
-testing. See [Testing and checks](https://sekaiapi.azaken.com/api/v1/docs/development/testing.html).
+CI runs these on every pull request, plus the docs site build, dependency audits, gitleaks, CodeQL, nightly mutation
+testing and a weekly load test at 10,000 members. See [Testing and checks](https://sekaiapi.azaken.com/api/v1/docs/development/testing.html).
 
 ## Credits
 
