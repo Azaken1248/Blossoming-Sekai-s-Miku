@@ -1,0 +1,76 @@
+# Contributing
+
+Setup, settings and every command are in the [README](README.md). The decisions below are explained in
+[docs/adr](docs/adr/README.md).
+
+## Layers
+
+Each folder may use only the layers below it. ESLint's layer rules in `eslint.config.js` fail the build when an import
+crosses a line.
+
+| Layer                | Folder                                  | May use                                                                                            |
+| -------------------- | --------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Discord adapter      | `Discord/`                              | Services, domain, Config, Runtime, Cards; discord.js                                               |
+| HTTP adapter         | `API/`                                  | Services, domain, Config, Runtime, Cards; Express                                                  |
+| Services             | `Services/`                             | Domain, through injected ports; only `Services/index.ts` wires in the data layer, Config and Cards |
+| Domain rules         | `Utils/domain/`, `Utils/permissions.ts` | Each other; no MongoDB, Discord or Express                                                         |
+| Data layer           | `Utils/DBUtils/`, `DB/`                 | Mongoose and the schemas; no discord.js or Express                                                 |
+| Settings and runtime | `Config/`, `Runtime/`                   | No app layer                                                                                       |
+
+- Wording members see lives in `Discord/views/`, never in command or component handlers.
+- Services refuse with a `DomainError` code ([0003](docs/adr/0003-domain-errors.md)); each adapter turns codes into
+  words.
+- Services get the time from the injected `clock`, never `Date.now()` ([0006](docs/adr/0006-injected-time.md)).
+- A change that writes several records goes through the transaction helper
+  ([0005](docs/adr/0005-transactions-for-multi-record-writes.md)), and Discord messages are sent after it commits.
+
+## Adding a slash command
+
+1. Define it in `Discord/definitions.ts`.
+2. Give it a policy in `COMMAND_POLICY` (`Utils/permissions.ts`): who may run it, whether they must be onboarded, and
+   whether it is for the crew only.
+3. Put the rule in a service (`Services/`), with unit tests and fakes.
+4. Write the handler in `Discord/commands/`: read the options, call the service inside `guarded(interaction, name, …)`,
+   return a view.
+5. Write the replies in `Discord/views/`, and add the command to `Discord/views/help.ts`.
+6. Register the handler in `COMMANDS` in `Discord/router.ts`. A test fails if a registered command has no policy or no
+   handler.
+7. Add a note for it in `tools/permissionsDoc.js` and run `npm run docs:permissions`.
+8. Record its behaviour in `tests/characterisation/` and add it to the README's command tables.
+
+The bot registers changed command definitions itself when it starts.
+
+## Changing the database
+
+- Indexes, collection rules and data rewrites go in a new numbered file in `DB/Migrations/`, registered in
+  `DB/Migrations/index.ts`, with `up`, `down` and `verify` and its own tests
+  ([0008](docs/adr/0008-numbered-migrations.md)).
+- Never rename or edit a migration once it is on `main`; fix it with a new one.
+- Records must pass the collection rules ([0009](docs/adr/0009-database-enforces-record-shape.md)). Test fixtures
+  write complete records.
+
+## Checks
+
+CI runs these on every pull request, and they all must pass:
+
+```
+npm run typecheck
+npm run lint
+npm run format:check
+npm run docs:check
+npm run coverage
+```
+
+- `npm run coverage` needs every file fully covered, apart from the caps in `coverage-floors.json`.
+- `npm run mutation` must stay at or above a 95% mutation score for `Utils/domain/`, `Services/`, `Config/` and
+  `Runtime/`. CI runs it when a pull request touches those folders, and every night.
+- Change the characterisation recordings (`--test-update-snapshots`) only when a change is meant to alter what members
+  see or what is stored, and say so in the pull request.
+- Tests that depend on Linux signals, processes or timing must pass on Linux, which is what CI runs.
+
+## Commits
+
+- The pre-commit hook formats staged files and scans them for secrets with gitleaks, which must be installed.
+- Commit messages: a summary of at most 100 characters with no full stop, a blank line, then a body explaining why the
+  change was made. The `commit-msg` hook checks this.
+- Never commit `.env` or anything with a secret in it.
