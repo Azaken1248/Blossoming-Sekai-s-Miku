@@ -48,6 +48,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0 && node tools/check-lint-exemptions.js",
     "lint:update": "node tools/check-lint-exemptions.js --update",
+    "docs:permissions": "node tools/check-permissions-doc.js --update",
+    "docs:check": "node tools/check-permissions-doc.js",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "backup": "node scripts/backupDatabase.js",
