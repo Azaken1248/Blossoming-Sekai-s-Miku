@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { hostname } from 'node:os';
 import type { Db } from 'mongodb';
 import type { Direction, Migration } from '../../DB/Migrations/types.ts';
@@ -129,7 +130,7 @@ const step = async (id: string, name: Direction | 'verify', backup: string, work
 
 const createRunner = (dependencies: MigratorDependencies): Runner => {
     const { db, migrations, lock, log } = dependencies;
-    const owner = dependencies.owner ?? `${hostname()}:${String(process.pid)}`;
+    const owner = dependencies.owner ?? `${hostname()}:${String(process.pid)}:${randomUUID()}`;
     const now = dependencies.now ?? Date.now;
     const history = db.collection<AppliedMigration>(HISTORY);
     const byId = new Map(migrations.map((migration) => [migration.id, migration]));

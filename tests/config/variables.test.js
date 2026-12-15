@@ -37,6 +37,15 @@ describe('readVariable', () => {
         assert.equal(readVariable('API_PUBLIC_URL', {}), undefined);
     });
 
+    test('shares the port only when told to, and takes a ready file', () => {
+        assert.equal(readVariable('SHARE_PORT', {}), false);
+        assert.equal(readVariable('SHARE_PORT', { SHARE_PORT: 'false' }), false);
+        assert.equal(readVariable('SHARE_PORT', { SHARE_PORT: 'true' }), true);
+        assert.equal(VARIABLES.SHARE_PORT.safeParse('yes').success, false);
+        assert.equal(readVariable('READY_FILE', { READY_FILE: '' }), undefined);
+        assert.equal(readVariable('READY_FILE', { READY_FILE: '/tmp/ready' }), '/tmp/ready');
+    });
+
     test('reads the login and read access settings', () => {
         const env = {
             READ_ACCESS: 'gated',

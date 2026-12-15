@@ -25,6 +25,8 @@ export const NEEDS: Readonly<Record<ProcessKind, Needs>> = {
             'GUILD_ID',
             'PORT',
             'HOST',
+            'SHARE_PORT',
+            'READY_FILE',
             'CORS_ORIGINS',
             'FRONTEND_URL',
             'RATE_LIMIT_READS',

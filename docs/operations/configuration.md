@@ -18,6 +18,7 @@ checks for every process without starting anything. `.env.example` lists every s
 | `API_PUBLIC_URL`                             | API              | The API's public address, for the login callback: `https://sekaiapi.azaken.com`                                                                                                       |
 | `SESSION_DAYS`                               | API              | How long a login lasts, 1 to 365. Default `30`                                                                                                                                        |
 | `PORT`, `HOST`                               | API              | Default `3000` and `127.0.0.1`, so only the same machine, such as a Cloudflare Tunnel, can reach it                                                                                   |
+| `SHARE_PORT`, `READY_FILE`                   | API              | Set by `ops/miku/compose.yml`, not in `.env`. `SHARE_PORT=true` lets a second API listen on the same port during a deploy; `READY_FILE` is written once every worker listens          |
 | `CORS_ORIGINS`                               | API              | Comma-separated. Default `https://sekai.azaken.com`                                                                                                                                   |
 | `FRONTEND_URL`                               | API              | Where share links send people. Default `https://sekai.azaken.com`                                                                                                                     |
 | `RATE_LIMIT_READS`, `RATE_LIMIT_WRITES`      | API              | Requests per client every 5 minutes; default 300 and 30. The API trusts the forwarded address only from a proxy on the same machine                                                   |
@@ -48,7 +49,6 @@ Task types, deadlines, extensions, reminder thresholds and the scheduler interva
 
 1. Edit `.env`.
 2. Run `npm run check:config` and fix anything it lists.
-3. Restart the processes that read it (the "Used by" column). The API needs a full restart, not a reload, to read
-   `.env` again.
+3. Restart the processes that read it (the "Used by" column): `ops/miku/miku restart` in production.
 
 `API_KEY` and `CARD_SERVICE_URL` are no longer read; `check:config` warns if either is still set.

@@ -1,0 +1,79 @@
+name: ${MIKU_STACK:-miku}
+
+x-miku: &miku
+  image: ${MIKU_IMAGE:?run this through ops/miku/miku, which picks the image}
+  user: ${MIKU_USER:-1000:1000}
+  network_mode: host
+  init: true
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  environment: &environment
+    TZ: ${MIKU_TIMEZONE:?set MIKU_TIMEZONE in ops/miku/.env}
+    LANG: ${MIKU_LOCALE:-en_US.UTF-8}
+  tmpfs: [/tmp]
+  volumes:
+    - &env-file
+      type: bind
+      source: ${MIKU_ENV_FILE:?set MIKU_ENV_FILE in ops/miku/.env}
+      target: /app/.env
+      read_only: true
+      bind: { create_host_path: false }
+    - &cache
+      type: volume
+      source: cache
+      target: /app/.cache
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: '5'
+
+services:
+  bot:
+    <<: *miku
+    command: [bot.js]
+    mem_limit: 768m
+    stop_grace_period: 15s
+    healthcheck: &healthcheck
+      test: [CMD, node, scripts/healthcheck.js, bot]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
+      start_interval: 3s
+    restart: unless-stopped
+
+  api:
+    <<: *miku
+    command: [API/api.js]
+    environment:
+      <<: *environment
+      SHARE_PORT: 'true'
+      READY_FILE: /tmp/ready
+    mem_limit: 2560m
+    stop_grace_period: 20s
+    healthcheck:
+      <<: *healthcheck
+      test: [CMD, node, scripts/healthcheck.js, api]
+      start_period: 300s
+    restart: unless-stopped
+
+  cli:
+    <<: *miku
+    profiles: [cli]
+    entrypoint: [node, --run]
+    volumes:
+      - *env-file
+      - *cache
+      - type: bind
+        source: ${MIKU_BACKUP_DIR:?set MIKU_BACKUP_DIR in ops/miku/.env}
+        target: ${MIKU_BACKUP_DIR}
+        bind: { create_host_path: false }
+      - type: bind
+        source: ${MIKU_BACKUP_COPY_DIR:?set MIKU_BACKUP_COPY_DIR in ops/miku/.env}
+        target: ${MIKU_BACKUP_COPY_DIR}
+        bind: { create_host_path: false }
+
+volumes:
+  cache:

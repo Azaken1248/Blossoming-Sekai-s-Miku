@@ -3,12 +3,13 @@ import { isFirstWorker } from '../Config/workers.ts';
 import connectDB, { disconnectDB } from '../DB/db.js';
 import { createCrashHandler, onCrash } from '../Runtime/crash.ts';
 import { logger } from '../Runtime/logger.ts';
+import { readySignal } from '../Runtime/ready.ts';
 import { flushReports, reportError, startReporting } from '../Runtime/report.ts';
 import { createShutdown, onSignals } from '../Runtime/shutdown.ts';
 import app, { drain, rateStore } from './app.ts';
 import { describeCorsPolicy } from './corsPolicy.ts';
 import { reportAccess } from './access/report.ts';
-import { describeAddress } from './serverAddress.ts';
+import { describeAddress } from '../Runtime/serverAddress.ts';
 import { afterListening, listening } from './startup.ts';
 
 const exit = (code: number) => process.exit(code);
@@ -26,11 +27,10 @@ await connectDB();
 rateStore.start();
 
 const server = app.listen(
-    PORT,
-    HOST,
+    { port: PORT, host: HOST, reusePort: readVariable('SHARE_PORT') },
     listening(() => {
         logger.info({ event: 'startup.ready', address: describeAddress(HOST, PORT), cors: describeCorsPolicy() });
-        afterListening(process, isFirstWorker(), reportAccess, (error) => {
+        afterListening(readySignal(readVariable('READY_FILE')), isFirstWorker(), reportAccess, (error) => {
             logger.error({ event: 'auth.status_failed', err: error });
         });
     }),

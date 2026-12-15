@@ -1,5 +1,6 @@
 import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
+import { hostname } from 'node:os';
 import mongoose from 'mongoose';
 import { startDatabase } from '../support/database.js';
 
@@ -198,11 +199,20 @@ describe('migrator', () => {
         }
     });
 
-    test('names the lock owner after the host and process and uses the real clock by default', async () => {
+    test('gives every migrator its own lock owner, even in one process, and uses the real clock by default', async () => {
         const db = freshDb();
         const { make } = recording();
-        const { migrator } = setup(db, [make('0001-a')], { owner: undefined, now: undefined });
+        const owners = [];
+        const lock = {
+            claim: async (_name, owner) => owners.push(owner) > 0,
+            release: async () => {},
+        };
+        const { migrator } = setup(db, [make('0001-a')], { owner: undefined, now: undefined, lock });
+        const { migrator: second } = setup(db, [make('0001-a')], { owner: undefined, now: undefined, lock });
         await migrator.up();
+        await second.up();
+        assert.ok(owners.every((owner) => owner.startsWith(`${hostname()}:${String(process.pid)}:`)));
+        assert.notEqual(owners[0], owners[1]);
         const [{ ms, appliedAt }] = await db.collection('migrations').find().toArray();
         assert.ok(ms >= 0);
         assert.ok(Date.now() - appliedAt.getTime() < 60_000);

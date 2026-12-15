@@ -1,95 +1,117 @@
 # Deployment
 
-Miku runs as two long-lived processes under PM2, from `ecosystem.config.cjs`: the bot and the API. The commands below
-work on any Linux host; replace the paths and names with your own.
+Miku runs as two long-lived Docker containers, the bot and the API, from one image. CI builds the image for every commit
+on `main`, tests it and pushes it to the registry. `ops/miku/miku` on the server deploys it.
 
-## Processes
+## Set up once
 
-```bash
-nvm use 26 && pm2 start ecosystem.config.cjs && pm2 save
-```
+1. Install Docker 25 or newer with Compose, and log in to the registry: `docker login <registry>`.
+2. Check out the repository and fill in its `.env` (see [Configuration](./configuration.md)).
+3. Create `ops/miku/.env` from `ops/miku/.env.example`:
 
-- **The bot** is one process: one Discord connection and one scheduler.
-- **The API** is one PM2 process whose primary starts `API_WORKERS` workers with Node's `cluster` module. Set it to the
-  core count minus one, so the bot and MongoDB keep a core.
-  - Workers start one at a time, each with 90 seconds to listen. The primary tells PM2 it is ready once every worker
-    listens, replaces a worker that dies (waiting 1 s, doubling to 30 s while it keeps failing), and exits 1 if a
-    worker cannot start at all.
-  - Workers share logins and bulk-assign pickers through MongoDB and rate-limit counts through Redis. Member, role and
-    card caches are per worker.
-  - Each process opens at most 20 MongoDB connections.
-- **Shutdown.** On `SIGINT` or `SIGTERM` a process stops taking work, waits up to 10 seconds for what is in flight,
-  closes Discord, its health server and MongoDB, then exits 0. A second signal, or the deadline, exits 1. PM2 waits 12
-  seconds before killing. PM2 signals only the API primary, which passes the signal to each worker.
-- **Compile cache.** Both keep Node's compile cache in `.cache/compile`, so later starts load about twice as fast. A
-  deploy needs no clean-up; `NODE_DISABLE_COMPILE_CACHE=1` turns it off.
-- **Fonts.** The config sets `FONTCONFIG_FILE` to `Cards/fonts.conf`, so cards use the bundled fonts. After changing
-  the config, apply it with `pm2 startOrReload ecosystem.config.cjs --update-env`.
-- **Memory allocator.** Drawing cards makes many short-lived image buffers, and glibc's allocator keeps much of that
-  memory after it is freed. When `libjemalloc2` is installed (`apt install libjemalloc2`), the config preloads jemalloc
-  into both processes, which returns it. Without the package the processes use the normal allocator. Starting PM2 with
-  `MIKU_ALLOCATOR=system` turns jemalloc off. To check which one a process uses:
-  `grep -c libjemalloc /proc/$(pm2 pid <api>)/maps` prints a number above 0 for jemalloc.
-
-## Restart or reload
-
-| Change                                                                                       | Do                                                                                         |
-| -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| Bot code, slash command definitions                                                          | `pm2 restart <bot>`                                                                        |
-| API code only                                                                                | `pm2 sendSignal SIGHUP <api>`: workers are replaced one at a time with no dropped requests |
-| The API primary (`API/api.js`, `API/primary.ts`, `API/cluster.ts`), `.env`, the Node version | `pm2 restart <api>`                                                                        |
-| Anything under `docs/`                                                                       | `npm run docs:build`; no restart                                                           |
-| A new migration                                                                              | Stop both, migrate, start both (below)                                                     |
+   | Setting                                   | Is                                                                                          |
+   | ----------------------------------------- | ------------------------------------------------------------------------------------------- |
+   | `MIKU_REPOSITORY`                         | Where the images are, without a tag                                                         |
+   | `MIKU_STACK`                              | Names the containers. A second copy on the same host needs its own                          |
+   | `MIKU_ENV_FILE`                           | Full path of the `.env` to run with. Mounted read-only, never copied                        |
+   | `MIKU_USER`                               | The user and group ids that own `.env` and the backup folders: `id -u` and `id -g`          |
+   | `MIKU_TIMEZONE`, `MIKU_LOCALE`            | How the bot writes times in the log channel and dates in `/history`, such as `Europe/Paris` |
+   | `MIKU_BACKUP_DIR`, `MIKU_BACKUP_COPY_DIR` | The same full paths as `BACKUP_DIR` and `BACKUP_COPY_DIR` in `.env`. Both must exist        |
 
 ## Deploying a release
 
-1. **Get the code.**
+Wait for the Image workflow to pass on `main`, then:
 
-   ```bash
-   git pull && npm ci && npm run check:config && npm run docs:build
-   ```
+```bash
+git pull && ops/miku/miku deploy
+```
 
-2. **If the release has a migration, rehearse it** on a restored copy (see [Migrations](./migrations.md#rehearsing)):
+It runs the image of the checked-out commit, and stops at the first step that fails:
 
-   ```bash
-   npm run backup
-   npm run restore -- <BACKUP_DIR>/sekai-<newest> MONGO_URI --database sekai_rehearsal
-   npm run migrate -- up --database sekai_rehearsal
-   npm run migrate -- down --to <previous id> --database sekai_rehearsal
-   npm run migrate -- up --database sekai_rehearsal
-   ```
+1. Downloads the image, then runs `check:config` and `migrate status` in it.
+2. Starts the new API beside the old one on the same port, waits until it is healthy, and stops the old one.
+3. Stops the old bot and starts the new one. Two bots on one token would both answer every command, so this has a gap of
+   a few seconds.
+4. Records the release and removes images older than the last five.
 
-3. **Apply it.** The bot and the API refuse to start while a migration is pending, so stop them first:
+If the new API does not become healthy it is removed, and the old one never stopped. If the new bot does not, both go
+back to the release before. `--only api` or `--only bot` deploys one of them.
 
-   ```bash
-   pm2 stop <bot> <api> && npm run migrate -- up && pm2 restart <bot> <api> && pm2 save
-   ```
+**With a migration**, the deploy refuses and lists what is pending. Rehearse it first on a restored copy (see
+[Migrations](./migrations.md#rehearsing)), then run `ops/miku/miku deploy --migrate`. That stops both, takes a backup,
+migrates and starts both.
 
-   Without a migration, restart or reload only what changed (table above).
+Check it:
 
-4. **Check it.**
+```bash
+ops/miku/miku status
+curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:<PORT>/health/ready
+```
 
-   ```bash
-   pm2 ls
-   curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:<PORT>/health/ready
-   curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:<BOT_HEALTH_PORT>/health/ready
-   npm run -s migrate -- status | tail -1
-   ```
+Expect both `healthy`, and `200`. Then read the last minutes of logs for `level` `error` or `fatal` (see
+[Observability](./observability.md)).
 
-   Expect both processes `online`, `200` twice, and `Up to date`. Then read the last minutes of logs for `level` 50 or
-   above (see [Observability](./observability.md)).
+## Commands
+
+Every npm script the server needs runs in the image, so the server needs no Node and no `npm ci`:
+
+| Instead of                    | Run                              |
+| ----------------------------- | -------------------------------- |
+| `npm run backup`              | `ops/miku/miku backup`           |
+| `npm run migrate -- status`   | `ops/miku/miku migrate status`   |
+| `npm run keys -- list`        | `ops/miku/miku keys list`        |
+| `npm run check:config`        | `ops/miku/miku check:config`     |
+| `npm run restore -- <backup>` | `ops/miku/miku restore <backup>` |
+
+After changing `.env`, run `ops/miku/miku restart`. `stop` and `start` stop and start both.
+
+## How the processes run
+
+- **The bot** is one process: one Discord connection and one scheduler.
+- **The API** is a primary that starts `API_WORKERS` workers with Node's `cluster` module. Set it to the core count
+  minus one, so the bot and MongoDB keep a core.
+  - Workers start one at a time, each with 90 seconds to listen. The primary replaces a worker that dies (waiting 1 s,
+    doubling to 30 s while it keeps failing), and exits 1 if a worker cannot start at all.
+  - Workers share logins and bulk-assign pickers through MongoDB and rate-limit counts through Redis. Member, role and
+    card caches are per worker.
+  - Each process opens at most 20 MongoDB connections.
+- **Network.** Both use the host's network, because MongoDB and Redis listen on `127.0.0.1` only.
+- **Shutdown.** On `SIGTERM` a process stops taking work, waits up to 10 seconds for what is in flight, closes Discord,
+  its health server and MongoDB, then exits 0. Docker waits 15 seconds for the bot and 20 for the API before killing.
+- **Restarts.** Docker restarts a process that exits, waiting longer each time, and starts both after a reboot unless
+  they were stopped by hand.
+- **Filesystem.** Read-only, apart from `/tmp` and the `cache` volume, which keeps Node's compile cache and the font
+  cache between deploys.
+- **Memory.** The image uses jemalloc, which returns the memory that drawing cards frees. The bot is limited to 768 MB
+  and the API to 2.5 GB.
 
 ## Rolling back
 
-- **Code only:** check out the previous release, `npm ci`, and restart or reload as above.
-- **With a migration:** prefer restoring the backup `migrate up` took (its name is in the output and in the
-  `migrations` collection) over running `down`, unless the migration's notes say `down` is safe. See
-  [Runbooks](./runbooks.md#undo-a-migration).
+```bash
+ops/miku/miku rollback
+```
+
+runs the release before this one; the image is still on the server. It refuses if the database has migrations that
+release does not know, or lacks one it needs. Then prefer restoring the backup `migrate up` took (its name is in the
+output and in the `migrations` collection) over running `down`, unless the migration's notes say `down` is safe. See
+[Runbooks](./runbooks.md#undo-a-migration).
+
+## Without Docker
+
+`ecosystem.config.cjs` runs the same two processes under PM2 from a checkout. It is the way back if Docker itself is the
+problem. Stop the containers first (`ops/miku/miku stop`), then:
+
+```bash
+npm ci && npm run docs:build && pm2 start ecosystem.config.cjs
+```
+
+Install `libjemalloc2` on the host so both processes use jemalloc, as the image does. `pm2 sendSignal SIGHUP <api>`
+replaces the API's workers one at a time after a code or docs change.
 
 ## Before a release that changes behaviour
 
-Try it in a private test Discord server with its own bot token and the rehearsal database first. Two copies of the bot
-on one token both answer every command, so never point a test copy at the live token.
+Run the [pre-deploy checklist](./pre-deploy-checklist.md) in a private test Discord server with its own bot token and the
+rehearsal database. Never point a test copy at the live token.
 
 ## Redis
 

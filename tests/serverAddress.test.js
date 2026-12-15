@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { describeAddress } from '../API/serverAddress.ts';
+import { describeAddress } from '../Runtime/serverAddress.ts';
 
 test('formats the listening address, bracketing IPv6', () => {
     assert.equal(describeAddress('127.0.0.1', 2019), 'http://127.0.0.1:2019');

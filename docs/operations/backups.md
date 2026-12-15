@@ -27,10 +27,10 @@ schtasks /Create /TN "Sekai backup" /SC DAILY /ST 03:00 /TR "cmd /c cd /d \"C:\p
 On Linux (`crontab -e`):
 
 ```
-0 3 * * * cd "/path/to/Blossoming Sekai's Miku" && npm run backup >> backup.log 2>&1
+0 3 * * * "/path/to/Blossoming Sekai's Miku/ops/miku/miku" backup >> /path/to/backup.log 2>&1
 ```
 
-If the cron line names a Node binary by its full path, update it when Node is upgraded, or every backup fails.
+This runs in the [production image](./deployment.md#commands). Without Docker, run `npm run backup` from the checkout instead.
 
 `npm run mirror` restores the newest backup into `MIRROR_URI` by hand, for example to seed the mirror the first time.
 

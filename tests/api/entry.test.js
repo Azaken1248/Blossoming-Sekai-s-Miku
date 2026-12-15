@@ -29,8 +29,8 @@ test('connects to the database and listens on the configured host and port', asy
 
     assert.equal(connect.mock.callCount(), 1);
     assert.equal(listen.mock.callCount(), 1);
-    const [port, host, onListening] = listen.mock.calls[0].arguments;
-    assert.deepEqual([port, host], [2019, '::1']);
+    const [address, onListening] = listen.mock.calls[0].arguments;
+    assert.deepEqual(address, { port: 2019, host: '::1', reusePort: false });
 
     assert.deepEqual(logs.events(), ['startup.begin', 'db.connected']);
     assert.ok(logs.lines.every((line) => line.service === 'api'));

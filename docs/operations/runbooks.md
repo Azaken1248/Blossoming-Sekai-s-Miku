@@ -1,7 +1,8 @@
 # Runbooks
 
-Each entry says how the problem shows, how to confirm it, and what to do. Commands use placeholders: `<bot>` and
-`<api>` are your PM2 names, `<PORT>` the API port.
+Each entry says how the problem shows, how to confirm it, and what to do. `<PORT>` is the API port. In
+production, run npm scripts through the image: `npm run backup` is `ops/miku/miku backup` (see
+[Deployment](./deployment.md#commands)).
 
 ## The API answers 503 on `/health/ready`
 
@@ -14,6 +15,13 @@ Each entry says how the problem shows, how to confirm it, and what to do. Comman
 - **Confirm:** `npm run migrate -- status` lists pending migrations.
 - **Do:** the code is newer than the database. Rehearse and apply them as in
   [Deployment](./deployment.md#deploying-a-release), then start the processes.
+
+## A deploy fails or a container keeps restarting
+
+- **Confirm:** `ops/miku/miku status`, then `ops/miku/miku logs bot` or `logs api`.
+- **Do:** a failed deploy has already put the earlier release back, or says that it could not. `config.invalid` names the
+  setting to fix in `.env`; then `ops/miku/miku restart`. `EADDRINUSE` on the bot's health port means a second bot is
+  running: stop that one.
 
 ## No reminders or late notices
 
@@ -48,18 +56,17 @@ Each entry says how the problem shows, how to confirm it, and what to do. Comman
 
 - **Confirm:** the DM to `DEV_USER_IDS`, the backup log, exit code 1.
 - **Do:** fix the cause (disk full, `BACKUP_DIR` missing, MongoDB down, mirror unreachable), then run
-  `npm run backup` by hand. A failed run leaves nothing half written. If the scheduled job names Node by full path,
-  update it after a Node upgrade.
+  `npm run backup` by hand. A failed run leaves nothing half written.
 
 ## Restore after data loss
 
-1. Stop the bot and the API.
+1. Stop the bot and the API: `ops/miku/miku stop`.
 2. Restore the newest good backup into an empty database:
    `npm run restore -- <BACKUP_DIR>/sekai-<time> LOCAL_MONGO_URI --database <new name>`.
 3. Check it: `npm run db:compare -- <BACKUP_DIR>/sekai-<time> LOCAL_MONGO_URI --database <new name>` prints `ok` for
    every collection.
 4. Point `MONGO_URI` (and `MIGRATE_MONGO_URI`) at it, run `npm run check:config` and `npm run migrate -- status`, then
-   start both processes.
+   start both again with `ops/miku/miku restart`.
 
 Restore refuses a database that already has data, so it can never overwrite live data.
 

@@ -1,6 +1,4 @@
-export interface Parent {
-    readonly send?: ((message: string) => unknown) | undefined;
-}
+import type { Parent } from '../Runtime/ready.ts';
 
 export const afterListening = (
     parent: Parent,

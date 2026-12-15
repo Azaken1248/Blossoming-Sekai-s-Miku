@@ -14,3 +14,5 @@ docs/.vitepress/dist
 docs/.vitepress/cache
 
 scale-out
+ops/miku/.releases*
+ops/miku/.lock

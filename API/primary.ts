@@ -4,6 +4,7 @@ import { readVariable } from '../Config/variables.ts';
 import { WORKER_VARIABLE } from '../Config/workers.ts';
 import { createCrashHandler, onCrash } from '../Runtime/crash.ts';
 import { logger } from '../Runtime/logger.ts';
+import { readySignal } from '../Runtime/ready.ts';
 import { flushReports, reportError, startReporting } from '../Runtime/report.ts';
 import { createShutdown, onSignals } from '../Runtime/shutdown.ts';
 import { createPrimary, onReload, PRIMARY_DEADLINE_MS } from './cluster.ts';
@@ -19,14 +20,14 @@ cluster.setupPrimary({ exec: fileURLToPath(new URL('api.js', import.meta.url)) }
 const primary = createPrimary({
     count: readVariable('API_WORKERS'),
     fork: (index) => {
-        const worker = cluster.fork({ [WORKER_VARIABLE]: String(index) });
+        const worker = cluster.fork({ [WORKER_VARIABLE]: String(index), READY_FILE: '' });
         return {
             on: (event, listener) => worker.on(event, listener),
             kill: (signal) => worker.process.kill(signal),
         };
     },
     logger,
-    parent: process,
+    parent: readySignal(readVariable('READY_FILE')),
     exit,
 });
 
