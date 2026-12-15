@@ -1,0 +1,198 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "${BASH_SOURCE[0]}")"
+[ -f .env ] || { echo "Copy ops/miku/.env.example to ops/miku/.env and fill it in" >&2; exit 1; }
+set -a
+. ./.env
+set +a
+
+releases=.releases
+kept=5
+ready_seconds="${MIKU_READY_SECONDS:-300}"
+
+usage() {
+    cat <<'TEXT'
+Usage: ops/miku/miku <command>
+
+  deploy [commit] [--only api|bot] [--migrate]   run a commit's image (default: the checked-out commit)
+  rollback [--only api|bot]                      run the release before this one
+  restart                                        restart both, to read .env again
+  stop | start                                   stop or start both
+  status | logs [api|bot]                        what runs, and its log
+  <npm script> [arguments]                       backup, migrate, keys, restore, check:config, db:compare...
+TEXT
+}
+
+say() { printf '%s\n' "$*" >&2; }
+fail() { say "$*"; exit 1; }
+release() { [ -s "$releases" ] && tail -n "$1" "$releases" | head -n 1; }
+compose() { docker compose "$@"; }
+running() { compose ps --all --quiet "$1"; }
+with_image() { local image="$1"; shift; MIKU_IMAGE="$image" "$@"; }
+cli() {
+    local script="$1"
+    shift
+    compose run --rm --no-deps "${tty[@]}" cli "$script" -- "$@"
+}
+
+tty=(-T)
+[ -t 0 ] && [ -t 1 ] && tty=()
+
+wait_healthy() {
+    local id="$1" until=$((SECONDS + ready_seconds)) state
+    while [ "$SECONDS" -lt "$until" ]; do
+        state="$(docker inspect --format '{{.RestartCount}} {{.State.Status}} {{.State.Health.Status}}' "$id")"
+        case "$state" in
+            "0 running healthy") return 0 ;;
+            "0 running starting") sleep 1 ;;
+            *) break ;;
+        esac
+    done
+    say "Not healthy (restarts, state, health): $state. Last log lines:"
+    docker logs --tail 20 "$id" >&2
+    return 1
+}
+
+swap_api() {
+    local old new='' id
+    old="$(running api)"
+    with_image "$1" compose up --detach --no-deps --no-recreate --scale "api=$(($(wc -w <<< "$old") + 1))" api || return 1
+    for id in $(running api); do
+        grep -qx "$id" <<< "$old" || new="$id"
+    done
+    [ -n "$new" ] || return 1
+    if ! wait_healthy "$new"; then
+        docker stop "$new" > /dev/null
+        docker rm "$new" > /dev/null
+        return 1
+    fi
+    for id in $old; do
+        docker stop "$id" > /dev/null
+        docker rm "$id" > /dev/null
+    done
+    say "api is running $1"
+}
+
+replace_bot() {
+    with_image "$1" compose up --detach --no-deps --force-recreate bot || return 1
+    wait_healthy "$(running bot)" || return 1
+    say "bot is running $1"
+}
+
+put_back() {
+    local previous="$1" only="$2" broken=''
+    if [ -z "$previous" ] || [ "$previous" = "$MIKU_IMAGE" ]; then
+        compose stop bot
+        fail "Deploy failed. There is no earlier release to go back to; the bot is stopped."
+    fi
+    say "Going back to $previous"
+    replace_bot "$previous" || broken="the bot"
+    [ "$only" = bot ] || swap_api "$previous" || broken="${broken:+$broken and }the API"
+    [ -z "$broken" ] || fail "Deploy failed, and $broken did not start on $previous either. Look at it now"
+    fail "Deploy failed; back on $previous"
+}
+
+apply_migrations() {
+    say "Stopping both to migrate"
+    compose stop bot api
+    if ! cli migrate up; then
+        [ -n "$(running bot)$(running api)" ] && compose start
+        fail "Migration failed; nothing was deployed"
+    fi
+    compose rm --force bot api
+}
+
+switch_to() {
+    local image="$1" only="$2" previous="$3"
+    export MIKU_IMAGE="$image"
+    if [ "$only" != bot ]; then
+        swap_api "$image" || fail "Deploy failed; the new API was removed and the old one never stopped"
+    fi
+    if [ "$only" != api ]; then
+        replace_bot "$image" || put_back "$previous" "$only"
+    fi
+    [ "$(release 1)" = "$image" ] || printf '%s\n' "$image" >> "$releases"
+}
+
+remove_old_images() {
+    local image
+    head -n "-$kept" "$releases" | while read -r image; do
+        grep -qxF "$image" <(tail -n "$kept" "$releases") || docker image rm "$image" > /dev/null 2>&1 || true
+    done
+    tail -n "$kept" "$releases" > "$releases.next"
+    mv "$releases.next" "$releases"
+}
+
+deploy() {
+    local commit='' only='' migrate='' image previous state
+    while [ $# -gt 0 ]; do
+        case "$1" in
+            --only) only="${2:-}"; [[ "$only" =~ ^(api|bot)$ ]] || fail "--only takes api or bot"; shift ;;
+            --migrate) migrate=yes ;;
+            -*) usage; exit 2 ;;
+            *) commit="$1" ;;
+        esac
+        shift
+    done
+    commit="$(git rev-parse --verify --quiet "${commit:-HEAD}^{commit}")" || fail "No such commit"
+    image="$MIKU_REPOSITORY:$commit"
+    previous="$(release 1 || true)"
+    docker image inspect "$image" > /dev/null 2>&1 || docker pull --quiet "$image" ||
+        fail "No image for $commit yet. Check that the Image workflow passed on main"
+    export MIKU_IMAGE="$image"
+    cli check:config
+    state="$(cli migrate status)"
+    if [ "$(tail -n 1 <<< "$state" | tr -d '\r')" != 'Up to date' ]; then
+        [ -n "$migrate" ] || fail "$(grep '^pending' <<< "$state") - rehearse it, then deploy with --migrate"
+        [ -z "$only" ] || fail "A release with a migration goes to both processes"
+        apply_migrations
+        previous=''
+    fi
+    switch_to "$image" "$only" "$previous"
+    remove_old_images
+    say "Deployed $commit"
+}
+
+rollback() {
+    local current previous state only=''
+    if [ $# -gt 0 ]; then
+        [[ "$*" =~ ^--only\ (api|bot)$ ]] || fail "rollback takes nothing, or --only api or bot"
+        only="$2"
+    fi
+    [ "$(wc -l < "$releases" 2> /dev/null || echo 0)" -ge 2 ] || fail "There is no earlier release"
+    current="$(release 1)"
+    previous="$(release 2)"
+    export MIKU_IMAGE="$previous"
+    docker image inspect "$previous" > /dev/null 2>&1 || docker pull --quiet "$previous"
+    state="$(cli migrate status)"
+    if [ "$(tail -n 1 <<< "$state" | tr -d '\r')" != 'Up to date' ] || grep -q '^unknown' <<< "$state"; then
+        fail "That release does not match the database. See Undo a migration in the runbooks"
+    fi
+    switch_to "$previous" "$only" "$current"
+    head -n -2 "$releases" > "$releases.next"
+    mv "$releases.next" "$releases"
+    say "Rolled back to $previous"
+}
+
+command="${1:-help}"
+shift || true
+case "$command" in
+    deploy | rollback | restart | start | stop)
+        exec 9> .lock
+        flock --nonblock 9 || fail "Another deploy is running"
+        ;;
+    help | --help | -h) usage; exit 0 ;;
+esac
+[ "$command" = deploy ] && { deploy "$@"; exit; }
+export MIKU_IMAGE="${MIKU_IMAGE:-$(release 1 || true)}"
+[ -n "$MIKU_IMAGE" ] || fail "Nothing deployed yet. Run: ops/miku/miku deploy"
+case "$command" in
+    rollback) rollback "$@" ;;
+    restart) swap_api "$MIKU_IMAGE" && replace_bot "$MIKU_IMAGE" ;;
+    start) compose start ;;
+    stop) compose stop bot api ;;
+    status) echo "$MIKU_IMAGE"; compose ps ;;
+    logs) compose logs --no-log-prefix --tail "${LINES_SHOWN:-100}" "$@" ;;
+    *) cli "$command" "$@" ;;
+esac

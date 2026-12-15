@@ -21,7 +21,7 @@ its connections and exits.
 | --------- | -------------------------------------------------------------------------------------------------------------- |
 | MongoDB   | Members, tasks, requests, audit rows, API keys, login sessions, bulk-assign pickers, leases, migration history |
 | Redis     | API rate-limit counts shared between workers, and cached analytics totals                                      |
-| Disk      | Backups (`BACKUP_DIR`, optional `BACKUP_COPY_DIR`) and pm2 logs                                                |
+| Disk      | Backups (`BACKUP_DIR`, optional `BACKUP_COPY_DIR`) and Docker's logs                                           |
 | GlitchTip | Error reports, with no personal data                                                                           |
 
 MongoDB runs as a single-node replica set so that writes touching several records can be transactions

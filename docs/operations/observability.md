@@ -2,12 +2,12 @@
 
 ## Logs
 
-Every line is one JSON object on standard output, which pm2 writes to `~/.pm2/logs/`. Each line has `level`, `time`, `service` (`bot`, `api` or `backup`) and an `event` name, for example `command.done`, `command.failed`, `button.done`, `scheduler.run`, `http.request` or `auth.rejected`. Lines inside one command carry its `interactionId`, `command` and `userId`; lines inside one API request carry its `requestId` (Cloudflare's `CF-Ray`, also returned as `X-Request-Id`); a scheduler run carries a `runId`.
+Every line is one JSON object on standard output, which Docker keeps, up to 50 MB per container. Each line has `level`, `time`, `service` (`bot`, `api` or `backup`) and an `event` name, for example `command.done`, `command.failed`, `button.done`, `scheduler.run`, `http.request` or `auth.rejected`. Lines inside one command carry its `interactionId`, `command` and `userId`; lines inside one API request carry its `requestId` (Cloudflare's `CF-Ray`, also returned as `X-Request-Id`); a scheduler run carries a `runId`.
 
 Logs hold Discord ids only, never usernames, task titles, reasons or message text. Tokens, keys, request bodies and headers are redacted. On the server, `grep` and `jq` read them; on a development machine, `pino-pretty` (a dev dependency) formats them:
 
 ```bash
-pm2 logs <bot> --raw --lines 50 | jq -c 'select(.level != "debug") | {time, event, level}'
+ops/miku/miku logs bot | jq -c 'select(.level != "debug") | {time, event, level}'
 ```
 
 ## Health

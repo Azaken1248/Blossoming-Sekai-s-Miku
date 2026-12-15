@@ -15,3 +15,4 @@ a rule wherever they can. A decision that changes gets a new record that superse
 | [0008](0008-numbered-migrations.md)                  | Every database change is a numbered migration             | Accepted |
 | [0009](0009-database-enforces-record-shape.md)       | MongoDB enforces record shape; the app enforces the roles | Accepted |
 | [0010](0010-api-reference-site.md)                   | The API reference is generated from the request schemas   | Accepted |
+| [0011](0011-containers-on-the-host-network.md)       | Production runs one image, on the host's network          | Accepted |

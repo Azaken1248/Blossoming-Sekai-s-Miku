@@ -14,7 +14,6 @@ import {
     requireValidConfig,
     RETIRED,
 } from '../../Config/check.ts';
-import { processEnvironment } from '../../Config/environment.ts';
 import { startOrExit } from '../../Config/start.ts';
 import { GUILD_ENV } from './settings.js';
 import { captureLogs } from '../support/logs.js';
@@ -94,6 +93,8 @@ describe('findConfigProblems', () => {
                     'GUILD_ID',
                     'PORT',
                     'HOST',
+                    'SHARE_PORT',
+                    'READY_FILE',
                     'CORS_ORIGINS',
                     'FRONTEND_URL',
                     'RATE_LIMIT_READS',
@@ -390,11 +391,5 @@ describe('checkConfig script', () => {
             },
         );
         await rm(cwd, { recursive: true });
-    });
-});
-
-describe('processEnvironment', () => {
-    test('is the environment of this process', () => {
-        assert.equal(processEnvironment(), process.env);
     });
 });

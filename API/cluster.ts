@@ -1,5 +1,5 @@
+import type { Parent } from '../Runtime/ready.ts';
 import { SHUTDOWN_DEADLINE_MS } from '../Runtime/shutdown.ts';
-import type { Parent } from './startup.ts';
 
 export const READY_MS = 90_000;
 export const RESPAWN_MS = 1_000;

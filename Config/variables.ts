@@ -83,6 +83,11 @@ export const VARIABLES = {
     API_PUBLIC_URL: httpUrl,
     PORT: parsedBy((raw) => readPort(raw)),
     HOST: parsedBy(readHost),
+    SHARE_PORT: z
+        .enum(['true', 'false'])
+        .default('false')
+        .transform((value) => value === 'true'),
+    READY_FILE: text,
     CORS_ORIGINS: z.string().optional(),
     FRONTEND_URL: httpUrl,
     RATE_LIMIT_READS: parsedBy((raw) => readLimit(raw, DEFAULT_READS, 'RATE_LIMIT_READS')),

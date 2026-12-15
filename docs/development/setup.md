@@ -51,8 +51,4 @@ npm run start:bot
 npm run start:api
 ```
 
-In production PM2 runs both, with the settings in `ecosystem.config.cjs` (see [Deployment](../operations/deployment.md)):
-
-```bash
-pm2 start ecosystem.config.cjs
-```
+In production both run in Docker (see [Deployment](../operations/deployment.md)).
