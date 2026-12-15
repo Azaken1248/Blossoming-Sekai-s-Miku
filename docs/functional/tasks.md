@@ -15,10 +15,11 @@ deadline.
   own extension length (`extension_days`); without one it uses the role's.
 - The length is stored on the task (`durationMs`). It sets the reminder times and is the time a task gets back when a
   hiatus ends.
-- A deboarded member cannot be given a task. A member on hiatus can: the task starts [paused](./hiatus.md).
+- The member must be onboarded. Someone never onboarded, or deboarded, is refused until an owner runs `/onboard`;
+  `/bulkassign` skips only them and says why. A member on hiatus can: the task starts [paused](./hiatus.md).
 - Assigning is safe to repeat. The same `/assign`, the same bulk pick, or the same API request with the same
   `Idempotency-Key` makes one task, not two.
-- The member gets a direct message; the log channel gets a note.
+- The log channel gets a note. `/bulkassign` also sends each member a direct message.
 
 ## Statuses
 

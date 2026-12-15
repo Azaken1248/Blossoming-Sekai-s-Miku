@@ -20,12 +20,13 @@ You need two Discord accounts: yours (the owner) and a second one (the member).
 
 1. **Test server.** Create a private server. Add the roles `Owner`, `Manager`, and one per work role: `VA`, `SVA`,
    `Translyricist`, `Lyricist`, `Composer`, `Editor`, `Mixer`, `Bot Dev`. Add three text channels: `log`, `reminders`,
-   `approvals`. Give yourself `Owner`. Invite the second account and give it no roles. Turn on Developer Mode (User
-   Settings, Advanced) so you can copy IDs.
+   `approvals`. Give yourself `Owner`. Invite the second account and give it only the `VA` role: a task
+   can only go to someone who holds its role. Turn on Developer Mode (User Settings, Advanced) so you can copy IDs.
 2. **Test bot.** In the Discord Developer Portal create a new application, separate from the live one. Under Bot, turn
    on the Server Members intent and copy the token. Invite it with the `bot` and `applications.commands` scopes and the
-   Manage Roles permission. In Server Settings, Roles, drag the bot's role above every work role, or it cannot remove
-   them at three strikes.
+   View Channels, Send Messages, Embed Links, Attach Files, Read Message History and Manage Roles permissions. If the
+   three channels are private, add the bot's role to them. In Server Settings, Roles, drag the bot's role above every
+   work role, or it cannot remove them at three strikes.
 3. **Second checkout.** On the same host as the live bot, in a folder of its own:
 
    ```sh
@@ -79,17 +80,18 @@ You need two Discord accounts: yours (the owner) and a second one (the member).
 | --- | ------ | ----------------------------------------------------------------------- | ------------------------------------------------------------------------- |
 | 1   | Owner  | `/ping`, `/uptime`, `/help`                                             | Each answers                                                              |
 | 2   | Member | `/assign`                                                               | A private refusal; nothing is created                                     |
-| 3   | Owner  | `/onboard user:member`                                                  | Onboarded; the log channel says so                                        |
-| 4   | Owner  | `/assign` the member a `VA` task with a listed type                     | The task is created with the role table's length; the log channel says so |
-| 5   | Member | `/tasks`                                                                | The task, with its deadline                                               |
-| 6   | Member | `/extension` on it                                                      | A request with Approve and Deny in `approvals`                            |
-| 7   | Owner  | Approve it                                                              | The deadline moves by the role's extension length; the member is told     |
-| 8   | Member | `/submit` it                                                            | A request in `approvals`                                                  |
-| 9   | Owner  | Approve it                                                              | The task is completed; `/history user:member` shows it                    |
-| 10  | Owner  | `/assign` a second task, then the member runs `/hiatus`, owner Approves | `/tasks` shows the task paused, with no deadline                          |
-| 11  | Member | `/extension` on the paused task                                         | Refused: a paused task has no deadline to move                            |
-| 12  | Member | `/endhiatus`                                                            | The task gets its full length again from now                              |
-| 13  | Owner  | `/profile user:member`, `/card user:member`                             | The profile, and the card image                                           |
+| 3   | Owner  | `/assign` the member a `VA` task, before onboarding them                | Refused: they aren't onboarded yet                                        |
+| 4   | Owner  | `/onboard user:member`                                                  | Onboarded; the log channel says so                                        |
+| 5   | Owner  | `/assign` the member a `VA` task with a listed type                     | The task is created with the role table's length; the log channel says so |
+| 6   | Member | `/tasks`                                                                | The task, with its deadline                                               |
+| 7   | Member | `/extension` on it                                                      | A request with Approve and Deny in `approvals`                            |
+| 8   | Owner  | Approve it                                                              | The deadline moves by the role's extension length; the member is told     |
+| 9   | Member | `/submit` it                                                            | A request in `approvals`                                                  |
+| 10  | Owner  | Approve it                                                              | The task is completed; `/history user:member` shows it                    |
+| 11  | Owner  | `/assign` a second task, then the member runs `/hiatus`, owner Approves | `/tasks` shows the task paused, with no deadline                          |
+| 12  | Member | `/extension` on the paused task                                         | Refused: a paused task has no deadline to move                            |
+| 13  | Member | `/endhiatus`                                                            | The task gets its full length again from now                              |
+| 14  | Owner  | `/profile user:member`, `/card user:member`                             | The profile, and the card image                                           |
 
 ## Sections
 
@@ -104,13 +106,13 @@ cd ~/miku-test && npm run rehearsal:due -- --member <member ID>
 
 lists the member's pending tasks with their IDs. Then, for one of them:
 
-| #   | Do                                                             | Expect, after restarting the bot                                |
-| --- | -------------------------------------------------------------- | --------------------------------------------------------------- |
-| 1   | `npm run rehearsal:due -- --task <ID> --at first`              | The member gets the first reminder by DM                        |
-| 2   | `npm run rehearsal:due -- --task <ID> --at final`              | The final reminder                                              |
-| 3   | `npm run rehearsal:due -- --task <ID> --at overdue`            | The task is late, the member has one strike, `log` announces it |
-| 4   | Give the member the `VA` role, then repeat 3 on two more tasks | At three strikes the member loses `VA` and gets a DM            |
-| 5   | Owner `/strike remove user:member`                             | One strike fewer; roles are not given back                      |
+| #   | Do                                                  | Expect, after restarting the bot                                |
+| --- | --------------------------------------------------- | --------------------------------------------------------------- |
+| 1   | `npm run rehearsal:due -- --task <ID> --at first`   | The member gets the first reminder by DM                        |
+| 2   | `npm run rehearsal:due -- --task <ID> --at final`   | The final reminder                                              |
+| 3   | `npm run rehearsal:due -- --task <ID> --at overdue` | The task is late, the member has one strike, `log` announces it |
+| 4   | Repeat 3 on two more tasks                          | At three strikes the member loses `VA` and gets a DM            |
+| 5   | Owner `/strike remove user:member`                  | One strike fewer; roles are not given back                      |
 
 The scheduler runs once when the bot starts, then hourly, so restart it (Ctrl-C, `npm run start:bot`) after each move.
 
@@ -153,7 +155,7 @@ must succeed.
 
 ```md
 Pre-deploy checklist on <commit>, <date>
-- [ ] Core 1-13
+- [ ] Core 1-14
 - [ ] Sections: <names, or none>
 - Anything unexpected: <none, or what>
 ```

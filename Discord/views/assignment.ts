@@ -9,6 +9,8 @@ export const ASSIGN_REFUSALS: Wording = {
     CUSTOM_FIELDS_NOT_ALLOWED: () =>
         '❌ duration_days and extension_days are only for Custom tasks. For standard tasks, duration is automatically set based on the task type.',
     MEMBER_NOT_IN_GUILD: () => '❌ User not found in server.',
+    MEMBER_NOT_FOUND: () => "❌ User isn't onboarded yet. Use `/onboard` first, then assign the task again~",
+    MEMBER_DEBOARDED: () => '❌ User has been deboarded. Use `/onboard` to bring them back first~',
     ROLE_MISSING: ({ roleName }) => `❌ User doesn't have the '${roleName}' role.`,
     ROLE_NAME_UNKNOWN: ({ roleName }) =>
         `❌ There is no role called '${roleName}'. Start typing in the role option and pick one from the list~`,

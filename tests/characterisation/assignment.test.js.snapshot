@@ -160,184 +160,6 @@ exports[`/assign > assigns a custom task with its own extension length 1`] = `
 }
 `;
 
-exports[`/assign > assigns a standard task and creates the member record when missing 1`] = `
-{
-  "discord": [
-    {
-      "kind": "deferReply",
-      "target": "100000000000000001",
-      "payload": null
-    },
-    {
-      "kind": "channelSend",
-      "target": "1449396640044810531",
-      "payload": {
-        "content": "\`[12:00:00 PM]\` 🎵 **owner.one**: ✨ Assigned **story** to <@100000000000000005> - Let's create something wonderful!"
-      }
-    },
-    {
-      "kind": "editReply",
-      "target": "100000000000000001",
-      "payload": {
-        "content": "✨ Assigned **story** to <@100000000000000005>! Let's create something wonderful together!\\n📅 Deadline: <t:1783339200:F> (<t:1783339200:R>)"
-      }
-    }
-  ],
-  "errors": [],
-  "timers": [],
-  "database": {
-    "assignments": [
-      {
-        "_id": "<id 1>",
-        "assignedAt": "2026-06-15T12:00:00.000Z",
-        "completedAt": null,
-        "createdAt": "2026-06-15T12:00:00.000Z",
-        "customExtension": null,
-        "deadline": "2026-07-06T12:00:00.000Z",
-        "description": "",
-        "discordUserId": "100000000000000005",
-        "durationMs": 1814400000,
-        "extensionCount": 0,
-        "finalReminderSent": false,
-        "firstReminderSent": false,
-        "pausedAt": null,
-        "roleCategoryId": "1449411540351713503",
-        "roleName": "VA",
-        "status": "PENDING",
-        "submissionChannelId": null,
-        "taskName": "Rainy day",
-        "taskType": "story",
-        "updatedAt": "2026-06-15T12:00:00.000Z",
-        "userId": "<id 2>"
-      }
-    ],
-    "users": [
-      {
-        "_id": "<id 3>",
-        "cardImage": null,
-        "createdAt": "2026-06-15T12:00:00.000Z",
-        "deboardedAt": null,
-        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
-        "discordId": "100000000000000001",
-        "isDeboarded": false,
-        "isOnHiatus": false,
-        "joinedAt": "2026-01-10T00:00:00.000Z",
-        "profileVisibility": "private",
-        "roles": [],
-        "strikes": 0,
-        "updatedAt": "2026-06-15T12:00:00.000Z",
-        "username": "owner.one"
-      },
-      {
-        "_id": "<id 4>",
-        "cardImage": null,
-        "createdAt": "2026-06-15T12:00:00.000Z",
-        "deboardedAt": null,
-        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
-        "discordId": "100000000000000002",
-        "isDeboarded": false,
-        "isOnHiatus": false,
-        "joinedAt": "2026-01-10T00:00:00.000Z",
-        "profileVisibility": "private",
-        "roles": [],
-        "strikes": 0,
-        "updatedAt": "2026-06-15T12:00:00.000Z",
-        "username": "manager.one"
-      },
-      {
-        "_id": "<id 5>",
-        "cardImage": null,
-        "createdAt": "2026-06-15T12:00:00.000Z",
-        "deboardedAt": null,
-        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
-        "discordId": "100000000000000003",
-        "isDeboarded": false,
-        "isOnHiatus": false,
-        "joinedAt": "2026-01-10T00:00:00.000Z",
-        "profileVisibility": "private",
-        "roles": [],
-        "strikes": 0,
-        "updatedAt": "2026-06-15T12:00:00.000Z",
-        "username": "va.one"
-      },
-      {
-        "_id": "<id 6>",
-        "cardImage": null,
-        "createdAt": "2026-06-15T12:00:00.000Z",
-        "deboardedAt": null,
-        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
-        "discordId": "100000000000000004",
-        "isDeboarded": false,
-        "isOnHiatus": false,
-        "joinedAt": "2026-01-10T00:00:00.000Z",
-        "profileVisibility": "private",
-        "roles": [],
-        "strikes": 0,
-        "updatedAt": "2026-06-15T12:00:00.000Z",
-        "username": "editor.one"
-      },
-      {
-        "_id": "<id 2>",
-        "cardImage": null,
-        "createdAt": "2026-06-15T12:00:00.000Z",
-        "deboardedAt": null,
-        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
-        "discordId": "100000000000000005",
-        "isDeboarded": false,
-        "isOnHiatus": false,
-        "joinedAt": "2026-06-15T12:00:00.000Z",
-        "profileVisibility": "private",
-        "roles": [],
-        "strikes": 0,
-        "updatedAt": "2026-06-15T12:00:00.000Z",
-        "username": "new.one"
-      },
-      {
-        "_id": "<id 7>",
-        "cardImage": null,
-        "createdAt": "2026-06-15T12:00:00.000Z",
-        "deboardedAt": null,
-        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
-        "discordId": "100000000000000006",
-        "isDeboarded": false,
-        "isOnHiatus": false,
-        "joinedAt": "2026-01-10T00:00:00.000Z",
-        "profileVisibility": "private",
-        "roles": [],
-        "strikes": 0,
-        "updatedAt": "2026-06-15T12:00:00.000Z",
-        "username": "quiet.one"
-      }
-    ]
-  },
-  "audit": [
-    {
-      "at": "2026-06-15T12:00:00.000Z",
-      "action": "task.assigned",
-      "actor": {
-        "kind": "member",
-        "id": "100000000000000001"
-      },
-      "via": "slash",
-      "target": {
-        "discordId": "100000000000000005",
-        "taskId": "<id 1>",
-        "taskTitle": "Rainy day"
-      },
-      "change": {
-        "deadline": {
-          "to": "2026-07-06T12:00:00.000Z"
-        }
-      },
-      "context": {
-        "interactionId": "900000000000000001",
-        "command": "assign"
-      }
-    }
-  ]
-}
-`;
-
 exports[`/assign > refuses a custom task for a role the target lacks 1`] = `
 {
   "discord": [
@@ -505,6 +327,112 @@ exports[`/assign > refuses a custom task without duration_days 1`] = `
         "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
         "discordId": "100000000000000003",
         "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
+        "username": "va.one"
+      },
+      {
+        "_id": "<id 4>",
+        "cardImage": null,
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000004",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
+        "username": "editor.one"
+      },
+      {
+        "_id": "<id 5>",
+        "cardImage": null,
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000006",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
+        "username": "quiet.one"
+      }
+    ]
+  }
+}
+`;
+
+exports[`/assign > refuses a deboarded member 1`] = `
+{
+  "discord": [
+    {
+      "kind": "deferReply",
+      "target": "100000000000000001",
+      "payload": null
+    },
+    {
+      "kind": "editReply",
+      "target": "100000000000000001",
+      "payload": {
+        "content": "❌ User has been deboarded. Use \`/onboard\` to bring them back first~"
+      }
+    }
+  ],
+  "errors": [],
+  "timers": [],
+  "database": {
+    "assignments": [],
+    "users": [
+      {
+        "_id": "<id 1>",
+        "cardImage": null,
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000001",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
+        "username": "owner.one"
+      },
+      {
+        "_id": "<id 2>",
+        "cardImage": null,
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000002",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
+        "username": "manager.one"
+      },
+      {
+        "_id": "<id 3>",
+        "cardImage": null,
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000003",
+        "isDeboarded": true,
         "isOnHiatus": false,
         "joinedAt": "2026-01-10T00:00:00.000Z",
         "profileVisibility": "private",
@@ -983,6 +911,112 @@ exports[`/assign > refuses duration_days on a standard task 1`] = `
       "target": "100000000000000001",
       "payload": {
         "content": "❌ duration_days and extension_days are only for Custom tasks. For standard tasks, duration is automatically set based on the task type."
+      }
+    }
+  ],
+  "errors": [],
+  "timers": [],
+  "database": {
+    "assignments": [],
+    "users": [
+      {
+        "_id": "<id 1>",
+        "cardImage": null,
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000001",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
+        "username": "owner.one"
+      },
+      {
+        "_id": "<id 2>",
+        "cardImage": null,
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000002",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
+        "username": "manager.one"
+      },
+      {
+        "_id": "<id 3>",
+        "cardImage": null,
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000003",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
+        "username": "va.one"
+      },
+      {
+        "_id": "<id 4>",
+        "cardImage": null,
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000004",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
+        "username": "editor.one"
+      },
+      {
+        "_id": "<id 5>",
+        "cardImage": null,
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000006",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
+        "username": "quiet.one"
+      }
+    ]
+  }
+}
+`;
+
+exports[`/assign > refuses someone who was never onboarded, and creates no record 1`] = `
+{
+  "discord": [
+    {
+      "kind": "deferReply",
+      "target": "100000000000000001",
+      "payload": null
+    },
+    {
+      "kind": "editReply",
+      "target": "100000000000000001",
+      "payload": {
+        "content": "❌ User isn't onboarded yet. Use \`/onboard\` first, then assign the task again~"
       }
     }
   ],
@@ -2110,6 +2144,176 @@ exports[`/bulkassign > reports an expired session 1`] = `
       }
     ]
   }
+}
+`;
+
+exports[`/bulkassign > skips people who are not onboarded and assigns to the rest 1`] = `
+{
+  "discord": [
+    {
+      "kind": "deferUpdate",
+      "target": "100000000000000001",
+      "payload": null
+    },
+    {
+      "kind": "dm",
+      "target": "100000000000000003",
+      "payload": {
+        "content": "✨ **You've been assigned a new task!**\\n**Type:** skit\\n**Role:** VA\\nLet's do our best! ♪"
+      }
+    },
+    {
+      "kind": "channelSend",
+      "target": "1449396640044810531",
+      "payload": {
+        "content": "\`[12:00:00 PM]\` 🎵 **owner.one**: ✨ **Bulk Assigned skit (VA)** to: <@100000000000000003>"
+      }
+    },
+    {
+      "kind": "editReply",
+      "target": "100000000000000001",
+      "payload": {
+        "content": "✅ **Bulk Assign Complete!**\\n\\nSuccessfully assigned to 1 user(s).\\n\\n⚠️ **Failed for 2 user(s):**\\n• <@100000000000000005>: ❌ User isn't onboarded yet. Use \`/onboard\` first, then assign the task again~\\n• <@100000000000000004>: ❌ User has been deboarded. Use \`/onboard\` to bring them back first~",
+        "components": []
+      }
+    }
+  ],
+  "errors": [],
+  "timers": [],
+  "database": {
+    "assignments": [
+      {
+        "_id": "<id 1>",
+        "assignedAt": "2026-06-15T12:00:00.000Z",
+        "completedAt": null,
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "customExtension": null,
+        "deadline": "2026-06-29T12:00:00.000Z",
+        "description": "",
+        "discordUserId": "100000000000000003",
+        "durationMs": 1209600000,
+        "extensionCount": 0,
+        "finalReminderSent": false,
+        "firstReminderSent": false,
+        "pausedAt": null,
+        "roleCategoryId": "1449411540351713503",
+        "roleName": "VA",
+        "status": "PENDING",
+        "submissionChannelId": null,
+        "taskName": "",
+        "taskType": "skit",
+        "updatedAt": "2026-06-15T12:00:00.000Z",
+        "userId": "<id 2>"
+      }
+    ],
+    "users": [
+      {
+        "_id": "<id 3>",
+        "cardImage": null,
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000001",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
+        "username": "owner.one"
+      },
+      {
+        "_id": "<id 4>",
+        "cardImage": null,
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000002",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
+        "username": "manager.one"
+      },
+      {
+        "_id": "<id 2>",
+        "cardImage": null,
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000003",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
+        "username": "va.one"
+      },
+      {
+        "_id": "<id 5>",
+        "cardImage": null,
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000004",
+        "isDeboarded": true,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
+        "username": "editor.one"
+      },
+      {
+        "_id": "<id 6>",
+        "cardImage": null,
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "deboardedAt": null,
+        "deboardedMessage": "✨ ~Scouted in a different SEKAI~ ✨",
+        "discordId": "100000000000000006",
+        "isDeboarded": false,
+        "isOnHiatus": false,
+        "joinedAt": "2026-01-10T00:00:00.000Z",
+        "profileVisibility": "private",
+        "roles": [],
+        "strikes": 0,
+        "updatedAt": "2026-06-15T12:00:00.000Z",
+        "username": "quiet.one"
+      }
+    ]
+  },
+  "audit": [
+    {
+      "at": "2026-06-15T12:00:00.000Z",
+      "action": "task.assigned",
+      "actor": {
+        "kind": "member",
+        "id": "100000000000000001"
+      },
+      "via": "component",
+      "target": {
+        "discordId": "100000000000000003",
+        "taskId": "<id 1>",
+        "taskTitle": "skit"
+      },
+      "change": {
+        "deadline": {
+          "to": "2026-06-29T12:00:00.000Z"
+        }
+      },
+      "context": {
+        "interactionId": "900000000000000002",
+        "customId": "bulkassign_select_<uuid>"
+      }
+    }
+  ]
 }
 `;
 

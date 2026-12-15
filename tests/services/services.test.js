@@ -25,7 +25,7 @@ describe('layering', () => {
 
 describe('strikes', () => {
     const strikeWorld = (answers) => {
-        const { port, calls } = fakes({ findOrCreate: {}, findByDiscordId: member(), ...answers });
+        const { port, calls } = fakes({ findByDiscordId: member(), ...answers });
         const audit = fakeAudit();
         return { calls, entries: audit.entries, service: createStrikeService({ members: port, audit }) };
     };
@@ -34,11 +34,10 @@ describe('strikes', () => {
         ['add', 'addStrike', 'strike.added', 2],
         ['remove', 'removeStrike', 'strike.removed', 0],
     ]) {
-        test(`${action} makes sure the member exists, then records the change`, async () => {
+        test(`${action} changes an onboarded member and records it`, async () => {
             const { calls, entries, service } = strikeWorld({ [call]: count });
-            assert.deepEqual(await service[action]({ discordId: '1', username: 'one' }, 'late'), { strikes: count });
+            assert.deepEqual(await service[action]('1', 'late'), { strikes: count });
             assert.deepEqual(calls, [
-                ['findOrCreate', '1', 'one'],
                 ['findByDiscordId', '1'],
                 [call, '1'],
             ]);
@@ -52,14 +51,14 @@ describe('strikes', () => {
             ]);
         });
 
-        test(`${action} reports a member that vanished, and records nothing when the count holds`, async () => {
+        test(`${action} refuses a member with no record, and records nothing when the count holds`, async () => {
             const vanished = strikeWorld({ [call]: null });
-            await refuses(vanished.service[action]({ discordId: '1', username: 'one' }), 'MEMBER_NOT_FOUND');
+            await refuses(vanished.service[action]('1'), 'MEMBER_NOT_FOUND');
             const missing = strikeWorld({ findByDiscordId: null, [call]: 1 });
-            await refuses(missing.service[action]({ discordId: '1', username: 'one' }), 'MEMBER_NOT_FOUND');
-            assert.equal(missing.calls.length, 2);
+            await refuses(missing.service[action]('1'), 'MEMBER_NOT_FOUND');
+            assert.deepEqual(missing.calls, [['findByDiscordId', '1']]);
             const held = strikeWorld({ [call]: 1 });
-            assert.deepEqual(await held.service[action]({ discordId: '1', username: 'one' }), { strikes: 1 });
+            assert.deepEqual(await held.service[action]('1'), { strikes: 1 });
             assert.deepEqual([vanished.entries, missing.entries, held.entries], [[], [], []]);
         });
 
@@ -211,13 +210,13 @@ describe('assignments', () => {
             ...createAssignmentService({ tasks: tasks.port, members: members.port, rules: () => RULES, audit }),
         };
     };
-    const request = { target: { discordId: '1', username: 'one' }, taskType: 'skit', roleName: 'VA', roleIds: ['va'] };
+    const request = { discordId: '1', taskType: 'skit', roleName: 'VA', roleIds: ['va'] };
 
-    test('assigns a planned task to the member, creating the record if needed', async () => {
+    test('assigns a planned task to an onboarded member', async () => {
         const created = task('new');
-        const run = service({ create: created }, { findOrCreate: { member: member(), created: true } });
+        const run = service({ create: created }, { findByDiscordId: member() });
         assert.equal(await run.assign({ ...request, taskName: 'N', description: 'D' }), created);
-        assert.deepEqual(run.members, [['findOrCreate', '1', 'one']]);
+        assert.deepEqual(run.members, [['findByDiscordId', '1']]);
         assert.deepEqual(run.tasks, [
             [
                 'create',
@@ -244,9 +243,20 @@ describe('assignments', () => {
     });
 
     test('touches nothing when the plan is refused', async () => {
-        const run = service({ create: task('x') }, { findOrCreate: { member: member() } });
+        const run = service({ create: task('x') }, { findByDiscordId: member() });
         await refuses(run.assign({ ...request, roleIds: [] }), 'ROLE_MISSING', { roleName: 'VA' });
-        assert.deepEqual([run.tasks, run.members], [[], []]);
+        assert.deepEqual([run.tasks, run.entries], [[], []]);
+    });
+
+    test('refuses someone never onboarded, or deboarded, and stores nothing', async () => {
+        for (const [found, code] of [
+            [null, 'MEMBER_NOT_FOUND'],
+            [member({ isDeboarded: true }), 'MEMBER_DEBOARDED'],
+        ]) {
+            const run = service({ create: task('x') }, { findByDiscordId: found });
+            await refuses(run.assign(request), code);
+            assert.deepEqual([run.members, run.tasks, run.entries], [[['findByDiscordId', '1']], [], []]);
+        }
     });
 
     test('removes a task and reports its title', async () => {
