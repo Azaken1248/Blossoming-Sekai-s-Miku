@@ -23,7 +23,7 @@ export const assignTo = async (
     if (!member) throw new DomainError('MEMBER_NOT_IN_GUILD');
     return assignmentService.assign({
         ...request,
-        target: { discordId: target.id, username: target.username },
+        discordId: target.id,
         roleIds: roleIdsOf(member),
         sourceId,
     });

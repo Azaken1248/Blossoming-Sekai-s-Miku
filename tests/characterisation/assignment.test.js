@@ -1,6 +1,18 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DAY, NOW, PAUSED, ROLE, WEEK, recording, run, seedTask, useCharacterisation, BULK_ID } from './harness.js';
+import {
+    DAY,
+    NOW,
+    PAUSED,
+    ROLE,
+    WEEK,
+    recording,
+    run,
+    seedTask,
+    setUser,
+    useCharacterisation,
+    BULK_ID,
+} from './harness.js';
 
 const state = useCharacterisation('assignment');
 const command = (name, user, options = {}, subcommand = null) =>
@@ -66,9 +78,16 @@ describe('/assign', () => {
         t.assert.snapshot(await recording(state));
     });
 
-    test('assigns a standard task and creates the member record when missing', async (t) => {
+    test('refuses someone who was never onboarded, and creates no record', async (t) => {
         const { owner, newcomer } = state.cast;
         await run(state, command('assign', owner, { user: newcomer, role: 'VA', task: 'story', name: 'Rainy day' }));
+        t.assert.snapshot(await recording(state));
+    });
+
+    test('refuses a deboarded member', async (t) => {
+        const { owner, va } = state.cast;
+        await setUser(state, va, { isDeboarded: true });
+        await run(state, command('assign', owner, { user: va, role: 'VA', task: 'story' }));
         t.assert.snapshot(await recording(state));
     });
 });
@@ -100,6 +119,18 @@ describe('/bulkassign', () => {
             }),
         );
         t.assert.snapshot({ picker, selection: await recording(state) });
+    });
+
+    test('skips people who are not onboarded and assigns to the rest', async (t) => {
+        const { owner, va, editor, newcomer } = state.cast;
+        await setUser(state, editor, { isDeboarded: true });
+        await run(state, command('bulkassign', owner, { role: 'VA', task: 'skit' }));
+        state.world.take();
+        await run(
+            state,
+            state.world.userSelect(`bulkassign_select_${BULK_ID}`, { user: owner, users: [newcomer, editor, va] }),
+        );
+        t.assert.snapshot(await recording(state));
     });
 
     test('refuses a selection from someone other than the owner who started it', async (t) => {

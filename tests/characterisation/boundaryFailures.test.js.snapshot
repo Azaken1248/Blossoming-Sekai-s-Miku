@@ -3058,7 +3058,7 @@ exports[`records that change mid-command > /strike add reports a record deleted 
       "kind": "editReply",
       "target": "100000000000000002",
       "payload": {
-        "content": "❌ Could not find a record for <@100000000000000003>."
+        "content": "❌ <@100000000000000003> isn't onboarded yet, so their strikes can't change. An owner can add them with \`/onboard\`~"
       }
     }
   ],
@@ -3148,7 +3148,7 @@ exports[`records that change mid-command > /strike remove reports a record delet
       "kind": "editReply",
       "target": "100000000000000002",
       "payload": {
-        "content": "❌ Could not find a record for <@100000000000000003>."
+        "content": "❌ <@100000000000000003> isn't onboarded yet, so their strikes can't change. An owner can add them with \`/onboard\`~"
       }
     }
   ],

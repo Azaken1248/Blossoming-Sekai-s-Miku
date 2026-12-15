@@ -5,17 +5,12 @@ import type { Member } from '../Utils/domain/model.ts';
 
 type Members = Pick<
     MemberRepository,
-    'findOrCreate' | 'findByDiscordId' | 'addStrike' | 'removeStrike' | 'countWithStrikes' | 'pageWithStrikes'
+    'findByDiscordId' | 'addStrike' | 'removeStrike' | 'countWithStrikes' | 'pageWithStrikes'
 >;
 
 interface Dependencies {
     readonly members: Members;
     readonly audit: AuditTrail;
-}
-
-export interface StrikeTarget {
-    readonly discordId: string;
-    readonly username: string;
 }
 
 type Apply = (discordId: string) => Promise<number | null>;
@@ -46,21 +41,20 @@ export const createStrikeService = ({ members, audit }: Dependencies) => {
         });
 
     const change = async (
-        { discordId, username }: StrikeTarget,
+        discordId: string,
         apply: Apply,
         action: 'strike.added' | 'strike.removed',
         reason?: string | null,
     ): Promise<{ strikes: number }> => {
-        await members.findOrCreate(discordId, username);
         const strikes = await changeExisting(discordId, apply, action, reason);
         if (strikes === null) throw new DomainError('MEMBER_NOT_FOUND');
         return { strikes };
     };
 
     return {
-        add: (target: StrikeTarget, reason?: string | null) =>
-            change(target, members.addStrike, 'strike.added', reason),
-        remove: (target: StrikeTarget) => change(target, members.removeStrike, 'strike.removed'),
+        add: (discordId: string, reason?: string | null) =>
+            change(discordId, members.addStrike, 'strike.added', reason),
+        remove: (discordId: string) => change(discordId, members.removeStrike, 'strike.removed'),
         listPage: async (requested: number): Promise<StrikePage> => {
             const total = await members.countWithStrikes();
             const totalPages = Math.ceil(total / STRIKES_PAGE_SIZE);

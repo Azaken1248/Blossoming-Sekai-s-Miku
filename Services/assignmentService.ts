@@ -2,18 +2,18 @@ import type { HistoryFilters, MemberRepository, TaskRepository, TaskWithMember }
 import { type AssignmentRequest, isCompleted, planAssignment, taskTitle } from '../Utils/domain/assignments.ts';
 import { type AuditTrail, taskTarget } from '../Utils/domain/audit.ts';
 import { DomainError } from '../Utils/domain/errors.ts';
-import type { RoleRules, Task } from '../Utils/domain/model.ts';
+import type { Member, RoleRules, Task } from '../Utils/domain/model.ts';
 import { createOnce } from './taskSource.ts';
 
 interface Dependencies {
     readonly tasks: Pick<TaskRepository, 'create' | 'findBySource' | 'findByIdentifier' | 'remove' | 'listHistory'>;
-    readonly members: Pick<MemberRepository, 'findOrCreate'>;
+    readonly members: Pick<MemberRepository, 'findByDiscordId'>;
     readonly rules: () => RoleRules;
     readonly audit: AuditTrail;
 }
 
 export interface AssignRequest extends AssignmentRequest {
-    readonly target: { readonly discordId: string; readonly username: string };
+    readonly discordId: string;
     readonly taskName?: string;
     readonly description?: string;
     readonly sourceId?: string;
@@ -28,11 +28,18 @@ export interface HistoryPage {
 
 const HISTORY_PAGE_SIZE = 5;
 
+const onboardedMember = async (members: Dependencies['members'], discordId: string): Promise<Member> => {
+    const member = await members.findByDiscordId(discordId);
+    if (!member) throw new DomainError('MEMBER_NOT_FOUND');
+    if (member.isDeboarded) throw new DomainError('MEMBER_DEBOARDED');
+    return member;
+};
+
 export const createAssignmentService = ({ tasks, members, rules, audit }: Dependencies) => ({
-    assign: ({ target, taskName = '', description = '', sourceId, ...request }: AssignRequest): Promise<Task> =>
+    assign: ({ discordId, taskName = '', description = '', sourceId, ...request }: AssignRequest): Promise<Task> =>
         audit.within(async (note) => {
+            const member = await onboardedMember(members, discordId);
             const plan = planAssignment(request, rules());
-            const { member } = await members.findOrCreate(target.discordId, target.username);
             const { value: task, replayed } = await createOnce(
                 sourceId === undefined ? undefined : { id: sourceId },
                 (id) => tasks.findBySource(id),

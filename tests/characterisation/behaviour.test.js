@@ -161,6 +161,7 @@ describe('failed direct messages', () => {
         const { owner, va } = state.cast;
         const closed = state.world.createUser({ id: '100000000000000008', username: 'closed.dms', dmFails: true });
         state.world.addMember(closed, { roles: [ROLE.VA] });
+        await state.User.create({ discordId: closed.id, username: closed.username, joinedAt: new Date(NOW) });
         await run(state, command('bulkassign', owner, { role: 'VA', task: 'skit' }));
         state.world.take();
         await run(state, state.world.userSelect(`bulkassign_select_${BULK_ID}`, { user: owner, users: [va, closed] }));

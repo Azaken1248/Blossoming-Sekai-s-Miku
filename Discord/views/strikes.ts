@@ -6,7 +6,8 @@ import type { Reply } from './permissions.ts';
 import type { Wording } from './refusals.ts';
 
 export const strikeRefusals = (targetId: string): Wording => ({
-    MEMBER_NOT_FOUND: () => `❌ Could not find a record for <@${targetId}>.`,
+    MEMBER_NOT_FOUND: () =>
+        `❌ <@${targetId}> isn't onboarded yet, so their strikes can't change. An owner can add them with \`/onboard\`~`,
 });
 
 export const strikeAddedLog = (targetId: string, reason: string | null): string =>

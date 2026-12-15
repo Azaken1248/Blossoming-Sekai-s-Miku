@@ -131,7 +131,7 @@ describe('/strike', () => {
         t.assert.snapshot({ firstPage, allowed, secondPage, backToFirst, cleared, ended });
     });
 
-    test('adds a strike and creates a record for a new member', async (t) => {
+    test('refuses a strike for someone who was never onboarded, and creates no record', async (t) => {
         await run(
             state,
             command('strike', state.cast.manager, { user: state.cast.newcomer, reason: 'Missed call' }, 'add'),
