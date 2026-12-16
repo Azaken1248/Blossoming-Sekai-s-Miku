@@ -9,13 +9,15 @@ work="$(mktemp -d)"
 mongo_port=27117
 redis_port=6399
 api_port=2099
+registry_port=5999
+stalled_port=5998
 
 cleanup() {
     for service in api bot; do
         MIKU_IMAGE="$repository:$new" docker compose -f ops/miku/compose.yml logs --tail 5 "$service" 2> /dev/null || true
     done
     MIKU_IMAGE="$repository:$new" docker compose -f ops/miku/compose.yml down --volumes --timeout 5 > /dev/null 2>&1 || true
-    docker rm --force miku-test-mongo miku-test-redis miku-test-load > /dev/null 2>&1 || true
+    docker rm --force --volumes miku-test-mongo miku-test-redis miku-test-load miku-test-registry miku-test-stalled > /dev/null 2>&1 || true
     rm -rf "$work" ops/miku/.env ops/miku/.releases ops/miku/.lock
 }
 [ ! -e ops/miku/.env ] || { echo "ops/miku/.env exists: run this in a clean checkout" >&2; exit 1; }
@@ -65,6 +67,27 @@ expect "runs without root" "$(in_image 'id -u')" 1000
 expect "holds no .env" "$(in_image 'find /app -path /app/node_modules -prune -o -name ".env*" -print')" ''
 expect "uses jemalloc" "$(in_image 'grep -q libjemalloc /proc/self/maps && echo yes')" yes
 expect "has the docs" "$(in_image 'test -s docs/.vitepress/dist/index.html && echo yes')" yes
+
+step "Pulling from a registry on this machine"
+near="127.0.0.1:$registry_port/miku"
+docker run --detach --name miku-test-registry --network host --env "REGISTRY_HTTP_ADDR=127.0.0.1:$registry_port" \
+    registry:3.1.4@sha256:41d26afe8fcc6a4207477775043700b6a3af939268b9d5b44b8af9bd6aeef2c0 > /dev/null
+docker run --detach --name miku-test-stalled --network host "$repository:$new" -e \
+    "require('node:net').createServer(() => {}).listen($stalled_port, '127.0.0.1')" > /dev/null
+for _ in $(seq 30); do
+    curl --silent --output /dev/null "http://127.0.0.1:$registry_port/v2/" && break
+    sleep 1
+done
+docker tag "$repository:$old" "$near:$old"
+docker push --quiet "$near:$old" > /dev/null
+docker image rm "$repository:$old" "$near:$old" > /dev/null
+stalled="$(MIKU_PULL_FROM="127.0.0.1:$stalled_port/miku" MIKU_PULL_SECONDS=5 ops/miku/miku rehearse "$old" 2>&1)" &&
+    { echo "FAILED: ran an image it could not pull" >&2; exit 1; }
+expect "a stalled pull stops" "$(grep -c "^Stopped pulling 127.0.0.1:$stalled_port/miku:$old after 5 seconds" <<< "$stalled")" 1
+expect "then the main registry is tried" "$(grep -c "trying $repository" <<< "$stalled")" 1
+MIKU_PULL_FROM="$near" ops/miku/miku rehearse "$old" > /dev/null 2>&1 || true
+expect "the image has the name a deploy uses" "$(docker image inspect --format found "$repository:$old")" found
+expect "and no other" "$(docker image ls --quiet "$near")" ''
 
 step "A release with pending migrations"
 if ops/miku/miku deploy "$old" --only api; then echo "FAILED: deployed over pending migrations" >&2; exit 1; fi
