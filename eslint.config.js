@@ -134,5 +134,6 @@ export default tseslint.config(
         [DISCORD, EXPRESS],
     ),
     layer(['tools/scale-bot.js'], [EXPRESS]),
+    layer(['Staging/**'], [EXPRESS]),
     ...(process.env['LINT_EXEMPTIONS'] === 'ignore' ? [] : overrides(exemptions)),
 );

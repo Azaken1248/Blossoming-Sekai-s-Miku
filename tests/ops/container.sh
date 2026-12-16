@@ -41,7 +41,7 @@ for _ in $(seq 60); do
 done
 
 mkdir "$work/backups" "$work/copies"
-sed -e "s|^MONGO_URI=.*|MONGO_URI=mongodb://127.0.0.1:$mongo_port/sekai?replicaSet=rs0|" \
+sed -e "s|^MONGO_URI=.*|MONGO_URI=mongodb://127.0.0.1:$mongo_port/sekai_staging?replicaSet=rs0|" \
     -e "s|^PORT=.*|PORT=$api_port|" -e 's|^API_WORKERS=.*|API_WORKERS=2|' \
     -e "s|^REDIS_URL=.*|REDIS_URL=redis://127.0.0.1:$redis_port|" \
     -e 's|^BOT_TOKEN=.*|BOT_TOKEN=a-token-that-discord-refuses|' -e 's|^GUILD_ID=.*|GUILD_ID=100000000000000001|' \
@@ -112,15 +112,32 @@ ops/miku/miku rollback --only api
 expect "the release before serves" "$(image_of api)" "$repository:$new"
 expect "API is ready after it" "$(get /health/ready)" 200
 
-mongo() { docker exec miku-test-mongo mongosh --quiet --port "$mongo_port" sekai --eval "$1" > /dev/null; }
+mongo() { docker exec miku-test-mongo mongosh --quiet --port "$mongo_port" sekai_staging --eval "$1" > /dev/null; }
 mongo 'db.migrations.insertOne({ _id: "9999-newer", appliedAt: new Date(), ms: 1, backup: "none" })'
 if ops/miku/miku rollback --only api; then echo "FAILED: rolled back past a migration" >&2; exit 1; fi
 mongo 'db.migrations.deleteOne({ _id: "9999-newer" })'
+
+step "Images kept for going back"
+another="$repository:$(printf '%040d' 1)"
+docker tag "$repository:$old" "$another"
+docker tag "$repository:$old" "miku-other:$old"
+unused="$repository:$(printf '%040d' 2)"
+docker build --quiet --label unused=yes --tag "$unused" - <<< "FROM $repository:$old" > /dev/null
+printf '%s\n' "$repository:$old" "$unused" "$another" "$repository:$new" "$another" "$repository:$new" "$another" "$repository:$new" \
+    > ops/miku/.releases
+ops/miku/miku deploy "$new" --only api
+expect "another stack's release is kept" "$(docker image inspect --format found "$repository:$old")" found
+expect "an unused release is removed" "$(docker image ls --quiet "$unused")" ''
+docker image rm "$another" "miku-other:$old" "miku-test:$(printf '%040d' 1)" > /dev/null
 
 step "Commands"
 ops/miku/miku backup > /dev/null
 expect "backups and copies" "$(find "$work/backups" -name manifest.json | wc -l) $(find "$work/copies" -name manifest.json | wc -l)" "2 1"
 expect "backups belong to this user" "$(find "$work/backups" ! -user "$(id -u)" | wc -l)" 0
+ops/miku/miku staging reset > /dev/null
+expect "sample members" "$(docker exec miku-test-mongo mongosh --quiet --port "$mongo_port" sekai_staging --eval 'db.users.countDocuments()')" 8
+expect "a rehearsal" "$(ops/miku/miku rehearse | tail -n 1 | tr -d '\r')" 'This release has no new migrations'
+if ops/miku/miku smoke; then echo "FAILED: smoke passed without a bot" >&2; exit 1; fi
 ops/miku/miku restart-check > /dev/null 2>&1 && { echo "FAILED: an unknown command passed" >&2; exit 1; }
 ops/miku/miku stop
 expect "a clean stop" "$(docker ps --all --filter name=miku-test-api- --format '{{.Status}}' | cut -d' ' -f1-2)" 'Exited (0)'
