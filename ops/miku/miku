@@ -10,6 +10,7 @@ set +a
 releases=.releases
 kept=5
 ready_seconds="${MIKU_READY_SECONDS:-300}"
+pull_seconds="${MIKU_PULL_SECONDS:-900}"
 
 usage() {
     cat <<'TEXT'
@@ -134,12 +135,32 @@ remove_old_images() {
     mv "$releases.next" "$releases"
 }
 
+pull() {
+    local status=0
+    timeout --foreground --kill-after=10 "$pull_seconds" docker pull "$1" >&2 || status=$?
+    [ "$status" -ne 124 ] || say "Stopped pulling $1 after $pull_seconds seconds"
+    return "$status"
+}
+
+pull_image() {
+    local image="$1" near
+    if [ -n "${MIKU_PULL_FROM:-}" ]; then
+        near="$MIKU_PULL_FROM:${image##*:}"
+        if pull "$near"; then
+            docker tag "$near" "$image" && docker image rm "$near" > /dev/null
+            return
+        fi
+        say "Could not pull from $MIKU_PULL_FROM, trying $MIKU_REPOSITORY"
+    fi
+    pull "$image"
+}
+
 fetch_image() {
     local commit image
     commit="$(git rev-parse --verify --quiet "${1:-HEAD}^{commit}")" || fail "No such commit"
     image="$MIKU_REPOSITORY:$commit"
-    docker image inspect "$image" > /dev/null 2>&1 || docker pull --quiet "$image" >&2 ||
-        fail "No image for $commit yet. Check that the Image workflow passed on main"
+    docker image inspect "$image" > /dev/null 2>&1 || pull_image "$image" ||
+        fail "Could not get the image of $commit. Check that the Image workflow passed on main, and the errors above"
     printf '%s' "$image"
 }
 

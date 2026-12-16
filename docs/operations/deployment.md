@@ -9,14 +9,15 @@ on `main`, tests it and pushes it to the registry. `ops/miku/miku` on the server
 2. Check out the repository and fill in its `.env` (see [Configuration](./configuration.md)).
 3. Create `ops/miku/.env` from `ops/miku/.env.example`:
 
-   | Setting                                   | Is                                                                                          |
-   | ----------------------------------------- | ------------------------------------------------------------------------------------------- |
-   | `MIKU_REPOSITORY`                         | Where the images are, without a tag                                                         |
-   | `MIKU_STACK`                              | Names the containers. A second copy on the same host needs its own                          |
-   | `MIKU_ENV_FILE`                           | Full path of the `.env` to run with. Mounted read-only, never copied                        |
-   | `MIKU_USER`                               | The user and group ids that own `.env` and the backup folders: `id -u` and `id -g`          |
-   | `MIKU_TIMEZONE`, `MIKU_LOCALE`            | How the bot writes times in the log channel and dates in `/history`, such as `Europe/Paris` |
-   | `MIKU_BACKUP_DIR`, `MIKU_BACKUP_COPY_DIR` | The same full paths as `BACKUP_DIR` and `BACKUP_COPY_DIR` in `.env`. Both must exist        |
+   | Setting                                   | Is                                                                                                                                                                                    |
+   | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | `MIKU_REPOSITORY`                         | Where the images are, without a tag                                                                                                                                                   |
+   | `MIKU_PULL_FROM`                          | Optional: the same registry's address on this host, such as `localhost:5000/miku`. Tried first, so a release does not travel over the internet and back. Needs its own `docker login` |
+   | `MIKU_STACK`                              | Names the containers. A second copy on the same host needs its own                                                                                                                    |
+   | `MIKU_ENV_FILE`                           | Full path of the `.env` to run with. Mounted read-only, never copied                                                                                                                  |
+   | `MIKU_USER`                               | The user and group ids that own `.env` and the backup folders: `id -u` and `id -g`                                                                                                    |
+   | `MIKU_TIMEZONE`, `MIKU_LOCALE`            | How the bot writes times in the log channel and dates in `/history`, such as `Europe/Paris`                                                                                           |
+   | `MIKU_BACKUP_DIR`, `MIKU_BACKUP_COPY_DIR` | The same full paths as `BACKUP_DIR` and `BACKUP_COPY_DIR` in `.env`. Both must exist                                                                                                  |
 
 ## Deploying a release
 
@@ -33,6 +34,8 @@ It runs the image of the checked-out commit, and stops at the first step that fa
 3. Stops the old bot and starts the new one. Two bots on one token would both answer every command, so this has a gap of
    a few seconds.
 4. Records the release and removes images older than the last five, unless another stack on the host may go back to them.
+
+A pull that takes longer than 15 minutes is stopped, and nothing is deployed. `MIKU_PULL_SECONDS` changes the limit.
 
 If the new API does not become healthy it is removed, and the old one never stopped. If the new bot does not, both go
 back to the release before. `--only api` or `--only bot` deploys one of them.
