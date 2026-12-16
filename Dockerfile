@@ -24,6 +24,7 @@ COPY DB ./DB
 COPY Discord ./Discord
 COPY Runtime ./Runtime
 COPY Services ./Services
+COPY Staging ./Staging
 COPY Utils ./Utils
 COPY scripts ./scripts
 COPY bot.js icon.png LICENSE ./

@@ -20,7 +20,7 @@ on `main`, tests it and pushes it to the registry. `ops/miku/miku` on the server
 
 ## Deploying a release
 
-Wait for the Image workflow to pass on `main`, then:
+Wait for the Image workflow to pass on `main` and try the release on [staging](./staging.md). Then:
 
 ```bash
 git pull && ops/miku/miku deploy
@@ -32,13 +32,14 @@ It runs the image of the checked-out commit, and stops at the first step that fa
 2. Starts the new API beside the old one on the same port, waits until it is healthy, and stops the old one.
 3. Stops the old bot and starts the new one. Two bots on one token would both answer every command, so this has a gap of
    a few seconds.
-4. Records the release and removes images older than the last five.
+4. Records the release and removes images older than the last five, unless another stack on the host may go back to them.
 
 If the new API does not become healthy it is removed, and the old one never stopped. If the new bot does not, both go
 back to the release before. `--only api` or `--only bot` deploys one of them.
 
-**With a migration**, the deploy refuses and lists what is pending. Rehearse it first on a restored copy (see
-[Migrations](./migrations.md#rehearsing)), then run `ops/miku/miku deploy --migrate`. That stops both, takes a backup,
+**With a migration**, the deploy refuses and lists what is pending. Run
+`ops/miku/miku rehearse` first, which tries it on a copy of the newest backup (see
+[Migrations](./migrations.md#rehearsing)), then `ops/miku/miku deploy --migrate`. That stops both, takes a backup,
 migrates and starts both.
 
 Check it:
@@ -110,8 +111,8 @@ replaces the API's workers one at a time after a code or docs change.
 
 ## Before a release that changes behaviour
 
-Run the [pre-deploy checklist](./pre-deploy-checklist.md) in a private test Discord server with its own bot token and the
-rehearsal database. Never point a test copy at the live token.
+Run the [pre-deploy checklist](./pre-deploy-checklist.md) on [staging](./staging.md). Never point a test copy at the
+live token.
 
 ## Redis
 

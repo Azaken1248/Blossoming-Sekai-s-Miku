@@ -28,6 +28,7 @@
     "DB/",
     "Discord/",
     "Services/",
+    "Staging/",
     "Utils/",
     "scripts/",
     "bot.js",
@@ -62,6 +63,7 @@
     "restore": "node scripts/restoreDatabase.js",
     "mirror": "node scripts/mirrorDatabase.js",
     "db:compare": "node scripts/compareDatabase.js",
+    "staging": "node scripts/staging.js",
     "db:orphans": "node scripts/findOrphans.js",
     "prepare": "node .husky/install.mjs",
     "coverage:update": "c8 npm test && node tools/check-coverage.js --update",
@@ -73,8 +75,7 @@
     "scale:load": "node --import ./tests/support/environment.js tools/scale-load.js",
     "scale:bot": "node --expose-gc --import ./tests/support/environment.js tools/scale-bot.js",
     "scale:report": "node tools/scale-report.js",
-    "scale:gate": "node tools/scale-gate.js",
-    "rehearsal:due": "node tools/rehearsal-due.js"
+    "scale:gate": "node tools/scale-gate.js"
   },
   "dependencies": {
     "@expo-google-fonts/inter": "0.4.2",

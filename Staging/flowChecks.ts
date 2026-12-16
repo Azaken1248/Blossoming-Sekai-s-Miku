@@ -1,0 +1,96 @@
+import type * as services from '../Services/index.ts';
+import type { Task } from '../Utils/domain/model.ts';
+import { type Check, expect } from './checks.ts';
+
+export type ServicesUsed = Pick<
+    typeof services,
+    | 'apiKeyService'
+    | 'approvalService'
+    | 'assignmentService'
+    | 'extensionService'
+    | 'hiatusService'
+    | 'memberService'
+    | 'strikeService'
+    | 'submissionService'
+>;
+
+export interface Flow {
+    readonly discordId: string;
+    readonly roleName: string;
+    readonly roleId: string;
+    readonly taskType: string;
+}
+
+const DECIDER = 'staging-check';
+
+const refusal = async (work: Promise<unknown>): Promise<unknown> =>
+    work.then(
+        () => 'accepted',
+        (error: unknown) => (error as { readonly code?: unknown }).code,
+    );
+
+const deadlineOf = (task: { readonly deadline: Date | null } | null): number => Number(task?.deadline);
+
+const extendAndSubmit = async (services: ServicesUsed, { discordId }: Flow, task: Task) => {
+    const { extensionService, approvalService, submissionService } = services;
+    const asked = await extensionService.request({ discordId, requestedBy: discordId, reason: 'staging check' });
+    const extended = await approvalService.approveExtension(asked.task, DECIDER);
+    expect(deadlineOf(extended) - deadlineOf(task), asked.extensionMs, 'how far the deadline moved');
+    await submissionService.request({ discordId, requestedBy: discordId, taskId: task.id });
+    const open = (await approvalService.find(task.id)) as Task;
+    await approvalService.approveSubmission(open, DECIDER);
+    expect((await approvalService.find(task.id))?.status, 'COMPLETED', 'the approved task');
+};
+
+const pauseAndResume = async (services: ServicesUsed, { discordId }: Flow, task: Task) => {
+    const { hiatusService, extensionService, approvalService } = services;
+    const request = await hiatusService.request({ discordId, reason: 'staging check', channelId: null });
+    expect((await hiatusService.decide(request.id, 'approve', DECIDER)).pausedCount, 1, 'the number of paused tasks');
+    expect((await approvalService.find(task.id))?.deadline, null, 'the paused deadline');
+    const extension = extensionService.request({ discordId, requestedBy: discordId, reason: 'staging check' });
+    expect(await refusal(extension), 'TASK_PAUSED', 'the answer to extending a paused task');
+    await hiatusService.end(discordId);
+    expect(deadlineOf(await approvalService.find(task.id)) > Date.now(), true, 'whether the deadline came back');
+};
+
+export const flowChecks = (services: ServicesUsed, flow: Flow): Check[] => {
+    const { assignmentService, memberService, strikeService } = services;
+    const { discordId, roleName, roleId, taskType } = flow;
+    const assign = (taskName: string) =>
+        assignmentService.assign({ discordId, roleName, roleIds: [roleId], taskType, taskName });
+    return [
+        {
+            name: 'Rules: only an onboarded member gets tasks',
+            run: async () => {
+                expect(await refusal(assign('refused')), 'MEMBER_NOT_FOUND', 'the answer before onboarding');
+                expect((await memberService.onboard(discordId, 'staging_check')).status, 'created', 'onboarding');
+            },
+        },
+        {
+            name: 'Rules: assign, extend, submit, approve',
+            run: async () => {
+                await extendAndSubmit(services, flow, await assign('extended'));
+            },
+        },
+        {
+            name: 'Rules: a hiatus pauses tasks and gives them back',
+            run: async () => {
+                await pauseAndResume(services, flow, await assign('paused'));
+            },
+        },
+        {
+            name: 'Rules: a strike is added and removed',
+            run: async () => {
+                expect((await strikeService.add(discordId)).strikes, 1, 'the strikes after adding one');
+                expect((await strikeService.remove(discordId)).strikes, 0, 'the strikes after removing it');
+            },
+        },
+        {
+            name: 'Rules: a deboarded member gets no tasks',
+            run: async () => {
+                await memberService.deboard(discordId, null);
+                expect(await refusal(assign('refused')), 'MEMBER_DEBOARDED', 'the answer after deboarding');
+            },
+        },
+    ];
+};

@@ -47,6 +47,7 @@ export default defineConfig({
             ]),
             section('Operations', '/operations', [
                 ['Deployment', 'deployment'],
+                ['Staging', 'staging'],
                 ['Configuration', 'configuration'],
                 ['Database', 'database'],
                 ['Migrations', 'migrations'],

@@ -49,6 +49,7 @@ ESLint's layer rules fail the build when an import crosses a line.
 | `DB/Schemas/`          | Mongoose schemas                                                                      |
 | `DB/Migrations/`       | Numbered migrations; the only place indexes and collection rules are made             |
 | `Config/`              | Settings, server ids and the role table                                               |
+| `Staging/`             | The commands that fill and check staging; they refuse any other database              |
 | `Runtime/`             | Logger, log context, error reports, shutdown, crash handling, the bot's health server |
 | `Cards/`               | The ID card, drawn with sharp                                                         |
 | `scripts/`             | Backup, restore, mirror, migrate, keys, config check, database tools                  |

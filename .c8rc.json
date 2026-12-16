@@ -9,6 +9,7 @@
     "Discord/**",
     "DB/**",
     "Services/**",
+    "Staging/**",
     "Utils/**",
     "scripts/**",
     "tools/**",

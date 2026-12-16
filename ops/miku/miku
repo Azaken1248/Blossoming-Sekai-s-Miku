@@ -20,6 +20,8 @@ Usage: ops/miku/miku <command>
   restart                                        restart both, to read .env again
   stop | start                                   stop or start both
   status | logs [api|bot]                        what runs, and its log
+  rehearse [commit]                              try a commit's migrations on a temporary copy of the newest backup
+  smoke                                          check a running staging stack, its containers and their logs
   <npm script> [arguments]                       backup, migrate, keys, restore, check:config, db:compare...
 TEXT
 }
@@ -115,13 +117,63 @@ switch_to() {
     [ "$(release 1)" = "$image" ] || printf '%s\n' "$image" >> "$releases"
 }
 
+hold() { printf '%s:%s' "${MIKU_STACK:-miku}" "${1##*:}"; }
+
 remove_old_images() {
     local image
+    tail -n "$kept" "$releases" | while read -r image; do
+        docker tag "$image" "$(hold "$image")" 2> /dev/null || true
+    done
     head -n "-$kept" "$releases" | while read -r image; do
-        grep -qxF "$image" <(tail -n "$kept" "$releases") || docker image rm "$image" > /dev/null 2>&1 || true
+        grep -qxF "$image" <(tail -n "$kept" "$releases") && continue
+        docker image rm "$(hold "$image")" > /dev/null 2>&1 || true
+        [ "$(docker image inspect --format '{{len .RepoTags}}' "$image" 2> /dev/null)" != 1 ] ||
+            docker image rm "$image" > /dev/null 2>&1 || true
     done
     tail -n "$kept" "$releases" > "$releases.next"
     mv "$releases.next" "$releases"
+}
+
+fetch_image() {
+    local commit image
+    commit="$(git rev-parse --verify --quiet "${1:-HEAD}^{commit}")" || fail "No such commit"
+    image="$MIKU_REPOSITORY:$commit"
+    docker image inspect "$image" > /dev/null 2>&1 || docker pull --quiet "$image" >&2 ||
+        fail "No image for $commit yet. Check that the Image workflow passed on main"
+    printf '%s' "$image"
+}
+
+rehearse() {
+    MIKU_IMAGE="$(fetch_image "${1:-}")"
+    export MIKU_IMAGE
+    cli migrate rehearse
+}
+
+smoke() {
+    local passed=yes service id state errors
+    for service in api bot; do
+        id="$(running "$service")"
+        state="$(docker inspect --format '{{.Config.Image}} {{.State.Health.Status}} {{.RestartCount}}' "$id" 2> /dev/null || true)"
+        if [ "$state" = "$MIKU_IMAGE healthy 0" ]; then
+            echo "ok    The $service container runs this release"
+        else
+            echo "FAIL  The $service container runs this release: found ${state:-nothing}"
+            passed=''
+        fi
+    done
+    cli staging smoke || passed=''
+    for service in api bot; do
+        errors="$(compose logs --no-log-prefix "$service" | grep -E '"level":"(error|fatal)"' || true)"
+        if [ -z "$errors" ]; then
+            echo "ok    No errors in the $service log"
+        else
+            echo "FAIL  No errors in the $service log: $(wc -l <<< "$errors"), the last ones:"
+            tail -n 3 <<< "$errors" | cut -c1-300
+            passed=''
+        fi
+    done
+    [ -n "$passed" ] || fail "Not ready to release"
+    say "Ready for the checklist"
 }
 
 deploy() {
@@ -135,11 +187,8 @@ deploy() {
         esac
         shift
     done
-    commit="$(git rev-parse --verify --quiet "${commit:-HEAD}^{commit}")" || fail "No such commit"
-    image="$MIKU_REPOSITORY:$commit"
+    image="$(fetch_image "$commit")"
     previous="$(release 1 || true)"
-    docker image inspect "$image" > /dev/null 2>&1 || docker pull --quiet "$image" ||
-        fail "No image for $commit yet. Check that the Image workflow passed on main"
     export MIKU_IMAGE="$image"
     cli check:config
     state="$(cli migrate status)"
@@ -151,7 +200,7 @@ deploy() {
     fi
     switch_to "$image" "$only" "$previous"
     remove_old_images
-    say "Deployed $commit"
+    say "Deployed ${image##*:}"
 }
 
 rollback() {
@@ -185,6 +234,7 @@ case "$command" in
     help | --help | -h) usage; exit 0 ;;
 esac
 [ "$command" = deploy ] && { deploy "$@"; exit; }
+[ "$command" = rehearse ] && { rehearse "$@"; exit; }
 export MIKU_IMAGE="${MIKU_IMAGE:-$(release 1 || true)}"
 [ -n "$MIKU_IMAGE" ] || fail "Nothing deployed yet. Run: ops/miku/miku deploy"
 case "$command" in
@@ -192,6 +242,7 @@ case "$command" in
     restart) swap_api "$MIKU_IMAGE" && replace_bot "$MIKU_IMAGE" ;;
     start) compose start ;;
     stop) compose stop bot api ;;
+    smoke) smoke ;;
     status) echo "$MIKU_IMAGE"; compose ps ;;
     logs) compose logs --no-log-prefix --tail "${LINES_SHOWN:-100}" "$@" ;;
     *) cli "$command" "$@" ;;

@@ -7,16 +7,27 @@ npm run migrate -- status            # applied, pending, and any the code does n
 npm run migrate -- up                # apply everything pending, in order
 npm run migrate -- down              # revert the newest
 npm run migrate -- down --to <id>    # revert everything after <id>, newest first
+npm run migrate -- rehearse          # try what is pending on a copy of the newest backup
 ```
 
 ## Rehearsing
 
-`--database <name>_rehearsal` runs any of these on another database of the same server, with no backup, so a migration can be tried up, down and up again on a restored copy before it touches live data. Only names ending in `_rehearsal` are accepted:
+Try a release's migrations on a copy of live data before deploying them. In the production folder, after `git pull`:
+
+```
+ops/miku/miku rehearse
+```
+
+It runs the new image against a temporary database, `sekai_rehearsal`: restores the newest backup, migrates up, goes back
+down, checks that every collection has the backup's record count and indexes again, migrates up once more, and removes the
+copy, also when a step fails. The bot and the API keep running. The last line is `Rehearsal passed`, or `This release has
+no new migrations`. From a checkout it is `npm run migrate -- rehearse`.
+
+To look at the migrated copy yourself, do it by hand. `--database <name>_rehearsal` runs any of the commands above on
+another database of the same server, with no backup; only names ending in `_rehearsal` are accepted:
 
 ```
 npm run restore -- <BACKUP_DIR>/sekai-<newest> MONGO_URI --database sekai_rehearsal
-npm run migrate -- up --database sekai_rehearsal
-npm run migrate -- down --to 0001-baseline --database sekai_rehearsal
 npm run migrate -- up --database sekai_rehearsal
 ```
 

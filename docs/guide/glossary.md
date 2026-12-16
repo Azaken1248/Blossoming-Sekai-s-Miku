@@ -24,4 +24,5 @@
 | Audit row  | One stored record of a privileged change: who, what, when and through which door. Stored in `auditevents`                                        |
 | Problem    | An API refusal or failure, as RFC 9457 problem details with a stable `code`                                                                      |
 | Lease      | A short-lived lock in MongoDB (`leases`) that lets only one process run the scheduler or a migration                                             |
+| Staging    | A permanent second copy of Miku with its own bot, server and made-up members, where a release is tried before it goes live                       |
 | Rehearsal  | A restored copy of the live database (`sekai_rehearsal`) where migrations are tried before they touch live data                                  |
