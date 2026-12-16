@@ -54,7 +54,7 @@ Never use the live token: two bots on one token both answer every command.
 
 ## Trying a release
 
-In the staging folder, once the Image workflow has passed on `main`:
+The [release pipeline](./release-pipeline.md) does this after every merge. By hand, in the staging folder, once the Image workflow has passed on `main`:
 
 ```bash
 git pull && ops/miku/miku deploy --migrate && ops/miku/miku smoke
@@ -73,7 +73,7 @@ git pull && ops/miku/miku deploy --migrate && ops/miku/miku smoke
 It uses two made-up members and a temporary API key, and removes them when it is done.
 
 Discord offers no way for a program to run another bot's commands or press its buttons, so a change to the bot also
-needs the [pre-deploy checklist](./pre-deploy-checklist.md). Then deploy the same commit in production. Both stacks use
+needs the [pre-deploy checklist](./pre-deploy-checklist.md). Then approve and deploy the same commit in production. Both stacks use
 the image already on the host.
 
 ## Commands

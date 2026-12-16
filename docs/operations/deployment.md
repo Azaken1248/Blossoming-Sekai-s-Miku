@@ -14,12 +14,15 @@ on `main`, tests it and pushes it to the registry. `ops/miku/miku` on the server
    | `MIKU_REPOSITORY`                         | Where the images are, without a tag                                                                                                                                                   |
    | `MIKU_PULL_FROM`                          | Optional: the same registry's address on this host, such as `localhost:5000/miku`. Tried first, so a release does not travel over the internet and back. Needs its own `docker login` |
    | `MIKU_STACK`                              | Names the containers. A second copy on the same host needs its own                                                                                                                    |
+   | `MIKU_STAGING`                            | Optional, live only: the staging checkout. `deploy` then needs an approval (see [Release pipeline](./release-pipeline.md))                                                            |
    | `MIKU_ENV_FILE`                           | Full path of the `.env` to run with. Mounted read-only, never copied                                                                                                                  |
    | `MIKU_USER`                               | The user and group ids that own `.env` and the backup folders: `id -u` and `id -g`                                                                                                    |
    | `MIKU_TIMEZONE`, `MIKU_LOCALE`            | How the bot writes times in the log channel and dates in `/history`, such as `Europe/Paris`                                                                                           |
    | `MIKU_BACKUP_DIR`, `MIKU_BACKUP_COPY_DIR` | The same full paths as `BACKUP_DIR` and `BACKUP_COPY_DIR` in `.env`. Both must exist                                                                                                  |
 
 ## Deploying a release
+
+With the [release pipeline](./release-pipeline.md) set up, a merge does all of this and waits for your approval. By hand:
 
 Wait for the Image workflow to pass on `main` and try the release on [staging](./staging.md). Then:
 

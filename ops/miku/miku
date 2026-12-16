@@ -8,6 +8,8 @@ set -a
 set +a
 
 releases=.releases
+approvals=.approvals
+passed=.passed
 kept=5
 ready_seconds="${MIKU_READY_SECONDS:-300}"
 pull_seconds="${MIKU_PULL_SECONDS:-900}"
@@ -17,12 +19,17 @@ usage() {
 Usage: ops/miku/miku <command>
 
   deploy [commit] [--only api|bot] [--migrate]   run a commit's image (default: the checked-out commit)
+         [--without-approval "<reason>"]         release a commit that was not approved on staging
+  approve [commit] [--by <name>]                 allow a commit that passed on staging to go live
+  changes [commit]                               what a commit would change here, and the checks it needs
   rollback [--only api|bot]                      run the release before this one
   restart                                        restart both, to read .env again
   stop | start                                   stop or start both
   status | logs [api|bot]                        what runs, and its log
   rehearse [commit]                              try a commit's migrations on a temporary copy of the newest backup
-  smoke                                          check a running staging stack, its containers and their logs
+  fetch [commit]                                 download a commit's image and nothing else
+  check                                          check the running containers and their logs
+  smoke                                          everything check does, plus Discord, the API and the rules, on staging
   <npm script> [arguments]                       backup, migrate, keys, restore, check:config, db:compare...
 TEXT
 }
@@ -155,9 +162,63 @@ pull_image() {
     pull "$image"
 }
 
+full_commit() { git rev-parse --verify --quiet "${1:-HEAD}^{commit}" || fail "No such commit"; }
+record() { printf '%s %s %s\n' "$(date --utc +%Y-%m-%dT%H:%M:%SZ)" "$1" "$(tr -d '\r\n' <<< "$2")" >> "$approvals"; }
+
+approve() {
+    local commit='' by=''
+    while [ $# -gt 0 ]; do
+        case "$1" in
+            --by) by="${2:-}"; shift ;;
+            -*) usage; exit 2 ;;
+            *) commit="$1" ;;
+        esac
+        shift
+    done
+    by="${by:-$(id -un)}"
+    [[ "$by" =~ ^[A-Za-z0-9._@-]+$ ]] || fail "--by takes a name without spaces"
+    [ -n "${MIKU_STAGING:-}" ] || fail "Set MIKU_STAGING in ops/miku/.env to the staging checkout first"
+    commit="$(full_commit "$commit")"
+    grep -qx "$commit" "$MIKU_STAGING/ops/miku/$passed" 2> /dev/null || fail "$commit has not passed on staging"
+    [ "$(tail -n 1 "$MIKU_STAGING/ops/miku/$passed")" = "$commit" ] ||
+        fail "A newer release has passed on staging since. Approve that one"
+    record "$commit" "approved by $by"
+    say "Approved $commit"
+}
+
+require_approval() {
+    local commit="$1" reason="$2"
+    [ -n "${MIKU_STAGING:-}" ] || return 0
+    if [ -n "$reason" ]; then
+        record "$commit" "without approval, by $(id -un): $reason"
+        return
+    fi
+    grep -q "^[^ ]* $commit " "$approvals" 2> /dev/null ||
+        fail "$commit is not approved. Approve it in the pipeline, or with: ops/miku/miku approve $commit"
+}
+
+changes() {
+    local commit live files
+    commit="$(full_commit "${1:-}")"
+    live="$(release 1 || true)"
+    live="${live##*:}"
+    if [ -z "$live" ] || ! git merge-base --is-ancestor "$live" "$commit" 2> /dev/null; then
+        printf 'Checks: discord\nNot a step forward from what runs here (%s)\n' "${live:-nothing}"
+        return
+    fi
+    files="$(git diff --name-only "$live" "$commit")"
+    if grep -qvE '^(API|Staging|docs|ops|tests|tools|\.github)/|^[^/]*\.md$|^$' <<< "$files"; then
+        echo "Checks: discord"
+    else
+        echo "Checks: automatic"
+    fi
+    grep -q '^DB/Migrations/' <<< "$files" && echo "Changes the database: the bot and the API stop while it migrates"
+    git log --no-merges --format='- %s' "$live..$commit"
+}
+
 fetch_image() {
     local commit image
-    commit="$(git rev-parse --verify --quiet "${1:-HEAD}^{commit}")" || fail "No such commit"
+    commit="$(full_commit "${1:-}")"
     image="$MIKU_REPOSITORY:$commit"
     docker image inspect "$image" > /dev/null 2>&1 || pull_image "$image" ||
         fail "Could not get the image of $commit. Check that the Image workflow passed on main, and the errors above"
@@ -170,8 +231,8 @@ rehearse() {
     cli migrate rehearse
 }
 
-smoke() {
-    local passed=yes service id state errors
+check_containers() {
+    local good=yes service id state
     for service in api bot; do
         id="$(running "$service")"
         state="$(docker inspect --format '{{.Config.Image}} {{.State.Health.Status}} {{.RestartCount}}' "$id" 2> /dev/null || true)"
@@ -179,10 +240,14 @@ smoke() {
             echo "ok    The $service container runs this release"
         else
             echo "FAIL  The $service container runs this release: found ${state:-nothing}"
-            passed=''
+            good=''
         fi
     done
-    cli staging smoke || passed=''
+    [ -n "$good" ]
+}
+
+check_logs() {
+    local good=yes service errors
     for service in api bot; do
         errors="$(compose logs --no-log-prefix "$service" | grep -E '"level":"(error|fatal)"' || true)"
         if [ -z "$errors" ]; then
@@ -190,24 +255,47 @@ smoke() {
         else
             echo "FAIL  No errors in the $service log: $(wc -l <<< "$errors"), the last ones:"
             tail -n 3 <<< "$errors" | cut -c1-300
-            passed=''
+            good=''
         fi
     done
-    [ -n "$passed" ] || fail "Not ready to release"
+    [ -n "$good" ]
+}
+
+check() {
+    local good=yes
+    check_containers || good=''
+    check_logs || good=''
+    [ -n "$good" ] || fail "Something is wrong with what runs here"
+}
+
+smoke() {
+    local good=yes
+    check_containers || good=''
+    cli staging smoke || good=''
+    check_logs || good=''
+    [ -n "$good" ] || fail "Not ready to release"
+    printf '%s\n' "${MIKU_IMAGE##*:}" >> "$passed"
     say "Ready for the checklist"
 }
 
 deploy() {
-    local commit='' only='' migrate='' image previous state
+    local commit='' only='' migrate='' reason='' image previous state
     while [ $# -gt 0 ]; do
         case "$1" in
             --only) only="${2:-}"; [[ "$only" =~ ^(api|bot)$ ]] || fail "--only takes api or bot"; shift ;;
             --migrate) migrate=yes ;;
+            --without-approval)
+                reason="${2:-}"
+                [[ "$reason" =~ [^[:space:]] ]] && [[ "$reason" != -* ]] || fail "--without-approval takes a reason"
+                shift
+                ;;
             -*) usage; exit 2 ;;
             *) commit="$1" ;;
         esac
         shift
     done
+    commit="$(full_commit "$commit")"
+    require_approval "$commit" "$reason"
     image="$(fetch_image "$commit")"
     previous="$(release 1 || true)"
     export MIKU_IMAGE="$image"
@@ -255,6 +343,9 @@ case "$command" in
     help | --help | -h) usage; exit 0 ;;
 esac
 [ "$command" = deploy ] && { deploy "$@"; exit; }
+[ "$command" = approve ] && { approve "$@"; exit; }
+[ "$command" = changes ] && { changes "$@"; exit; }
+[ "$command" = fetch ] && { fetch_image "${1:-}" > /dev/null; exit; }
 [ "$command" = rehearse ] && { rehearse "$@"; exit; }
 export MIKU_IMAGE="${MIKU_IMAGE:-$(release 1 || true)}"
 [ -n "$MIKU_IMAGE" ] || fail "Nothing deployed yet. Run: ops/miku/miku deploy"
@@ -263,6 +354,7 @@ case "$command" in
     restart) swap_api "$MIKU_IMAGE" && replace_bot "$MIKU_IMAGE" ;;
     start) compose start ;;
     stop) compose stop bot api ;;
+    check) check ;;
     smoke) smoke ;;
     status) echo "$MIKU_IMAGE"; compose ps ;;
     logs) compose logs --no-log-prefix --tail "${LINES_SHOWN:-100}" "$@" ;;

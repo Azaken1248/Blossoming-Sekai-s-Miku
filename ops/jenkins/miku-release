@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+HOME="$(getent passwd "$(id -u)" | cut -d: -f6)"
+export PATH HOME
+unset "${!GIT_@}" "${!MIKU_@}" "${!DOCKER_@}" "${!COMPOSE_@}"
+
+settings="${RELEASE_SETTINGS:-/etc/miku-release.conf}"
+[ "$(id -u)" = 0 ] && { echo "Run this as the user that owns the checkouts, not as root" >&2; exit 1; }
+LIVE='' STAGING='' IMAGE_MINUTES=30 SETTLE_SECONDS=30
+# shellcheck source=/dev/null
+. "$settings"
+
+say() { printf '%s\n' "$*" >&2; }
+fail() { say "$*"; exit 1; }
+live() { (cd "$LIVE" && ops/miku/miku "$@" < /dev/null); }
+staging() { (cd "$STAGING" && ops/miku/miku "$@" < /dev/null); }
+
+update() {
+    git -C "$1" fetch --quiet origin main
+    git -C "$1" merge-base --is-ancestor "$commit" origin/main 2> /dev/null || fail "$commit is not on main"
+}
+
+move_to() {
+    [ "$(git -C "$1" symbolic-ref --short HEAD 2> /dev/null)" = main ] || fail "$1 does not have main checked out"
+    git -C "$1" merge --quiet --ff-only "$commit"
+    [ "$(git -C "$1" rev-parse HEAD)" = "$commit" ] || fail "$1 already has something newer than $commit"
+}
+
+take_turn() {
+    exec 8> "$LIVE/ops/miku/.pipeline"
+    flock --nonblock 8 || { say "Waiting for another release step to finish"; flock --wait 3600 8; }
+}
+
+wait_for_image() {
+    local until=$((SECONDS + IMAGE_MINUTES * 60)) output
+    say "Waiting for the image of $commit"
+    until output="$(staging fetch "$commit" 2>&1)"; do
+        [ "$SECONDS" -lt "$until" ] || { say "$output"; fail "No image after $IMAGE_MINUTES minutes. Look at the Image workflow"; }
+        sleep 20
+    done
+}
+
+stage() {
+    wait_for_image
+    take_turn
+    move_to "$STAGING"
+    staging deploy "$commit" --migrate
+    live rehearse "$commit"
+    staging smoke
+}
+
+release() {
+    take_turn
+    live approve "$commit" --by "$approver"
+    move_to "$LIVE"
+    live deploy "$commit" --migrate
+    sleep "$SETTLE_SECONDS"
+    live check || fail "$commit is live, but not well. To go back: ops/miku/miku rollback"
+}
+
+[ $# = 0 ] || fail "This takes no arguments; it reads one request from its input"
+[ -d "$LIVE/ops/miku" ] && [ -d "$STAGING/ops/miku" ] || fail "Set LIVE and STAGING in $settings"
+IFS= read -r -n 200 request || [ -n "${request:-}" ] || fail "No request"
+[[ "$request" =~ ^(stage|changes|release)\ ([0-9a-f]{40})(\ ([A-Za-z0-9._@-]{1,64}))?$ ]] || fail "Not a request this accepts"
+verb="${BASH_REMATCH[1]}" commit="${BASH_REMATCH[2]}" approver="${BASH_REMATCH[4]:-}"
+[ "$verb" = release ] && [ -z "$approver" ] && fail "A release needs the name of who approved it"
+[ "$verb" != release ] && [ -n "$approver" ] && fail "Not a request this accepts"
+
+update "$LIVE"
+[ "$verb" = changes ] || update "$STAGING"
+case "$verb" in
+    stage) stage ;;
+    changes) live changes "$commit" ;;
+    release) release ;;
+esac

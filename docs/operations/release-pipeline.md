@@ -1,0 +1,80 @@
+# Release pipeline
+
+Every merge to `main` goes to [staging](./staging.md) by itself. It goes live when somebody approves it in Jenkins.
+
+1. GitHub tells Jenkins about the push, and Actions builds and tests the image.
+2. **Staging.** Jenkins waits up to 30 minutes for that commit's image, deploys it to staging, tries its migrations on a
+   copy of live data, and runs `smoke`. A failure ends the release here.
+3. **Approve.** The build page lists what changes. A change that can affect the bot also asks for the
+   [pre-deploy checklist](./pre-deploy-checklist.md): without its box ticked, Jenkins asks again. The wait has no effect on
+   anything else and ends after 14 days.
+4. **Live.** The commit is recorded as approved and deployed. After 30 seconds its containers and logs are checked.
+
+Approving a newer release cancels older ones that still wait, and an older one can no longer be approved once a newer one
+has passed on staging.
+
+## What Jenkins may do
+
+Jenkins can run one command, `ops/jenkins/miku-release`, as the user that owns the checkouts. It takes no arguments. It
+reads one request, and accepts only these three, for a commit that is on `main`:
+
+| Request                   | Does                                                           |
+| ------------------------- | -------------------------------------------------------------- |
+| `stage <commit>`          | Step 2                                                         |
+| `changes <commit>`        | Lists what the commit changes on live, and the checks it needs |
+| `release <commit> <name>` | Step 4, only for the newest commit that passed on staging      |
+
+It needs no Docker access, no registry login and none of Miku's secrets. The worst a stolen Jenkins login can do to Miku is release a
+commit that is already merged and tested.
+
+## Set up once
+
+Live and staging must both run from a checkout that has `main` checked out, with no local changes.
+
+1. Install the command, owned by root, so that no release can change it:
+
+   ```bash
+   sudo install -o root -g root -m 755 ops/jenkins/miku-release /usr/local/sbin/miku-release
+   sudo install -o root -g root -m 644 ops/jenkins/release.conf.example /etc/miku-release.conf
+   ```
+
+   Put the two folders in `/etc/miku-release.conf`. A change to `ops/jenkins/miku-release` needs the first line again.
+
+2. Allow it, with `sudo visudo -f /etc/sudoers.d/miku-release`. The `""` refuses arguments:
+
+   ```
+   <agent user> ALL=(<owner>) NOPASSWD: /usr/local/sbin/miku-release ""
+   ```
+
+3. In Jenkins, add an agent with the label `miku-release` that runs as `<agent user>`, a user of its own with no other
+   rights, and set the variable `MIKU_OWNER` on it to `<owner>`. Builds of other projects must not run there.
+4. Create a Pipeline job: definition from SCM, this repository, branch `*/main`, script `Jenkinsfile`. It has to be built
+   once by hand before it listens for pushes.
+5. Add a webhook on GitHub for pushes, to `https://<jenkins>/github-webhook/` with the slash, and the same secret in Jenkins
+   under System, GitHub, Shared secrets. Jenkins also looks for missed pushes every 30 minutes.
+6. Turn approvals on: set `MIKU_STAGING` in the **live** `ops/miku/.env` to the staging folder. From then on
+   `ops/miku/miku deploy` there refuses a commit that was not approved.
+
+## Without Jenkins
+
+```bash
+ops/miku/miku approve && ops/miku/miku deploy
+```
+
+in the live folder releases the checked-out commit, if it was the last to pass `smoke` on staging. When staging itself is
+the problem:
+
+```bash
+ops/miku/miku deploy --without-approval "<reason>"
+```
+
+Both are written to `ops/miku/.approvals` with the time and the name. `rollback` never needs an approval.
+
+## When a release fails
+
+| Stage   | Live        | Do                                                                                                                                                         |
+| ------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Staging | Not touched | Read the build's log. Fix it with a new merge, or use Replay or Build Now if it was a passing problem                                                      |
+| Live    | See the log | A release that does not start puts the one before back by itself. One that starts but logs errors stays: decide between a fix and `ops/miku/miku rollback` |
+
+Stopping a build in Jenkins does not stop a deploy that has begun. It finishes on the server.

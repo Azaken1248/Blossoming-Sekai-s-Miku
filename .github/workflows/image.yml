@@ -26,7 +26,10 @@ jobs:
           persist-credentials: false
 
       - name: Check the shell scripts
-        run: shellcheck --exclude=SC1091 ops/miku/miku ops/mongo/*.sh tests/ops/container.sh
+        run: shellcheck --exclude=SC1091 ops/miku/miku ops/jenkins/miku-release ops/mongo/*.sh tests/ops/*.sh
+
+      - name: Test the release command
+        run: tests/ops/release.sh
 
       - name: Build
         run: |
