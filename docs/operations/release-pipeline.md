@@ -48,12 +48,13 @@ Live and staging must both run from a checkout that has `main` checked out, with
 
 3. In Jenkins, add an agent with the label `miku-release` that runs as `<agent user>`, a user of its own with no other
    rights, and set the variable `MIKU_OWNER` on it to `<owner>`. Builds of other projects must not run there.
-4. Create a Pipeline job: definition from SCM, this repository, branch `*/main`, script `Jenkinsfile`. It has to be built
-   once by hand before it listens for pushes.
-5. Add a webhook on GitHub for pushes, to `https://<jenkins>/github-webhook/` with the slash, and the same secret in Jenkins
-   under System, GitHub, Shared secrets. Jenkins also looks for missed pushes every 30 minutes.
-6. Turn approvals on: set `MIKU_STAGING` in the **live** `ops/miku/.env` to the staging folder. From then on
-   `ops/miku/miku deploy` there refuses a commit that was not approved.
+4. Turn approvals on: set `MIKU_STAGING` in the **live** `ops/miku/.env` to the staging folder. From then on
+   `ops/miku/miku deploy` there refuses a commit that was not approved. A release cannot be approved without it.
+5. Create a Pipeline job: definition from SCM, this repository, branch `*/main`, script `Jenkinsfile`. Keep apostrophes out of
+   its name and its folder's: they break every shell step.
+6. Add a webhook on GitHub for pushes, to `https://<jenkins>/github-webhook/` with the slash, and the same secret in Jenkins
+   under System, GitHub, Shared secrets. That secret counts for every job, so the webhooks of other projects need it too.
+7. Build the job once by hand. Only then does it listen for pushes, and look for missed ones every 30 minutes.
 
 ## Without Jenkins
 
