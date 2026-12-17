@@ -57,7 +57,7 @@ CI also fails on:
 
 CodeQL scans every pull request with the `security-extended` queries and reports what it finds as a code scanning check on the PR.
 
-Dependabot opens weekly update PRs for npm packages and GitHub Actions. It holds back major versions of TypeScript and `@types/node`, which move with typescript-eslint support and the Node runtime.
+Dependabot opens weekly update PRs for npm packages and GitHub Actions. It holds back major versions of TypeScript and `@types/node`, which move with typescript-eslint support and the Node runtime. It also holds back minor and major versions of `mongodb`: mongoose brings its own driver version, and a different one here would install two. Raise `mongodb` by hand, with its entry under `overrides`, when a mongoose update moves to a newer driver.
 
 ## Weekly load test
 
