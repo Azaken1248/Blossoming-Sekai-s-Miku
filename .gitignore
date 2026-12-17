@@ -16,3 +16,6 @@ docs/.vitepress/cache
 scale-out
 ops/miku/.releases*
 ops/miku/.lock
+ops/miku/.approvals
+ops/miku/.passed
+ops/miku/.pipeline

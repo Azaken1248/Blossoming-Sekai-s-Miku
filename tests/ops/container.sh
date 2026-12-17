@@ -18,7 +18,7 @@ cleanup() {
     done
     MIKU_IMAGE="$repository:$new" docker compose -f ops/miku/compose.yml down --volumes --timeout 5 > /dev/null 2>&1 || true
     docker rm --force --volumes miku-test-mongo miku-test-redis miku-test-load miku-test-registry miku-test-stalled > /dev/null 2>&1 || true
-    rm -rf "$work" ops/miku/.env ops/miku/.releases ops/miku/.lock
+    rm -rf "$work" ops/miku/.env ops/miku/.releases ops/miku/.lock ops/miku/.approvals ops/miku/.passed
 }
 [ ! -e ops/miku/.env ] || { echo "ops/miku/.env exists: run this in a clean checkout" >&2; exit 1; }
 trap cleanup EXIT
@@ -153,6 +153,33 @@ expect "another stack's release is kept" "$(docker image inspect --format found 
 expect "an unused release is removed" "$(docker image ls --quiet "$unused")" ''
 docker image rm "$another" "miku-other:$old" "miku-test:$(printf '%040d' 1)" > /dev/null
 
+step "Approval"
+mkdir -p "$work/staging/ops/miku"
+export MIKU_STAGING="$work/staging"
+refused() {
+    local output
+    output="$(ops/miku/miku "${@:2}" 2>&1)" && { echo "FAILED: accepted $*" >&2; exit 1; }
+    grep -qF "$1" <<< "$output" || { echo "FAILED: expected '$1', got: $output" >&2; exit 1; }
+    echo "ok  $1"
+}
+refused "is not approved" deploy "$new" --only api
+refused "has not passed on staging" approve "$new"
+printf '%s\n' "$new" "$old" > "$work/staging/ops/miku/.passed"
+refused "A newer release has passed on staging since" approve "$new"
+refused "takes a name without spaces" approve "$old" --by "a b"
+printf '%s\n' "$new" >> "$work/staging/ops/miku/.passed"
+ops/miku/miku approve "$new" --by someone
+refused "is not approved" deploy "$old" --only api
+ops/miku/miku deploy "$new" --only api
+refused "takes a reason" deploy "$old" --without-approval --only api
+ops/miku/miku deploy "$old" --only api --without-approval "staging is down"
+expect "both are on record" "$(cut -d' ' -f2- ops/miku/.approvals)" "$new approved by someone
+$old without approval, by $(id -un): staging is down"
+expect "what a release needs" "$(ops/miku/miku changes "$new" | head -n 1 | cut -d' ' -f1)" Checks:
+ops/miku/miku rollback --only api
+expect "going back needs no approval" "$(image_of api)" "$repository:$new"
+unset MIKU_STAGING
+
 step "Commands"
 ops/miku/miku backup > /dev/null
 expect "backups and copies" "$(find "$work/backups" -name manifest.json | wc -l) $(find "$work/copies" -name manifest.json | wc -l)" "2 1"
@@ -161,6 +188,8 @@ ops/miku/miku staging reset > /dev/null
 expect "sample members" "$(docker exec miku-test-mongo mongosh --quiet --port "$mongo_port" sekai_staging --eval 'db.users.countDocuments()')" 8
 expect "a rehearsal" "$(ops/miku/miku rehearse | tail -n 1 | tr -d '\r')" 'This release has no new migrations'
 if ops/miku/miku smoke; then echo "FAILED: smoke passed without a bot" >&2; exit 1; fi
+if ops/miku/miku check; then echo "FAILED: check passed without a bot" >&2; exit 1; fi
+expect "a failed check is not a pass" "$(cat ops/miku/.passed 2> /dev/null || true)" ''
 ops/miku/miku restart-check > /dev/null 2>&1 && { echo "FAILED: an unknown command passed" >&2; exit 1; }
 ops/miku/miku stop
 expect "a clean stop" "$(docker ps --all --filter name=miku-test-api- --format '{{.Status}}' | cut -d' ' -f1-2)" 'Exited (0)'

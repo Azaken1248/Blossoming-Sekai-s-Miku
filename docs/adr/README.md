@@ -17,3 +17,4 @@ a rule wherever they can. A decision that changes gets a new record that superse
 | [0010](0010-api-reference-site.md)                   | The API reference is generated from the request schemas      | Accepted |
 | [0011](0011-containers-on-the-host-network.md)       | Production runs one image, on the host's network             | Accepted |
 | [0012](0012-staging-runs-the-production-image.md)    | Staging runs the production image and cannot reach live data | Accepted |
+| [0013](0013-jenkins-asks-the-server-decides.md)      | Jenkins asks for a release, the server decides               | Accepted |
