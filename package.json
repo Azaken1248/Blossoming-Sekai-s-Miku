@@ -90,7 +90,7 @@
     "express-session": "1.19.0",
     "helmet": "8.3.0",
     "mongodb": "7.9.1",
-    "mongoose": "9.13.4",
+    "mongoose": "9.13.5",
     "pino": "10.4.0",
     "rate-limit-redis": "6.0.2",
     "redis": "6.4.0",
