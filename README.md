@@ -54,7 +54,8 @@ testing and a weekly load test at 10,000 members. See [Testing and checks](https
 - **Bot Character**: Hatsune Miku (Project SEKAI)
 - **Framework**: Discord.js v14
 - **Server Owner**: Charlie
-- **Bot Icon**: Sunny
+- **Bot Icon**: Mafuyu AsahEli (Discord: follow_the_prescript)
+- **Previous Bot Icon**: Sunny
 
 ### Acknowledgments
 
