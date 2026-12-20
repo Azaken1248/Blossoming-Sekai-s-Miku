@@ -2,6 +2,7 @@ import * as Sentry from '@sentry/node';
 import type { ErrorEvent } from '@sentry/node';
 import { readVariable } from '../Config/variables.ts';
 import { logger } from './logger.ts';
+import { VERSION } from './version.ts';
 
 export type Service = 'bot' | 'api' | 'backup';
 
@@ -38,6 +39,7 @@ export const startReporting = (service: Service, env?: NodeJS.ProcessEnv): boole
     Sentry.init({
         dsn,
         environment: readVariable('NODE_ENV', env),
+        release: VERSION,
         serverName: service,
         initialScope: { tags: { service } },
         dataCollection: {

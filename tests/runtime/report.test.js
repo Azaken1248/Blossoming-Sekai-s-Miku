@@ -1,5 +1,6 @@
 import { before, beforeEach, describe, mock, test } from 'node:test';
 import assert from 'node:assert/strict';
+import { VERSION } from '../../Runtime/version.ts';
 import { captureLogs } from '../support/logs.js';
 
 const calls = [];
@@ -57,6 +58,7 @@ describe('reporting', () => {
             {
                 dsn: 'https://key@glitchtip.test/1',
                 environment: 'production',
+                release: VERSION,
                 serverName: 'api',
                 initialScope: { tags: { service: 'api' } },
                 dataCollection: {

@@ -6,6 +6,7 @@ import { logger } from '../Runtime/logger.ts';
 import { readySignal } from '../Runtime/ready.ts';
 import { flushReports, reportError, startReporting } from '../Runtime/report.ts';
 import { createShutdown, onSignals } from '../Runtime/shutdown.ts';
+import { VERSION } from '../Runtime/version.ts';
 import app, { drain, rateStore } from './app.ts';
 import { describeCorsPolicy } from './corsPolicy.ts';
 import { reportAccess } from './access/report.ts';
@@ -22,7 +23,7 @@ onCrash(createCrashHandler({ logger, report: reportError, flush: flushReports, e
 const PORT = readVariable('PORT');
 const HOST = readVariable('HOST');
 
-logger.info({ event: 'startup.begin' });
+logger.info({ event: 'startup.begin', version: VERSION });
 await connectDB();
 rateStore.start();
 

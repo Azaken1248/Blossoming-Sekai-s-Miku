@@ -80,6 +80,7 @@ npm run typecheck
 npm run lint
 npm run format:check
 npm run docs:check
+npm run changelog:check
 npm run coverage
 ```
 
@@ -92,6 +93,14 @@ npm run coverage
 - A change to the bot's behaviour also goes through the
   [pre-deploy checklist](https://sekaiapi.azaken.com/api/v1/docs/operations/pre-deploy-checklist.html) in a test
   Discord server before it is deployed, with its sign-off pasted into the pull request.
+
+## Changelog and releases
+
+- Every pull request adds a file to `changelog.d/`
+  ([format](https://github.com/Azaken1248/Blossoming-Sekai-s-Miku/blob/main/changelog.d/README.md)), even if only to say
+  that there is nothing to tell. CI checks it with `npm run changelog:check`.
+- A release is a pull request of its own, made with `npm run release`. Only a release goes live
+  ([how](https://sekaiapi.azaken.com/api/v1/docs/operations/release-pipeline.html)).
 
 ## Commits
 

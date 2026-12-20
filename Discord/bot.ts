@@ -7,6 +7,7 @@ import { close, createHealthServer, listen } from '../Runtime/healthServer.ts';
 import { logger } from '../Runtime/logger.ts';
 import { flushReports, reportError, startReporting } from '../Runtime/report.ts';
 import { createShutdown, onSignals } from '../Runtime/shutdown.ts';
+import { VERSION } from '../Runtime/version.ts';
 import { cacheOptions } from './cacheLimits.ts';
 import { syncMembers, watchMembers } from './memberSync.ts';
 import { registerCommands } from './registration.ts';
@@ -21,7 +22,7 @@ const shutdown = createShutdown({ logger, exit, flush: () => flushReports(2000) 
 onSignals(shutdown);
 onCrash(createCrashHandler({ logger, report: reportError, flush: flushReports, exit }));
 
-logger.info({ event: 'startup.begin' });
+logger.info({ event: 'startup.begin', version: VERSION });
 await connectDB();
 
 const client = new Client({

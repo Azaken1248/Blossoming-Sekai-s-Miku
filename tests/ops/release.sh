@@ -90,4 +90,26 @@ calls > /dev/null
 git -C "$work/live" switch --quiet --detach
 rm "$work/fail-fetch"
 refuses "a checkout that is not on main" "release $third aza" 'does not have main checked out'
+
+version="$PWD/ops/jenkins/release-version"
+released() { (cd "$work/source" && "$version" "$@"); }
+write_version() {
+    printf '{\n  "name": "miku",\n  "version": "%s",\n  "private": true\n}\n' "$1" > "$work/source/package.json"
+    git -C "$work/source" add package.json
+}
+if released > /dev/null 2>&1; then echo "FAILED: answered without a version" >&2; exit 1; fi
+write_version 1.0.0
+commit "start counting" > /dev/null
+write_version 1.1.0
+release="$(commit "release 1.1.0")"
+expect "a commit with a new version is a release" "$(released)" v1.1.0
+expect "the next commit is not" "$(commit "more work" > /dev/null; released)" ''
+expect "an earlier commit can be asked about" "$(released "$release")" v1.1.0
+git -C "$work/source" switch --quiet --create next
+commit "work on a branch" > /dev/null
+write_version 1.2.0
+commit "release 1.2.0" > /dev/null
+git -C "$work/source" switch --quiet main
+git -C "$work/source" merge --quiet --no-ff --message "merge the release" next
+expect "a merged release is a release" "$(released)" v1.2.0
 printf '\nAll release checks passed\n'

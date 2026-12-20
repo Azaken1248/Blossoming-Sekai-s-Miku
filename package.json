@@ -54,6 +54,8 @@
     "docs:roles": "node tools/check-role-table-doc.js --update",
     "docs:build": "vitepress build docs",
     "docs:check": "node tools/check-permissions-doc.js && node tools/check-api-docs.js && node tools/check-role-table-doc.js",
+    "changelog:check": "node tools/check-changelog.js",
+    "release": "node tools/release.js",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "backup": "node scripts/backupDatabase.js",

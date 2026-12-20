@@ -25,15 +25,18 @@ pipeline {
                 milestone 1
                 script {
                     env.RELEASE = checkout(scm).GIT_COMMIT
-                    currentBuild.displayName = "#${env.BUILD_NUMBER} ${env.RELEASE.take(7)}"
+                    env.VERSION = sh(script: 'ops/jenkins/release-version', returnStdout: true).trim()
+                    currentBuild.displayName = "#${env.BUILD_NUMBER} ${env.VERSION ?: env.RELEASE.take(7)}"
                     ask("stage ${env.RELEASE}")
                     env.CHANGES = ask("changes ${env.RELEASE}", true).trim()
-                    currentBuild.description = env.CHANGES
-                    echo env.CHANGES
+                    def next = env.VERSION ? "Release ${env.VERSION}" : 'Staging only: it goes live with the next release'
+                    currentBuild.description = "${next}\n${env.CHANGES}"
+                    echo currentBuild.description
                 }
             }
         }
         stage('Approve') {
+            when { expression { env.VERSION ? true : false } }
             options { timeout(time: 14, unit: 'DAYS') }
             steps {
                 script {
@@ -41,7 +44,7 @@ pipeline {
                     def answer = null
                     while (answer == null || (byHand && !answer.CHECKLIST)) {
                         answer = input(
-                            message: "${env.RELEASE.take(7)} passed on staging. Release it? The build page lists what changes.",
+                            message: "${env.VERSION} passed on staging. Release it? The build page lists what changes.",
                             ok: 'Approve',
                             submitterParameter: 'APPROVER',
                             parameters: [
@@ -61,6 +64,10 @@ pipeline {
             }
         }
         stage('Live') {
+            when {
+                beforeAgent true
+                expression { env.VERSION ? true : false }
+            }
             agent { label 'miku-release' }
             options { timeout(time: 2, unit: 'HOURS') }
             steps {
