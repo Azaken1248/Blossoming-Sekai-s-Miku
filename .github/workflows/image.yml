@@ -19,6 +19,8 @@ jobs:
   image:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -26,10 +28,16 @@ jobs:
           persist-credentials: false
 
       - name: Check the shell scripts
-        run: shellcheck --exclude=SC1091 ops/miku/miku ops/jenkins/miku-release ops/mongo/*.sh tests/ops/*.sh
+        run: shellcheck --exclude=SC1091 ops/miku/miku ops/jenkins/miku-release ops/jenkins/release-version ops/mongo/*.sh tests/ops/*.sh
 
       - name: Test the release command
         run: tests/ops/release.sh
+
+      - name: See whether this commit is a release
+        id: version
+        run: |
+          version="$(ops/jenkins/release-version)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Build
         run: |
@@ -51,7 +59,37 @@ jobs:
         env:
           REGISTRY_USERNAME: ${{ secrets.REGISTRY_USERNAME }}
           REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }}
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
           docker login "${REPOSITORY%%/*}" --username "$REGISTRY_USERNAME" --password-stdin <<< "$REGISTRY_PASSWORD"
           docker push "$REPOSITORY:$(git rev-parse HEAD)"
+          if [ -n "$VERSION" ]; then
+            docker tag "$REPOSITORY:$(git rev-parse HEAD)" "$REPOSITORY:$VERSION"
+            docker push "$REPOSITORY:$VERSION"
+          fi
           docker logout "${REPOSITORY%%/*}"
+
+  publish:
+    needs: image
+    if: github.event_name == 'push' && needs.image.outputs.version != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Tag the commit and publish its notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.image.outputs.version }}
+        run: |
+          gh release view "$VERSION" > /dev/null 2>&1 && { echo "$VERSION is already published"; exit 0; }
+          node tools/release-notes.js "$VERSION" > "$RUNNER_TEMP/notes.md"
+          gh release create "$VERSION" --target "$GITHUB_SHA" --title "$VERSION" --notes-file "$RUNNER_TEMP/notes.md"

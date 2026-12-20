@@ -1,4 +1,5 @@
 import { createServer, type Server, type ServerResponse } from 'node:http';
+import { VERSION } from './version.ts';
 
 export interface HealthReport {
     readonly ready: boolean;
@@ -12,7 +13,9 @@ const send = (res: ServerResponse, status: number, body: unknown) => {
 
 const answer = (method: string | undefined, path: string, report: () => HealthReport, uptime: () => number) => {
     if (method !== 'GET' && method !== 'HEAD') return { status: 405, body: { status: 'method not allowed' } };
-    if (path === '/health/live') return { status: 200, body: { status: 'ok', uptime: Math.round(uptime()) } };
+    if (path === '/health/live') {
+        return { status: 200, body: { status: 'ok', version: VERSION, uptime: Math.round(uptime()) } };
+    }
     if (path !== '/health/ready') return { status: 404, body: { status: 'not found' } };
     const { ready, checks } = report();
     return { status: ready ? 200 : 503, body: { status: ready ? 'ok' : 'unavailable', checks } };

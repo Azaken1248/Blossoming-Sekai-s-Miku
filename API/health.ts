@@ -1,9 +1,10 @@
 import type { Request, Response } from 'express';
 import { isDatabaseConnected } from '../DB/db.js';
+import { VERSION } from '../Runtime/version.ts';
 import type { StoreState } from './rateStore.ts';
 
 export const live = (_req: Request, res: Response): void => {
-    res.set('cache-control', 'no-store').json({ status: 'ok', uptime: Math.round(process.uptime()) });
+    res.set('cache-control', 'no-store').json({ status: 'ok', version: VERSION, uptime: Math.round(process.uptime()) });
 };
 
 export const ready =

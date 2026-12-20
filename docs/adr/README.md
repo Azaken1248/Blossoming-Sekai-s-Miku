@@ -18,3 +18,4 @@ a rule wherever they can. A decision that changes gets a new record that superse
 | [0011](0011-containers-on-the-host-network.md)       | Production runs one image, on the host's network             | Accepted |
 | [0012](0012-staging-runs-the-production-image.md)    | Staging runs the production image and cannot reach live data | Accepted |
 | [0013](0013-jenkins-asks-the-server-decides.md)      | Jenkins asks for a release, the server decides               | Accepted |
+| [0014](0014-versioned-releases.md)                   | Only a versioned release goes live                           | Accepted |

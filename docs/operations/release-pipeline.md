@@ -1,11 +1,27 @@
 # Release pipeline
 
-Every merge to `main` goes to [staging](./staging.md) by itself. It goes live when somebody approves it in Jenkins.
+Every merge to `main` goes to [staging](./staging.md) by itself. Only a release goes further: it goes live when somebody
+approves it in Jenkins. A release is a commit on `main` that changes the version in `package.json`.
+
+## Make a release
+
+1. On a new branch from the newest `main`, run `npm run release`. It picks the next version from the files in `changelog.d`,
+   writes them into `CHANGELOG.md` under that version, and deletes them.
+2. Read `CHANGELOG.md` as somebody who was not there. Correct it, and add a short summary under the version if it helps.
+3. Commit it as `release <version>`, open the pull request and merge it.
+4. Merge nothing else until it is live. A release can no longer be approved once something newer has passed on staging.
+5. Actions gives the image the version as a second name, tags the commit `v<version>` and publishes the notes on GitHub.
+6. Approve it in Jenkins.
+
+A fix that cannot wait is released the same way, with whatever else is on `main`.
+
+## What happens to a merge
 
 1. GitHub tells Jenkins about the push, and Actions builds and tests the image.
 2. **Staging.** Jenkins waits up to 30 minutes for that commit's image, deploys it to staging, tries its migrations on a
    copy of live data, and runs `smoke`. A failure ends the release here.
-3. **Approve.** The build page lists what changes. A change that can affect the bot also asks for the
+3. **Approve**, for a release only. Any other merge ends here, and goes live with the next release. The build page lists what
+   changes since the last one. A change that can affect the bot also asks for the
    [pre-deploy checklist](./pre-deploy-checklist.md): without its box ticked, Jenkins asks again. The wait has no effect on
    anything else and ends after 14 days.
 4. **Live.** The commit is recorded as approved and deployed. After 30 seconds its containers and logs are checked.

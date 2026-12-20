@@ -7,6 +7,7 @@ npm run typecheck
 npm run lint
 npm run format:check
 npm run docs:check
+npm run changelog:check
 npm run coverage
 ```
 

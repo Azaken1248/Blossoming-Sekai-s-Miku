@@ -14,16 +14,16 @@ ops/miku/miku logs bot | jq -c 'select(.level != "debug") | {time, event, level}
 
 | Check                                               | Answers                                                                                         |
 | --------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `GET /health/live` on the API                       | 200 while the process runs                                                                      |
+| `GET /health/live` on the API                       | 200 while the process runs, with the `version` that runs                                        |
 | `GET /health/ready` on the API                      | 200 with MongoDB connected, otherwise 503. `rateLimits` says `up`, `down` or `memory`           |
-| `GET http://127.0.0.1:BOT_HEALTH_PORT/health/live`  | 200 while the bot runs                                                                          |
+| `GET http://127.0.0.1:BOT_HEALTH_PORT/health/live`  | 200 while the bot runs, with the `version` that runs                                            |
 | `GET http://127.0.0.1:BOT_HEALTH_PORT/health/ready` | 200 when Discord is ready, MongoDB is connected and the scheduler ran within the last two hours |
 
 Neither check is rate limited or logged, and neither returns anything personal.
 
 ## Error reports
 
-With `SENTRY_DSN` set, failed commands, buttons and scheduler runs, API 500s, failed logins and crashes are reported to GlitchTip. Reports carry the error, the event name and ids; no user info, headers, bodies, cookies, query strings or breadcrumbs, and no tracing. `ops/glitchtip/compose.yml` runs GlitchTip on `127.0.0.1` only; it needs `SECRET_KEY` and `POSTGRES_PASSWORD` in `ops/glitchtip/.env`.
+With `SENTRY_DSN` set, failed commands, buttons and scheduler runs, API 500s, failed logins and crashes are reported to GlitchTip. Reports carry the error, the event name and ids, and the version that runs; no user info, headers, bodies, cookies, query strings or breadcrumbs, and no tracing. `ops/glitchtip/compose.yml` runs GlitchTip on `127.0.0.1` only; it needs `SECRET_KEY` and `POSTGRES_PASSWORD` in `ops/glitchtip/.env`.
 
 ## What to watch
 

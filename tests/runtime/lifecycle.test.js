@@ -6,6 +6,7 @@ import { promisify } from 'node:util';
 import { CRASH_FLUSH_MS, createCrashHandler, onCrash } from '../../Runtime/crash.ts';
 import { close, createHealthServer, listen } from '../../Runtime/healthServer.ts';
 import { logger } from '../../Runtime/logger.ts';
+import { VERSION } from '../../Runtime/version.ts';
 import { createShutdown, onSignals, SHUTDOWN_DEADLINE_MS } from '../../Runtime/shutdown.ts';
 import { captureLogs } from '../support/logs.js';
 
@@ -191,7 +192,11 @@ describe('health server', () => {
             assert.equal(response.headers.get('content-type'), 'application/json');
             return [response.status, response.headers.get('cache-control'), await response.text()];
         };
-        assert.deepEqual(await get('/health/live'), [200, 'no-store', '{"status":"ok","uptime":42}']);
+        assert.deepEqual(await get('/health/live'), [
+            200,
+            'no-store',
+            `{"status":"ok","version":"${VERSION}","uptime":42}`,
+        ]);
         assert.deepEqual(await get('/health/ready?x=1'), [
             200,
             'no-store',

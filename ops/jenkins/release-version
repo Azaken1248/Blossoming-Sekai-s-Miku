@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+commit="${1:-HEAD}"
+version_at() { git show "$1:package.json" | sed -n 's/^  "version": "\([0-9][0-9.]*\)",$/\1/p'; }
+
+now="$(version_at "$commit")"
+before="$(version_at "$commit^1")"
+[ -n "$now" ] && [ -n "$before" ] || { echo "No version in package.json at $commit or the commit before it" >&2; exit 1; }
+[ "$now" = "$before" ] || printf 'v%s\n' "$now"

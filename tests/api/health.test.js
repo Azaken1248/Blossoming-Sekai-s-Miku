@@ -4,6 +4,7 @@ import express from 'express';
 import request from 'supertest';
 import { live, ready } from '../../API/health.ts';
 import { requestIdOf, requestLog } from '../../API/middleware/requestLog.ts';
+import { VERSION } from '../../Runtime/version.ts';
 import { logger } from '../../Runtime/logger.ts';
 import { captureLogs } from '../support/logs.js';
 
@@ -15,8 +16,9 @@ describe('health routes', () => {
         const app = express().get('/health/live', live);
         const response = await request(app).get('/health/live').expect(200);
         assert.equal(response.headers['cache-control'], 'no-store');
-        assert.deepEqual(Object.keys(response.body), ['status', 'uptime']);
+        assert.deepEqual(Object.keys(response.body), ['status', 'version', 'uptime']);
         assert.equal(response.body.status, 'ok');
+        assert.equal(response.body.version, VERSION);
     });
 
     test('ready depends on the database', async () => {

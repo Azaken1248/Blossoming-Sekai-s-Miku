@@ -11,6 +11,7 @@ members on hiatus.
 | [Introduction](https://sekaiapi.azaken.com/api/v1/docs/guide/introduction.html)    | What Miku is, its parts, and its words                                  |
 | [Functional spec](https://sekaiapi.azaken.com/api/v1/docs/functional/tasks.html)   | Roles, commands, tasks, reminders, strikes, requests, hiatus            |
 | [Architecture](https://sekaiapi.azaken.com/api/v1/docs/architecture/overview.html) | Processes, layers, data model, scheduler, audit trail, decision records |
+| [Changelog](CHANGELOG.md)                                                          | What changed in each version                                            |
 | [Operations](https://sekaiapi.azaken.com/api/v1/docs/operations/deployment.html)   | Deploying, configuring, migrations, backups, observability, runbooks    |
 | [Security](https://sekaiapi.azaken.com/api/v1/docs/security/overview.html)         | Threats and controls, API keys, logins, gated reads                     |
 | [API reference](https://sekaiapi.azaken.com/api/v1/docs/api/)                      | Every `/api/v1` route, generated from the request schemas               |

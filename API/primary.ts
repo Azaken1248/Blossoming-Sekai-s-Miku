@@ -7,6 +7,7 @@ import { logger } from '../Runtime/logger.ts';
 import { readySignal } from '../Runtime/ready.ts';
 import { flushReports, reportError, startReporting } from '../Runtime/report.ts';
 import { createShutdown, onSignals } from '../Runtime/shutdown.ts';
+import { VERSION } from '../Runtime/version.ts';
 import { createPrimary, onReload, PRIMARY_DEADLINE_MS } from './cluster.ts';
 
 const exit = (code: number) => process.exit(code);
@@ -36,5 +37,5 @@ shutdown.add({ name: 'workers', run: primary.stop });
 onSignals(shutdown);
 onReload(primary.reload);
 
-logger.info({ event: 'cluster.starting', workers: readVariable('API_WORKERS') });
+logger.info({ event: 'cluster.starting', version: VERSION, workers: readVariable('API_WORKERS') });
 await primary.start();
