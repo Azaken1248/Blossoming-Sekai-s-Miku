@@ -20,7 +20,7 @@ Usage: ops/miku/miku <command>
 
   deploy [commit] [--only api|bot] [--migrate]   run a commit's image (default: the checked-out commit)
          [--without-approval "<reason>"]         release a commit that was not approved on staging
-  approve [commit] [--by <name>]                 allow a commit that passed on staging to go live
+  approve [commit] [--by <name>]                 allow a release that passed on staging to go live
   changes [commit]                               what a commit would change here, and the checks it needs
   rollback [--only api|bot]                      run the release before this one
   restart                                        restart both, to read .env again
@@ -166,7 +166,7 @@ full_commit() { git rev-parse --verify --quiet "${1:-HEAD}^{commit}" || fail "No
 record() { printf '%s %s %s\n' "$(date --utc +%Y-%m-%dT%H:%M:%SZ)" "$1" "$(tr -d '\r\n' <<< "$2")" >> "$approvals"; }
 
 approve() {
-    local commit='' by=''
+    local commit='' by='' version
     while [ $# -gt 0 ]; do
         case "$1" in
             --by) by="${2:-}"; shift ;;
@@ -181,9 +181,11 @@ approve() {
     commit="$(full_commit "$commit")"
     grep -qx "$commit" "$MIKU_STAGING/ops/miku/$passed" 2> /dev/null || fail "$commit has not passed on staging"
     [ "$(tail -n 1 "$MIKU_STAGING/ops/miku/$passed")" = "$commit" ] ||
-        fail "A newer release has passed on staging since. Approve that one"
+        fail "Staging has moved on since $commit. Make a new release"
+    version="$(../jenkins/release-version "$commit")" || fail "Could not read the version of $commit"
+    [ -n "$version" ] || fail "$commit is not a release: it does not change the version in package.json"
     record "$commit" "approved by $by"
-    say "Approved $commit"
+    say "Approved $version, $commit"
 }
 
 require_approval() {

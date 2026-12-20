@@ -7,4 +7,5 @@ bump: minor
 
 ### Changed
 
-- Only a release asks for approval in Jenkins. Every other merge stops after staging.
+- Only a release asks for approval in Jenkins. Every other merge stops after staging, and the
+  server refuses to approve it.

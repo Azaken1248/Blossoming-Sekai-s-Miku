@@ -20,6 +20,8 @@ to put it live.
 
 ## Consequences
 
+- Jenkins does not ask for anything else, and the server refuses to approve it. `--without-approval` is the way around, and is
+  recorded with its reason.
 - Staging can be several merges ahead of production. The release is tested as a whole before it is approved.
 - An urgent fix also needs a release, and takes everything already merged with it.
 - The version is for the app. The API's contract keeps its own version in its path, `/api/v1`.

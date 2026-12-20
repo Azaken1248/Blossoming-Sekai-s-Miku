@@ -26,8 +26,8 @@ A fix that cannot wait is released the same way, with whatever else is on `main`
    anything else and ends after 14 days.
 4. **Live.** The commit is recorded as approved and deployed. After 30 seconds its containers and logs are checked.
 
-Approving a newer release cancels older ones that still wait, and an older one can no longer be approved once a newer one
-has passed on staging.
+The server checks this too: it refuses to approve a commit that is not a release, or one that something newer has followed
+on staging.
 
 ## What Jenkins may do
 
@@ -38,10 +38,10 @@ reads one request, and accepts only these three, for a commit that is on `main`:
 | ------------------------- | -------------------------------------------------------------- |
 | `stage <commit>`          | Step 2                                                         |
 | `changes <commit>`        | Lists what the commit changes on live, and the checks it needs |
-| `release <commit> <name>` | Step 4, only for the newest commit that passed on staging      |
+| `release <commit> <name>` | Step 4, only for a release that was the last to pass staging   |
 
 It needs no Docker access, no registry login and none of Miku's secrets. The worst a stolen Jenkins login can do to Miku is release a
-commit that is already merged and tested.
+version that is already merged and tested.
 
 ## Set up once
 
@@ -78,7 +78,7 @@ Live and staging must both run from a checkout that has `main` checked out, with
 ops/miku/miku approve && ops/miku/miku deploy
 ```
 
-in the live folder releases the checked-out commit, if it was the last to pass `smoke` on staging. When staging itself is
+in the live folder releases the checked-out commit, if it is a release and was the last to pass `smoke` on staging. When staging itself is
 the problem:
 
 ```bash

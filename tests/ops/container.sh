@@ -162,22 +162,32 @@ refused() {
     grep -qF "$1" <<< "$output" || { echo "FAILED: expected '$1', got: $output" >&2; exit 1; }
     echo "ok  $1"
 }
-refused "is not approved" deploy "$new" --only api
-refused "has not passed on staging" approve "$new"
-printf '%s\n' "$new" "$old" > "$work/staging/ops/miku/.passed"
-refused "A newer release has passed on staging since" approve "$new"
-refused "takes a name without spaces" approve "$old" --by "a b"
-printf '%s\n' "$new" >> "$work/staging/ops/miku/.passed"
-ops/miku/miku approve "$new" --by someone
+commit_on_new() { git -c user.name=test -c user.email=test@example.com commit-tree "$1" -p "$new" -m "$2"; }
+export GIT_INDEX_FILE="$work/index"
+git read-tree "$new"
+git update-index --cacheinfo "100644,$(git show "$new:package.json" |
+    sed 's/^  "version": .*/  "version": "999.0.0",/' | git hash-object -w --stdin),package.json"
+release="$(commit_on_new "$(git write-tree)" "a release")"
+unset GIT_INDEX_FILE
+ordinary="$(commit_on_new "$new^{tree}" "an ordinary merge")"
+docker tag "$repository:$new" "$repository:$release"
+refused "is not approved" deploy "$release" --only api
+refused "has not passed on staging" approve "$release"
+printf '%s\n' "$release" "$ordinary" > "$work/staging/ops/miku/.passed"
+refused "Staging has moved on since" approve "$release"
+refused "is not a release" approve "$ordinary"
+refused "takes a name without spaces" approve "$release" --by "a b"
+printf '%s\n' "$release" >> "$work/staging/ops/miku/.passed"
+ops/miku/miku approve "$release" --by someone
 refused "is not approved" deploy "$old" --only api
-ops/miku/miku deploy "$new" --only api
+ops/miku/miku deploy "$release" --only api
 refused "takes a reason" deploy "$old" --without-approval --only api
 ops/miku/miku deploy "$old" --only api --without-approval "staging is down"
-expect "both are on record" "$(cut -d' ' -f2- ops/miku/.approvals)" "$new approved by someone
+expect "both are on record" "$(cut -d' ' -f2- ops/miku/.approvals)" "$release approved by someone
 $old without approval, by $(id -un): staging is down"
-expect "what a release needs" "$(ops/miku/miku changes "$new" | head -n 1 | cut -d' ' -f1)" Checks:
+expect "what a release needs" "$(ops/miku/miku changes "$release" | head -n 1 | cut -d' ' -f1)" Checks:
 ops/miku/miku rollback --only api
-expect "going back needs no approval" "$(image_of api)" "$repository:$new"
+expect "going back needs no approval" "$(image_of api)" "$repository:$release"
 unset MIKU_STAGING
 
 step "Commands"
