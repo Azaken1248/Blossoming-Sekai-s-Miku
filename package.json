@@ -102,8 +102,8 @@
   "devDependencies": {
     "@commitlint/cli": "21.3.0",
     "@eslint/js": "10.0.1",
-    "@stryker-mutator/core": "10.1.1",
-    "@stryker-mutator/tap-runner": "10.1.1",
+    "@stryker-mutator/core": "10.2.0",
+    "@stryker-mutator/tap-runner": "10.2.0",
     "@types/cors": "2.8.19",
     "@types/express": "5.0.6",
     "@types/express-session": "1.19.0",
