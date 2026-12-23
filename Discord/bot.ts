@@ -9,6 +9,7 @@ import { flushReports, reportError, startReporting } from '../Runtime/report.ts'
 import { createShutdown, onSignals } from '../Runtime/shutdown.ts';
 import { VERSION } from '../Runtime/version.ts';
 import { cacheOptions } from './cacheLimits.ts';
+import { discordAgent } from './connection.ts';
 import { syncMembers, watchMembers } from './memberSync.ts';
 import { registerCommands } from './registration.ts';
 import { type IncomingInteraction, routeInteraction } from './router.ts';
@@ -28,6 +29,7 @@ await connectDB();
 const client = new Client({
     intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMembers],
     partials: [Partials.GuildMember],
+    rest: { agent: discordAgent },
     ...cacheOptions(),
 });
 let scheduler: Scheduler = IDLE_SCHEDULER;

@@ -97,6 +97,7 @@
     "rate-limit-redis": "6.0.2",
     "redis": "6.4.0",
     "sharp": "0.35.6",
+    "undici": "6.29.1",
     "zod": "4.6.7"
   },
   "devDependencies": {

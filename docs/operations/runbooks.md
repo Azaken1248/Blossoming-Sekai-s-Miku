@@ -30,6 +30,14 @@ production, run npm scripts through the image: `npm run backup` is `ops/miku/mik
 - **Do:** read the `scheduler.failed` error (also in GlitchTip). If a second bot copy is running, stop it. If the bot
   died while holding the lease, the lease expires after 10 minutes and the next run takes it.
 
+## Commands fail with `ConnectTimeoutError`
+
+- **Confirm:** `ops/miku/miku logs bot` has `discord.connect_slow` lines, and `command.failed` with this error.
+- **Do:** the server could not open a connection to Discord. The bot starts a new attempt every 0.6 seconds, five in all, so
+  a short drop only shows as `discord.connect_slow`. A command still fails when Discord cannot be reached within its limit
+  of three seconds. After `command.reply_failed` with code 10062 nothing was done: the member runs the command again. If it
+  keeps happening, look at the server's network.
+
 ## A member was not demoted, or did not get a message
 
 - **Confirm:** `demotion.failed` or `dm.failed` in the logs for their id.

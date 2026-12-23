@@ -27,15 +27,16 @@ With `SENTRY_DSN` set, failed commands, buttons and scheduler runs, API 500s, fa
 
 ## What to watch
 
-| Signal                                                | Means                                                                      |
-| ----------------------------------------------------- | -------------------------------------------------------------------------- |
-| `/health/ready` not 200                               | MongoDB unreachable, or for the bot Discord or the scheduler stale         |
-| `scheduler.failed`, or no `scheduler.run` for 2 hours | Reminders and late notices have stopped                                    |
-| `db.migrations_pending` and exit 1                    | Code is newer than the database; run `npm run migrate -- up`               |
-| `rate_limits.store_down`                              | Redis unreachable; the API serves without its own limits                   |
-| `demotion.failed`, `dm.failed`                        | Discord refused a role change or a direct message                          |
-| `Document failed validation` (code 121)               | A write broke the [write rules](../architecture/data-model.md#write-rules) |
-| `http.deprecated`                                     | Something still calls the old `/api/users` or `/api/assignments` paths     |
-| Backup DM to `DEV_USER_IDS`                           | A backup, copy or mirror failed                                            |
+| Signal                                                | Means                                                                         |
+| ----------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `/health/ready` not 200                               | MongoDB unreachable, or for the bot Discord or the scheduler stale            |
+| `scheduler.failed`, or no `scheduler.run` for 2 hours | Reminders and late notices have stopped                                       |
+| `db.migrations_pending` and exit 1                    | Code is newer than the database; run `npm run migrate -- up`                  |
+| `rate_limits.store_down`                              | Redis unreachable; the API serves without its own limits                      |
+| `discord.connect_slow`                                | A connection to Discord did not open within 0.6 seconds, so another was tried |
+| `demotion.failed`, `dm.failed`                        | Discord refused a role change or a direct message                             |
+| `Document failed validation` (code 121)               | A write broke the [write rules](../architecture/data-model.md#write-rules)    |
+| `http.deprecated`                                     | Something still calls the old `/api/users` or `/api/assignments` paths        |
+| Backup DM to `DEV_USER_IDS`                           | A backup, copy or mirror failed                                               |
 
 What to do about each is in [Runbooks](./runbooks.md).

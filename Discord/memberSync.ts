@@ -1,7 +1,7 @@
-import { REST, Routes } from 'discord.js';
-import { requiredVariable } from '../Config/variables.ts';
+import { Routes } from 'discord.js';
 import { logger } from '../Runtime/logger.ts';
 import { MEMBER_PAGE, memberDirectoryService, type RawGuildMember } from '../Services/index.ts';
+import { discordRest } from './connection.ts';
 
 export interface EventMember {
     readonly id: string;
@@ -59,10 +59,7 @@ const pageQuery = (after: string | null) => {
     return query;
 };
 
-export const syncMembers = async (
-    guildId: string,
-    rest: MemberRest = new REST({ version: '10' }).setToken(requiredVariable('BOT_TOKEN')),
-): Promise<void> => {
+export const syncMembers = async (guildId: string, rest: MemberRest = discordRest()): Promise<void> => {
     try {
         const summary = await memberDirectoryService.sync(
             async (after) =>
