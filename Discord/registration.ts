@@ -1,7 +1,7 @@
-import { REST, Routes } from 'discord.js';
-import { requiredVariable } from '../Config/variables.ts';
+import { type REST, Routes } from 'discord.js';
 import { logger } from '../Runtime/logger.ts';
 import { type CommandShape, sameCommands } from './commandSync.ts';
+import { discordRest } from './connection.ts';
 import { commandDefinitions } from './definitions.ts';
 
 const clearGlobalCommands = async (rest: REST, applicationId: string): Promise<void> => {
@@ -13,7 +13,7 @@ const clearGlobalCommands = async (rest: REST, applicationId: string): Promise<v
 };
 
 export const registerCommands = async (applicationId: string, guildId: string): Promise<void> => {
-    const rest = new REST({ version: '10' }).setToken(requiredVariable('BOT_TOKEN'));
+    const rest = discordRest();
     try {
         await clearGlobalCommands(rest, applicationId);
         const route = Routes.applicationGuildCommands(applicationId, guildId);

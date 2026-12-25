@@ -11,12 +11,16 @@ test('connects the database before Discord, answers health, and shuts down in or
     const exits = [];
     t.mock.method(process, 'exit', (code) => exits.push(code));
     let rejectLogin;
-    const bot = await loadBot(new DiscordWorld(), {
+    const world = new DiscordWorld();
+    const bot = await loadBot(world, {
         login: () =>
             new Promise((_resolve, reject) => {
                 rejectLogin = reject;
             }),
     });
+
+    const { discordAgent } = await import('../../Discord/connection.ts');
+    assert.equal(world.client.options.rest.agent, discordAgent);
 
     const events = bot.logs.events();
     assert.deepEqual(events.slice(0, 3), ['startup.begin', 'db.connected', 'health.listening']);
