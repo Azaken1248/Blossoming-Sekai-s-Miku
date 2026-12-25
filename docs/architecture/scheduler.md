@@ -1,6 +1,7 @@
 # Scheduler
 
-The bot runs the scheduler once at start and then every 60 minutes. Each run does three scans, in order:
+The bot runs the scheduler once at start and then every 60 minutes. Each run first closes the open
+tasks of deboarded members, then does three scans, in order:
 
 1. **Reminders.** Pending tasks with a deadline inside the reminder window get their first or final reminder (see
    [Reminders](../functional/reminders.md)).
@@ -23,7 +24,8 @@ The bot runs the scheduler once at start and then every 60 minutes. Each run doe
 
 ## Signals
 
-- Each run logs `scheduler.run` with how many reminders, strikes and notices it sent or failed, and how long it took.
+- Each run logs `scheduler.run` with how many tasks it closed for deboarded members, how many reminders, strikes and
+  notices it sent or failed, and how long it took.
   Every line from one run carries the same `runId`.
 - A failed run logs `scheduler.failed` and is reported to GlitchTip.
 - The bot's readiness check fails when the scheduler has not finished a run in two hours

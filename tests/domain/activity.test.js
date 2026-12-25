@@ -45,7 +45,7 @@ describe('history', () => {
         assert.deepEqual(Object.keys(HISTORY_ACTIONS), HISTORY_TYPES.slice(1));
         assert.deepEqual(historyActions('strikes'), ['strike.added', 'strike.removed', 'strike.forgiven']);
         assert.deepEqual(historyActions('hiatus'), ['hiatus.started', 'hiatus.denied', 'hiatus.ended']);
-        assert.equal(historyActions('tasks').length, 8);
+        assert.equal(historyActions('tasks').length, 9);
         assert.deepEqual(historyActions('membership'), [
             'member.onboarded',
             'member.reactivated',

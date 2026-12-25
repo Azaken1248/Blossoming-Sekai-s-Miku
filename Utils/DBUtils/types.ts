@@ -41,6 +41,7 @@ export interface FreeMember {
 }
 
 export interface Availability extends FreeMember {
+    readonly isDeboarded: boolean;
     readonly isFree: boolean;
     readonly activeTask: Task | null;
 }
@@ -94,6 +95,7 @@ export interface TaskRepository {
     complete(id: string): Promise<Task | null>;
     completeAndForgive(id: string): Promise<CompletedTask | null>;
     extend(id: string, extensionMs: number, seen?: SeenTask): Promise<ScheduledTask>;
+    excuseOpen(discordUserId: string): Promise<Task[]>;
     markLateAndStrike(id: string): Promise<MarkLateResult>;
     remove(id: string): Promise<RemoveResult>;
 }
@@ -106,6 +108,7 @@ export interface MemberRepository {
     isActive(discordId: string): Promise<boolean>;
     reactivate(discordId: string, username?: string): Promise<Member | null>;
     deboard(discordId: string, message: string): Promise<Member | null>;
+    listDeboardedWithOpenTasks(): Promise<string[]>;
     addStrike(discordId: string): Promise<number | null>;
     removeStrike(discordId: string): Promise<number | null>;
     countWithStrikes(): Promise<number>;

@@ -95,12 +95,12 @@ The scheduler runs once when the bot starts, then hourly, so run `ops/miku/miku 
 
 ### Members
 
-| #   | Do                                                  | Expect                                    |
-| --- | --------------------------------------------------- | ----------------------------------------- |
-| 1   | Owner `/deboard user:member`                        | Deboarded; their work stays in `/history` |
-| 2   | Owner `/onboard user:member` again                  | Back, with the same history               |
-| 3   | Member `/visibility setting:Private`, then `Public` | Each is confirmed                         |
-| 4   | Owner `/strike add`, `/strike list`                 | The strike shows in the list              |
+| #   | Do                                                  | Expect                                        |
+| --- | --------------------------------------------------- | --------------------------------------------- |
+| 1   | Owner `/deboard user:member` with an open task      | Deboarded; the reply names the task it closed |
+| 2   | Owner `/onboard user:member` again                  | Back, with the same history                   |
+| 3   | Member `/visibility setting:Private`, then `Public` | Each is confirmed                             |
+| 4   | Owner `/strike add`, `/strike list`                 | The strike shows in the list                  |
 
 ### Migrations
 

@@ -110,7 +110,7 @@ describe('members', () => {
         return {
             calls,
             entries: audit.entries,
-            ...createMemberService({ members: port, defaultFarewell: 'Farewell', audit }),
+            ...createMemberService({ members: port, tasks: port, defaultFarewell: 'Farewell', audit }),
         };
     };
 
@@ -139,13 +139,33 @@ describe('members', () => {
 
     test('deboards with the given or default message, recording the given one', async () => {
         const deboard = (_id, message) => member({ isDeboarded: true, deboardedMessage: message });
-        const run = (message) => service({ findByDiscordId: member(), deboard }).deboard('1', message);
-        const recorded = service({ findByDiscordId: member(), deboard });
+        const excuseOpen = [];
+        const run = (message) => service({ findByDiscordId: member(), deboard, excuseOpen }).deboard('1', message);
+        const recorded = service({ findByDiscordId: member(), deboard, excuseOpen });
         await recorded.deboard('1', 'Bye');
         assert.deepEqual(recorded.entries, [{ action: 'member.deboarded', target: { discordId: '1' }, reason: 'Bye' }]);
-        assert.deepEqual(await run('Bye'), { statusMessage: 'Bye' });
-        assert.deepEqual(await run(null), { statusMessage: 'Farewell' });
-        assert.deepEqual(await run(''), { statusMessage: 'Farewell' });
+        assert.deepEqual(await run('Bye'), { statusMessage: 'Bye', excused: [] });
+        assert.deepEqual(await run(null), { statusMessage: 'Farewell', excused: [] });
+        assert.deepEqual(await run(''), { statusMessage: 'Farewell', excused: [] });
+    });
+
+    test('deboarding excuses the open tasks and records each one', async () => {
+        const open = [task('a'), task('b', { taskName: 'Intro' })];
+        const run = service({ findByDiscordId: member(), deboard: member(), excuseOpen: open });
+        assert.deepEqual((await run.deboard('1', null)).excused, open);
+        assert.deepEqual(run.calls.at(-1), ['excuseOpen', '1']);
+        assert.deepEqual(run.entries.slice(1), [
+            {
+                action: 'task.excused',
+                target: { discordId: '1', taskId: 'a', taskTitle: 'skit' },
+                reason: 'Member deboarded',
+            },
+            {
+                action: 'task.excused',
+                target: { discordId: '1', taskId: 'b', taskTitle: 'Intro' },
+                reason: 'Member deboarded',
+            },
+        ]);
     });
 
     test('refuses to deboard a missing, deboarded or just deboarded member', async () => {
@@ -193,6 +213,7 @@ describe('members', () => {
         const answer = { isFree: true };
         assert.equal(await service({ findAvailability: answer }).availability('1'), answer);
         await refuses(service({ findAvailability: null }).availability('1'), 'MEMBER_NOT_FOUND');
+        await refuses(service({ findAvailability: { isDeboarded: true } }).availability('1'), 'MEMBER_DEBOARDED');
         const [a, b] = [{ isOnHiatus: false }, { isOnHiatus: true }];
         assert.deepEqual(await service({ listFree: [a, b] }).freeMembers(), { active: [a], onHiatus: [b] });
     });

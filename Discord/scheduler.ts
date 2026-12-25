@@ -22,6 +22,7 @@ export const SCHEDULER_INTERVAL_MS = SCHEDULER_INTERVAL_MINUTES * MINUTE;
 export const SCHEDULER_LEASE = 'scheduler';
 
 export interface RunTally {
+    excused: number;
     reminders: { sent: number; skipped: number; failed: number };
     overdue: Record<OverdueSkip, number> & { struck: number };
     notices: { sent: number; failed: number };
@@ -29,6 +30,7 @@ export interface RunTally {
 }
 
 const emptyTally = (): RunTally => ({
+    excused: 0,
     reminders: { sent: 0, skipped: 0, failed: 0 },
     overdue: { struck: 0, hiatus: 0, orphaned: 0, changed: 0, noMemberRecord: 0 },
     notices: { sent: 0, failed: 0 },
@@ -61,6 +63,12 @@ const demote = async (guild: GuildPort, task: Task, strikes: number): Promise<bo
         return false;
     }
 };
+
+const runExcused = (tally: RunTally, keepGoing: KeepGoing): Promise<boolean> =>
+    reminderService.excuseDeboarded((task) => {
+        tally.excused += 1;
+        logger.debug({ event: 'scheduler.task_excused', taskId: task.id, memberId: task.discordUserId });
+    }, keepGoing);
 
 const runReminders = async (guild: GuildPort, tally: RunTally, keepGoing: KeepGoing): Promise<boolean> => {
     const summary = await reminderService.sendReminders(
@@ -135,6 +143,7 @@ const runNotices = async (guild: GuildPort, tally: RunTally, keepGoing: KeepGoin
 const runAll = async (guild: GuildPort, keepGoing: KeepGoing): Promise<RunTally> => {
     const tally = emptyTally();
     tally.finished =
+        (await runExcused(tally, keepGoing)) &&
         (await runReminders(guild, tally, keepGoing)) &&
         (await runOverdue(tally, keepGoing)) &&
         (await runNotices(guild, tally, keepGoing));

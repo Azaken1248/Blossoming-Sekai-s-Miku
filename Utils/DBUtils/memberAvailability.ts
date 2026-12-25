@@ -15,7 +15,7 @@ export const createMemberAvailability = ({ tasks, members }: RepositoryDependenc
     listFree: async () => {
         const busyIds = await tasks.distinct('userId', { status: { $in: OPEN_STATUSES } });
         const stored = await members.aggregate<FreeRow>([
-            { $match: { _id: { $nin: busyIds } } },
+            { $match: { _id: { $nin: busyIds }, isDeboarded: { $ne: true } } },
             { $project: { _id: 0, discordId: 1, username: 1, isOnHiatus: 1 } },
             {
                 $lookup: {
@@ -49,6 +49,7 @@ export const createMemberAvailability = ({ tasks, members }: RepositoryDependenc
             discordId: stored.discordId,
             username: stored.username ?? null,
             isOnHiatus: stored.isOnHiatus ?? false,
+            isDeboarded: stored.isDeboarded ?? false,
             isFree: activeTask === null,
             activeTask: activeTask ? toTask(activeTask) : null,
             lastTask: lastTask ? toTask(lastTask) : null,

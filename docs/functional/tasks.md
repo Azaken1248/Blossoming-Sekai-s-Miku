@@ -28,7 +28,7 @@ deadline.
 | `PENDING`   | Assigned and not yet done. Has a deadline, or is paused while its member is on hiatus      |
 | `LATE`      | Its deadline passed before it was completed. Still open: it can be submitted and completed |
 | `COMPLETED` | Done. Has `completedAt`. A completed task can never be removed                             |
-| `EXCUSED`   | Kept for older records; no current flow sets it                                            |
+| `EXCUSED`   | Closed unfinished because its member was deboarded. Never reminded or struck               |
 
 ## Finishing
 
@@ -51,6 +51,15 @@ deadline.
 
 - Managers and owners remove a task that is not completed with `/removetask`. A completed task is permanent.
 - Removing is written to the audit trail as `task.removed`.
+
+## When a member is deboarded
+
+- Their open tasks, late ones included, become `EXCUSED` in the same step. The reply and the log channel name up to five
+  of them, so staff know what to hand over.
+- Each hourly run does the same for any deboarded member who still has an open task, such as one deboarded before this
+  rule existed.
+- `/onboard` brings the member back but not these tasks; assign them again if they are still wanted.
+- Each closed task is written to the audit trail as `task.excused`.
 
 ## Rules the database enforces
 
