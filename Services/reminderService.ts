@@ -1,14 +1,21 @@
 import type { MemberRepository, TaskRepository } from '../Utils/DBUtils/types.ts';
 import { type AuditTrail, strikeChange, taskTarget } from '../Utils/domain/audit.ts';
 import type { Member, ReminderThresholds, ReminderType, Task } from '../Utils/domain/model.ts';
+import { excuseTasks } from './excuseTasks.ts';
 import type { KeepGoing } from './leaseService.ts';
 
 interface Dependencies {
     readonly tasks: Pick<
         TaskRepository,
-        'dueReminders' | 'markReminderSent' | 'overdue' | 'markLateAndStrike' | 'lateNotices' | 'clearLateNotice'
+        | 'excuseOpen'
+        | 'dueReminders'
+        | 'markReminderSent'
+        | 'overdue'
+        | 'markLateAndStrike'
+        | 'lateNotices'
+        | 'clearLateNotice'
     >;
-    readonly members: Pick<MemberRepository, 'findByIds'>;
+    readonly members: Pick<MemberRepository, 'findByIds' | 'findByDiscordId' | 'listDeboardedWithOpenTasks'>;
     readonly thresholds: ReminderThresholds;
     readonly audit: AuditTrail;
 }
@@ -137,12 +144,27 @@ const announceLate =
         return { ...summary, finished };
     };
 
+const excuseDeboarded =
+    ({ tasks, members, audit }: Dependencies) =>
+    async (excused: (task: Task) => void, keepGoing = KEEP_GOING): Promise<boolean> => {
+        for (const discordId of await members.listDeboardedWithOpenTasks()) {
+            const closed = await audit.within(async (note) => {
+                const member = await members.findByDiscordId(discordId);
+                return member?.isDeboarded ? excuseTasks(tasks, discordId, note) : [];
+            });
+            closed.forEach(excused);
+            if (!(await keepGoing())) return false;
+        }
+        return true;
+    };
+
 export const createReminderService = (dependencies: Dependencies) => {
     const ownersOf: Owners = async (page) => {
         const found = await dependencies.members.findByIds([...new Set(page.map(({ memberId }) => memberId))]);
         return new Map(found.map((member) => [member.id, member]));
     };
     return {
+        excuseDeboarded: excuseDeboarded(dependencies),
         sendReminders: sendReminders(dependencies, ownersOf),
         strikeOverdue: strikeOverdue(dependencies, ownersOf),
         announceLate: announceLate(dependencies),

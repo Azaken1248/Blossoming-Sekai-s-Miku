@@ -25,17 +25,17 @@ export const handleOnboard = (interaction: CommandInteraction) =>
 
 const deboard = async (interaction: CommandInteraction) => {
     const target = interaction.options.getUser('user', true);
-    let statusMessage;
+    let result;
     try {
-        ({ statusMessage } = await memberService.deboard(
+        result = await memberService.deboard(
             target.id,
             cleanText(interaction.options.getString('message'), TEXT_LIMITS.deboardMessage),
-        ));
+        );
     } catch (error) {
         return refusalFor(error, membership.deboardRefusals(target.id));
     }
-    await logAction(interaction.guild, membership.deboardedLog(target.id), interaction.user);
-    return membership.deboarded(target.id, statusMessage);
+    await logAction(interaction.guild, membership.deboardedLog(target.id, result.excused), interaction.user);
+    return membership.deboarded(target.id, result.statusMessage, result.excused);
 };
 
 export const handleDeboard = (interaction: CommandInteraction) =>

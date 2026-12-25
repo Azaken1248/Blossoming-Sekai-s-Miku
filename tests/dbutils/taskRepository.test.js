@@ -230,6 +230,7 @@ describe('reading tasks', () => {
             discordId: '11',
             username: null,
             isOnHiatus: false,
+            isDeboarded: false,
             isFree: true,
             activeTask: null,
             lastTask: null,

@@ -32,6 +32,10 @@ const task = (id, fields = {}) => ({
 const GUILD = '800000000000000001';
 const service = {};
 const resetService = () => {
+    service.excuseDeboarded = async (excused) => {
+        excused(task('5'));
+        return true;
+    };
     service.sendReminders = async ({ send, skip }) => {
         await send(task('1'), 'first');
         skip(task('2'));
@@ -76,7 +80,7 @@ const channel = (fails = false) => {
 before(async () => {
     scheduler = await import('../../Discord/scheduler.ts');
     const { leaseService, reminderService } = await import('../../Services/index.ts');
-    for (const name of ['sendReminders', 'strikeOverdue', 'announceLate']) {
+    for (const name of ['excuseDeboarded', 'sendReminders', 'strikeOverdue', 'announceLate']) {
         mock.method(reminderService, name, (...args) => service[name](...args));
     }
     mock.method(leaseService, 'hold', (...args) => service.hold(...args));
@@ -130,7 +134,7 @@ describe('runScheduler', () => {
             };
             return work(keepGoing);
         };
-        for (const name of ['sendReminders', 'strikeOverdue', 'announceLate']) {
+        for (const name of ['excuseDeboarded', 'sendReminders', 'strikeOverdue', 'announceLate']) {
             const original = service[name];
             service[name] = async (handlers, keepGoing) => {
                 await keepGoing();
@@ -139,12 +143,13 @@ describe('runScheduler', () => {
         }
         const tally = await scheduler.runScheduler(clientWith(), GUILD, true);
         assert.deepEqual(tally, {
+            excused: 1,
             reminders: { sent: 1, skipped: 1, failed: 0 },
             overdue: { struck: 1, hiatus: 1, orphaned: 1, changed: 1, noMemberRecord: 1 },
             notices: { sent: 1, failed: 0 },
             finished: true,
         });
-        assert.equal(checks.length, 3);
+        assert.equal(checks.length, 4);
         assert.deepEqual(
             logs.lines.map(({ level, event, reason }) => [level, event, reason]),
             [
@@ -173,6 +178,7 @@ describe('runScheduler', () => {
         });
         await scheduler.runScheduler(clientWith(), GUILD);
         assert.deepEqual(logs.events(), [
+            'scheduler.task_excused',
             'scheduler.reminder_sent',
             'scheduler.reminder_skipped',
             'scheduler.task_late',
@@ -293,6 +299,13 @@ describe('runScheduler', () => {
         service.sendReminders = async () => ({ done: 0, skipped: 0, failed: 0, finished: true });
         service.strikeOverdue = async () => ({ done: 0, skipped: 0, failed: 0, finished: false });
         called.length = 0;
+        assert.equal((await scheduler.runScheduler(clientWith(), GUILD)).finished, false);
+        assert.deepEqual(called, []);
+        service.excuseDeboarded = async () => false;
+        service.sendReminders = async () => {
+            called.push('reminders');
+            return { done: 0, skipped: 0, failed: 0, finished: true };
+        };
         assert.equal((await scheduler.runScheduler(clientWith(), GUILD)).finished, false);
         assert.deepEqual(called, []);
     });

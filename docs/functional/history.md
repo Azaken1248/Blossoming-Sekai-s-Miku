@@ -5,7 +5,7 @@
 - `/tasks` lists a member's tasks in detail.
 - `/history` pages through finished and open tasks, filtered by member, task name, status or role.
 - `/checkfree` lists members with no active task, free members before those on hiatus, each with their most recently
-  completed task.
+  completed task. Deboarded members are left out.
 
 ## In the API
 

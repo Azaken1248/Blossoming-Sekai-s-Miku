@@ -69,7 +69,12 @@ export const leaseService = createLeaseService({
     ttlMs: SCHEDULER_LEASE_MINUTES * MINUTE,
 });
 export const memberDirectoryService = createMemberDirectoryService({ directory: memberDirectory, clock });
-export const memberService = createMemberService({ members, defaultFarewell: DEFAULT_DEBOARDED_MESSAGE, audit });
+export const memberService = createMemberService({
+    members,
+    tasks,
+    defaultFarewell: DEFAULT_DEBOARDED_MESSAGE,
+    audit,
+});
 export const recordService = createRecordService({ records: apiRecords, rules, clock, audit });
 export const reminderService = createReminderService({ tasks, members, thresholds: REMINDER_THRESHOLDS, audit });
 export const strikeService = createStrikeService({ members, audit });

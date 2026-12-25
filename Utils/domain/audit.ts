@@ -19,6 +19,7 @@ export type AuditAction =
     | 'task.assigned'
     | 'task.removed'
     | 'task.completed'
+    | 'task.excused'
     | 'task.extended'
     | 'submission.approved'
     | 'submission.denied'

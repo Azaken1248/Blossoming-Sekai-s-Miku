@@ -96,6 +96,10 @@ export const notFound = (targetId: string) => ({
     content: `I couldn't find any profile for <@${targetId}>. Maybe they haven't joined the team yet?`,
 });
 
+export const deboarded = (targetId: string) => ({
+    content: `<@${targetId}> has been deboarded, so they can't get new tasks. \`/onboard\` brings them back~`,
+});
+
 export const AVAILABILITY_FAILED = {
     content: 'O-Oh no! Something went wrong while checking for available users... 😢',
 };

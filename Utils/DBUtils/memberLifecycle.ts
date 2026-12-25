@@ -5,7 +5,7 @@ import { toMember } from './mappers.ts';
 import { decrementStrikes, incrementStrikes } from './strikeUpdates.ts';
 import type { MemberRepository } from './types.ts';
 
-type MemberLifecycle = Pick<MemberRepository, 'findOrCreate' | 'reactivate' | 'deboard' | 'addStrike' | 'removeStrike'>;
+type MemberLifecycle = Pick<MemberRepository, 'findOrCreate' | 'reactivate' | 'addStrike' | 'removeStrike'>;
 
 export const createMemberLifecycle = ({ members, clock }: RepositoryDependencies): MemberLifecycle => ({
     findOrCreate: async (discordId, username) => {
@@ -36,17 +36,6 @@ export const createMemberLifecycle = ({ members, clock }: RepositoryDependencies
                     deboardedAt: null,
                     ...(username ? { username, searchGrams: searchGramsOf(discordId, username) } : {}),
                 },
-                { returnDocument: 'after' },
-            )
-            .lean<StoredMember>();
-        return stored ? toMember(stored) : null;
-    },
-
-    deboard: async (discordId, message) => {
-        const stored = await members
-            .findOneAndUpdate(
-                { discordId, isDeboarded: { $ne: true } },
-                { isDeboarded: true, deboardedAt: clock.now(), deboardedMessage: message },
                 { returnDocument: 'after' },
             )
             .lean<StoredMember>();

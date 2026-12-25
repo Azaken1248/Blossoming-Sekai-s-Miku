@@ -42,6 +42,7 @@ export const createMemberReadService = ({ members }: { readonly members: Members
         availability: async (discordId: string): Promise<Availability> => {
             const availability = await members.findAvailability(discordId);
             if (!availability) throw new DomainError('MEMBER_NOT_FOUND');
+            if (availability.isDeboarded) throw new DomainError('MEMBER_DEBOARDED');
             return availability;
         },
 

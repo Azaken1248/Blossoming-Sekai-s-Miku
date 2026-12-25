@@ -11,6 +11,8 @@ deadline has passed as late. How it does this safely is on [Scheduler](../archit
   before. The final reminder is a day before for all of them.
 - If both are due in the same run, only the final one is sent.
 - Each reminder is sent once. A message Discord refuses is tried again on the next run.
+- A deboarded member gets no reminders, strikes or notices: their open tasks are closed
+  (see [Tasks](./tasks.md#when-a-member-is-deboarded)).
 - A paused task gets no reminders. When a hiatus ends, the reminders are set again from the new deadline.
 - Extending a task does not resend a reminder already sent.
 

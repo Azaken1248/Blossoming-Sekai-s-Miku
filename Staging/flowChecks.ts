@@ -86,9 +86,10 @@ export const flowChecks = (services: ServicesUsed, flow: Flow): Check[] => {
             },
         },
         {
-            name: 'Rules: a deboarded member gets no tasks',
+            name: 'Rules: a deboarded member keeps no open tasks and gets no new ones',
             run: async () => {
-                await memberService.deboard(discordId, null);
+                await assign('left open');
+                expect((await memberService.deboard(discordId, null)).excused.length, 2, 'the tasks closed');
                 expect(await refusal(assign('refused')), 'MEMBER_DEBOARDED', 'the answer after deboarding');
             },
         },

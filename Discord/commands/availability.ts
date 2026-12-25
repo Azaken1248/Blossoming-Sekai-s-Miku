@@ -44,6 +44,7 @@ const checkFree = async (interaction: CommandInteraction, target: AvatarUser | n
         return target ? await checkMember(target) : await checkEveryone(interaction);
     } catch (error) {
         if (target && isDomainError(error, 'MEMBER_NOT_FOUND')) return view.notFound(target.id);
+        if (target && isDomainError(error, 'MEMBER_DEBOARDED')) return view.deboarded(target.id);
         logger.error({ event: 'checkfree.failed', err: error });
         return view.AVAILABILITY_FAILED;
     }

@@ -110,7 +110,7 @@ describe('approvals', () => {
 describe('reminders', () => {
     const THRESHOLDS = { SHORT_TASK: {} };
     const owned = (id, memberId, extra = {}) => task(id, { memberId, ...extra });
-    const service = ({ pages = {}, results = {} } = {}, found = [member()]) => {
+    const service = ({ pages = {}, results = {}, open = {} } = {}, found = [member()]) => {
         const calls = [];
         const scan = (name) =>
             async function* (...args) {
@@ -127,11 +127,16 @@ describe('reminders', () => {
             dueReminders: scan('dueReminders'),
             overdue: scan('overdue'),
             lateNotices: scan('lateNotices'),
+            excuseOpen: record('excuseOpen', (id) => open[id]),
             markReminderSent: record('markReminderSent'),
             clearLateNotice: record('clearLateNotice'),
             markLateAndStrike: record('markLateAndStrike', (id) => results[id] ?? { outcome: 'late', change: null }),
         };
-        const members = fakes({ findByIds: (ids) => found.filter(({ id }) => ids.includes(id)) });
+        const members = fakes({
+            findByIds: (ids) => found.filter(({ id }) => ids.includes(id)),
+            findByDiscordId: (id) => found.find(({ discordId }) => discordId === id) ?? null,
+            listDeboardedWithOpenTasks: () => Object.keys(open),
+        });
         const audit = fakeAudit();
         return {
             calls,
@@ -167,6 +172,41 @@ describe('reminders', () => {
             checks: () => checks,
         };
     };
+
+    describe('excusing the tasks of deboarded members', () => {
+        const open = { 1: [task('a'), task('b')], 2: [task('c', { discordUserId: '2' })] };
+        const deboarded = (discordId) => member({ id: `m${discordId}`, discordId, isDeboarded: true });
+
+        test('excuses every open task and records each one', async () => {
+            const run = service({ open }, [deboarded('1'), deboarded('2')]);
+            const excused = [];
+            assert.equal(await run.excuseDeboarded((closed) => excused.push(closed.id)), true);
+            assert.deepEqual(excused, ['a', 'b', 'c']);
+            assert.deepEqual(
+                run.entries.map(({ action, target, reason }) => [action, target.discordId, target.taskId, reason]),
+                [
+                    ['task.excused', '1', 'a', 'Member deboarded'],
+                    ['task.excused', '1', 'b', 'Member deboarded'],
+                    ['task.excused', '2', 'c', 'Member deboarded'],
+                ],
+            );
+        });
+
+        test('leaves someone who came back, or is gone, alone', async () => {
+            const run = service({ open }, [member()]);
+            const excused = [];
+            assert.equal(await run.excuseDeboarded((closed) => excused.push(closed.id)), true);
+            assert.deepEqual([excused, run.calls, run.entries], [[], [], []]);
+        });
+
+        test('stops when the lease is lost', async () => {
+            const run = service({ open }, [deboarded('1'), deboarded('2')]);
+            const excused = [];
+            const lease = counting([false]);
+            assert.equal(await run.excuseDeboarded((closed) => excused.push(closed.id), lease.keepGoing), false);
+            assert.deepEqual(excused, ['a', 'b']);
+        });
+    });
 
     test('sends due reminders page by page, marking only those delivered and skipping members on hiatus', async () => {
         const run = service(
