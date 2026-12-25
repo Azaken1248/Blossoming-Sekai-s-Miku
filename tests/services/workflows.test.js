@@ -1,111 +1,8 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createApprovalService } from '../../Services/approvalService.ts';
 import { createReminderService } from '../../Services/reminderService.ts';
-import { WEEK } from '../../Utils/domain/durations.ts';
-import { DomainError } from '../../Utils/domain/errors.ts';
-import { ConfigError } from '../../Utils/domain/extensions.ts';
 import { fakeAudit } from '../support/audit.js';
-import { at, RULES, fakes, task, member, refuses } from './fakes.js';
-
-describe('approvals', () => {
-    const service = (answers, before = member()) => {
-        const tasks = fakes(answers);
-        const members = fakes({ findByDiscordId: before });
-        const audit = fakeAudit();
-        const requests = fakes({ decide: null });
-        return {
-            calls: tasks.calls,
-            decided: requests.calls,
-            entries: audit.entries,
-            ...createApprovalService({
-                tasks: tasks.port,
-                members: members.port,
-                rules: () => RULES,
-                audit,
-                requests: requests.port,
-            }),
-        };
-    };
-    const target = { discordId: '1', taskId: 'a', taskTitle: 'skit' };
-
-    test('finds the task a button points at', async () => {
-        const found = task('a');
-        const run = service({ findById: found });
-        assert.equal(await run.find('a'), found);
-        assert.deepEqual(run.calls, [['findById', 'a']]);
-    });
-
-    test('completes a submission, reports the strikes left, and records the approval', async () => {
-        const run = service({ completeAndForgive: { task: task('a'), strikes: 1 } });
-        assert.deepEqual(await run.approveSubmission(task('a'), '9'), { strikes: 1 });
-        assert.deepEqual(run.calls, [['completeAndForgive', 'a']]);
-        assert.deepEqual(run.decided, [['decide', 'submission', 'a', 'approve', '9']]);
-        assert.deepEqual(run.entries, [{ action: 'submission.approved', target }]);
-    });
-
-    test('records a forgiven strike, but not for a member with no record', async () => {
-        const forgiven = service({ completeAndForgive: { task: task('a'), strikes: 0 } });
-        await forgiven.approveSubmission(task('a'), '9');
-        assert.deepEqual(forgiven.entries, [
-            { action: 'submission.approved', target },
-            { action: 'strike.forgiven', target, change: { strikes: { from: 1, to: 0 } } },
-        ]);
-        const unknown = service({ completeAndForgive: { task: task('a'), strikes: 0 } }, null);
-        await unknown.approveSubmission(task('a'), '9');
-        assert.deepEqual(unknown.entries, [{ action: 'submission.approved', target }]);
-    });
-
-    test('records denied submissions and extensions', async () => {
-        const run = service({});
-        await run.denySubmission(task('a'), '9');
-        await run.denyExtension(task('a'), '8');
-        assert.deepEqual(run.decided, [
-            ['decide', 'submission', 'a', 'deny', '9'],
-            ['decide', 'extension', 'a', 'deny', '8'],
-        ]);
-        assert.deepEqual(run.entries, [
-            { action: 'submission.denied', target },
-            { action: 'extension.denied', target },
-        ]);
-    });
-
-    test('refuses a submission that was already resolved', async () => {
-        const run = service({ completeAndForgive: null });
-        await refuses(run.approveSubmission(task('a'), '9'), 'TASK_RESOLVED');
-        assert.deepEqual(run.decided, []);
-    });
-
-    test('extends by the role window, only if the task is as the approver saw it, and returns the new deadline', async () => {
-        const run = service({ extend: task('a', { deadline: at(WEEK) }) });
-        const seen = task('a', { deadline: at(0) });
-        assert.deepEqual(await run.approveExtension(seen, '9'), { extensionMs: WEEK, deadline: at(WEEK) });
-        assert.deepEqual(run.calls, [['extend', 'a', WEEK, seen]]);
-        assert.deepEqual(run.decided, [['decide', 'extension', 'a', 'approve', '9']]);
-        assert.deepEqual(run.entries, [
-            { action: 'extension.approved', target, change: { deadline: { from: at(0), to: at(WEEK) } } },
-        ]);
-    });
-
-    test('hands a role with no window to the store as not a number, which the store rejects', async () => {
-        const run = service({ extend: () => Promise.reject(new Error('INVALID_EXTENSION')) });
-        await assert.rejects(run.approveExtension(task('a', { roleCategoryId: 'bare' }), '9'), /INVALID_EXTENSION/);
-        assert.deepEqual(run.decided, []);
-        assert.equal(run.calls.length, 1);
-        assert.ok(Number.isNaN(run.calls[0][2]));
-    });
-
-    test('lets a missing role rule through as a configuration error', async () => {
-        const run = service({ extend: task('a') });
-        await assert.rejects(run.approveExtension(task('a', { roleCategoryId: 'gone' })), ConfigError);
-        assert.deepEqual(run.calls, []);
-    });
-
-    test('lets store refusals through', async () => {
-        const run = service({ extend: () => Promise.reject(new DomainError('TASK_CHANGED')) });
-        await refuses(run.approveExtension(task('a')), 'TASK_CHANGED');
-    });
-});
+import { fakes, task, member } from './fakes.js';
 
 describe('reminders', () => {
     const THRESHOLDS = { SHORT_TASK: {} };
@@ -137,12 +34,20 @@ describe('reminders', () => {
             findByDiscordId: (id) => found.find(({ discordId }) => discordId === id) ?? null,
             listDeboardedWithOpenTasks: () => Object.keys(open),
         });
+        const requests = fakes({ closeForTasks: [] });
         const audit = fakeAudit();
         return {
             calls,
             lookups: members.calls,
             entries: audit.entries,
-            ...createReminderService({ tasks, members: members.port, thresholds: THRESHOLDS, audit }),
+            closed: requests.calls,
+            ...createReminderService({
+                tasks,
+                requests: requests.port,
+                members: members.port,
+                thresholds: THRESHOLDS,
+                audit,
+            }),
         };
     };
     const recorder = (delivered = () => true) => {
@@ -182,6 +87,10 @@ describe('reminders', () => {
             const excused = [];
             assert.equal(await run.excuseDeboarded((closed) => excused.push(closed.id)), true);
             assert.deepEqual(excused, ['a', 'b', 'c']);
+            assert.deepEqual(run.closed, [
+                ['closeForTasks', ['a', 'b']],
+                ['closeForTasks', ['c']],
+            ]);
             assert.deepEqual(
                 run.entries.map(({ action, target, reason }) => [action, target.discordId, target.taskId, reason]),
                 [

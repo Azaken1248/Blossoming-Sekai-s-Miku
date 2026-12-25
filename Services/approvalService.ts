@@ -1,9 +1,10 @@
-import type { TaskRequestRepository } from '../Utils/DBUtils/taskRequests.ts';
+import type { TaskRequest, TaskRequestRepository } from '../Utils/DBUtils/taskRequests.ts';
 import type { MemberRepository, TaskRepository, TaskWithMember } from '../Utils/DBUtils/types.ts';
+import { isOpen } from '../Utils/domain/assignments.ts';
 import { type AuditTrail, strikeChange, taskTarget } from '../Utils/domain/audit.ts';
 import { DomainError } from '../Utils/domain/errors.ts';
 import { resolveExtensionMs } from '../Utils/domain/extensions.ts';
-import type { RoleRules, Task } from '../Utils/domain/model.ts';
+import type { HiatusDecision, RoleRules, Task } from '../Utils/domain/model.ts';
 import type { TaskRequestKind } from '../Utils/domain/requests.ts';
 
 interface Dependencies {
@@ -11,7 +12,7 @@ interface Dependencies {
     readonly members: Pick<MemberRepository, 'findByDiscordId'>;
     readonly rules: () => RoleRules;
     readonly audit: AuditTrail;
-    readonly requests: Pick<TaskRequestRepository, 'decide'>;
+    readonly requests: Pick<TaskRequestRepository, 'find' | 'latestFor' | 'decide'>;
 }
 
 export interface ExtensionApproved {
@@ -19,36 +20,54 @@ export interface ExtensionApproved {
     readonly deadline: Date;
 }
 
+export interface AskedApproval {
+    readonly task: Task;
+    readonly request: TaskRequest | null;
+}
+
+export interface FoundApproval {
+    readonly task: TaskWithMember | null;
+    readonly request: TaskRequest | null;
+}
+
+const findApproval =
+    ({ tasks, requests }: Pick<Dependencies, 'tasks' | 'requests'>) =>
+    async (kind: TaskRequestKind, id: string): Promise<FoundApproval> => {
+        const stored = await requests.find(kind, id);
+        const task = await tasks.findById(stored?.taskId ?? id);
+        if (stored || !task) return { task, request: stored };
+        return { task, request: await requests.latestFor(kind, task) };
+    };
+
 export const createApprovalService = ({ tasks, members, rules, audit, requests }: Dependencies) => {
-    const deny = (task: Task, kind: TaskRequestKind, decidedBy: string): Promise<void> =>
-        audit.within(async (note) => {
-            await requests.decide(kind, task.id, 'deny', decidedBy);
-            note({
-                action: kind === 'submission' ? 'submission.denied' : 'extension.denied',
-                target: taskTarget(task),
-            });
-        });
+    const settle = async ({ request }: AskedApproval, decision: HiatusDecision, decidedBy: string): Promise<void> => {
+        if (request && !(await requests.decide(request.id, decision, decidedBy))) {
+            throw new DomainError('REQUEST_DECIDED');
+        }
+    };
 
     return {
-        find: (taskId: string): Promise<TaskWithMember | null> => tasks.findById(taskId),
+        find: findApproval({ tasks, requests }),
 
-        approveSubmission: (task: Task, decidedBy: string): Promise<{ strikes: number | null }> =>
+        approveSubmission: (asked: AskedApproval, decidedBy: string): Promise<{ strikes: number | null }> =>
             audit.within(async (note) => {
+                const { task } = asked;
+                await settle(asked, 'approve', decidedBy);
                 const before = await members.findByDiscordId(task.discordUserId);
                 const completed = await tasks.completeAndForgive(task.id);
                 if (!completed) throw new DomainError('TASK_RESOLVED');
-                await requests.decide('submission', task.id, 'approve', decidedBy);
                 note({ action: 'submission.approved', target: taskTarget(task) });
                 const forgiven = before ? strikeChange(before.strikes, completed.strikes) : null;
                 if (forgiven) note({ action: 'strike.forgiven', target: taskTarget(task), change: forgiven });
                 return { strikes: completed.strikes };
             }),
 
-        approveExtension: (task: Task, decidedBy: string): Promise<ExtensionApproved> =>
+        approveExtension: (asked: AskedApproval, decidedBy: string): Promise<ExtensionApproved> =>
             audit.within(async (note) => {
+                const { task } = asked;
+                await settle(asked, 'approve', decidedBy);
                 const extensionMs = resolveExtensionMs(task, { RULES: rules() }) ?? Number.NaN;
                 const updated = await tasks.extend(task.id, extensionMs, task);
-                await requests.decide('extension', task.id, 'approve', decidedBy);
                 note({
                     action: 'extension.approved',
                     target: taskTarget(task),
@@ -57,8 +76,15 @@ export const createApprovalService = ({ tasks, members, rules, audit, requests }
                 return { extensionMs, deadline: updated.deadline };
             }),
 
-        denySubmission: (task: Task, decidedBy: string) => deny(task, 'submission', decidedBy),
-        denyExtension: (task: Task, decidedBy: string) => deny(task, 'extension', decidedBy),
+        deny: (kind: TaskRequestKind, asked: AskedApproval, decidedBy: string): Promise<void> =>
+            audit.within(async (note) => {
+                await settle(asked, 'deny', decidedBy);
+                if (!isOpen(asked.task)) throw new DomainError('TASK_RESOLVED');
+                note({
+                    action: kind === 'submission' ? 'submission.denied' : 'extension.denied',
+                    target: taskTarget(asked.task),
+                });
+            }),
     };
 };
 

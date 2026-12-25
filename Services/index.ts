@@ -35,6 +35,7 @@ import { createLeaseService } from './leaseService.ts';
 import { createMemberDirectoryService } from './memberDirectoryService.ts';
 import { createMemberService } from './memberService.ts';
 import { createReminderService } from './reminderService.ts';
+import { createRequestCardService } from './requestCardService.ts';
 import { createStrikeService } from './strikeService.ts';
 import { createSubmissionService } from './submissionService.ts';
 import { createVisibilityService } from './visibilityService.ts';
@@ -53,7 +54,7 @@ export const apiKeyService = createApiKeyService({
 });
 export const approvalService = createApprovalService({ tasks, members, rules, audit, requests: taskRequests });
 export const auditService = createAuditService({ audit });
-export const assignmentService = createAssignmentService({ tasks, members, rules, audit });
+export const assignmentService = createAssignmentService({ tasks, members, requests: taskRequests, rules, audit });
 export const bulkAssignSessionService = createBulkAssignSessionService({
     sessions: bulkAssignSessions,
     clock,
@@ -72,11 +73,19 @@ export const memberDirectoryService = createMemberDirectoryService({ directory: 
 export const memberService = createMemberService({
     members,
     tasks,
+    requests: taskRequests,
     defaultFarewell: DEFAULT_DEBOARDED_MESSAGE,
     audit,
 });
 export const recordService = createRecordService({ records: apiRecords, rules, clock, audit });
-export const reminderService = createReminderService({ tasks, members, thresholds: REMINDER_THRESHOLDS, audit });
+export const reminderService = createReminderService({
+    tasks,
+    requests: taskRequests,
+    members,
+    thresholds: REMINDER_THRESHOLDS,
+    audit,
+});
+export const requestCardService = createRequestCardService({ requests: taskRequests, clock });
 export const strikeService = createStrikeService({ members, audit });
 export const submissionService = createSubmissionService({ tasks, requests: taskRequests });
 export const visibilityService = createVisibilityService({ records: visibility });

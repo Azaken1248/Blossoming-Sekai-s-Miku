@@ -25,10 +25,18 @@ export interface InteractionMember {
     readonly roles: readonly string[] | { readonly cache: { keys(): IterableIterator<string> } };
 }
 
+export interface ChannelPort extends Sendable {
+    send(payload: Payload): Promise<{ readonly id: string }>;
+    readonly messages: {
+        fetch(options: { readonly message: string; readonly force: boolean }): Promise<unknown>;
+        edit(messageId: string, payload: Payload): Promise<unknown>;
+    };
+}
+
 export interface GuildPort {
     readonly channels: {
-        readonly cache: { get(id: string): Sendable | undefined };
-        fetch(id: string): Promise<Sendable | null>;
+        readonly cache: { get(id: string): ChannelPort | undefined };
+        fetch(id: string): Promise<ChannelPort | null>;
     };
     readonly members: {
         readonly cache?: { get(id: string): MemberPort | undefined };

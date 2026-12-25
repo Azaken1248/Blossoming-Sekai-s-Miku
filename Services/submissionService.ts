@@ -1,4 +1,4 @@
-import type { TaskRequestRepository } from '../Utils/DBUtils/taskRequests.ts';
+import type { OpenedRequest, TaskRequestRepository } from '../Utils/DBUtils/taskRequests.ts';
 import type { TaskRepository } from '../Utils/DBUtils/types.ts';
 import { DomainError } from '../Utils/domain/errors.ts';
 import { type NonEmpty, isNonEmpty } from '../Utils/domain/lists.ts';
@@ -6,12 +6,7 @@ import type { Task } from '../Utils/domain/model.ts';
 
 interface Dependencies {
     readonly tasks: Pick<TaskRepository, 'setSubmissionChannel' | 'listOpen'>;
-    readonly requests: Pick<TaskRequestRepository, 'open' | 'withdraw'>;
-}
-
-export interface OpenedRequest {
-    readonly requestId: string;
-    readonly created: boolean;
+    readonly requests: Pick<TaskRequestRepository, 'open'>;
 }
 
 export interface SubmissionRequest {
@@ -60,11 +55,7 @@ export const createSubmissionService = ({ tasks, requests }: Dependencies) => {
                 reason: null,
                 channelId: request.channelId ?? null,
             });
-            return { kind: 'request', task, requestId: opened.request.id, created: opened.created };
-        },
-
-        withdraw: async ({ requestId, created }: OpenedRequest): Promise<void> => {
-            if (created) await requests.withdraw(requestId);
+            return { kind: 'request', task, ...opened };
         },
     };
 };

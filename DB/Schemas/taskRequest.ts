@@ -18,6 +18,7 @@ export interface StoredTaskRequest {
     status: StoredRequestStatus;
     decidedBy?: string;
     decidedAt?: Date;
+    messageId?: string;
 }
 
 const taskRequestSchema = new mongoose.Schema<StoredTaskRequest>(
@@ -32,6 +33,7 @@ const taskRequestSchema = new mongoose.Schema<StoredTaskRequest>(
         status: { type: String, required: true, enum: STORED_REQUEST_STATUSES },
         decidedBy: String,
         decidedAt: Date,
+        messageId: String,
     },
     { versionKey: false, strict: 'throw' },
 );

@@ -1,5 +1,6 @@
-import type { MemberRepository, TaskRepository } from '../Utils/DBUtils/types.ts';
+import type { MemberRepository } from '../Utils/DBUtils/types.ts';
 import type { AuditTrail } from '../Utils/domain/audit.ts';
+import type { ExcusalStores } from './excuseTasks.ts';
 import { createMemberReadService } from './memberReadService.ts';
 import { createMembershipService } from './membershipService.ts';
 
@@ -18,9 +19,8 @@ type Members = Pick<
     | 'listFree'
 >;
 
-interface Dependencies {
+interface Dependencies extends ExcusalStores {
     readonly members: Members;
-    readonly tasks: Pick<TaskRepository, 'excuseOpen'>;
     readonly defaultFarewell: string;
     readonly audit: AuditTrail;
 }

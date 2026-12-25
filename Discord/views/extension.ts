@@ -1,4 +1,5 @@
 import { EmbedBuilder } from 'discord.js';
+import type { ExtensionOutcome } from '../../Services/extensionService.ts';
 import { taskTitle } from '../../Utils/domain/assignments.ts';
 import { MAX_EXTENSIONS_PER_TASK, msToDays } from '../../Utils/domain/extensions.ts';
 import type { Task } from '../../Utils/domain/model.ts';
@@ -24,7 +25,11 @@ export const EXTENSION_REFUSALS: Wording = {
     TASK_PAUSED: () => PAUSED_REFUSAL,
 };
 
-export const extensionReview = (discordId: string, task: Task, extensionMs: number | undefined, reason: string) => {
+export const extensionReview = (
+    discordId: string,
+    { task, extensionMs, request }: ExtensionOutcome,
+    reason: string,
+) => {
     const embed = new EmbedBuilder()
         .setTitle('🌸 Extension Request ♪')
         .setColor(0x39c5bb)
@@ -39,9 +44,13 @@ export const extensionReview = (discordId: string, task: Task, extensionMs: numb
             { name: 'Reason', value: reason, inline: false },
         )
         .setTimestamp();
-    return { embeds: [embed], components: [decisionRow('extension', task.id)] };
+    return { embeds: [embed], components: [decisionRow('extension', request.id)] };
 };
 
 export const extensionRequested = (task: Task): Reply => ({
     content: `✅ Extension request sent for **${taskTitle(task)}**! Don't worry, everyone needs extra time sometimes~ ♪`,
+});
+
+export const extensionWaiting = (task: Task): Reply => ({
+    content: `⏳ An extension for **${taskTitle(task)}** is already waiting for an answer, so I kept your first request. Hang tight~ ♪`,
 });

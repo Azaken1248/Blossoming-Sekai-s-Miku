@@ -1,7 +1,7 @@
 import type { MemberRepository, TaskRepository } from '../Utils/DBUtils/types.ts';
 import { type AuditTrail, strikeChange, taskTarget } from '../Utils/domain/audit.ts';
 import type { Member, ReminderThresholds, ReminderType, Task } from '../Utils/domain/model.ts';
-import { excuseTasks } from './excuseTasks.ts';
+import { type ExcusalStores, excuseTasks } from './excuseTasks.ts';
 import type { KeepGoing } from './leaseService.ts';
 
 interface Dependencies {
@@ -15,6 +15,7 @@ interface Dependencies {
         | 'lateNotices'
         | 'clearLateNotice'
     >;
+    readonly requests: ExcusalStores['requests'];
     readonly members: Pick<MemberRepository, 'findByIds' | 'findByDiscordId' | 'listDeboardedWithOpenTasks'>;
     readonly thresholds: ReminderThresholds;
     readonly audit: AuditTrail;
@@ -145,12 +146,12 @@ const announceLate =
     };
 
 const excuseDeboarded =
-    ({ tasks, members, audit }: Dependencies) =>
+    ({ tasks, requests, members, audit }: Dependencies) =>
     async (excused: (task: Task) => void, keepGoing = KEEP_GOING): Promise<boolean> => {
         for (const discordId of await members.listDeboardedWithOpenTasks()) {
             const closed = await audit.within(async (note) => {
                 const member = await members.findByDiscordId(discordId);
-                return member?.isDeboarded ? excuseTasks(tasks, discordId, note) : [];
+                return member?.isDeboarded ? (await excuseTasks({ tasks, requests }, discordId, note)).excused : [];
             });
             closed.forEach(excused);
             if (!(await keepGoing())) return false;
