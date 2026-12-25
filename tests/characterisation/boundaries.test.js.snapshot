@@ -3354,7 +3354,7 @@ exports[`limits and options > /extension quotes the editor MV window for an MV t
   "database": {
     "assignments": [
       {
-        "_id": "<id 1>",
+        "_id": "<id 2>",
         "assignedAt": "2026-06-12T12:00:00.000Z",
         "completedAt": null,
         "createdAt": "2026-06-15T12:00:00.000Z",
@@ -3374,20 +3374,21 @@ exports[`limits and options > /extension quotes the editor MV window for an MV t
         "taskName": "",
         "taskType": "color_mv",
         "updatedAt": "2026-06-15T12:00:00.000Z",
-        "userId": "<id 2>"
+        "userId": "<id 3>"
       }
     ],
     "taskRequests": [
       {
-        "_id": "<id 3>",
+        "_id": "<id 1>",
         "channelId": "700000000000000001",
         "discordId": "100000000000000004",
         "kind": "extension",
+        "messageId": "2",
         "reason": "Render queue",
         "requestedAt": "2026-06-15T12:00:00.000Z",
         "requestedBy": "100000000000000004",
         "status": "pending",
-        "taskId": "<id 1>"
+        "taskId": "<id 2>"
       }
     ],
     "users": [
@@ -3440,7 +3441,7 @@ exports[`limits and options > /extension quotes the editor MV window for an MV t
         "username": "va.one"
       },
       {
-        "_id": "<id 2>",
+        "_id": "<id 3>",
         "cardImage": null,
         "createdAt": "2026-06-15T12:00:00.000Z",
         "deboardedAt": null,
@@ -6140,7 +6141,7 @@ exports[`tasks without a name > /submit sends an unnamed task for review under i
   "database": {
     "assignments": [
       {
-        "_id": "<id 1>",
+        "_id": "<id 2>",
         "assignedAt": "2026-06-12T12:00:00.000Z",
         "completedAt": null,
         "createdAt": "2026-06-15T12:00:00.000Z",
@@ -6160,20 +6161,21 @@ exports[`tasks without a name > /submit sends an unnamed task for review under i
         "taskName": "",
         "taskType": "skit",
         "updatedAt": "2026-06-15T12:00:00.000Z",
-        "userId": "<id 2>"
+        "userId": "<id 3>"
       }
     ],
     "taskRequests": [
       {
-        "_id": "<id 3>",
+        "_id": "<id 1>",
         "channelId": "700000000000000001",
         "discordId": "100000000000000003",
         "kind": "submission",
+        "messageId": "2",
         "reason": null,
         "requestedAt": "2026-06-15T12:00:00.000Z",
         "requestedBy": "100000000000000003",
         "status": "pending",
-        "taskId": "<id 1>"
+        "taskId": "<id 2>"
       }
     ],
     "users": [
@@ -6210,7 +6212,7 @@ exports[`tasks without a name > /submit sends an unnamed task for review under i
         "username": "manager.one"
       },
       {
-        "_id": "<id 2>",
+        "_id": "<id 3>",
         "cardImage": null,
         "createdAt": "2026-06-15T12:00:00.000Z",
         "deboardedAt": null,

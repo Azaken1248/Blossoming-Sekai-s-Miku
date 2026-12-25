@@ -110,7 +110,7 @@ describe('members', () => {
         return {
             calls,
             entries: audit.entries,
-            ...createMemberService({ members: port, tasks: port, defaultFarewell: 'Farewell', audit }),
+            ...createMemberService({ members: port, tasks: port, requests: port, defaultFarewell: 'Farewell', audit }),
         };
     };
 
@@ -140,20 +140,30 @@ describe('members', () => {
     test('deboards with the given or default message, recording the given one', async () => {
         const deboard = (_id, message) => member({ isDeboarded: true, deboardedMessage: message });
         const excuseOpen = [];
-        const run = (message) => service({ findByDiscordId: member(), deboard, excuseOpen }).deboard('1', message);
-        const recorded = service({ findByDiscordId: member(), deboard, excuseOpen });
+        const run = (message) =>
+            service({ findByDiscordId: member(), deboard, excuseOpen, closeForTasks: [] }).deboard('1', message);
+        const recorded = service({ findByDiscordId: member(), deboard, excuseOpen, closeForTasks: [] });
         await recorded.deboard('1', 'Bye');
         assert.deepEqual(recorded.entries, [{ action: 'member.deboarded', target: { discordId: '1' }, reason: 'Bye' }]);
-        assert.deepEqual(await run('Bye'), { statusMessage: 'Bye', excused: [] });
-        assert.deepEqual(await run(null), { statusMessage: 'Farewell', excused: [] });
-        assert.deepEqual(await run(''), { statusMessage: 'Farewell', excused: [] });
+        assert.deepEqual(await run('Bye'), { statusMessage: 'Bye', excused: [], closed: [] });
+        assert.deepEqual(await run(null), { statusMessage: 'Farewell', excused: [], closed: [] });
+        assert.deepEqual(await run(''), { statusMessage: 'Farewell', excused: [], closed: [] });
     });
 
     test('deboarding excuses the open tasks and records each one', async () => {
         const open = [task('a'), task('b', { taskName: 'Intro' })];
-        const run = service({ findByDiscordId: member(), deboard: member(), excuseOpen: open });
-        assert.deepEqual((await run.deboard('1', null)).excused, open);
-        assert.deepEqual(run.calls.at(-1), ['excuseOpen', '1']);
+        const closed = [{ id: 'r1' }];
+        const run = service({
+            findByDiscordId: member(),
+            deboard: member(),
+            excuseOpen: open,
+            closeForTasks: closed,
+        });
+        assert.deepEqual(await run.deboard('1', null), { statusMessage: 'Bye', excused: open, closed });
+        assert.deepEqual(run.calls.slice(-2), [
+            ['excuseOpen', '1'],
+            ['closeForTasks', ['a', 'b']],
+        ]);
         assert.deepEqual(run.entries.slice(1), [
             {
                 action: 'task.excused',
@@ -223,12 +233,20 @@ describe('assignments', () => {
     const service = (taskAnswers, memberAnswers = {}) => {
         const tasks = fakes(taskAnswers);
         const members = fakes(memberAnswers);
+        const requests = fakes({ closeForTasks: [{ id: 'r1' }] });
         const audit = fakeAudit();
         return {
             tasks: tasks.calls,
+            requests: requests.calls,
             members: members.calls,
             entries: audit.entries,
-            ...createAssignmentService({ tasks: tasks.port, members: members.port, rules: () => RULES, audit }),
+            ...createAssignmentService({
+                tasks: tasks.port,
+                members: members.port,
+                requests: requests.port,
+                rules: () => RULES,
+                audit,
+            }),
         };
     };
     const request = { discordId: '1', taskType: 'skit', roleName: 'VA', roleIds: ['va'] };
@@ -280,9 +298,10 @@ describe('assignments', () => {
         }
     });
 
-    test('removes a task and reports its title', async () => {
+    test('removes a task, closes its requests and reports its title', async () => {
         const run = service({ findByIdentifier: task('a', { taskName: 'Intro' }), remove: 'removed' });
-        assert.deepEqual(await run.remove('1', 'Intro'), { title: 'Intro' });
+        assert.deepEqual(await run.remove('1', 'Intro'), { title: 'Intro', closed: [{ id: 'r1' }] });
+        assert.deepEqual(run.requests, [['closeForTasks', ['a']]]);
         assert.deepEqual(run.entries, [
             { action: 'task.removed', target: { discordId: '1', taskId: 'a', taskTitle: 'Intro' } },
         ]);
@@ -297,7 +316,7 @@ describe('assignments', () => {
         await refuses(service({ findByIdentifier: null }).remove('1', 'x'), 'TASK_NOT_FOUND');
         const done = service({ findByIdentifier: task('a', { status: 'COMPLETED' }), remove: 'removed' });
         await refuses(done.remove('1', 'x'), 'TASK_IS_PERMANENT', details);
-        assert.equal(done.tasks.length, 1);
+        assert.deepEqual([done.tasks.length, done.requests], [1, []]);
         const during = (outcome) => service({ findByIdentifier: task('a'), remove: outcome }).remove('1', 'x');
         await refuses(during('completed'), 'TASK_IS_PERMANENT', details);
         await refuses(during('missing'), 'TASK_NOT_FOUND');

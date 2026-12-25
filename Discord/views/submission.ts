@@ -50,7 +50,7 @@ const reviewEmbed = (discordId: string, task: Task, isLate: boolean) =>
         )
         .setTimestamp();
 
-export const submissionReview = (discordId: string, task: Task) => {
+export const submissionReview = (discordId: string, task: Task, requestId: string) => {
     const isLate = task.status === 'LATE';
     const embed = reviewEmbed(discordId, task, isLate);
     if (isLate) {
@@ -59,19 +59,31 @@ export const submissionReview = (discordId: string, task: Task) => {
     if (task.description) {
         embed.addFields({ name: 'Description', value: task.description, inline: false });
     }
-    return { embeds: [embed], components: [decisionRow('submit', task.id)] };
+    return { embeds: [embed], components: [decisionRow('submit', requestId)] };
 };
 
 export const submitted = (task: Task): Reply => ({
     content: `✅ Yay! Your submission for **${taskTitle(task)}** has been sent for review! Keep up the amazing work~ ♪`,
 });
 
-export const picksSubmitted = (count: number, unreachable = 0) => ({
-    content:
-        `✅ Successfully sent ${String(count)} task(s) for review! Keep up the amazing work~ ♪` +
-        (unreachable > 0
-            ? `\n⚠️ ${String(unreachable)} could not reach the approval channel and were not sent. Please try those again in a little while.`
-            : ''),
+export const submissionWaiting = (task: Task): Reply => ({
+    content: `⏳ **${taskTitle(task)}** is already waiting for review, so I didn't send it again. Hang tight~ ♪`,
+});
+
+const pickLines = (count: number, unreachable: number, waiting: number): string[] => [
+    ...(count > 0 || waiting === 0
+        ? [`✅ Successfully sent ${String(count)} task(s) for review! Keep up the amazing work~ ♪`]
+        : []),
+    ...(waiting > 0 ? [`⏳ ${String(waiting)} task(s) already waiting for review, so I didn't send them again~`] : []),
+    ...(unreachable > 0
+        ? [
+              `⚠️ ${String(unreachable)} could not reach the approval channel and were not sent. Please try those again in a little while.`,
+          ]
+        : []),
+];
+
+export const picksSubmitted = (count: number, unreachable: number, waiting: number) => ({
+    content: pickLines(count, unreachable, waiting).join('\n'),
     embeds: [],
     components: [],
 });

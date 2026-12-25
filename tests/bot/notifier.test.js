@@ -8,6 +8,7 @@ const channel = (sent, fails = false) => ({
     send: async (payload) => {
         if (fails) throw new Error('Missing Permissions');
         sent.push(payload);
+        return { id: String(sent.length) };
     },
 });
 
@@ -38,7 +39,7 @@ describe('channels', () => {
         const sent = [];
         const approvalId = guildSettings.current().channels.approval;
         const guild = guildWith({ fetched: new Map([[approvalId, channel(sent)]]) });
-        assert.equal(await postForApproval(guild, { content: 'review me' }), true);
+        assert.deepEqual(await postForApproval(guild, { content: 'review me' }), { id: '1' });
         assert.deepEqual(sent, [{ content: 'review me' }]);
         assert.deepEqual(logs.lines, []);
     });
@@ -46,7 +47,7 @@ describe('channels', () => {
     test('a channel that cannot be fetched or sent to is reported as not delivered', async (t) => {
         const logs = captureLogs(t);
         const approvalId = guildSettings.current().channels.approval;
-        assert.equal(await postForApproval(guildWith(), { content: 'lost' }), false);
+        assert.equal(await postForApproval(guildWith(), { content: 'lost' }), null);
         assert.equal(await resolveChannel(guildWith(), '1'), null);
         assert.deepEqual(
             logs.lines.map(({ event, channelId }) => [event, channelId]),
@@ -56,7 +57,7 @@ describe('channels', () => {
             ],
         );
         const refusing = guildWith({ cached: new Map([[approvalId, channel([], true)]]) });
-        assert.equal(await postForApproval(refusing, { content: 'refused' }), false);
+        assert.equal(await postForApproval(refusing, { content: 'refused' }), null);
     });
 
     test('a notice without a channel is skipped, and one with a channel is sent', async () => {

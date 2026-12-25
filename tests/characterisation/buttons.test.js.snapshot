@@ -3217,7 +3217,14 @@ exports[`submission buttons > report a button with no task id as a task that no 
       "kind": "editReply",
       "target": "100000000000000001",
       "payload": {
-        "content": "❌ Task not found."
+        "content": "⚠️ That task no longer exists.",
+        "embeds": [
+          {
+            "title": "Review me",
+            "description": "Original request"
+          }
+        ],
+        "components": []
       }
     }
   ],
@@ -3323,7 +3330,14 @@ exports[`submission buttons > report a task that no longer exists 1`] = `
       "kind": "editReply",
       "target": "100000000000000001",
       "payload": {
-        "content": "❌ Task not found."
+        "content": "⚠️ That task no longer exists.",
+        "embeds": [
+          {
+            "title": "Review me",
+            "description": "Original request"
+          }
+        ],
+        "components": []
       }
     }
   ],

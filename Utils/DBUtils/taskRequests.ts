@@ -1,67 +1,70 @@
-import type { Model } from 'mongoose';
 import type { StoredTaskRequest } from '../../DB/Schemas/taskRequest.ts';
-import type { HiatusDecision } from '../domain/model.ts';
-import type { StoredRequestStatus, TaskRequestKind } from '../domain/requests.ts';
-import type { Clock } from './types.ts';
+import { isObjectIdText } from '../domain/ids.ts';
+import type { Task } from '../domain/model.ts';
+import { APPROVAL_LIFETIME_MS, type TaskRequestKind } from '../domain/requests.ts';
+import { createTaskRequestOutcomes } from './taskRequestOutcomes.ts';
+import {
+    type NewTaskRequest,
+    type OpenedRequest,
+    type TaskRequest,
+    type TaskRequestDependencies,
+    toRequest,
+} from './taskRequestRecords.ts';
+
+export type { OpenedRequest, TaskRequest } from './taskRequestRecords.ts';
 
 const DUPLICATE_KEY = 11000;
 
-export interface TaskRequest {
-    readonly id: string;
-    readonly kind: TaskRequestKind;
-    readonly taskId: string;
-    readonly discordId: string;
-    readonly requestedBy: string;
-    readonly reason: string | null;
-    readonly channelId: string | null;
-    readonly requestedAt: Date;
-    readonly status: StoredRequestStatus;
-    readonly decidedBy: string | null;
-    readonly decidedAt: Date | null;
-}
-
-export interface NewTaskRequest {
-    readonly kind: TaskRequestKind;
-    readonly taskId: string;
-    readonly discordId: string;
-    readonly requestedBy: string;
-    readonly reason: string | null;
-    readonly channelId: string | null;
-}
-
-interface Dependencies {
-    readonly requests: Model<StoredTaskRequest>;
-    readonly clock: Clock;
-}
-
-const toRequest = (stored: StoredTaskRequest): TaskRequest => ({
-    id: stored._id.toString(),
-    kind: stored.kind,
-    taskId: stored.taskId,
-    discordId: stored.discordId,
-    requestedBy: stored.requestedBy,
-    reason: stored.reason,
-    channelId: stored.channelId,
-    requestedAt: stored.requestedAt,
-    status: stored.status,
-    decidedBy: stored.decidedBy ?? null,
-    decidedAt: stored.decidedAt ?? null,
-});
-
-const DECIDED_AS = { approve: 'approved', deny: 'denied' } as const;
-
 const isDuplicate = (error: unknown): boolean => (error as { readonly code?: unknown } | null)?.code === DUPLICATE_KEY;
 
-export const createTaskRequestRepository = ({ requests, clock }: Dependencies) => {
+const createReads = ({ requests }: Pick<TaskRequestDependencies, 'requests'>) => ({
+    find: async (kind: TaskRequestKind, id: string): Promise<TaskRequest | null> => {
+        const stored = isObjectIdText(id) ? await requests.findOne({ _id: id, kind }).lean<StoredTaskRequest>() : null;
+        return stored ? toRequest(stored) : null;
+    },
+
+    latestFor: async (
+        kind: TaskRequestKind,
+        { id, discordUserId }: Pick<Task, 'id' | 'discordUserId'>,
+    ): Promise<TaskRequest | null> => {
+        const stored = await requests
+            .findOne({ discordId: discordUserId, kind, taskId: id })
+            .sort({ requestedAt: -1, _id: -1 })
+            .lean<StoredTaskRequest>();
+        return stored ? toRequest(stored) : null;
+    },
+
+    forMember: async (discordId: string, limit: number): Promise<TaskRequest[]> => {
+        const stored = await requests
+            .find({ discordId })
+            .sort({ requestedAt: -1, _id: -1 })
+            .limit(limit)
+            .lean<StoredTaskRequest[]>();
+        return stored.map(toRequest);
+    },
+});
+
+export const createTaskRequestRepository = ({ requests, clock }: TaskRequestDependencies) => {
     const pendingFor = (kind: TaskRequestKind, taskId: string) =>
         requests.findOne({ kind, taskId, status: 'pending' }).lean<StoredTaskRequest>();
 
     return {
-        open: async (
-            request: NewTaskRequest,
-        ): Promise<{ readonly request: TaskRequest; readonly created: boolean }> => {
+        ...createReads({ requests }),
+        ...createTaskRequestOutcomes({ requests, clock }),
+
+        open: async (request: NewTaskRequest): Promise<OpenedRequest> => {
+            const now = clock.now();
+            await requests.updateMany(
+                {
+                    kind: request.kind,
+                    taskId: request.taskId,
+                    status: 'pending',
+                    requestedAt: { $lt: new Date(now.getTime() - APPROVAL_LIFETIME_MS) },
+                },
+                { $set: { status: 'expired' } },
+            );
             try {
-                const created = await requests.create({ ...request, requestedAt: clock.now(), status: 'pending' });
+                const created = await requests.create({ ...request, requestedAt: now, status: 'pending' });
                 return { request: toRequest(created.toObject()), created: true };
             } catch (error) {
                 const existing = isDuplicate(error) ? await pendingFor(request.kind, request.taskId) : null;
@@ -72,31 +75,6 @@ export const createTaskRequestRepository = ({ requests, clock }: Dependencies) =
 
         withdraw: async (id: string): Promise<void> => {
             await requests.deleteOne({ _id: id, status: 'pending' });
-        },
-
-        decide: async (
-            kind: TaskRequestKind,
-            taskId: string,
-            decision: HiatusDecision,
-            decidedBy: string,
-        ): Promise<TaskRequest | null> => {
-            const stored = await requests
-                .findOneAndUpdate(
-                    { kind, taskId, status: 'pending' },
-                    { $set: { status: DECIDED_AS[decision], decidedBy, decidedAt: clock.now() } },
-                    { returnDocument: 'after' },
-                )
-                .lean<StoredTaskRequest>();
-            return stored ? toRequest(stored) : null;
-        },
-
-        forMember: async (discordId: string, limit: number): Promise<TaskRequest[]> => {
-            const stored = await requests
-                .find({ discordId })
-                .sort({ requestedAt: -1, _id: -1 })
-                .limit(limit)
-                .lean<StoredTaskRequest[]>();
-            return stored.map(toRequest);
         },
     };
 };

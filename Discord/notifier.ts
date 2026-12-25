@@ -3,10 +3,10 @@ import { logger } from '../Runtime/logger.ts';
 import { auditService } from '../Services/index.ts';
 import { heldCrewRoles } from '../Utils/domain/roles.ts';
 import { shouldDemote } from '../Utils/domain/strikes.ts';
-import type { GuildPort, Payload, Sendable, UserPort } from './ports.ts';
+import type { ChannelPort, GuildPort, Payload, Sendable, UserPort } from './ports.ts';
 import { demotionDm, demotionLog, logLine } from './views/notifier.ts';
 
-export const resolveChannel = async (guild: GuildPort, channelId: string): Promise<Sendable | null> => {
+export const resolveChannel = async (guild: GuildPort, channelId: string): Promise<ChannelPort | null> => {
     const cached = guild.channels.cache.get(channelId);
     if (cached) return cached;
     try {
@@ -17,15 +17,18 @@ export const resolveChannel = async (guild: GuildPort, channelId: string): Promi
     }
 };
 
-const deliver = async (guild: GuildPort, channelId: string, payload: Payload): Promise<boolean> => {
+const deliver = async (
+    guild: GuildPort,
+    channelId: string,
+    payload: Payload,
+): Promise<{ readonly id: string } | null> => {
     const channel = await resolveChannel(guild, channelId);
-    if (!channel) return false;
+    if (!channel) return null;
     try {
-        await channel.send(payload);
-        return true;
+        return await channel.send(payload);
     } catch (err) {
         logger.error({ event: 'channel.send_failed', channelId, err });
-        return false;
+        return null;
     }
 };
 
@@ -44,7 +47,7 @@ export const logAction = async (guild: GuildPort, content: string, executorUser:
     await deliver(guild, guildSettings.current().channels.log, logLine(timestamp, executorUser.username, content));
 };
 
-export const postForApproval = (guild: GuildPort, payload: Payload): Promise<boolean> =>
+export const postForApproval = (guild: GuildPort, payload: Payload): Promise<{ readonly id: string } | null> =>
     deliver(guild, guildSettings.current().channels.approval, payload);
 
 export const notify = async (

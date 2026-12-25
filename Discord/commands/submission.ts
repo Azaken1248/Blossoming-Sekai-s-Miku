@@ -2,11 +2,11 @@ import { extensionService, submissionService } from '../../Services/index.ts';
 import { cleanText, TEXT_LIMITS } from '../../Utils/domain/text.ts';
 import { logger } from '../../Runtime/logger.ts';
 import { guarded } from '../guard.ts';
-import { postForApproval } from '../notifier.ts';
 import type { CommandInteraction } from '../ports.ts';
-import { EXTENSION_REFUSALS, extensionRequested, extensionReview } from '../views/extension.ts';
+import { sendCard } from '../requestCards.ts';
+import { EXTENSION_REFUSALS, extensionRequested, extensionReview, extensionWaiting } from '../views/extension.ts';
 import { APPROVAL_UNREACHABLE, isDomainError, refusalFor } from '../views/refusals.ts';
-import { SUBMIT_REFUSALS, submissionReview, submitted, taskPicker } from '../views/submission.ts';
+import { SUBMIT_REFUSALS, submissionReview, submissionWaiting, submitted, taskPicker } from '../views/submission.ts';
 
 const targetOf = (interaction: CommandInteraction) => interaction.options.getUser('user') || interaction.user;
 
@@ -24,10 +24,10 @@ const submit = async (interaction: CommandInteraction, discordId: string) => {
         return refusalFor(error, SUBMIT_REFUSALS);
     }
     if (outcome.kind === 'choose') return taskPicker(discordId, outcome.tasks);
-    const posted = await postForApproval(interaction.guild, submissionReview(discordId, outcome.task));
-    if (posted) return submitted(outcome.task);
-    await submissionService.withdraw(outcome);
-    return APPROVAL_UNREACHABLE;
+    const { task, request } = outcome;
+    const asked = await sendCard(interaction.guild, outcome, submissionReview(discordId, task, request.id));
+    if (asked === 'unreachable') return APPROVAL_UNREACHABLE;
+    return asked === 'waiting' ? submissionWaiting(task) : submitted(task);
 };
 
 export const handleSubmit = (interaction: CommandInteraction) => {
@@ -53,11 +53,9 @@ const requestExtension = async (interaction: CommandInteraction, discordId: stri
         }
         return refusalFor(error, EXTENSION_REFUSALS);
     }
-    const { task, extensionMs } = outcome;
-    const posted = await postForApproval(interaction.guild, extensionReview(discordId, task, extensionMs, reason));
-    if (posted) return extensionRequested(task);
-    await extensionService.withdraw(outcome);
-    return APPROVAL_UNREACHABLE;
+    const asked = await sendCard(interaction.guild, outcome, extensionReview(discordId, outcome, reason));
+    if (asked === 'unreachable') return APPROVAL_UNREACHABLE;
+    return asked === 'waiting' ? extensionWaiting(outcome.task) : extensionRequested(outcome.task);
 };
 
 export const handleExtension = (interaction: CommandInteraction) => {

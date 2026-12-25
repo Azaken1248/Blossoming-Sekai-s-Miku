@@ -1,3 +1,4 @@
+import type { TaskRequest, TaskRequestRepository } from '../Utils/DBUtils/taskRequests.ts';
 import type { HistoryFilters, MemberRepository, TaskRepository, TaskWithMember } from '../Utils/DBUtils/types.ts';
 import { type AssignmentRequest, isCompleted, planAssignment, taskTitle } from '../Utils/domain/assignments.ts';
 import { type AuditTrail, taskTarget } from '../Utils/domain/audit.ts';
@@ -8,6 +9,7 @@ import { createOnce } from './taskSource.ts';
 interface Dependencies {
     readonly tasks: Pick<TaskRepository, 'create' | 'findBySource' | 'findByIdentifier' | 'remove' | 'listHistory'>;
     readonly members: Pick<MemberRepository, 'findByDiscordId'>;
+    readonly requests: Pick<TaskRequestRepository, 'closeForTasks'>;
     readonly rules: () => RoleRules;
     readonly audit: AuditTrail;
 }
@@ -17,6 +19,11 @@ export interface AssignRequest extends AssignmentRequest {
     readonly taskName?: string;
     readonly description?: string;
     readonly sourceId?: string;
+}
+
+export interface RemovedTask {
+    readonly title: string;
+    readonly closed: readonly TaskRequest[];
 }
 
 export interface HistoryPage {
@@ -35,7 +42,7 @@ const onboardedMember = async (members: Dependencies['members'], discordId: stri
     return member;
 };
 
-export const createAssignmentService = ({ tasks, members, rules, audit }: Dependencies) => ({
+export const createAssignmentService = ({ tasks, members, requests, rules, audit }: Dependencies) => ({
     assign: ({ discordId, taskName = '', description = '', sourceId, ...request }: AssignRequest): Promise<Task> =>
         audit.within(async (note) => {
             const member = await onboardedMember(members, discordId);
@@ -64,7 +71,7 @@ export const createAssignmentService = ({ tasks, members, rules, audit }: Depend
             return task;
         }),
 
-    remove: (discordId: string, identifier: string): Promise<{ title: string }> =>
+    remove: (discordId: string, identifier: string): Promise<RemovedTask> =>
         audit.within(async (note) => {
             const task = await tasks.findByIdentifier(discordId, identifier);
             if (!task) throw new DomainError('TASK_NOT_FOUND');
@@ -73,7 +80,7 @@ export const createAssignmentService = ({ tasks, members, rules, audit }: Depend
             if (outcome === 'completed') throw new DomainError('TASK_IS_PERMANENT', { title });
             if (outcome === 'missing') throw new DomainError('TASK_NOT_FOUND');
             note({ action: 'task.removed', target: taskTarget(task) });
-            return { title };
+            return { title, closed: await requests.closeForTasks([task.id]) };
         }),
 
     historyPage: async (filters: HistoryFilters, requestedPage: number): Promise<HistoryPage> => {

@@ -19,6 +19,7 @@ export interface DomainErrorDetails {
     NO_TASKS: undefined;
     NOT_ON_HIATUS: undefined;
     REASON_REQUIRED: undefined;
+    REQUEST_DECIDED: undefined;
     ROLE_MISSING: { readonly roleName: string };
     ROLE_NAME_MISMATCH: { readonly roleName: string; readonly expected: string };
     ROLE_NAME_UNKNOWN: { readonly roleName: string };

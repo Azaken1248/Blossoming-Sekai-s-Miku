@@ -1,4 +1,5 @@
 import type * as services from '../Services/index.ts';
+import type { SubmissionOutcome } from '../Services/submissionService.ts';
 import type { Task } from '../Utils/domain/model.ts';
 import { type Check, expect } from './checks.ts';
 
@@ -34,23 +35,29 @@ const deadlineOf = (task: { readonly deadline: Date | null } | null): number => 
 const extendAndSubmit = async (services: ServicesUsed, { discordId }: Flow, task: Task) => {
     const { extensionService, approvalService, submissionService } = services;
     const asked = await extensionService.request({ discordId, requestedBy: discordId, reason: 'staging check' });
-    const extended = await approvalService.approveExtension(asked.task, DECIDER);
+    const extended = await approvalService.approveExtension(asked, DECIDER);
     expect(deadlineOf(extended) - deadlineOf(task), asked.extensionMs, 'how far the deadline moved');
-    await submissionService.request({ discordId, requestedBy: discordId, taskId: task.id });
-    const open = (await approvalService.find(task.id)) as Task;
-    await approvalService.approveSubmission(open, DECIDER);
-    expect((await approvalService.find(task.id))?.status, 'COMPLETED', 'the approved task');
+    const submission = { discordId, requestedBy: discordId, taskId: task.id };
+    const submitted = (await submissionService.request(submission)) as Extract<SubmissionOutcome, { kind: 'request' }>;
+    await approvalService.approveSubmission(submitted, DECIDER);
+    expect(await refusal(approvalService.approveSubmission(submitted, DECIDER)), 'REQUEST_DECIDED', 'a second yes');
+    expect(
+        (await approvalService.find('submission', submitted.request.id)).task?.status,
+        'COMPLETED',
+        'the approved task',
+    );
 };
 
 const pauseAndResume = async (services: ServicesUsed, { discordId }: Flow, task: Task) => {
     const { hiatusService, extensionService, approvalService } = services;
+    const deadlineNow = async () => (await approvalService.find('extension', task.id)).task?.deadline;
     const request = await hiatusService.request({ discordId, reason: 'staging check', channelId: null });
     expect((await hiatusService.decide(request.id, 'approve', DECIDER)).pausedCount, 1, 'the number of paused tasks');
-    expect((await approvalService.find(task.id))?.deadline, null, 'the paused deadline');
+    expect(await deadlineNow(), null, 'the paused deadline');
     const extension = extensionService.request({ discordId, requestedBy: discordId, reason: 'staging check' });
     expect(await refusal(extension), 'TASK_PAUSED', 'the answer to extending a paused task');
     await hiatusService.end(discordId);
-    expect(deadlineOf(await approvalService.find(task.id)) > Date.now(), true, 'whether the deadline came back');
+    expect(Number(await deadlineNow()) > Date.now(), true, 'whether the deadline came back');
 };
 
 export const flowChecks = (services: ServicesUsed, flow: Flow): Check[] => {

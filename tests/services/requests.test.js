@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import { createCardService } from '../../Services/cardService.ts';
 import { createExtensionService } from '../../Services/extensionService.ts';
 import { createHiatusService } from '../../Services/hiatusService.ts';
+import { createRequestCardService } from '../../Services/requestCardService.ts';
 import { createSubmissionService } from '../../Services/submissionService.ts';
 import { DAY, WEEK } from '../../Utils/domain/durations.ts';
-import { at, RULES, fakes, task, member, profile, refuses } from './fakes.js';
+import { at, clock, RULES, fakes, task, member, profile, refuses } from './fakes.js';
 import { fakeAudit } from '../support/audit.js';
 
 const openTasks = (found) => (found?.assignments ?? []).filter(({ status }) => ['PENDING', 'LATE'].includes(status));
@@ -21,7 +22,6 @@ const withOpen = (tasks, found, asked) => ({
 const opened = (created = true) =>
     fakes({
         open: (request) => ({ request: { id: `r-${request.taskId}`, ...request }, created }),
-        withdraw: undefined,
     });
 
 describe('submissions', () => {
@@ -42,20 +42,23 @@ describe('submissions', () => {
 
     test('sends the only open task, remembers the channel and stores the request', async () => {
         const run = service(profile(late, done));
+        const asked = {
+            kind: 'submission',
+            taskId: 'b',
+            discordId: '1',
+            requestedBy: '9',
+            reason: null,
+            channelId: '7',
+        };
         assert.deepEqual(await run.request({ discordId: '1', requestedBy: '9', channelId: '7' }), {
             kind: 'request',
             task: late,
-            requestId: 'r-b',
+            request: { ...asked, id: 'r-b' },
             created: true,
         });
         assert.deepEqual(run.calls, [['setSubmissionChannel', 'b', '7']]);
         assert.deepEqual(run.asked, ['1']);
-        assert.deepEqual(run.requested, [
-            [
-                'open',
-                { kind: 'submission', taskId: 'b', discordId: '1', requestedBy: '9', reason: null, channelId: '7' },
-            ],
-        ]);
+        assert.deepEqual(run.requested, [['open', asked]]);
     });
 
     test('leaves the channel alone when there is none', async () => {
@@ -67,13 +70,6 @@ describe('submissions', () => {
             run.requested.map(([, request]) => request.channelId),
             [null, null],
         );
-    });
-
-    test('withdraws a request it created when the approval could not be posted, and only then', async () => {
-        const run = service(profile(late));
-        await run.withdraw({ requestId: 'r-b', created: true });
-        await run.withdraw({ requestId: 'r-old', created: false });
-        assert.deepEqual(run.requested, [['withdraw', 'r-b']]);
     });
 
     test('offers a choice of open tasks without changing anything', async () => {
@@ -127,7 +123,10 @@ describe('extensions', () => {
     test('answers with the task and its length, remembers the channel and stores the request', async () => {
         const run = service(profile(task('a')), false);
         const outcome = await run.request({ discordId: '1', requestedBy: '9', reason: 'busy', channelId: '7' });
-        assert.deepEqual(outcome, { task: task('a'), extensionMs: WEEK, requestId: 'r-a', created: false });
+        assert.deepEqual(
+            [outcome.task, outcome.extensionMs, outcome.request.id, outcome.created],
+            [task('a'), WEEK, 'r-a', false],
+        );
         assert.deepEqual(run.calls, [['setSubmissionChannel', 'a', '7']]);
         assert.deepEqual(run.asked, ['1']);
         assert.deepEqual(run.requested, [
@@ -140,13 +139,6 @@ describe('extensions', () => {
         assert.equal((await quiet.request({ discordId: '1', requestedBy: '1', reason: 'busy' })).extensionMs, DAY);
         assert.deepEqual(quiet.calls, []);
         assert.equal(quiet.requested[0][1].channelId, null);
-    });
-
-    test('withdraws a request it created when the approval could not be posted, and only then', async () => {
-        const run = service(profile(task('a')));
-        await run.withdraw({ requestId: 'r-a', created: true });
-        await run.withdraw({ requestId: 'r-old', created: false });
-        assert.deepEqual(run.requested, [['withdraw', 'r-a']]);
     });
 
     test('matches a name in any case, but a type exactly', async () => {
@@ -185,6 +177,35 @@ describe('extensions', () => {
             code: 'CONFIG_MISSING_ROLE',
         });
         assert.deepEqual(run.calls, []);
+    });
+});
+
+describe('request cards', () => {
+    const service = () => {
+        const requests = fakes({ rememberCard: undefined, withdraw: undefined, close: undefined });
+        return { calls: requests.calls, ...createRequestCardService({ requests: requests.port, clock }) };
+    };
+
+    test('remembers the message of a card and closes a request', async () => {
+        const run = service();
+        await run.posted({ id: 'r1' }, 'm1');
+        await run.close({ id: 'r1' });
+        assert.deepEqual(run.calls, [
+            ['rememberCard', 'r1', 'm1'],
+            ['close', 'r1'],
+        ]);
+    });
+
+    test('withdraws a request it created when the card could not be posted, and only then', async () => {
+        const run = service();
+        await run.notPosted({ request: { id: 'r1' }, created: true });
+        await run.notPosted({ request: { id: 'old' }, created: false });
+        assert.deepEqual(run.calls, [['withdraw', 'r1']]);
+    });
+
+    test('knows a card that may still be on its way', () => {
+        assert.equal(service().isBeingPosted({ requestedAt: at(-1000) }), true);
+        assert.equal(service().isBeingPosted({ requestedAt: at(-DAY) }), false);
     });
 });
 

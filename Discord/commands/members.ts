@@ -4,6 +4,8 @@ import { attachPager, type Page } from '../components/pager.ts';
 import { type Answer, guarded } from '../guard.ts';
 import { checkDemotion, logAction } from '../notifier.ts';
 import type { CommandInteraction } from '../ports.ts';
+import { closeCards } from '../requestCards.ts';
+import { memberDeboarded } from '../views/approvals.ts';
 import { pagerRow } from '../views/history.ts';
 import * as membership from '../views/members.ts';
 import type { Reply } from '../views/permissions.ts';
@@ -34,6 +36,7 @@ const deboard = async (interaction: CommandInteraction) => {
     } catch (error) {
         return refusalFor(error, membership.deboardRefusals(target.id));
     }
+    await closeCards(interaction.guild, result.closed, memberDeboarded(interaction.user.id));
     await logAction(interaction.guild, membership.deboardedLog(target.id, result.excused), interaction.user);
     return membership.deboarded(target.id, result.statusMessage, result.excused);
 };

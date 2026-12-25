@@ -232,7 +232,7 @@ exports[`/extension > quotes a custom extension when the task has one 1`] = `
   "database": {
     "assignments": [
       {
-        "_id": "<id 1>",
+        "_id": "<id 2>",
         "assignedAt": "2026-06-12T12:00:00.000Z",
         "completedAt": null,
         "createdAt": "2026-06-15T12:00:00.000Z",
@@ -252,20 +252,21 @@ exports[`/extension > quotes a custom extension when the task has one 1`] = `
         "taskName": "Chorus",
         "taskType": "custom",
         "updatedAt": "2026-06-15T12:00:00.000Z",
-        "userId": "<id 2>"
+        "userId": "<id 3>"
       }
     ],
     "taskRequests": [
       {
-        "_id": "<id 3>",
+        "_id": "<id 1>",
         "channelId": "700000000000000001",
         "discordId": "100000000000000003",
         "kind": "extension",
+        "messageId": "2",
         "reason": "Sick",
         "requestedAt": "2026-06-15T12:00:00.000Z",
         "requestedBy": "100000000000000001",
         "status": "pending",
-        "taskId": "<id 1>"
+        "taskId": "<id 2>"
       }
     ],
     "users": [
@@ -302,7 +303,7 @@ exports[`/extension > quotes a custom extension when the task has one 1`] = `
         "username": "manager.one"
       },
       {
-        "_id": "<id 2>",
+        "_id": "<id 3>",
         "cardImage": null,
         "createdAt": "2026-06-15T12:00:00.000Z",
         "deboardedAt": null,
@@ -435,7 +436,7 @@ exports[`/extension > quotes the editor story window for an editor story task 1`
   "database": {
     "assignments": [
       {
-        "_id": "<id 1>",
+        "_id": "<id 2>",
         "assignedAt": "2026-06-12T12:00:00.000Z",
         "completedAt": null,
         "createdAt": "2026-06-15T12:00:00.000Z",
@@ -455,20 +456,21 @@ exports[`/extension > quotes the editor story window for an editor story task 1`
         "taskName": "",
         "taskType": "story",
         "updatedAt": "2026-06-15T12:00:00.000Z",
-        "userId": "<id 2>"
+        "userId": "<id 3>"
       }
     ],
     "taskRequests": [
       {
-        "_id": "<id 3>",
+        "_id": "<id 1>",
         "channelId": "700000000000000001",
         "discordId": "100000000000000004",
         "kind": "extension",
+        "messageId": "2",
         "reason": "Render queue",
         "requestedAt": "2026-06-15T12:00:00.000Z",
         "requestedBy": "100000000000000004",
         "status": "pending",
-        "taskId": "<id 1>"
+        "taskId": "<id 2>"
       }
     ],
     "users": [
@@ -521,7 +523,7 @@ exports[`/extension > quotes the editor story window for an editor story task 1`
         "username": "va.one"
       },
       {
-        "_id": "<id 2>",
+        "_id": "<id 3>",
         "cardImage": null,
         "createdAt": "2026-06-15T12:00:00.000Z",
         "deboardedAt": null,
@@ -1607,7 +1609,7 @@ exports[`/extension > sends a request for the role extension length 1`] = `
   "database": {
     "assignments": [
       {
-        "_id": "<id 1>",
+        "_id": "<id 2>",
         "assignedAt": "2026-06-12T12:00:00.000Z",
         "completedAt": null,
         "createdAt": "2026-06-15T12:00:00.000Z",
@@ -1627,20 +1629,21 @@ exports[`/extension > sends a request for the role extension length 1`] = `
         "taskName": "Morning skit",
         "taskType": "skit",
         "updatedAt": "2026-06-15T12:00:00.000Z",
-        "userId": "<id 2>"
+        "userId": "<id 3>"
       }
     ],
     "taskRequests": [
       {
-        "_id": "<id 3>",
+        "_id": "<id 1>",
         "channelId": "700000000000000001",
         "discordId": "100000000000000003",
         "kind": "extension",
+        "messageId": "2",
         "reason": "Exams this week",
         "requestedAt": "2026-06-15T12:00:00.000Z",
         "requestedBy": "100000000000000003",
         "status": "pending",
-        "taskId": "<id 1>"
+        "taskId": "<id 2>"
       }
     ],
     "users": [
@@ -1677,7 +1680,7 @@ exports[`/extension > sends a request for the role extension length 1`] = `
         "username": "manager.one"
       },
       {
-        "_id": "<id 2>",
+        "_id": "<id 3>",
         "cardImage": null,
         "createdAt": "2026-06-15T12:00:00.000Z",
         "deboardedAt": null,
@@ -1800,7 +1803,7 @@ exports[`/submit > lets an owner submit for someone else 1`] = `
   "database": {
     "assignments": [
       {
-        "_id": "<id 1>",
+        "_id": "<id 2>",
         "assignedAt": "2026-06-12T12:00:00.000Z",
         "completedAt": null,
         "createdAt": "2026-06-15T12:00:00.000Z",
@@ -1820,20 +1823,21 @@ exports[`/submit > lets an owner submit for someone else 1`] = `
         "taskName": "Morning skit",
         "taskType": "skit",
         "updatedAt": "2026-06-15T12:00:00.000Z",
-        "userId": "<id 2>"
+        "userId": "<id 3>"
       }
     ],
     "taskRequests": [
       {
-        "_id": "<id 3>",
+        "_id": "<id 1>",
         "channelId": "700000000000000001",
         "discordId": "100000000000000003",
         "kind": "submission",
+        "messageId": "2",
         "reason": null,
         "requestedAt": "2026-06-15T12:00:00.000Z",
         "requestedBy": "100000000000000001",
         "status": "pending",
-        "taskId": "<id 1>"
+        "taskId": "<id 2>"
       }
     ],
     "users": [
@@ -1870,7 +1874,7 @@ exports[`/submit > lets an owner submit for someone else 1`] = `
         "username": "manager.one"
       },
       {
-        "_id": "<id 2>",
+        "_id": "<id 3>",
         "cardImage": null,
         "createdAt": "2026-06-15T12:00:00.000Z",
         "deboardedAt": null,
@@ -2857,7 +2861,7 @@ exports[`/submit > sends a late task with its original deadline 1`] = `
   "database": {
     "assignments": [
       {
-        "_id": "<id 1>",
+        "_id": "<id 2>",
         "assignedAt": "2026-06-12T12:00:00.000Z",
         "completedAt": null,
         "createdAt": "2026-06-15T12:00:00.000Z",
@@ -2877,20 +2881,21 @@ exports[`/submit > sends a late task with its original deadline 1`] = `
         "taskName": "Overdue skit",
         "taskType": "skit",
         "updatedAt": "2026-06-15T12:00:00.000Z",
-        "userId": "<id 2>"
+        "userId": "<id 3>"
       }
     ],
     "taskRequests": [
       {
-        "_id": "<id 3>",
+        "_id": "<id 1>",
         "channelId": "700000000000000001",
         "discordId": "100000000000000003",
         "kind": "submission",
+        "messageId": "2",
         "reason": null,
         "requestedAt": "2026-06-15T12:00:00.000Z",
         "requestedBy": "100000000000000003",
         "status": "pending",
-        "taskId": "<id 1>"
+        "taskId": "<id 2>"
       }
     ],
     "users": [
@@ -2927,7 +2932,7 @@ exports[`/submit > sends a late task with its original deadline 1`] = `
         "username": "manager.one"
       },
       {
-        "_id": "<id 2>",
+        "_id": "<id 3>",
         "cardImage": null,
         "createdAt": "2026-06-15T12:00:00.000Z",
         "deboardedAt": null,
@@ -3050,7 +3055,7 @@ exports[`/submit > sends a task chosen by name, case-insensitively 1`] = `
   "database": {
     "assignments": [
       {
-        "_id": "<id 1>",
+        "_id": "<id 2>",
         "assignedAt": "2026-06-12T12:00:00.000Z",
         "completedAt": null,
         "createdAt": "2026-06-15T12:00:00.000Z",
@@ -3070,10 +3075,10 @@ exports[`/submit > sends a task chosen by name, case-insensitively 1`] = `
         "taskName": "Evening story",
         "taskType": "story",
         "updatedAt": "2026-06-15T12:00:00.000Z",
-        "userId": "<id 2>"
+        "userId": "<id 3>"
       },
       {
-        "_id": "<id 3>",
+        "_id": "<id 4>",
         "assignedAt": "2026-06-12T12:00:00.000Z",
         "completedAt": null,
         "createdAt": "2026-06-15T12:00:00.000Z",
@@ -3093,20 +3098,21 @@ exports[`/submit > sends a task chosen by name, case-insensitively 1`] = `
         "taskName": "Morning skit",
         "taskType": "skit",
         "updatedAt": "2026-06-15T12:00:00.000Z",
-        "userId": "<id 2>"
+        "userId": "<id 3>"
       }
     ],
     "taskRequests": [
       {
-        "_id": "<id 4>",
+        "_id": "<id 1>",
         "channelId": "700000000000000001",
         "discordId": "100000000000000003",
         "kind": "submission",
+        "messageId": "2",
         "reason": null,
         "requestedAt": "2026-06-15T12:00:00.000Z",
         "requestedBy": "100000000000000003",
         "status": "pending",
-        "taskId": "<id 1>"
+        "taskId": "<id 2>"
       }
     ],
     "users": [
@@ -3143,7 +3149,7 @@ exports[`/submit > sends a task chosen by name, case-insensitively 1`] = `
         "username": "manager.one"
       },
       {
-        "_id": "<id 2>",
+        "_id": "<id 3>",
         "cardImage": null,
         "createdAt": "2026-06-15T12:00:00.000Z",
         "deboardedAt": null,
@@ -3271,7 +3277,7 @@ exports[`/submit > sends the only pending task for review 1`] = `
   "database": {
     "assignments": [
       {
-        "_id": "<id 1>",
+        "_id": "<id 2>",
         "assignedAt": "2026-06-12T12:00:00.000Z",
         "completedAt": null,
         "createdAt": "2026-06-15T12:00:00.000Z",
@@ -3291,20 +3297,21 @@ exports[`/submit > sends the only pending task for review 1`] = `
         "taskName": "Morning skit",
         "taskType": "skit",
         "updatedAt": "2026-06-15T12:00:00.000Z",
-        "userId": "<id 2>"
+        "userId": "<id 3>"
       }
     ],
     "taskRequests": [
       {
-        "_id": "<id 3>",
+        "_id": "<id 1>",
         "channelId": "700000000000000001",
         "discordId": "100000000000000003",
         "kind": "submission",
+        "messageId": "2",
         "reason": null,
         "requestedAt": "2026-06-15T12:00:00.000Z",
         "requestedBy": "100000000000000003",
         "status": "pending",
-        "taskId": "<id 1>"
+        "taskId": "<id 2>"
       }
     ],
     "users": [
@@ -3341,7 +3348,7 @@ exports[`/submit > sends the only pending task for review 1`] = `
         "username": "manager.one"
       },
       {
-        "_id": "<id 2>",
+        "_id": "<id 3>",
         "cardImage": null,
         "createdAt": "2026-06-15T12:00:00.000Z",
         "deboardedAt": null,
@@ -3735,7 +3742,7 @@ exports[`submit picker > sends each picked task for review and counts the ones t
   "database": {
     "assignments": [
       {
-        "_id": "<id 2>",
+        "_id": "<id 3>",
         "assignedAt": "2026-06-12T12:00:00.000Z",
         "completedAt": null,
         "createdAt": "2026-06-15T12:00:00.000Z",
@@ -3755,10 +3762,10 @@ exports[`submit picker > sends each picked task for review and counts the ones t
         "taskName": "Evening story",
         "taskType": "story",
         "updatedAt": "2026-06-15T12:00:00.000Z",
-        "userId": "<id 3>"
+        "userId": "<id 4>"
       },
       {
-        "_id": "<id 1>",
+        "_id": "<id 5>",
         "assignedAt": "2026-06-12T12:00:00.000Z",
         "completedAt": null,
         "createdAt": "2026-06-15T12:00:00.000Z",
@@ -3778,31 +3785,33 @@ exports[`submit picker > sends each picked task for review and counts the ones t
         "taskName": "Morning skit",
         "taskType": "skit",
         "updatedAt": "2026-06-15T12:00:00.000Z",
-        "userId": "<id 3>"
+        "userId": "<id 4>"
       }
     ],
     "taskRequests": [
       {
-        "_id": "<id 4>",
+        "_id": "<id 1>",
         "channelId": "700000000000000001",
         "discordId": "100000000000000003",
         "kind": "submission",
+        "messageId": "2",
         "reason": null,
         "requestedAt": "2026-06-15T12:00:00.000Z",
         "requestedBy": "100000000000000003",
         "status": "pending",
-        "taskId": "<id 1>"
+        "taskId": "<id 5>"
       },
       {
-        "_id": "<id 5>",
+        "_id": "<id 2>",
         "channelId": "700000000000000001",
         "discordId": "100000000000000003",
         "kind": "submission",
+        "messageId": "3",
         "reason": null,
         "requestedAt": "2026-06-15T12:00:00.000Z",
         "requestedBy": "100000000000000003",
         "status": "pending",
-        "taskId": "<id 2>"
+        "taskId": "<id 3>"
       }
     ],
     "users": [
@@ -3839,7 +3848,7 @@ exports[`submit picker > sends each picked task for review and counts the ones t
         "username": "manager.one"
       },
       {
-        "_id": "<id 3>",
+        "_id": "<id 4>",
         "cardImage": null,
         "createdAt": "2026-06-15T12:00:00.000Z",
         "deboardedAt": null,

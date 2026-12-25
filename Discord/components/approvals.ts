@@ -1,13 +1,11 @@
 import { logger } from '../../Runtime/logger.ts';
 import { reportError } from '../../Runtime/report.ts';
 import { withContext } from '../../Runtime/context.ts';
-import { approvalService, hiatusService } from '../../Services/index.ts';
-import { DAY } from '../../Utils/domain/durations.ts';
+import { hiatusService } from '../../Services/index.ts';
 import { APPROVAL_LIFETIME_MS } from '../../Utils/domain/requests.ts';
 import { DomainError } from '../../Utils/domain/errors.ts';
-import { ConfigError } from '../../Utils/domain/extensions.ts';
 import { isObjectIdText } from '../../Utils/domain/ids.ts';
-import type { HiatusDecision, Task } from '../../Utils/domain/model.ts';
+import type { HiatusDecision } from '../../Utils/domain/model.ts';
 import { type ApprovalAction, isApprovalAction } from '../../Utils/permissions.ts';
 import { type ApprovalAccess, approvalAccess, EPHEMERAL } from '../guard.ts';
 import { notify, notifyLog } from '../notifier.ts';
@@ -16,9 +14,7 @@ import * as view from '../views/approvals.ts';
 import { COMPONENT_FAILED } from '../views/errors.ts';
 import { requestChannelOf } from '../views/hiatus.ts';
 import { HIATUS_DECISION_DENIAL, taskDecisionDenial } from '../views/permissions.ts';
-
-type Refusal = Record<string, unknown> | undefined;
-type TaskAction = Exclude<ApprovalAction, 'hiatus'>;
+import { closeWith, decideTask, type Refusal } from './taskDecisions.ts';
 
 export { APPROVAL_LIFETIME_MS };
 
@@ -28,87 +24,6 @@ export const ownsButton = (customId: string): boolean => {
 };
 
 const isDecision = (type: string): type is HiatusDecision => type === 'approve' || type === 'deny';
-
-const closeWith = (interaction: ButtonInteraction, outcome: string) =>
-    interaction.editReply(view.closed(interaction.message, view.decidedBy(outcome, interaction.user.id)));
-
-const approveSubmission = async (interaction: ButtonInteraction, task: Task): Promise<Refusal> => {
-    let strikes;
-    try {
-        ({ strikes } = await approvalService.approveSubmission(task, interaction.user.id));
-    } catch (error) {
-        if (!(error instanceof DomainError && error.code === 'TASK_RESOLVED')) throw error;
-        logger.info({ event: 'button.duplicate', taskId: task.id });
-        return view.closed(interaction.message, view.ALREADY_RESOLVED);
-    }
-    await closeWith(interaction, view.SUBMISSION_APPROVED);
-    await notify(interaction.guild, task.submissionChannelId, view.submissionApproved(task));
-    await notifyLog(interaction.guild, view.submissionApprovedLog(task, strikes));
-    logger.info({ event: 'button.done', outcome: 'submission.approved', taskId: task.id, strikes });
-    return undefined;
-};
-
-const extensionRefusal = (interaction: ButtonInteraction, error: unknown): Refusal => {
-    if (error instanceof ConfigError) {
-        logger.error({ event: 'button.config_error', err: error });
-        return view.closed(interaction.message, view.configProblem(error.message));
-    }
-    const code = error instanceof DomainError ? (error as DomainError).code : undefined;
-    const reason = code === undefined ? undefined : view.EXTENSION_REFUSALS[code];
-    if (!reason) throw error;
-    logger.info({ event: 'button.refused', code });
-    return view.closed(interaction.message, reason);
-};
-
-const approveExtension = async (interaction: ButtonInteraction, task: Task): Promise<Refusal> => {
-    let approved;
-    try {
-        approved = await approvalService.approveExtension(task, interaction.user.id);
-    } catch (error) {
-        return extensionRefusal(interaction, error);
-    }
-    const ts = String(Math.round(approved.deadline.getTime() / 1000));
-    await closeWith(interaction, view.EXTENSION_APPROVED);
-    await notify(interaction.guild, task.submissionChannelId, view.extensionApproved(task, ts));
-    await notifyLog(interaction.guild, view.extensionApprovedLog(task, ts));
-    logger.info({
-        event: 'button.done',
-        outcome: 'extension.approved',
-        taskId: task.id,
-        extensionDays: approved.extensionMs / DAY,
-        deadline: approved.deadline.toISOString(),
-    });
-    return undefined;
-};
-
-const denyTask = async (interaction: ButtonInteraction, action: TaskAction, task: Task): Promise<Refusal> => {
-    const decider = interaction.user.id;
-    await (action === 'submit'
-        ? approvalService.denySubmission(task, decider)
-        : approvalService.denyExtension(task, decider));
-    await closeWith(interaction, view.deniedOutcome(action));
-    await notify(interaction.guild, task.submissionChannelId, view.taskDenied(action, task));
-    logger.info({ event: 'button.done', outcome: `${action}.denied`, taskId: task.id });
-    return undefined;
-};
-
-const decideTask = async (
-    interaction: ButtonInteraction,
-    action: TaskAction,
-    decision: HiatusDecision,
-    taskId: string | undefined,
-    access: ApprovalAccess,
-): Promise<Refusal> => {
-    const task = taskId === undefined ? null : await approvalService.find(taskId);
-    if (!task) {
-        logger.info({ event: 'button.task_missing', taskId });
-        return view.TASK_NOT_FOUND;
-    }
-    logger.debug({ event: 'button.task_found', taskId: task.id, memberId: task.discordUserId });
-    await access.vouch(action, task.discordUserId);
-    if (decision === 'deny') return denyTask(interaction, action, task);
-    return action === 'submit' ? approveSubmission(interaction, task) : approveExtension(interaction, task);
-};
 
 const announceHiatus = async (
     interaction: ButtonInteraction,

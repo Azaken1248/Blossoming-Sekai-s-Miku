@@ -122,14 +122,26 @@ export class DiscordWorld extends EventEmitter {
     }
 
     createChannel({ id, name = `channel-${id}` }) {
+        const sent = new Map();
+        const known = (messageId) => {
+            if (!sent.has(messageId)) throw Object.assign(new Error('Unknown Message'), { code: 10008 });
+            return sent.get(messageId);
+        };
         const channel = {
             id,
             name,
+            messages: {
+                fetch: async ({ message }) => known(message),
+                edit: async (messageId, payload) => known(messageId).edit(payload),
+                forget: (messageId) => sent.delete(messageId),
+            },
             isTextBased: () => true,
             toString: () => `<#${id}>`,
             send: async (payload) => {
                 this.record('channelSend', id, payload);
-                return this.createMessage(id, payload);
+                const message = this.createMessage(id, payload);
+                sent.set(message.id, message);
+                return message;
             },
         };
         this.channels.set(id, channel);

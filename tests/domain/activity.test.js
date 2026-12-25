@@ -5,6 +5,7 @@ import { lastMonths, memberStats, STAT_MONTHS } from '../../Utils/domain/memberS
 import {
     APPROVAL_LIFETIME_MS,
     REQUEST_KINDS,
+    isBeingPosted,
     requestState,
     STORED_REQUEST_STATUSES,
     TASK_REQUEST_KINDS,
@@ -18,14 +19,19 @@ describe('requests', () => {
     test('are submissions, extensions and hiatus, kept 14 days', () => {
         assert.deepEqual(TASK_REQUEST_KINDS, ['submission', 'extension']);
         assert.deepEqual(REQUEST_KINDS, ['submission', 'extension', 'hiatus']);
-        assert.deepEqual(STORED_REQUEST_STATUSES, ['pending', 'approved', 'denied']);
+        assert.deepEqual(STORED_REQUEST_STATUSES, ['pending', 'approved', 'denied', 'expired', 'closed']);
         assert.equal(APPROVAL_LIFETIME_MS, 14 * DAY);
     });
 
     test('a decided request says how it was decided', () => {
-        for (const status of ['approved', 'denied']) {
+        for (const status of ['approved', 'denied', 'expired', 'closed']) {
             assert.equal(requestState({ status, requestedAt: ago(30 * DAY), taskOpen: false }, NOW), status);
         }
+    });
+
+    test('a request counts as being posted during its first minute', () => {
+        assert.equal(isBeingPosted(ago(59_999), NOW), true);
+        assert.equal(isBeingPosted(ago(60_000), NOW), false);
     });
 
     test('a pending request is open, closed when its task finished, and expired once its buttons stop working', () => {

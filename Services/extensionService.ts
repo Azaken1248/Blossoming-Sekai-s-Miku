@@ -1,4 +1,4 @@
-import type { TaskRequestRepository } from '../Utils/DBUtils/taskRequests.ts';
+import type { OpenedRequest, TaskRequestRepository } from '../Utils/DBUtils/taskRequests.ts';
 import type { TaskRepository } from '../Utils/DBUtils/types.ts';
 import { isPending } from '../Utils/domain/assignments.ts';
 import { DomainError } from '../Utils/domain/errors.ts';
@@ -9,7 +9,7 @@ import type { RoleRules, Task } from '../Utils/domain/model.ts';
 interface Dependencies {
     readonly tasks: Pick<TaskRepository, 'setSubmissionChannel' | 'listOpen'>;
     readonly rules: () => RoleRules;
-    readonly requests: Pick<TaskRequestRepository, 'open' | 'withdraw'>;
+    readonly requests: Pick<TaskRequestRepository, 'open'>;
 }
 
 export interface ExtensionRequest {
@@ -20,11 +20,9 @@ export interface ExtensionRequest {
     readonly channelId?: string | null;
 }
 
-export interface ExtensionOutcome {
+export interface ExtensionOutcome extends OpenedRequest {
     readonly task: Task;
     readonly extensionMs: number | undefined;
-    readonly requestId: string;
-    readonly created: boolean;
 }
 
 const isCalled = (wanted: string) => (task: Task) =>
@@ -64,11 +62,7 @@ export const createExtensionService = ({ tasks, rules, requests }: Dependencies)
             reason,
             channelId: channelId ?? null,
         });
-        return { task, extensionMs, requestId: opened.request.id, created: opened.created };
-    },
-
-    withdraw: async ({ requestId, created }: Pick<ExtensionOutcome, 'requestId' | 'created'>): Promise<void> => {
-        if (created) await requests.withdraw(requestId);
+        return { task, extensionMs, ...opened };
     },
 });
 

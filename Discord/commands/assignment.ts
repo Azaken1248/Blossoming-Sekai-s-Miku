@@ -3,6 +3,7 @@ import { cleanText, TEXT_LIMITS } from '../../Utils/domain/text.ts';
 import { EPHEMERAL, guarded, noteOverride, turnAway } from '../guard.ts';
 import { logAction } from '../notifier.ts';
 import type { CommandInteraction } from '../ports.ts';
+import { closeCards } from '../requestCards.ts';
 import { rememberBulkAssign } from '../components/bulkAssign.ts';
 import { type AssignOptions, assignTo } from './assignTo.ts';
 import {
@@ -14,6 +15,7 @@ import {
     removed,
     removedLog,
 } from '../views/assignment.ts';
+import { taskRemoved } from '../views/approvals.ts';
 import { refusalFor } from '../views/refusals.ts';
 
 const assignOptions = ({ options }: CommandInteraction): AssignOptions => ({
@@ -42,12 +44,14 @@ export const handleAssign = (interaction: CommandInteraction) =>
 
 const removeTask = async (interaction: CommandInteraction) => {
     const target = interaction.options.getUser('user', true);
-    let title;
+    let result;
     try {
-        ({ title } = await assignmentService.remove(target.id, interaction.options.getString('task', true)));
+        result = await assignmentService.remove(target.id, interaction.options.getString('task', true));
     } catch (error) {
         return refusalFor(error, removeRefusals(target.id));
     }
+    const { title, closed } = result;
+    await closeCards(interaction.guild, closed, taskRemoved(interaction.user.id));
     await logAction(interaction.guild, removedLog(title, target.id), interaction.user);
     return removed(title, target.id);
 };
