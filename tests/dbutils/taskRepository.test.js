@@ -331,7 +331,8 @@ describe('marking late with a strike', () => {
         const user = await storedMember();
         const again = await task(user, { deadline: at(-HOUR) });
         assert.deepEqual(await tasks.markLateAndStrike(again), { outcome: 'late', change: { from: 3, to: 3 } });
-        assert.equal((await stored(again)).lateStrikes, 3);
+        const { lateStrikes, lateStrikeAdded } = await stored(again);
+        assert.deepEqual([late.lateStrikeAdded, lateStrikes, lateStrikeAdded], [true, 3, false]);
     });
 
     test('skips a task that is no longer pending or no longer overdue', async () => {

@@ -3245,7 +3245,7 @@ exports[`records that change mid-command > a strike that reaches the limit for s
       "kind": "editReply",
       "target": "100000000000000001",
       "payload": {
-        "content": "⛔ Strike added to <@100000000000000007>.\\nReason: **Third**\\nTotal: **3/3**\\n*(already at the maximum of 3)*"
+        "content": "⛔ Strike added to <@100000000000000007>.\\nReason: **Third**\\nTotal: **3/3**"
       }
     }
   ],

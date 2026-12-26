@@ -1203,7 +1203,7 @@ exports[`failed direct messages > /strike tells the moderator when the demotion 
       "kind": "editReply",
       "target": "100000000000000002",
       "payload": {
-        "content": "⛔ Strike added to <@100000000000000006>.\\nReason: **Missed three**\\nTotal: **3/3**\\n*(already at the maximum of 3)*\\n📭 I couldn't DM <@100000000000000006> about losing their crew roles."
+        "content": "⛔ Strike added to <@100000000000000006>.\\nReason: **Missed three**\\nTotal: **3/3**\\n📭 I couldn't DM <@100000000000000006> about losing their crew roles."
       }
     }
   ],

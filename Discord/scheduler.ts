@@ -6,11 +6,12 @@ import { logger } from '../Runtime/logger.ts';
 import { reportError } from '../Runtime/report.ts';
 import { leaseService, reminderService } from '../Services/index.ts';
 import type { KeepGoing } from '../Services/leaseService.ts';
-import type { OverdueSkip } from '../Services/reminderService.ts';
+import type { LateNotice, OverdueSkip } from '../Services/reminderService.ts';
 import { DAY, MINUTE } from '../Utils/domain/durations.ts';
 import type { Task } from '../Utils/domain/model.ts';
-import { checkDemotion, resolveChannel } from './notifier.ts';
+import { checkDemotion, notifyLog, resolveChannel } from './notifier.ts';
 import type { GuildPort, Payload } from './ports.ts';
+import { rolesKeptRetrying } from './views/notifier.ts';
 import { deadlineMissed, reminder } from './views/scheduler.ts';
 
 export interface SchedulerClient {
@@ -26,6 +27,7 @@ export interface RunTally {
     reminders: { sent: number; skipped: number; failed: number };
     overdue: Record<OverdueSkip, number> & { struck: number };
     notices: { sent: number; failed: number };
+    roleRemovals: { failed: number };
     finished: boolean;
 }
 
@@ -34,6 +36,7 @@ const emptyTally = (): RunTally => ({
     reminders: { sent: 0, skipped: 0, failed: 0 },
     overdue: { struck: 0, hiatus: 0, orphaned: 0, changed: 0, noMemberRecord: 0 },
     notices: { sent: 0, failed: 0 },
+    roleRemovals: { failed: 0 },
     finished: false,
 });
 
@@ -55,9 +58,19 @@ const post = async (guild: GuildPort, name: ChannelName, task: Task, payload: Pa
     }
 };
 
-const demote = async (guild: GuildPort, task: Task, strikes: number): Promise<boolean> => {
+const removeRoles = async (
+    guild: GuildPort,
+    { task, strikes, posted }: LateNotice,
+    reported: Set<string>,
+): Promise<boolean> => {
+    const memberId = task.discordUserId;
     try {
-        return !(await checkDemotion(guild, task.discordUserId, strikes)).failed;
+        const { failed } = await checkDemotion(guild, memberId, strikes);
+        if (failed && !posted && !reported.has(memberId)) {
+            reported.add(memberId);
+            await notifyLog(guild, rolesKeptRetrying(memberId));
+        }
+        return !failed;
     } catch (err) {
         logger.warn({ event: 'scheduler.demotion_failed', taskId: task.id, err });
         return false;
@@ -122,17 +135,21 @@ const runOverdue = async (tally: RunTally, keepGoing: KeepGoing): Promise<boolea
 };
 
 const runNotices = async (guild: GuildPort, tally: RunTally, keepGoing: KeepGoing): Promise<boolean> => {
+    const reported = new Set<string>();
     const summary = await reminderService.announceLate(
         {
-            announce: async (task, strikes) => {
-                const done =
-                    (await post(guild, 'log', task, deadlineMissed(task, strikes))) &&
-                    (await demote(guild, task, strikes));
-                if (done) {
+            announce: async ({ task, strikes, added }) => {
+                const sent = await post(guild, 'log', task, deadlineMissed(task, strikes, added));
+                if (sent) {
                     tally.notices.sent += 1;
                     logger.debug({ event: 'scheduler.notice_sent', taskId: task.id, memberId: task.discordUserId });
                 } else tally.notices.failed += 1;
-                return done;
+                return sent;
+            },
+            removeRoles: async (notice) => {
+                const removed = await removeRoles(guild, notice, reported);
+                if (!removed) tally.roleRemovals.failed += 1;
+                return removed;
             },
         },
         keepGoing,

@@ -36,7 +36,7 @@ describe('strikes', () => {
     ]) {
         test(`${action} changes an onboarded member and records it`, async () => {
             const { calls, entries, service } = strikeWorld({ [call]: count });
-            assert.deepEqual(await service[action]('1', 'late'), { strikes: count });
+            assert.deepEqual(await service[action]('1', 'late'), { strikes: count, changed: true });
             assert.deepEqual(calls, [
                 ['findByDiscordId', '1'],
                 [call, '1'],
@@ -58,7 +58,7 @@ describe('strikes', () => {
             await refuses(missing.service[action]('1'), 'MEMBER_NOT_FOUND');
             assert.deepEqual(missing.calls, [['findByDiscordId', '1']]);
             const held = strikeWorld({ [call]: 1 });
-            assert.deepEqual(await held.service[action]('1'), { strikes: 1 });
+            assert.deepEqual(await held.service[action]('1'), { strikes: 1, changed: false });
             assert.deepEqual([vanished.entries, missing.entries, held.entries], [[], [], []]);
         });
 

@@ -29,6 +29,8 @@ const task = (id, fields = {}) => ({
     ...fields,
 });
 
+const notice = (id, strikes, posted = false) => ({ task: task(id), strikes, added: true, posted });
+
 const GUILD = '800000000000000001';
 const service = {};
 const resetService = () => {
@@ -47,7 +49,7 @@ const resetService = () => {
         return { done: 1, skipped: 4, failed: 0, finished: true };
     };
     service.announceLate = async ({ announce }) => {
-        const done = await announce(task('3'), 1);
+        const done = await announce(notice('3', 1));
         return { done: done ? 1 : 0, skipped: 0, failed: done ? 0 : 1, finished: true };
     };
     service.hold = (_name, work) => work(async () => true);
@@ -147,6 +149,7 @@ describe('runScheduler', () => {
             reminders: { sent: 1, skipped: 1, failed: 0 },
             overdue: { struck: 1, hiatus: 1, orphaned: 1, changed: 1, noMemberRecord: 1 },
             notices: { sent: 1, failed: 0 },
+            roleRemovals: { failed: 0 },
             finished: true,
         });
         assert.equal(checks.length, 4);
@@ -263,13 +266,13 @@ describe('runScheduler', () => {
             [broken.id, broken],
         ]);
         const results = [];
-        service.announceLate = async ({ announce }) => {
-            results.push(await announce(task('3'), 3), await announce(task('4'), 3));
+        service.announceLate = async ({ removeRoles }) => {
+            results.push(await removeRoles(notice('3', 3)), await removeRoles(notice('4', 3)));
             return { done: 0, skipped: 0, failed: 2, finished: true };
         };
         const tally = await scheduler.runScheduler(clientWith(), GUILD);
         assert.deepEqual(results, [false, false]);
-        assert.deepEqual(tally.notices, { sent: 0, failed: 2 });
+        assert.deepEqual([tally.notices, tally.roleRemovals], [{ sent: 0, failed: 0 }, { failed: 2 }]);
         assert.deepEqual(
             logs.lines
                 .filter(({ event }) => event.startsWith('demotion') || event === 'scheduler.demotion_failed')

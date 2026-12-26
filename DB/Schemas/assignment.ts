@@ -23,6 +23,8 @@ export interface StoredTask {
     completedAt?: Date | null | undefined;
     lateNotice?: boolean | undefined;
     lateStrikes?: number | undefined;
+    lateStrikeAdded?: boolean | undefined;
+    lateNoticePosted?: boolean | undefined;
     sourceId?: string | undefined;
     sourceHash?: string | undefined;
     createdAt?: Date | undefined;
@@ -104,6 +106,8 @@ const assignmentSchema = new mongoose.Schema<StoredTask>(
         },
         lateNotice: Boolean,
         lateStrikes: Number,
+        lateStrikeAdded: Boolean,
+        lateNoticePosted: Boolean,
         sourceId: { type: String, select: false },
         sourceHash: { type: String, select: false },
     },

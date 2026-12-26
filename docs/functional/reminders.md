@@ -22,6 +22,6 @@ deadline has passed as late. How it does this safely is on [Scheduler](../archit
   one strike however long it stays late.
 - The log channel announces the missed deadline. If the strike was the third, the member's crew roles are removed in
   the same step (see [Strikes](./strikes.md)).
-- The notice stays on the task until the announcement and any role removal succeed, so a Discord outage delays them but
-  never loses them.
-- A late task can still be submitted. Approving it completes the task and takes a strike off.
+- The announcement is posted once. If Discord refuses it, or the role removal, only the part that failed is tried again
+  on the next run, so an outage delays them but never loses them.
+- A late task can still be submitted. Approving it completes the task and takes a strike off, if the member has any.

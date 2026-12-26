@@ -2152,7 +2152,7 @@ exports[`submission buttons > approve a late task without a submission channel 1
       "kind": "channelSend",
       "target": "1449396640044810531",
       "payload": {
-        "content": "✅ **Review skit** completed by <@100000000000000003>! Amazing work~ Strike removed. Current: 0/3 ♪"
+        "content": "✅ **Review skit** completed by <@100000000000000003>! Amazing work~ Strikes: 0/3 ♪"
       }
     }
   ],

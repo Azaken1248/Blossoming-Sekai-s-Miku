@@ -150,6 +150,7 @@ exports[`scheduler pass > carries on when the reminder and log channels are miss
         "finalReminderSent": false,
         "firstReminderSent": false,
         "lateNotice": true,
+        "lateStrikeAdded": true,
         "lateStrikes": 1,
         "pausedAt": null,
         "roleCategoryId": "1449411540351713503",

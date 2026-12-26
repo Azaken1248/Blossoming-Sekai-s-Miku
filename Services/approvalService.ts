@@ -20,6 +20,11 @@ export interface ExtensionApproved {
     readonly deadline: Date;
 }
 
+export interface SubmissionApproved {
+    readonly strikes: number | null;
+    readonly forgiven: boolean;
+}
+
 export interface AskedApproval {
     readonly task: Task;
     readonly request: TaskRequest | null;
@@ -49,7 +54,7 @@ export const createApprovalService = ({ tasks, members, rules, audit, requests }
     return {
         find: findApproval({ tasks, requests }),
 
-        approveSubmission: (asked: AskedApproval, decidedBy: string): Promise<{ strikes: number | null }> =>
+        approveSubmission: (asked: AskedApproval, decidedBy: string): Promise<SubmissionApproved> =>
             audit.within(async (note) => {
                 const { task } = asked;
                 await settle(asked, 'approve', decidedBy);
@@ -59,7 +64,7 @@ export const createApprovalService = ({ tasks, members, rules, audit, requests }
                 note({ action: 'submission.approved', target: taskTarget(task) });
                 const forgiven = before ? strikeChange(before.strikes, completed.strikes) : null;
                 if (forgiven) note({ action: 'strike.forgiven', target: taskTarget(task), change: forgiven });
-                return { strikes: completed.strikes };
+                return { strikes: completed.strikes, forgiven: forgiven !== null };
             }),
 
         approveExtension: (asked: AskedApproval, decidedBy: string): Promise<ExtensionApproved> =>

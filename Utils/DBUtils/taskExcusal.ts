@@ -5,7 +5,7 @@ import type { TaskRepository } from './types.ts';
 
 const excused = (now: Date) => [
     { $set: { status: TASK_STATUS.Excused, deadline: { $ifNull: ['$deadline', now] }, pausedAt: null } },
-    { $unset: ['lateNotice', 'lateStrikes'] },
+    { $unset: ['lateNotice', 'lateStrikes', 'lateStrikeAdded', 'lateNoticePosted'] },
 ];
 
 export const createTaskExcusal = ({

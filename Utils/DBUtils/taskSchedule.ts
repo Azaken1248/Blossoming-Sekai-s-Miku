@@ -8,7 +8,7 @@ import type { TaskRepository } from './types.ts';
 
 type TaskSchedule = Pick<
     TaskRepository,
-    'dueReminders' | 'overdue' | 'lateNotices' | 'markReminderSent' | 'clearLateNotice'
+    'dueReminders' | 'overdue' | 'lateNotices' | 'markReminderSent' | 'markLateNoticePosted' | 'clearLateNotice'
 >;
 
 export const SCAN_PAGE = 50;
@@ -72,7 +72,12 @@ export const createTaskSchedule = ({ tasks, clock }: RepositoryDependencies): Ta
 
     async *lateNotices(size = SCAN_PAGE) {
         for await (const page of pagesById(tasks, { lateNotice: true }, size)) {
-            yield page.map((task) => ({ task: toTask(task), strikes: task.lateStrikes ?? 0 }));
+            yield page.map((task) => ({
+                task: toTask(task),
+                strikes: task.lateStrikes ?? 0,
+                added: task.lateStrikeAdded !== false,
+                posted: task.lateNoticePosted === true,
+            }));
         }
     },
 
@@ -80,7 +85,14 @@ export const createTaskSchedule = ({ tasks, clock }: RepositoryDependencies): Ta
         await tasks.updateOne({ _id: id }, REMINDER_FIELDS[reminderType]);
     },
 
+    markLateNoticePosted: async (id) => {
+        await tasks.updateOne({ _id: id }, { lateNoticePosted: true });
+    },
+
     clearLateNotice: async (id) => {
-        await tasks.updateOne({ _id: id }, { $unset: { lateNotice: 1, lateStrikes: 1 } });
+        await tasks.updateOne(
+            { _id: id },
+            { $unset: { lateNotice: 1, lateStrikes: 1, lateStrikeAdded: 1, lateNoticePosted: 1 } },
+        );
     },
 });

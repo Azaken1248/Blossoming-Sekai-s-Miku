@@ -1,5 +1,6 @@
 import { taskTitle } from '../../Utils/domain/assignments.ts';
 import type { ReminderType, Task } from '../../Utils/domain/model.ts';
+import { formatStrikes } from '../../Utils/domain/strikes.ts';
 import { unix } from './format.ts';
 
 export const reminder = (task: Task, reminderType: ReminderType, daysLeft: number): string => {
@@ -13,5 +14,5 @@ export const reminder = (task: Task, reminderType: ReminderType, daysLeft: numbe
     return `${reminderEmoji} ${reminderLabel}\n<@${task.discordUserId}> Your task **${taskTitle(task)}** (${task.roleName}) is due in **${String(daysLeft)} day(s)**!\n${encouragement}\n📅 Deadline: <t:${deadlineTs}:F> (<t:${deadlineTs}:R>)`;
 };
 
-export const deadlineMissed = (task: Task, strikes: number): string =>
-    `💔 **Oh no... Deadline Missed**\n<@${task.discordUserId}> The deadline for **${taskTitle(task)}** has passed...\nStrike added. Total: ${String(strikes)}/3\nLet's work together to stay on track next time, okay? ♪`;
+export const deadlineMissed = (task: Task, strikes: number, added: boolean): string =>
+    `💔 **Oh no... Deadline Missed**\n<@${task.discordUserId}> The deadline for **${taskTitle(task)}** has passed...\n${added ? 'Strike added. Total' : 'No strike added, already at the maximum'}: ${formatStrikes(strikes)}\nLet's work together to stay on track next time, okay? ♪`;

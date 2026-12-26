@@ -6614,7 +6614,7 @@ exports[`tasks without a name > approving an unnamed submission names it by type
       "kind": "channelSend",
       "target": "1449396640044810531",
       "payload": {
-        "content": "✅ **skit** completed by <@100000000000000003>! Amazing work~ Strike removed. Current: 0/3 ♪"
+        "content": "✅ **skit** completed by <@100000000000000003>! Amazing work~ Strikes: 0/3 ♪"
       }
     }
   ],

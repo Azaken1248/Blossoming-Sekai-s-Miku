@@ -111,4 +111,26 @@ describe('demotion', () => {
         );
         assert.deepEqual(await checkDemotion(guild, '20', 2), { dmFailed: false, failed: false });
     });
+
+    test('a member who left is done, and one who cannot be looked up is a failure', async (t) => {
+        const logs = captureLogs(t);
+        const { checkDemotion } = await import('../../Discord/notifier.ts');
+        const answering = (error) => ({
+            ...guildWith(),
+            members: {
+                fetch: async () => {
+                    throw error;
+                },
+            },
+        });
+        const left = Object.assign(new Error('Unknown Member'), { code: 10007 });
+        assert.deepEqual(await checkDemotion(answering(left), '20', 3), { dmFailed: false, failed: false });
+        assert.deepEqual(logs.lines, []);
+        const outage = new Error('Service Unavailable');
+        assert.deepEqual(await checkDemotion(answering(outage), '20', 3), { dmFailed: false, failed: true });
+        assert.deepEqual(
+            logs.lines.map(({ event, memberId }) => [event, memberId]),
+            [['demotion.failed', '20']],
+        );
+    });
 });

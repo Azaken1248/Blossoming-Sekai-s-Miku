@@ -53,13 +53,13 @@ export const postForApproval = (guild: GuildPort, payload: Payload): Promise<{ r
 export const notify = async (
     guild: GuildPort,
     channelId: string | null | undefined,
-    content: string,
+    payload: Payload,
 ): Promise<void> => {
-    if (channelId) await deliver(guild, channelId, content);
+    if (channelId) await deliver(guild, channelId, payload);
 };
 
-export const notifyLog = (guild: GuildPort, content: string): Promise<void> =>
-    notify(guild, guildSettings.current().channels.log, content);
+export const notifyLog = (guild: GuildPort, payload: Payload): Promise<void> =>
+    notify(guild, guildSettings.current().channels.log, payload);
 
 export interface Demotion {
     readonly dmFailed: boolean;
@@ -67,12 +67,23 @@ export interface Demotion {
 }
 
 const KEPT: Demotion = { dmFailed: false, failed: false };
+const FAILED: Demotion = { dmFailed: false, failed: true };
+
+const UNKNOWN_MEMBER = 10_007;
+
+const hasLeft = (err: unknown): boolean => (err as { code?: unknown }).code === UNKNOWN_MEMBER;
 
 export const checkDemotion = async (guild: GuildPort, discordId: string, currentStrikes: number): Promise<Demotion> => {
     if (!shouldDemote(currentStrikes)) return KEPT;
 
-    const member = await guild.members.fetch(discordId).catch(() => null);
-    if (!member) return KEPT;
+    let member;
+    try {
+        member = await guild.members.fetch(discordId);
+    } catch (err) {
+        if (hasLeft(err)) return KEPT;
+        logger.warn({ event: 'demotion.failed', memberId: discordId, err });
+        return FAILED;
+    }
 
     const crewRoles = heldCrewRoles([...member.roles.cache.keys()], crewRoleIdsOf(guildSettings.current()));
     if (crewRoles.length === 0) return KEPT;
@@ -84,7 +95,7 @@ export const checkDemotion = async (guild: GuildPort, discordId: string, current
             return false;
         },
     );
-    if (!removed) return { dmFailed: false, failed: true };
+    if (!removed) return FAILED;
     await auditService.record({
         action: 'member.demoted',
         target: { discordId },

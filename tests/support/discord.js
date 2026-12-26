@@ -18,6 +18,7 @@ export const normalizePayload = (payload) => {
     if (payload.embeds) result.embeds = payload.embeds.map(toPlain);
     if (payload.components) result.components = payload.components.map(toPlain);
     if (payload.files) result.files = payload.files.map(describeFile);
+    if (payload.allowedMentions) result.allowedMentions = payload.allowedMentions;
     if (payload.flags !== undefined) result.flags = payload.flags;
     if (payload.ephemeral !== undefined) result.ephemeral = payload.ephemeral;
     return result;

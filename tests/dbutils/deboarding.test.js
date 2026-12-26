@@ -9,7 +9,14 @@ describe('excusing open tasks', () => {
         const user = await member();
         const pending = await task(user, { deadline: at(DAY) });
         const paused = await task(user, { deadline: null, pausedAt: at(-DAY) });
-        const late = await task(user, { status: 'LATE', deadline: at(-DAY), lateNotice: true, lateStrikes: 2 });
+        const late = await task(user, {
+            status: 'LATE',
+            deadline: at(-DAY),
+            lateNotice: true,
+            lateStrikes: 2,
+            lateStrikeAdded: true,
+            lateNoticePosted: true,
+        });
         const done = await task(user, { status: 'COMPLETED' });
         const other = await task(await member('12'), { deadline: at(DAY) });
         const excused = await tasks.excuseOpen('11');
@@ -26,7 +33,9 @@ describe('excusing open tasks', () => {
                 ['EXCUSED', at(-DAY), null],
             ],
         );
-        assert.deepEqual([rows[2].lateNotice, rows[2].lateStrikes], [undefined, undefined]);
+        for (const field of ['lateNotice', 'lateStrikes', 'lateStrikeAdded', 'lateNoticePosted']) {
+            assert.equal(rows[2][field], undefined, field);
+        }
         assert.deepEqual([(await stored(done)).status, (await stored(other)).status], ['COMPLETED', 'PENDING']);
         assert.deepEqual(await tasks.excuseOpen('11'), []);
     });

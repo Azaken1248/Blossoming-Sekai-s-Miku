@@ -38,7 +38,8 @@ Tasks are not listed on the member; they are found by `userId` and `discordUserI
 - Role (`roleCategoryId`, `roleName`), task type, name and description
 - `assignedAt`, `deadline` (or `null` with `pausedAt` while paused) and `durationMs`, the length it was given
 - `extensionCount` (0 to 2) and, for custom tasks, their own extension length
-- Reminder flags (`firstReminderSent`, `finalReminderSent`), and the late notice and strikes for an overdue task
+- Reminder flags (`firstReminderSent`, `finalReminderSent`), and the late notice for an overdue task: the
+  strikes, whether one was added, and whether it was posted
 - The channel a submission came from
 - `status` and `completedAt`
 - `sourceId`, unique, so a repeated assignment makes one task
