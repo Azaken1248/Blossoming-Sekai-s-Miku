@@ -26,6 +26,7 @@ describe('reminders', () => {
             lateNotices: scan('lateNotices'),
             excuseOpen: record('excuseOpen', (id) => open[id]),
             markReminderSent: record('markReminderSent'),
+            markLateNoticePosted: record('markLateNoticePosted'),
             clearLateNotice: record('clearLateNotice'),
             markLateAndStrike: record('markLateAndStrike', (id) => results[id] ?? { outcome: 'late', change: null }),
         };
@@ -50,7 +51,7 @@ describe('reminders', () => {
             }),
         };
     };
-    const recorder = (delivered = () => true) => {
+    const recorder = (delivered = () => true, removable = () => true) => {
         const events = [];
         return {
             events,
@@ -58,9 +59,13 @@ describe('reminders', () => {
                 events.push(['send', sent.id, type]);
                 return delivered(sent.id);
             },
-            announce: async (sent, strikes) => {
+            announce: async ({ task: sent, strikes }) => {
                 events.push(['announce', sent.id, strikes]);
                 return delivered(sent.id);
+            },
+            removeRoles: async ({ task: sent, posted }) => {
+                events.push(['removeRoles', sent.id, posted]);
+                return removable(sent.id);
             },
             struck: (struck, strikes) => {
                 events.push(['struck', struck.id, strikes]);
@@ -70,6 +75,7 @@ describe('reminders', () => {
             },
         };
     };
+    const notice = (id, strikes, posted = false) => ({ task: owned(id, 'm1'), strikes, added: true, posted });
     const counting = (answers) => {
         let checks = 0;
         return {
@@ -233,13 +239,7 @@ describe('reminders', () => {
     test('clears a late notice only once it was announced', async () => {
         const run = service({
             pages: {
-                lateNotices: [
-                    [
-                        { task: owned('a', 'm1'), strikes: 1 },
-                        { task: owned('b', 'm1'), strikes: 3 },
-                    ],
-                    [{ task: owned('c', 'm1'), strikes: 2 }],
-                ],
+                lateNotices: [[notice('a', 1), notice('b', 3)], [notice('c', 2)]],
             },
         });
         const handlers = recorder((id) => id !== 'b');
@@ -256,6 +256,39 @@ describe('reminders', () => {
             ['announce', 'c', 2],
         ]);
         assert.deepEqual(run.calls, [['lateNotices'], ['clearLateNotice', 'a'], ['clearLateNotice', 'c']]);
-        assert.deepEqual(run.lookups, []);
+    });
+
+    test('posts a notice once and tries the roles again until they are gone', async () => {
+        const atLimit = [member({ strikes: 3 })];
+        const failing = service({ pages: { lateNotices: [[notice('a', 3)]] } }, atLimit);
+        const first = recorder(undefined, () => false);
+        assert.deepEqual(await failing.announceLate(first), { done: 0, skipped: 0, failed: 1, finished: true });
+        assert.deepEqual(first.events, [
+            ['announce', 'a', 3],
+            ['removeRoles', 'a', false],
+        ]);
+        assert.deepEqual(failing.calls, [['lateNotices'], ['markLateNoticePosted', 'a']]);
+        const again = service({ pages: { lateNotices: [[notice('a', 3, true)]] } }, atLimit);
+        const second = recorder();
+        assert.deepEqual(await again.announceLate(second), { done: 1, skipped: 0, failed: 0, finished: true });
+        assert.deepEqual(second.events, [['removeRoles', 'a', true]]);
+        assert.deepEqual(again.calls, [['lateNotices'], ['clearLateNotice', 'a']]);
+    });
+
+    test('leaves the roles alone when the member is no longer at the limit, or has no record', async () => {
+        for (const found of [[member({ strikes: 2 })], []]) {
+            const run = service({ pages: { lateNotices: [[notice('a', 3, true)]] } }, found);
+            const handlers = recorder();
+            assert.equal((await run.announceLate(handlers)).done, 1);
+            assert.deepEqual(handlers.events, []);
+            assert.deepEqual(run.calls, [['lateNotices'], ['clearLateNotice', 'a']]);
+        }
+    });
+
+    test('leaves the roles to the notice that reached the limit', async () => {
+        const run = service({ pages: { lateNotices: [[notice('a', 2)]] } }, [member({ strikes: 3 })]);
+        const handlers = recorder();
+        await run.announceLate(handlers);
+        assert.deepEqual(handlers.events, [['announce', 'a', 2]]);
     });
 });

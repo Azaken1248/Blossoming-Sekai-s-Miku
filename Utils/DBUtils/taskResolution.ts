@@ -3,7 +3,7 @@ import { TASK_STATUS } from '../domain/model.ts';
 import { OPEN_STATUSES, type RepositoryDependencies } from './dependencies.ts';
 import { toTask } from './mappers.ts';
 import { addStrikeOnce, decrementStrikes } from './strikeUpdates.ts';
-import type { TaskRepository } from './types.ts';
+import type { StrikeMove, TaskRepository } from './types.ts';
 
 const completion = (now: Date) => [
     {
@@ -15,6 +15,11 @@ const completion = (now: Date) => [
         },
     },
 ];
+
+const noticeOf = ({ from, to }: StrikeMove) => ({
+    $set: { lateNotice: true, lateStrikes: to, lateStrikeAdded: to > from },
+    $unset: { lateNoticePosted: 1 },
+});
 
 type TaskResolution = Pick<TaskRepository, 'complete' | 'completeAndForgive' | 'markLateAndStrike'>;
 
@@ -60,7 +65,7 @@ export const createTaskResolution = ({
             if (!stored) return { outcome: 'skipped' };
             const change = await addStrikeOnce(members, { _id: stored.userId });
             if (change) {
-                await tasks.updateOne({ _id: stored._id }, { lateNotice: true, lateStrikes: change.to }, { session });
+                await tasks.updateOne({ _id: stored._id }, noticeOf(change), { session });
             }
             return { outcome: 'late', change };
         }),

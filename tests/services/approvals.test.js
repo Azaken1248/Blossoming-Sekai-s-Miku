@@ -59,7 +59,10 @@ describe('approvals', () => {
 
     test('decides a task whose request was never stored', async () => {
         const run = service({ completeAndForgive: { strikes: 1 } });
-        assert.deepEqual(await run.approveSubmission({ task: task('a'), request: null }, '9'), { strikes: 1 });
+        assert.deepEqual(await run.approveSubmission({ task: task('a'), request: null }, '9'), {
+            strikes: 1,
+            forgiven: false,
+        });
         assert.deepEqual(run.decided, []);
     });
 
@@ -71,7 +74,7 @@ describe('approvals', () => {
 
     test('completes a submission, reports the strikes left, and records the approval', async () => {
         const run = service({ completeAndForgive: { task: task('a'), strikes: 1 } });
-        assert.deepEqual(await run.approveSubmission(asked(), '9'), { strikes: 1 });
+        assert.deepEqual(await run.approveSubmission(asked(), '9'), { strikes: 1, forgiven: false });
         assert.deepEqual(run.calls, [['completeAndForgive', 'a']]);
         assert.deepEqual(run.decided, [['decide', 'r1', 'approve', '9']]);
         assert.deepEqual(run.entries, [{ action: 'submission.approved', target }]);
@@ -79,13 +82,13 @@ describe('approvals', () => {
 
     test('records a forgiven strike, but not for a member with no record', async () => {
         const forgiven = service({ completeAndForgive: { task: task('a'), strikes: 0 } });
-        await forgiven.approveSubmission(asked(), '9');
+        assert.deepEqual(await forgiven.approveSubmission(asked(), '9'), { strikes: 0, forgiven: true });
         assert.deepEqual(forgiven.entries, [
             { action: 'submission.approved', target },
             { action: 'strike.forgiven', target, change: { strikes: { from: 1, to: 0 } } },
         ]);
         const unknown = service({ completeAndForgive: { task: task('a'), strikes: 0 } }, { before: null });
-        await unknown.approveSubmission(asked(), '9');
+        assert.deepEqual(await unknown.approveSubmission(asked(), '9'), { strikes: 0, forgiven: false });
         assert.deepEqual(unknown.entries, [{ action: 'submission.approved', target }]);
     });
 

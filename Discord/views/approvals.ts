@@ -53,8 +53,8 @@ export const memberDeboarded = (deciderId: string): string => `👋 Closed: <@${
 export const submissionApproved = (task: Task): string =>
     `✨ Congratulations <@${task.discordUserId}>! Your submission for **${taskTitle(task)}** has been approved! Amazing work~ ♪`;
 
-export const submissionApprovedLog = (task: Task, strikes: number | null): string =>
-    `✅ **${taskTitle(task)}** completed by <@${task.discordUserId}>! Amazing work~ Strike removed. Current: ${formatStrikes(strikes)} ♪`;
+export const submissionApprovedLog = (task: Task, strikes: number | null, forgiven: boolean): string =>
+    `✅ **${taskTitle(task)}** completed by <@${task.discordUserId}>! Amazing work~ ${forgiven ? 'Strike removed. Current' : 'Strikes'}: ${formatStrikes(strikes)} ♪`;
 
 export const extensionApproved = (task: Task, ts: string): string =>
     `✨ Good news <@${task.discordUserId}>! Your extension request for **${taskTitle(task)}** has been approved! New deadline: <t:${ts}:F> ♪`;

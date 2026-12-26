@@ -57,6 +57,8 @@ export type MarkLateResult =
 export interface LateNotice {
     readonly task: Task;
     readonly strikes: number;
+    readonly added: boolean;
+    readonly posted: boolean;
 }
 
 export type RemoveResult = 'removed' | 'completed' | 'missing';
@@ -90,6 +92,7 @@ export interface TaskRepository {
     lateNotices(pageSize?: number): AsyncIterable<readonly LateNotice[]>;
     listHistory(filters?: HistoryFilters): Promise<TaskWithMember[]>;
     markReminderSent(id: string, reminderType: ReminderType): Promise<void>;
+    markLateNoticePosted(id: string): Promise<void>;
     clearLateNotice(id: string): Promise<void>;
     setSubmissionChannel(id: string, channelId: string): Promise<void>;
     complete(id: string): Promise<Task | null>;

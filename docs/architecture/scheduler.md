@@ -8,7 +8,8 @@ tasks of deboarded members, then does three scans, in order:
 2. **Overdue.** Pending tasks past their deadline become `LATE` and give their member one strike. The status change,
    the strike and the audit row are one transaction.
 3. **Notices.** Late tasks whose announcement has not gone out yet are announced in the log channel, and a member who
-   reached three strikes loses their crew roles. The notice is cleared only once both succeed.
+   reached three strikes loses their crew roles. An announcement that was posted is marked, so only the role removal is
+   tried again. The notice is cleared once both are done, or once the member is back below three strikes.
 
 ## Safety
 
@@ -25,7 +26,7 @@ tasks of deboarded members, then does three scans, in order:
 ## Signals
 
 - Each run logs `scheduler.run` with how many tasks it closed for deboarded members, how many reminders, strikes and
-  notices it sent or failed, and how long it took.
+  notices it sent or failed, how many role removals failed, and how long it took.
   Every line from one run carries the same `runId`.
 - A failed run logs `scheduler.failed` and is reported to GlitchTip.
 - The bot's readiness check fails when the scheduler has not finished a run in two hours

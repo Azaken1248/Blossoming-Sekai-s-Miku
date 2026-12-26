@@ -1,6 +1,7 @@
-import type { MemberRepository, TaskRepository } from '../Utils/DBUtils/types.ts';
+import type { LateNotice, MemberRepository, TaskRepository } from '../Utils/DBUtils/types.ts';
 import { type AuditTrail, strikeChange, taskTarget } from '../Utils/domain/audit.ts';
 import type { Member, ReminderThresholds, ReminderType, Task } from '../Utils/domain/model.ts';
+import { shouldDemote } from '../Utils/domain/strikes.ts';
 import { type ExcusalStores, excuseTasks } from './excuseTasks.ts';
 import type { KeepGoing } from './leaseService.ts';
 
@@ -13,6 +14,7 @@ interface Dependencies {
         | 'overdue'
         | 'markLateAndStrike'
         | 'lateNotices'
+        | 'markLateNoticePosted'
         | 'clearLateNotice'
     >;
     readonly requests: ExcusalStores['requests'];
@@ -33,8 +35,11 @@ export interface OverdueHandlers {
     readonly skip: (task: Task, reason: OverdueSkip) => void;
 }
 
+export type { LateNotice };
+
 export interface NoticeHandlers {
-    readonly announce: (task: Task, strikes: number) => Promise<boolean>;
+    readonly announce: (notice: LateNotice) => Promise<boolean>;
+    readonly removeRoles: (notice: LateNotice) => Promise<boolean>;
 }
 
 interface Counts {
@@ -49,16 +54,14 @@ export interface RunSummary extends Counts {
 
 const KEEP_GOING: KeepGoing = () => Promise.resolve(true);
 
-const NO_OWNERS: ReadonlyMap<string, Member> = new Map();
-
 const drain = async <Item>(
     pages: AsyncIterable<readonly Item[]>,
     keepGoing: KeepGoing,
     work: (item: Item, owners: ReadonlyMap<string, Member>) => Promise<void>,
-    ownersOf?: (page: readonly Item[]) => Promise<ReadonlyMap<string, Member>>,
+    ownersOf: (page: readonly Item[]) => Promise<ReadonlyMap<string, Member>>,
 ): Promise<boolean> => {
     for await (const page of pages) {
-        const owners = ownersOf ? await ownersOf(page) : NO_OWNERS;
+        const owners = await ownersOf(page);
         for (const item of page) await work(item, owners);
         if (!(await keepGoing())) return false;
     }
@@ -132,16 +135,36 @@ const strikeOverdue =
         return { ...summary, finished };
     };
 
+const settleNotice = async (
+    { tasks }: Dependencies,
+    { announce, removeRoles }: NoticeHandlers,
+    notice: LateNotice,
+    owner: Member | undefined,
+): Promise<boolean> => {
+    const { task, strikes, posted } = notice;
+    if (!posted && !(await announce(notice))) return false;
+    if (shouldDemote(strikes) && shouldDemote(owner?.strikes ?? 0)) {
+        if (!posted) await tasks.markLateNoticePosted(task.id);
+        if (!(await removeRoles(notice))) return false;
+    }
+    await tasks.clearLateNotice(task.id);
+    return true;
+};
+
 const announceLate =
-    ({ tasks }: Dependencies) =>
-    async ({ announce }: NoticeHandlers, keepGoing = KEEP_GOING): Promise<RunSummary> => {
+    (dependencies: Dependencies, ownersOf: Owners) =>
+    async (handlers: NoticeHandlers, keepGoing = KEEP_GOING): Promise<RunSummary> => {
         const summary = emptyCounts();
-        const finished = await drain(tasks.lateNotices(), keepGoing, async ({ task, strikes }) => {
-            if (await announce(task, strikes)) {
-                await tasks.clearLateNotice(task.id);
-                summary.done++;
-            } else summary.failed++;
-        });
+        const finished = await drain(
+            dependencies.tasks.lateNotices(),
+            keepGoing,
+            async (notice, owners) => {
+                if (await settleNotice(dependencies, handlers, notice, owners.get(notice.task.memberId)))
+                    summary.done++;
+                else summary.failed++;
+            },
+            (page) => ownersOf(page.map(({ task }) => task)),
+        );
         return { ...summary, finished };
     };
 
@@ -168,7 +191,7 @@ export const createReminderService = (dependencies: Dependencies) => {
         excuseDeboarded: excuseDeboarded(dependencies),
         sendReminders: sendReminders(dependencies, ownersOf),
         strikeOverdue: strikeOverdue(dependencies, ownersOf),
-        announceLate: announceLate(dependencies),
+        announceLate: announceLate(dependencies, ownersOf),
     };
 };
 

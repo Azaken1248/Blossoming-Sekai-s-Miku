@@ -42,7 +42,8 @@ production, run npm scripts through the image: `npm run backup` is `ops/miku/mik
 
 - **Confirm:** `demotion.failed` or `dm.failed` in the logs for their id.
 - **Do:** Discord refused it: the bot's role is below the member's roles, or the member blocks direct messages. Fix the
-  role order in Discord. The late notice stays on the task and is retried every run until it succeeds.
+  role order in Discord. After a missed deadline the removal is tried again every run until it succeeds. After
+  `/strike add`, run that command again: at 3 strikes it adds nothing and only removes the roles.
 
 ## Writes fail with `Document failed validation` (121)
 

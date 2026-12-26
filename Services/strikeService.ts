@@ -13,6 +13,11 @@ interface Dependencies {
     readonly audit: AuditTrail;
 }
 
+export interface StrikeResult {
+    readonly strikes: number;
+    readonly changed: boolean;
+}
+
 type Apply = (discordId: string) => Promise<number | null>;
 
 export const STRIKES_PAGE_SIZE = 20;
@@ -30,14 +35,15 @@ export const createStrikeService = ({ members, audit }: Dependencies) => {
         apply: Apply,
         action: 'strike.added' | 'strike.removed',
         reason?: string | null,
-    ): Promise<number | null> =>
+    ): Promise<StrikeResult | null> =>
         audit.within(async (note) => {
             const before = await members.findByDiscordId(discordId);
             if (!before) return null;
             const strikes = await apply(discordId);
+            if (strikes === null) return null;
             const change = strikeChange(before.strikes, strikes);
             if (change) note({ action, target: { discordId }, reason, change });
-            return strikes;
+            return { strikes, changed: change !== null };
         });
 
     const change = async (
@@ -45,11 +51,17 @@ export const createStrikeService = ({ members, audit }: Dependencies) => {
         apply: Apply,
         action: 'strike.added' | 'strike.removed',
         reason?: string | null,
-    ): Promise<{ strikes: number }> => {
-        const strikes = await changeExisting(discordId, apply, action, reason);
-        if (strikes === null) throw new DomainError('MEMBER_NOT_FOUND');
-        return { strikes };
+    ): Promise<StrikeResult> => {
+        const result = await changeExisting(discordId, apply, action, reason);
+        if (!result) throw new DomainError('MEMBER_NOT_FOUND');
+        return result;
     };
+
+    const countAfter = async (
+        discordId: string,
+        apply: Apply,
+        action: 'strike.added' | 'strike.removed',
+    ): Promise<number | null> => (await changeExisting(discordId, apply, action))?.strikes ?? null;
 
     return {
         add: (discordId: string, reason?: string | null) =>
@@ -63,8 +75,8 @@ export const createStrikeService = ({ members, audit }: Dependencies) => {
                 total === 0 ? [] : await members.pageWithStrikes(page * STRIKES_PAGE_SIZE, STRIKES_PAGE_SIZE);
             return { members: listed, page, totalPages, total };
         },
-        addExisting: (discordId: string) => changeExisting(discordId, members.addStrike, 'strike.added'),
-        removeExisting: (discordId: string) => changeExisting(discordId, members.removeStrike, 'strike.removed'),
+        addExisting: (discordId: string) => countAfter(discordId, members.addStrike, 'strike.added'),
+        removeExisting: (discordId: string) => countAfter(discordId, members.removeStrike, 'strike.removed'),
     };
 };
 

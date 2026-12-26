@@ -6270,17 +6270,10 @@ exports[`/strike > caps strikes at three without demoting twice 1`] = `
       "payload": null
     },
     {
-      "kind": "channelSend",
-      "target": "1449396640044810531",
-      "payload": {
-        "content": "\`[12:00:00 PM]\` 🎵 **owner.one**: ⚡ Added strike to <@100000000000000004>. Reason: Again"
-      }
-    },
-    {
       "kind": "editReply",
       "target": "100000000000000001",
       "payload": {
-        "content": "⛔ Strike added to <@100000000000000004>.\\nReason: **Again**\\nTotal: **3/3**\\n*(already at the maximum of 3)*"
+        "content": "ℹ️ <@100000000000000004> is already at the maximum of 3 strikes, so nothing was added."
       }
     }
   ],
@@ -6414,7 +6407,7 @@ exports[`/strike > demotes a member who reaches three strikes 1`] = `
       "kind": "editReply",
       "target": "100000000000000001",
       "payload": {
-        "content": "⛔ Strike added to <@100000000000000004>.\\nReason: **Third miss**\\nTotal: **3/3**\\n*(already at the maximum of 3)*"
+        "content": "⛔ Strike added to <@100000000000000004>.\\nReason: **Third miss**\\nTotal: **3/3**"
       }
     }
   ],
@@ -6565,17 +6558,10 @@ exports[`/strike > keeps strikes at zero when removing from a clean record 1`] =
       "payload": null
     },
     {
-      "kind": "channelSend",
-      "target": "1449396640044810531",
-      "payload": {
-        "content": "\`[12:00:00 PM]\` 🎵 **manager.one**: ✨ Removed strike from <@100000000000000003> - Great improvement!"
-      }
-    },
-    {
       "kind": "editReply",
       "target": "100000000000000002",
       "payload": {
-        "content": "✅ Strike removed for <@100000000000000003>.\\nTotal: **0/3**"
+        "content": "ℹ️ <@100000000000000003> has no strikes, so there was nothing to remove."
       }
     }
   ],

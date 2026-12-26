@@ -23,10 +23,10 @@ export const closeWith = (interaction: ButtonInteraction, outcome: string) =>
 
 const approveSubmission = async (interaction: ButtonInteraction, asked: AskedApproval): Promise<void> => {
     const { task } = asked;
-    const { strikes } = await approvalService.approveSubmission(asked, interaction.user.id);
+    const { strikes, forgiven } = await approvalService.approveSubmission(asked, interaction.user.id);
     await closeWith(interaction, view.SUBMISSION_APPROVED);
     await notify(interaction.guild, task.submissionChannelId, view.submissionApproved(task));
-    await notifyLog(interaction.guild, view.submissionApprovedLog(task, strikes));
+    await notifyLog(interaction.guild, view.submissionApprovedLog(task, strikes, forgiven));
     logger.info({ event: 'button.done', outcome: 'submission.approved', taskId: task.id, strikes });
 };
 

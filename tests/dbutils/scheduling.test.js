@@ -242,20 +242,36 @@ describe('late notices', () => {
             ],
         );
         assertPlain(pages[0][0].task);
+        await tasks.markLateNoticePosted(ids[1]);
+        const [, second] = (await collect(tasks.lateNotices())).flat();
+        assert.deepEqual([second.added, second.posted, pages[0][1].posted], [true, true, false]);
         await tasks.clearLateNotice(ids[1]);
         const cleared = await stored(ids[1]);
         assert.deepEqual([cleared.status, cleared.lateNotice, cleared.lateStrikes], ['LATE', undefined, undefined]);
+        assert.deepEqual([cleared.lateStrikeAdded, cleared.lateNoticePosted], [undefined, undefined]);
         assert.deepEqual(
             (await collect(tasks.lateNotices())).flat().map(({ task: noticed }) => noticed.id),
             [ids[0], ids[2]],
         );
     });
 
+    test('announces a task again when it is missed a second time', async () => {
+        const id = await task(await member('11', { strikes: 0 }), { deadline: at(-HOUR) });
+        await tasks.markLateAndStrike(id);
+        await tasks.markLateNoticePosted(id);
+        await Assignment.updateOne({ _id: id }, { status: 'PENDING' });
+        await tasks.markLateAndStrike(id);
+        const [notice] = (await collect(tasks.lateNotices())).flat();
+        assert.deepEqual([notice.posted, notice.strikes], [false, 2]);
+    });
+
     test('reads a notice without a stored count as no strikes', async () => {
         const id = await task(await member(), { deadline: at(-HOUR), status: 'LATE', lateNotice: true });
         assert.deepEqual(
-            (await collect(tasks.lateNotices())).flat().map(({ task: noticed, strikes }) => [noticed.id, strikes]),
-            [[id, 0]],
+            (await collect(tasks.lateNotices()))
+                .flat()
+                .map(({ task: noticed, strikes, added }) => [noticed.id, strikes, added]),
+            [[id, 0, true]],
         );
     });
 });
