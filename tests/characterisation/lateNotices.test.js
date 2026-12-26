@@ -98,6 +98,19 @@ describe('/strike', () => {
         assert.match(again.log[0].content, /Demotion Notice/);
     });
 
+    test('the third strike removes every work role, Bot Dev included, and leaves other roles', async () => {
+        const [botDev] = Object.entries(config.RULES).find(([, rule]) => rule.name === 'BOT DEV');
+        const { editor } = state.cast;
+        state.world.addMember(editor, { roles: [botDev, ROLE.EDITOR, '100000000000000999'] });
+        await setUser(state, editor, { strikes: 2 });
+        const { log } = await answer('add', editor);
+        assert.ok(log.some(({ content }) => content.includes('Demotion Notice')));
+        assert.deepEqual(
+            [...state.world.guild.members.cache.get(editor.id).roles.cache.keys()],
+            ['100000000000000999'],
+        );
+    });
+
     test('removing from a member without strikes changes and logs nothing', async () => {
         const { reply, log } = await answer('remove', state.cast.va);
         assert.match(reply, /has no strikes, so there was nothing to remove/);

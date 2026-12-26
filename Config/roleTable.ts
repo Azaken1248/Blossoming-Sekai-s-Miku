@@ -75,7 +75,7 @@ export const ROLE_TABLE: readonly RoleDefaults[] = [
     {
         key: 'bot_dev',
         name: 'BOT DEV',
-        crew: false,
+        crew: true,
         tasks: { bot_feature: 7 * DAY, bug_fix: 3 * DAY },
         extension: 3 * DAY,
     },

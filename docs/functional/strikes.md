@@ -11,7 +11,7 @@ A strike marks a missed deadline. A member has 0 to 3.
 
 - A strike that cannot move (adding at 3, removing at 0) changes nothing and writes no audit row. The reply says so, and
   the log channel gets no line. A deadline missed at 3 strikes is still announced, as "No strike added".
-- At 3 strikes the member's crew roles are removed from them in Discord (every work role except Bot Dev), they get a
+- At 3 strikes the member's crew roles are removed from them in Discord (every work role), they get a
   direct message and the log channel is told. The removal is written as `member.demoted`, with the roles removed.
 - When Discord refuses to remove the roles, the log channel is told once, without a ping. After a missed deadline the
   scheduler tries again every hour, unless the member is back below 3 strikes by then. After `/strike add` nothing is

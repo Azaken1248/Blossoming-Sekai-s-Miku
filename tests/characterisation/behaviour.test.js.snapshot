@@ -2354,7 +2354,7 @@ exports[`role and task suggestions > /bulkassign lists every role alphabetically
 ]
 `;
 
-exports[`role and task suggestions > a role outside the crew, such as Bot Dev, is marked as theirs too 1`] = `
+exports[`role and task suggestions > Bot Dev is marked as theirs like any other role 1`] = `
 [
   {
     "name": "Bot Dev (their role)",
