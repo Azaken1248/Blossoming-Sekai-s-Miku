@@ -57,6 +57,11 @@ Who may run each command, and whether they may act for someone else, is on [Role
   Custom. Typed values are still checked when the command runs.
 - **Permission first.** Permission is checked from the member data Discord sends with the command, before anything is
   posted. A refusal is a private reply only the person who asked can see.
+- **Errors are private.** A command that could not do what was asked, because of a mistake, something missing or a
+  failure, answers only the person who ran it. So does one that changed nothing, like a second `/submit` of a task
+  already waiting. Results stay visible to the channel, and an empty list counts as a result.
+- **Mentions.** Miku's messages can mention members, never a role, `@everyone` or `@here`, whatever a task name or a
+  reason contains.
 - **Crew-only reads.** `/profile` and `/card` are for onboarded members, managers and owners; anyone else gets a
   private note that they are for the crew.
 - **Cooldowns.** `/profile`, `/tasks`, `/history` and `/checkfree` can be used once every 10 seconds per member,

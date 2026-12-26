@@ -3,6 +3,7 @@ import { taskTitle } from '../../Utils/domain/assignments.ts';
 import type { Task } from '../../Utils/domain/model.ts';
 import { dueAt } from './format.ts';
 import type { Reply } from './permissions.ts';
+import { privately } from './private.ts';
 import type { Wording } from './refusals.ts';
 
 export const decisionRow = (action: string, id: string) =>
@@ -90,9 +91,10 @@ export const submitted = (task: Task): Reply => ({
     content: `✅ Yay! Your submission for **${taskTitle(task)}** has been sent for review! Keep up the amazing work~ ♪`,
 });
 
-export const submissionWaiting = (task: Task): Reply => ({
-    content: `⏳ **${taskTitle(task)}** is already waiting for review, so I didn't send it again. Hang tight~ ♪`,
-});
+export const submissionWaiting = (task: Task): Reply =>
+    privately({
+        content: `⏳ **${taskTitle(task)}** is already waiting for review, so I didn't send it again. Hang tight~ ♪`,
+    });
 
 const pickLines = (count: number, unreachable: number, waiting: number): string[] => [
     ...(count > 0 || waiting === 0

@@ -2,6 +2,7 @@ import { taskTitle } from '../../Utils/domain/assignments.ts';
 import type { Task } from '../../Utils/domain/model.ts';
 import { formatStrikes } from '../../Utils/domain/strikes.ts';
 import type { Reply } from './permissions.ts';
+import { privately } from './private.ts';
 import type { Wording } from './refusals.ts';
 
 export const restoredLog = (targetId: string): string => `🌸 Re-onboarded <@${targetId}> - welcome back!`;
@@ -10,9 +11,10 @@ export const restored = (targetId: string, strikes: number): Reply => ({
     content: `🌸 Welcome back to our SEKAI, <@${targetId}>! Your record has been restored~ ♪\nStrikes: **${formatStrikes(strikes)}**`,
 });
 
-export const alreadyOnboarded = (targetId: string, strikes: number): Reply => ({
-    content: `✨ <@${targetId}> is already part of our SEKAI!\nStrikes: **${formatStrikes(strikes)}**`,
-});
+export const alreadyOnboarded = (targetId: string, strikes: number): Reply =>
+    privately({
+        content: `✨ <@${targetId}> is already part of our SEKAI!\nStrikes: **${formatStrikes(strikes)}**`,
+    });
 
 export const welcomedLog = (targetId: string): string => `🎉 Welcomed <@${targetId}> to our SEKAI!`;
 

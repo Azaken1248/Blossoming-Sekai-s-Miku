@@ -10,7 +10,7 @@ exists without its row or the other way round. Rows are kept forever and never e
 | `actor`   | `{ kind: 'member', id }`, `{ kind: 'api', id, name }` for an API key, or `{ kind: 'system', name }` for the scheduler or the key tool |
 | `via`     | `slash`, `component` (a button or menu), `api`, `scheduler` or `cli`                                                                  |
 | `target`  | `discordId`, plus `taskId` and `taskTitle` for a task, or `keyId` and `keyName` for a key                                             |
-| `reason`  | The reason given, if any                                                                                                              |
+| `reason`  | The reason given, if any. The API shows it only to the member, staff and `read` keys                                                  |
 | `change`  | What moved, for example `{ strikes: { from: 2, to: 3 } }` or the old and new deadline                                                 |
 | `context` | `interactionId`, `command`, `customId`, `requestId` or `runId`, matching the log lines                                                |
 

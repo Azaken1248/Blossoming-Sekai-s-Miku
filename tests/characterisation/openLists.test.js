@@ -20,7 +20,7 @@ const collect = async (collector, interaction) => {
     for (const listener of collector.listeners('collect')) await listener(interaction);
 };
 
-const reply = () => state.world.take().findLast(({ kind }) => kind === 'editReply').payload;
+const reply = () => state.world.take().findLast(({ kind }) => ['editReply', 'followUp'].includes(kind)).payload;
 const menusOf = ({ components }) => components.map((row) => row.components[0]);
 
 describe('/submit with many open tasks', () => {

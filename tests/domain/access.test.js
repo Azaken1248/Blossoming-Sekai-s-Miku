@@ -12,11 +12,13 @@ import {
     rosterView,
     safeReturnPath,
     seesEverything,
+    seesReasons,
     sessionExpired,
     sessionRoleOf,
     tokensMatch,
     VISIBILITIES,
     visibilityOf,
+    withReasonsFor,
     writeVerdict,
 } from '../../Utils/domain/access.ts';
 
@@ -134,6 +136,25 @@ describe('access', () => {
         assert.equal(needsRecheck(1_000, 1_000 + RECHECK_MS), true);
         assert.equal(sessionExpired(1_000, 1_999, 1_000), false);
         assert.equal(sessionExpired(1_000, 2_000, 1_000), true);
+    });
+
+    test('reasons are for the member, staff and read keys', () => {
+        const owner = { kind: 'session', id: OWN, role: 'member' };
+        const viewers = [ANONYMOUS, key(['write']), { ...owner, id: OTHER }, owner, staff, key(['read'])];
+        assert.deepEqual(
+            viewers.map((viewer) => seesReasons(viewer, OWN)),
+            [false, false, false, true, true, true],
+        );
+        const rows = [
+            { id: 1, reason: 'Exams' },
+            { id: 2, reason: null },
+        ];
+        assert.deepEqual(withReasonsFor(rows, owner, OWN), rows);
+        assert.deepEqual(withReasonsFor(rows, ANONYMOUS, OWN), [
+            { id: 1, reason: null },
+            { id: 2, reason: null },
+        ]);
+        assert.equal(rows[0].reason, 'Exams');
     });
 
     test('only a plain path on the site is a place to return to after login', () => {

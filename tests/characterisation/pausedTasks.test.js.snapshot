@@ -324,10 +324,16 @@ exports[`a member on hiatus > /extension is refused for a paused task 1`] = `
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "deleteReply",
+      "target": "100000000000000003",
+      "payload": null
+    },
+    {
+      "kind": "followUp",
       "target": "100000000000000003",
       "payload": {
-        "content": "⚠️ This task is paused while you are on hiatus, so it has no deadline to extend. Its full time restarts when you return~ ♪"
+        "content": "⚠️ This task is paused while you are on hiatus, so it has no deadline to extend. Its full time restarts when you return~ ♪",
+        "flags": 64
       }
     }
   ],

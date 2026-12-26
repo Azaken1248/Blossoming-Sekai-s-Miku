@@ -7,10 +7,16 @@ exports[`deboarded members > /checkfree for one deboarded member says so 1`] = `
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "deleteReply",
+      "target": "100000000000000001",
+      "payload": null
+    },
+    {
+      "kind": "followUp",
       "target": "100000000000000001",
       "payload": {
-        "content": "<@100000000000000003> has been deboarded, so they can't get new tasks. \`/onboard\` brings them back~"
+        "content": "<@100000000000000003> has been deboarded, so they can't get new tasks. \`/onboard\` brings them back~",
+        "flags": 64
       }
     }
   ],

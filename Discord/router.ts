@@ -23,7 +23,7 @@ import type {
     PeoplePickInteraction,
     TaskPickInteraction,
 } from './ports.ts';
-import { COMMAND_FAILED, COMPONENT_FAILED } from './views/errors.ts';
+import { reportCommandFailure, reportComponentFailure } from './privateReplies.ts';
 
 type CommandHandler = (interaction: CommandInteraction) => Promise<unknown>;
 
@@ -59,18 +59,6 @@ export interface IncomingInteraction {
     isAutocomplete(): this is AutocompleteInteraction;
 }
 
-const reportCommandFailure = async (interaction: CommandInteraction) => {
-    try {
-        if (interaction.deferred || interaction.replied) {
-            await interaction.editReply(COMMAND_FAILED);
-        } else {
-            await interaction.reply({ ...COMMAND_FAILED, flags: 64 });
-        }
-    } catch (replyError) {
-        logger.error({ event: 'command.reply_failed', err: replyError });
-    }
-};
-
 export const routeCommand = (interaction: CommandInteraction): Promise<void> => {
     const { commandName } = interaction;
     return withContext({ command: commandName }, async () => {
@@ -87,14 +75,6 @@ export const routeCommand = (interaction: CommandInteraction): Promise<void> => 
     });
 };
 
-const reportComponentFailure = (interaction: ComponentInteraction) => {
-    if (!interaction.replied && !interaction.deferred) {
-        void interaction.reply({ ...COMPONENT_FAILED, flags: 64 });
-    } else if (interaction.deferred) {
-        void interaction.editReply(COMPONENT_FAILED);
-    }
-};
-
 const routePick = async <Pick extends ComponentInteraction>(
     interaction: Pick,
     tag: string,
@@ -109,7 +89,7 @@ const routePick = async <Pick extends ComponentInteraction>(
         } catch (err) {
             logger.error({ event: `${tag}.failed`, err });
             reportError(err, { event: `${tag}.failed` });
-            reportComponentFailure(interaction);
+            await reportComponentFailure(interaction);
         }
     });
 };

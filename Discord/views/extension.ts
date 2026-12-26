@@ -5,6 +5,7 @@ import { MAX_EXTENSIONS_PER_TASK, msToDays } from '../../Utils/domain/extensions
 import type { Task } from '../../Utils/domain/model.ts';
 import { dueAt, listWithin } from './format.ts';
 import type { Reply } from './permissions.ts';
+import { privately } from './private.ts';
 import type { Wording } from './refusals.ts';
 import { decisionRow } from './submission.ts';
 
@@ -56,6 +57,7 @@ export const extensionRequested = (task: Task): Reply => ({
     content: `✅ Extension request sent for **${taskTitle(task)}**! Don't worry, everyone needs extra time sometimes~ ♪`,
 });
 
-export const extensionWaiting = (task: Task): Reply => ({
-    content: `⏳ An extension for **${taskTitle(task)}** is already waiting for an answer, so I kept your first request. Hang tight~ ♪`,
-});
+export const extensionWaiting = (task: Task): Reply =>
+    privately({
+        content: `⏳ An extension for **${taskTitle(task)}** is already waiting for an answer, so I kept your first request. Hang tight~ ♪`,
+    });

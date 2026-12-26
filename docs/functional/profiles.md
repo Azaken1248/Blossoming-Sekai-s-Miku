@@ -7,6 +7,8 @@
   website. Profiles start private.
 - When reads are gated (`READ_ACCESS=gated`), a private profile is visible only to its member and to staff. See
   [Access](../security/access.md).
+- The reasons given for a hiatus, an extension or a strike are shown only to the member and to staff, also on a public
+  profile.
 - Deboarded members keep their profile and history, marked deboarded with their farewell message.
 
 ## ID cards

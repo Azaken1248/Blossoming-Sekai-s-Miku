@@ -320,10 +320,16 @@ exports[`/card > reports a card that could not be drawn 1`] = `
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "deleteReply",
+      "target": "100000000000000001",
+      "payload": null
+    },
+    {
+      "kind": "followUp",
       "target": "100000000000000001",
       "payload": {
-        "content": "Failed to load card. Please try again."
+        "content": "Failed to load card. Please try again.",
+        "flags": 64
       }
     }
   ],
@@ -431,10 +437,16 @@ exports[`/card > reports a member with no record 1`] = `
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "deleteReply",
+      "target": "100000000000000001",
+      "payload": null
+    },
+    {
+      "kind": "followUp",
       "target": "100000000000000001",
       "payload": {
-        "content": "Card not found. Have you joined the Sekai?"
+        "content": "Card not found. Have you joined the Sekai?",
+        "flags": 64
       }
     }
   ],

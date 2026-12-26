@@ -9,7 +9,7 @@ import type { AvatarUser, CommandInteraction, GuildPort } from '../ports.ts';
 import { CARD_FAILED, CARD_NOT_FOUND, deboardedCard, memberCard } from '../views/card.ts';
 import { deboardedProfile, memberProfile, mikuProfile, PROFILE_REFUSALS } from '../views/profile.ts';
 import { isDomainError, refusalFor } from '../views/refusals.ts';
-import { activeTasks, tasksRefusals } from '../views/tasks.ts';
+import { activeTasks, noActiveTasks, noTasks, TASKS_REFUSALS } from '../views/tasks.ts';
 
 const targetOf = (interaction: CommandInteraction): AvatarUser =>
     interaction.options.getUser('user') || interaction.user;
@@ -64,7 +64,9 @@ const tasks = async (target: AvatarUser) => {
         const { member, tasks: open } = await memberService.activeTasks(target.id);
         return activeTasks(member, open);
     } catch (error) {
-        return refusalFor(error, tasksRefusals(target.id));
+        if (isDomainError(error, 'NO_TASKS')) return noTasks(target.id);
+        if (isDomainError(error, 'NO_ACTIVE_TASKS')) return noActiveTasks(target.id);
+        return refusalFor(error, TASKS_REFUSALS);
     }
 };
 

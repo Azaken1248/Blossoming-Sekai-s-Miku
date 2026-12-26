@@ -2,6 +2,7 @@ import { AttachmentBuilder, EmbedBuilder } from 'discord.js';
 import type { Member } from '../../Utils/domain/model.ts';
 import type { AvatarUser } from '../ports.ts';
 import { localDate } from './format.ts';
+import { privately } from './private.ts';
 
 export const deboardedCard = (user: AvatarUser, member: Member) => ({
     embeds: [
@@ -27,5 +28,5 @@ export const memberCard = (user: AvatarUser, image: Buffer) => ({
     files: [new AttachmentBuilder(image, { name: 'card.png' })],
 });
 
-export const CARD_NOT_FOUND = { content: 'Card not found. Have you joined the Sekai?' };
-export const CARD_FAILED = { content: 'Failed to load card. Please try again.' };
+export const CARD_NOT_FOUND = privately({ content: 'Card not found. Have you joined the Sekai?' });
+export const CARD_FAILED = privately({ content: 'Failed to load card. Please try again.' });

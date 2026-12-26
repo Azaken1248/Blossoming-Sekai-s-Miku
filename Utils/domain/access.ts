@@ -90,6 +90,15 @@ export const rosterRow = (row: RosterRow, view: RosterView, viewer: Viewer): Ros
     };
 };
 
+export const seesReasons = (viewer: Viewer, discordId: string): boolean =>
+    seesEverything(viewer) || (viewer.kind === 'session' && viewer.id === discordId);
+
+export const withReasonsFor = <Row extends { readonly reason: string | null }>(
+    rows: readonly Row[],
+    viewer: Viewer,
+    discordId: string,
+): Row[] => (seesReasons(viewer, discordId) ? [...rows] : rows.map((row) => ({ ...row, reason: null })));
+
 export const sessionRoleOf = ({
     isStaff,
     isOnboarded,

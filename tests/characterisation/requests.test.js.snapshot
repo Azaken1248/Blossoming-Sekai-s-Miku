@@ -224,10 +224,16 @@ exports[`submission and extension requests are stored > a submission is stored w
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "deleteReply",
+      "target": "100000000000000003",
+      "payload": null
+    },
+    {
+      "kind": "followUp",
       "target": "100000000000000003",
       "payload": {
-        "content": "⏳ **Morning skit** is already waiting for review, so I didn't send it again. Hang tight~ ♪"
+        "content": "⏳ **Morning skit** is already waiting for review, so I didn't send it again. Hang tight~ ♪",
+        "flags": 64
       }
     },
     {

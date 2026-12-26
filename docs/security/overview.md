@@ -70,5 +70,7 @@
 
 ## Reporting a problem
 
-Report a security problem privately to the maintainers, not in a public issue. Include what you found and how to
-reproduce it; never include a member's data.
+Report it privately with
+[Report a vulnerability](https://github.com/Azaken1248/Blossoming-Sekai-s-Miku/security/advisories/new) on GitHub, not in
+a public issue. [SECURITY.md](https://github.com/Azaken1248/Blossoming-Sekai-s-Miku/blob/main/SECURITY.md) says what to
+include and what happens next.

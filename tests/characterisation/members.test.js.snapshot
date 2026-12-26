@@ -180,10 +180,16 @@ exports[`/checkfree > reports a member with no record 1`] = `
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "deleteReply",
+      "target": "100000000000000001",
+      "payload": null
+    },
+    {
+      "kind": "followUp",
       "target": "100000000000000001",
       "payload": {
-        "content": "I couldn't find any profile for <@100000000000000005>. Maybe they haven't joined the team yet?"
+        "content": "I couldn't find any profile for <@100000000000000005>. Maybe they haven't joined the team yet?",
+        "flags": 64
       }
     }
   ],
@@ -1897,10 +1903,16 @@ exports[`/endhiatus > refuses a member who is not on hiatus 1`] = `
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "deleteReply",
+      "target": "100000000000000003",
+      "payload": null
+    },
+    {
+      "kind": "followUp",
       "target": "100000000000000003",
       "payload": {
-        "content": "⚠️ <@100000000000000003> is not currently on hiatus, so there are no paused deadlines to restore."
+        "content": "⚠️ <@100000000000000003> is not currently on hiatus, so there are no paused deadlines to restore.",
+        "flags": 64
       }
     }
   ],
@@ -2105,10 +2117,16 @@ exports[`/endhiatus > refuses someone not onboarded 1`] = `
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "deleteReply",
+      "target": "100000000000000005",
+      "payload": null
+    },
+    {
+      "kind": "followUp",
       "target": "100000000000000005",
       "payload": {
-        "content": "Looks like this user needs to be onboarded first! Ask an owner to help~ ♪"
+        "content": "Looks like this user needs to be onboarded first! Ask an owner to help~ ♪",
+        "flags": 64
       }
     }
   ],
@@ -2438,10 +2456,16 @@ exports[`/hiatus > asks for a reason when none is given 1`] = `
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "deleteReply",
+      "target": "100000000000000003",
+      "payload": null
+    },
+    {
+      "kind": "followUp",
       "target": "100000000000000003",
       "payload": {
-        "content": "⚠️ Please provide a reason for the hiatus request."
+        "content": "⚠️ Please provide a reason for the hiatus request.",
+        "flags": 64
       }
     }
   ],
@@ -2733,10 +2757,16 @@ exports[`/hiatus > refuses a request from someone not onboarded 1`] = `
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "deleteReply",
+      "target": "100000000000000005",
+      "payload": null
+    },
+    {
+      "kind": "followUp",
       "target": "100000000000000005",
       "payload": {
-        "content": "You need to be onboarded before requesting a hiatus! Talk to an owner to get started~ ♪"
+        "content": "You need to be onboarded before requesting a hiatus! Talk to an owner to get started~ ♪",
+        "flags": 64
       }
     }
   ],
@@ -2941,10 +2971,16 @@ exports[`/hiatus > refuses granting hiatus to someone not onboarded 1`] = `
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "deleteReply",
+      "target": "100000000000000001",
+      "payload": null
+    },
+    {
+      "kind": "followUp",
       "target": "100000000000000001",
       "payload": {
-        "content": "Looks like this user needs to be onboarded first! Ask an owner to help~ ♪"
+        "content": "Looks like this user needs to be onboarded first! Ask an owner to help~ ♪",
+        "flags": 64
       }
     }
   ],
@@ -4148,10 +4184,16 @@ exports[`/onboard and /deboard > reports a member who is already onboarded 1`] =
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "deleteReply",
+      "target": "100000000000000001",
+      "payload": null
+    },
+    {
+      "kind": "followUp",
       "target": "100000000000000001",
       "payload": {
-        "content": "✨ <@100000000000000003> is already part of our SEKAI!\\nStrikes: **1/3**"
+        "content": "✨ <@100000000000000003> is already part of our SEKAI!\\nStrikes: **1/3**",
+        "flags": 64
       }
     }
   ],
@@ -4254,10 +4296,16 @@ exports[`/onboard and /deboard > reports deboarding someone already deboarded 1`
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "deleteReply",
+      "target": "100000000000000001",
+      "payload": null
+    },
+    {
+      "kind": "followUp",
       "target": "100000000000000001",
       "payload": {
-        "content": "<@100000000000000003> has already been deboarded."
+        "content": "<@100000000000000003> has already been deboarded.",
+        "flags": 64
       }
     }
   ],
@@ -4360,10 +4408,16 @@ exports[`/onboard and /deboard > reports deboarding someone with no record 1`] =
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "deleteReply",
+      "target": "100000000000000001",
+      "payload": null
+    },
+    {
+      "kind": "followUp",
       "target": "100000000000000001",
       "payload": {
-        "content": "User not found in the database."
+        "content": "User not found in the database.",
+        "flags": 64
       }
     }
   ],
@@ -5075,10 +5129,16 @@ exports[`/profile > reports a member with no record 1`] = `
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "deleteReply",
+      "target": "100000000000000001",
+      "payload": null
+    },
+    {
+      "kind": "followUp",
       "target": "100000000000000001",
       "payload": {
-        "content": "User not found."
+        "content": "User not found.",
+        "flags": 64
       }
     }
   ],
@@ -6177,10 +6237,16 @@ exports[`/strike > answers an unknown subcommand 1`] = `
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "deleteReply",
+      "target": "100000000000000002",
+      "payload": null
+    },
+    {
+      "kind": "followUp",
       "target": "100000000000000002",
       "payload": {
-        "content": "⚠️ Unknown strike action. Use \`add\`, \`remove\` or \`list\`."
+        "content": "⚠️ Unknown strike action. Use \`add\`, \`remove\` or \`list\`.",
+        "flags": 64
       }
     }
   ],
@@ -6283,10 +6349,16 @@ exports[`/strike > caps strikes at three without demoting twice 1`] = `
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "deleteReply",
+      "target": "100000000000000001",
+      "payload": null
+    },
+    {
+      "kind": "followUp",
       "target": "100000000000000001",
       "payload": {
-        "content": "ℹ️ <@100000000000000004> is already at the maximum of 3 strikes, so nothing was added."
+        "content": "ℹ️ <@100000000000000004> is already at the maximum of 3 strikes, so nothing was added.",
+        "flags": 64
       }
     }
   ],
@@ -6571,10 +6643,16 @@ exports[`/strike > keeps strikes at zero when removing from a clean record 1`] =
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "deleteReply",
+      "target": "100000000000000002",
+      "payload": null
+    },
+    {
+      "kind": "followUp",
       "target": "100000000000000002",
       "payload": {
-        "content": "ℹ️ <@100000000000000003> has no strikes, so there was nothing to remove."
+        "content": "ℹ️ <@100000000000000003> has no strikes, so there was nothing to remove.",
+        "flags": 64
       }
     }
   ],
@@ -7433,10 +7511,16 @@ exports[`/strike > refuses a strike for someone who was never onboarded, and cre
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "deleteReply",
+      "target": "100000000000000002",
+      "payload": null
+    },
+    {
+      "kind": "followUp",
       "target": "100000000000000002",
       "payload": {
-        "content": "❌ <@100000000000000005> isn't onboarded yet, so their strikes can't change. An owner can add them with \`/onboard\`~"
+        "content": "❌ <@100000000000000005> isn't onboarded yet, so their strikes can't change. An owner can add them with \`/onboard\`~",
+        "flags": 64
       }
     }
   ],

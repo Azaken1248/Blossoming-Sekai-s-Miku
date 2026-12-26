@@ -1,6 +1,7 @@
 import type { ApprovalAction, CommandName } from '../../Utils/permissions.ts';
+import { privately } from './private.ts';
 
-export type Reply = { readonly content: string };
+export type Reply = { readonly content: string; readonly flags?: number };
 
 const COMMAND_DENIALS: Partial<Record<CommandName, string>> = {
     assign: 'Sorry, but only owners can assign tasks! If you need something assigned, reach out to them~ ♪',
@@ -37,9 +38,8 @@ export const crewOnly = (command: CommandName): Reply => ({
     content: `Sorry, \`/${command}\` is just for onboarded Blossoming Sekai crew! If you'd like to join in, an owner can get you onboarded~ ♪`,
 });
 
-export const notOnboarded = (command: CommandName, self: boolean): Reply => ({
-    content: (self ? NOT_ONBOARDED_FOR_SELF[command] : undefined) ?? NOT_ONBOARDED,
-});
+export const notOnboarded = (command: CommandName, self: boolean): Reply =>
+    privately({ content: (self ? NOT_ONBOARDED_FOR_SELF[command] : undefined) ?? NOT_ONBOARDED });
 
 type TaskAction = Exclude<ApprovalAction, 'hiatus'>;
 

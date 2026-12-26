@@ -18,7 +18,7 @@ const statuses = async () => (await requests()).map(({ status }) => status);
 const taskNow = (task) => state.Assignment.findById(task._id).lean();
 const seen = () => state.world.take().map(({ kind, target, payload }) => ({ kind, target, content: payload?.content }));
 const cards = (entries) => entries.filter(({ kind, target }) => kind === 'channelSend' && target === APPROVALS);
-const reply = (entries) => entries.findLast(({ kind }) => kind === 'editReply').content;
+const reply = (entries) => entries.findLast(({ kind }) => ['editReply', 'followUp'].includes(kind)).content;
 const toMember = (entries) => entries.filter(({ kind, target }) => kind === 'channelSend' && target !== APPROVALS);
 const audited = async () => {
     const { default: AuditEvent } = await import('../../DB/Schemas/auditEvent.ts');

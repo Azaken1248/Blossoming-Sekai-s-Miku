@@ -3,6 +3,7 @@ import { taskTitle } from '../../Utils/domain/assignments.ts';
 import type { Task } from '../../Utils/domain/model.ts';
 import type { AvatarUser } from '../ports.ts';
 import { listFields, PAUSED_DEADLINE } from './format.ts';
+import { privately } from './private.ts';
 
 export interface FreeMemberView {
     readonly discordId: string;
@@ -92,14 +93,16 @@ export const freePage = ({ rows, page, totalPages, total }: FreePage) => {
         );
 };
 
-export const notFound = (targetId: string) => ({
-    content: `I couldn't find any profile for <@${targetId}>. Maybe they haven't joined the team yet?`,
-});
+export const notFound = (targetId: string) =>
+    privately({
+        content: `I couldn't find any profile for <@${targetId}>. Maybe they haven't joined the team yet?`,
+    });
 
-export const deboarded = (targetId: string) => ({
-    content: `<@${targetId}> has been deboarded, so they can't get new tasks. \`/onboard\` brings them back~`,
-});
+export const deboarded = (targetId: string) =>
+    privately({
+        content: `<@${targetId}> has been deboarded, so they can't get new tasks. \`/onboard\` brings them back~`,
+    });
 
-export const AVAILABILITY_FAILED = {
+export const AVAILABILITY_FAILED = privately({
     content: 'O-Oh no! Something went wrong while checking for available users... 😢',
-};
+});

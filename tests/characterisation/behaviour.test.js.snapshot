@@ -7,10 +7,16 @@ exports[`/visibility > is only for onboarded members 1`] = `
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "deleteReply",
+      "target": "100000000000000005",
+      "payload": null
+    },
+    {
+      "kind": "followUp",
       "target": "100000000000000005",
       "payload": {
-        "content": "You need to be onboarded before you have a website profile! Talk to an owner to get started~ ♪"
+        "content": "You need to be onboarded before you have a website profile! Talk to an owner to get started~ ♪",
+        "flags": 64
       }
     }
   ],
@@ -414,10 +420,11 @@ exports[`approval button edge cases > a hiatus decision that fails for another r
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "followUp",
       "target": "100000000000000002",
       "payload": {
-        "content": "❌ Error processing request."
+        "content": "❌ Error processing request.",
+        "flags": 64
       }
     }
   ],
@@ -2389,10 +2396,16 @@ exports[`role and task suggestions > a typed role that does not exist is refused
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "deleteReply",
+      "target": "100000000000000001",
+      "payload": null
+    },
+    {
+      "kind": "followUp",
       "target": "100000000000000001",
       "payload": {
-        "content": "❌ There is no role called 'Singer'. Start typing in the role option and pick one from the list~"
+        "content": "❌ There is no role called 'Singer'. Start typing in the role option and pick one from the list~",
+        "flags": 64
       }
     }
   ],
@@ -2554,10 +2567,16 @@ exports[`the approval channel is fetched when it is not cached > /hiatus withdra
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "deleteReply",
+      "target": "100000000000000003",
+      "payload": null
+    },
+    {
+      "kind": "followUp",
       "target": "100000000000000003",
       "payload": {
-        "content": "⚠️ I couldn't reach the approval channel, so your request was not sent. Please try again in a little while, or let a manager know~"
+        "content": "⚠️ I couldn't reach the approval channel, so your request was not sent. Please try again in a little while, or let a manager know~",
+        "flags": 64
       }
     }
   ],
@@ -2660,10 +2679,16 @@ exports[`the approval channel is fetched when it is not cached > /submit and /ex
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "deleteReply",
+      "target": "100000000000000003",
+      "payload": null
+    },
+    {
+      "kind": "followUp",
       "target": "100000000000000003",
       "payload": {
-        "content": "⚠️ I couldn't reach the approval channel, so your request was not sent. Please try again in a little while, or let a manager know~"
+        "content": "⚠️ I couldn't reach the approval channel, so your request was not sent. Please try again in a little while, or let a manager know~",
+        "flags": 64
       }
     },
     {
@@ -2672,10 +2697,16 @@ exports[`the approval channel is fetched when it is not cached > /submit and /ex
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "deleteReply",
+      "target": "100000000000000003",
+      "payload": null
+    },
+    {
+      "kind": "followUp",
       "target": "100000000000000003",
       "payload": {
-        "content": "⚠️ I couldn't reach the approval channel, so your request was not sent. Please try again in a little while, or let a manager know~"
+        "content": "⚠️ I couldn't reach the approval channel, so your request was not sent. Please try again in a little while, or let a manager know~",
+        "flags": 64
       }
     }
   ],

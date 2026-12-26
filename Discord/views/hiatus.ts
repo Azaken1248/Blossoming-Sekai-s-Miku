@@ -1,10 +1,11 @@
 import { EmbedBuilder } from 'discord.js';
 import type { UserPort } from '../ports.ts';
 import type { Reply } from './permissions.ts';
+import { privately } from './private.ts';
 import type { Wording } from './refusals.ts';
 import { decisionRow } from './submission.ts';
 
-export const REASON_MISSING = { content: '⚠️ Please provide a reason for the hiatus request.' };
+export const REASON_MISSING = privately({ content: '⚠️ Please provide a reason for the hiatus request.' });
 
 export const grantedLog = (targetId: string, authorId: string, pausedCount: number): string =>
     `🏖️ Hiatus granted directly to <@${targetId}> by <@${authorId}>. All ${String(pausedCount)} pending task(s) paused.`;
