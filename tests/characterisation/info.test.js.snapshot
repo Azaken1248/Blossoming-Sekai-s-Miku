@@ -420,6 +420,13 @@ exports[`/history > a page asked for after every task was removed says so and di
           "components": [
             {
               "type": 2,
+              "custom_id": "history_first",
+              "label": "First",
+              "style": 1,
+              "disabled": true
+            },
+            {
+              "type": 2,
               "custom_id": "history_prev",
               "label": "Previous",
               "style": 1,
@@ -429,6 +436,13 @@ exports[`/history > a page asked for after every task was removed says so and di
               "type": 2,
               "custom_id": "history_next",
               "label": "Next",
+              "style": 1,
+              "disabled": true
+            },
+            {
+              "type": 2,
+              "custom_id": "history_last",
+              "label": "Last",
               "style": 1,
               "disabled": true
             }
@@ -495,6 +509,13 @@ exports[`/history > a page past the end after tasks were removed shows the last 
             "components": [
               {
                 "type": 2,
+                "custom_id": "history_first",
+                "label": "First",
+                "style": 1,
+                "disabled": true
+              },
+              {
+                "type": 2,
                 "custom_id": "history_prev",
                 "label": "Previous",
                 "style": 1,
@@ -504,6 +525,13 @@ exports[`/history > a page past the end after tasks were removed shows the last 
                 "type": 2,
                 "custom_id": "history_next",
                 "label": "Next",
+                "style": 1,
+                "disabled": true
+              },
+              {
+                "type": 2,
+                "custom_id": "history_last",
+                "label": "Last",
                 "style": 1,
                 "disabled": true
               }
@@ -566,6 +594,13 @@ exports[`/history > a page past the end after tasks were removed shows the last 
             "components": [
               {
                 "type": 2,
+                "custom_id": "history_first",
+                "label": "First",
+                "style": 1,
+                "disabled": true
+              },
+              {
+                "type": 2,
                 "custom_id": "history_prev",
                 "label": "Previous",
                 "style": 1,
@@ -575,6 +610,13 @@ exports[`/history > a page past the end after tasks were removed shows the last 
                 "type": 2,
                 "custom_id": "history_next",
                 "label": "Next",
+                "style": 1,
+                "disabled": true
+              },
+              {
+                "type": 2,
+                "custom_id": "history_last",
+                "label": "Last",
                 "style": 1,
                 "disabled": true
               }
@@ -820,6 +862,13 @@ exports[`/history > pages through results with buttons, only for the requester 1
               "components": [
                 {
                   "type": 2,
+                  "custom_id": "history_first",
+                  "label": "First",
+                  "style": 1,
+                  "disabled": true
+                },
+                {
+                  "type": 2,
                   "custom_id": "history_prev",
                   "label": "Previous",
                   "style": 1,
@@ -829,6 +878,12 @@ exports[`/history > pages through results with buttons, only for the requester 1
                   "type": 2,
                   "custom_id": "history_next",
                   "label": "Next",
+                  "style": 1
+                },
+                {
+                  "type": 2,
+                  "custom_id": "history_last",
+                  "label": "Last",
                   "style": 1
                 }
               ]
@@ -1158,6 +1213,13 @@ exports[`/history > pages through results with buttons, only for the requester 1
             "components": [
               {
                 "type": 2,
+                "custom_id": "history_first",
+                "label": "First",
+                "style": 1,
+                "disabled": false
+              },
+              {
+                "type": 2,
                 "custom_id": "history_prev",
                 "label": "Previous",
                 "style": 1,
@@ -1167,6 +1229,13 @@ exports[`/history > pages through results with buttons, only for the requester 1
                 "type": 2,
                 "custom_id": "history_next",
                 "label": "Next",
+                "style": 1,
+                "disabled": true
+              },
+              {
+                "type": 2,
+                "custom_id": "history_last",
+                "label": "Last",
                 "style": 1,
                 "disabled": true
               }
@@ -1219,6 +1288,13 @@ exports[`/history > pages through results with buttons, only for the requester 1
             "components": [
               {
                 "type": 2,
+                "custom_id": "history_first",
+                "label": "First",
+                "style": 1,
+                "disabled": false
+              },
+              {
+                "type": 2,
                 "custom_id": "history_prev",
                 "label": "Previous",
                 "style": 1,
@@ -1228,6 +1304,13 @@ exports[`/history > pages through results with buttons, only for the requester 1
                 "type": 2,
                 "custom_id": "history_next",
                 "label": "Next",
+                "style": 1,
+                "disabled": true
+              },
+              {
+                "type": 2,
+                "custom_id": "history_last",
+                "label": "Last",
                 "style": 1,
                 "disabled": true
               }
@@ -1290,6 +1373,13 @@ exports[`/history > pages through results with buttons, only for the requester 1
             "components": [
               {
                 "type": 2,
+                "custom_id": "history_first",
+                "label": "First",
+                "style": 1,
+                "disabled": true
+              },
+              {
+                "type": 2,
                 "custom_id": "history_prev",
                 "label": "Previous",
                 "style": 1,
@@ -1299,6 +1389,13 @@ exports[`/history > pages through results with buttons, only for the requester 1
                 "type": 2,
                 "custom_id": "history_next",
                 "label": "Next",
+                "style": 1,
+                "disabled": false
+              },
+              {
+                "type": 2,
+                "custom_id": "history_last",
+                "label": "Last",
                 "style": 1,
                 "disabled": false
               }
@@ -1319,6 +1416,13 @@ exports[`/history > pages through results with buttons, only for the requester 1
             "components": [
               {
                 "type": 2,
+                "custom_id": "history_first",
+                "label": "First",
+                "style": 1,
+                "disabled": true
+              },
+              {
+                "type": 2,
                 "custom_id": "history_prev",
                 "label": "Previous",
                 "style": 1,
@@ -1328,6 +1432,13 @@ exports[`/history > pages through results with buttons, only for the requester 1
                 "type": 2,
                 "custom_id": "history_next",
                 "label": "Next",
+                "style": 1,
+                "disabled": true
+              },
+              {
+                "type": 2,
+                "custom_id": "history_last",
+                "label": "Last",
                 "style": 1,
                 "disabled": true
               }
@@ -1924,6 +2035,13 @@ exports[`/history > stays on the first page when Previous is pressed there 1`] =
           "components": [
             {
               "type": 2,
+              "custom_id": "history_first",
+              "label": "First",
+              "style": 1,
+              "disabled": true
+            },
+            {
+              "type": 2,
               "custom_id": "history_prev",
               "label": "Previous",
               "style": 1,
@@ -1933,6 +2051,13 @@ exports[`/history > stays on the first page when Previous is pressed there 1`] =
               "type": 2,
               "custom_id": "history_next",
               "label": "Next",
+              "style": 1,
+              "disabled": false
+            },
+            {
+              "type": 2,
+              "custom_id": "history_last",
+              "label": "Last",
               "style": 1,
               "disabled": false
             }

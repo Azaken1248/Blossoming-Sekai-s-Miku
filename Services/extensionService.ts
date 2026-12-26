@@ -1,6 +1,6 @@
 import type { OpenedRequest, TaskRequestRepository } from '../Utils/DBUtils/taskRequests.ts';
 import type { TaskRepository } from '../Utils/DBUtils/types.ts';
-import { isPending } from '../Utils/domain/assignments.ts';
+import { isCalled, isPending } from '../Utils/domain/assignments.ts';
 import { DomainError } from '../Utils/domain/errors.ts';
 import { canExtend, resolveExtensionMs } from '../Utils/domain/extensions.ts';
 import { type NonEmpty, isNonEmpty } from '../Utils/domain/lists.ts';
@@ -24,9 +24,6 @@ export interface ExtensionOutcome extends OpenedRequest {
     readonly task: Task;
     readonly extensionMs: number | undefined;
 }
-
-const isCalled = (wanted: string) => (task: Task) =>
-    task.taskName.toLowerCase() === wanted.toLowerCase() || task.taskType === wanted;
 
 const choose = (pending: NonEmpty<Task>, taskName: string | null | undefined): Task => {
     if (taskName) {

@@ -308,6 +308,13 @@ exports[`limits and options > /checkfree keeps a hiatus list of exactly 1024 cha
             "components": [
               {
                 "type": 2,
+                "custom_id": "checkfree_first",
+                "label": "First",
+                "style": 1,
+                "disabled": true
+              },
+              {
+                "type": 2,
                 "custom_id": "checkfree_prev",
                 "label": "Previous",
                 "style": 1,
@@ -317,6 +324,12 @@ exports[`limits and options > /checkfree keeps a hiatus list of exactly 1024 cha
                 "type": 2,
                 "custom_id": "checkfree_next",
                 "label": "Next",
+                "style": 1
+              },
+              {
+                "type": 2,
+                "custom_id": "checkfree_last",
+                "label": "Last",
                 "style": 1
               }
             ]
@@ -784,6 +797,13 @@ exports[`limits and options > /checkfree keeps an active list of exactly 1024 ch
             "components": [
               {
                 "type": 2,
+                "custom_id": "checkfree_first",
+                "label": "First",
+                "style": 1,
+                "disabled": true
+              },
+              {
+                "type": 2,
                 "custom_id": "checkfree_prev",
                 "label": "Previous",
                 "style": 1,
@@ -793,6 +813,12 @@ exports[`limits and options > /checkfree keeps an active list of exactly 1024 ch
                 "type": 2,
                 "custom_id": "checkfree_next",
                 "label": "Next",
+                "style": 1
+              },
+              {
+                "type": 2,
+                "custom_id": "checkfree_last",
+                "label": "Last",
                 "style": 1
               }
             ]
@@ -1260,6 +1286,13 @@ exports[`limits and options > /checkfree splits a hiatus list of 1025 characters
             "components": [
               {
                 "type": 2,
+                "custom_id": "checkfree_first",
+                "label": "First",
+                "style": 1,
+                "disabled": true
+              },
+              {
+                "type": 2,
                 "custom_id": "checkfree_prev",
                 "label": "Previous",
                 "style": 1,
@@ -1269,6 +1302,12 @@ exports[`limits and options > /checkfree splits a hiatus list of 1025 characters
                 "type": 2,
                 "custom_id": "checkfree_next",
                 "label": "Next",
+                "style": 1
+              },
+              {
+                "type": 2,
+                "custom_id": "checkfree_last",
+                "label": "Last",
                 "style": 1
               }
             ]
@@ -1736,6 +1775,13 @@ exports[`limits and options > /checkfree splits an active list of 1025 character
             "components": [
               {
                 "type": 2,
+                "custom_id": "checkfree_first",
+                "label": "First",
+                "style": 1,
+                "disabled": true
+              },
+              {
+                "type": 2,
                 "custom_id": "checkfree_prev",
                 "label": "Previous",
                 "style": 1,
@@ -1745,6 +1791,12 @@ exports[`limits and options > /checkfree splits an active list of 1025 character
                 "type": 2,
                 "custom_id": "checkfree_next",
                 "label": "Next",
+                "style": 1
+              },
+              {
+                "type": 2,
+                "custom_id": "checkfree_last",
+                "label": "Last",
                 "style": 1
               }
             ]
@@ -2206,6 +2258,13 @@ exports[`limits and options > /checkfree splits both the active and the hiatus l
             "components": [
               {
                 "type": 2,
+                "custom_id": "checkfree_first",
+                "label": "First",
+                "style": 1,
+                "disabled": true
+              },
+              {
+                "type": 2,
                 "custom_id": "checkfree_prev",
                 "label": "Previous",
                 "style": 1,
@@ -2215,6 +2274,12 @@ exports[`limits and options > /checkfree splits both the active and the hiatus l
                 "type": 2,
                 "custom_id": "checkfree_next",
                 "label": "Next",
+                "style": 1
+              },
+              {
+                "type": 2,
+                "custom_id": "checkfree_last",
+                "label": "Last",
                 "style": 1
               }
             ]

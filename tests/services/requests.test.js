@@ -141,11 +141,12 @@ describe('extensions', () => {
         assert.equal(quiet.requested[0][1].channelId, null);
     });
 
-    test('matches a name in any case, but a type exactly', async () => {
+    test('matches a name or a type in any case, like /submit', async () => {
         const found = profile(task('a', { taskName: 'Intro', taskType: 'story' }), task('b'));
         assert.equal((await ask(found, { taskName: 'INTRO' })).task.id, 'a');
         assert.equal((await ask(found, { taskName: 'skit' })).task.id, 'b');
-        await refuses(ask(found, { taskName: 'SKIT' }), 'TASK_NAME_UNKNOWN', { taskName: 'SKIT' });
+        assert.equal((await ask(found, { taskName: 'SKIT' })).task.id, 'b');
+        await refuses(ask(found, { taskName: 'song' }), 'TASK_NAME_UNKNOWN', { taskName: 'song' });
     });
 
     test('refuses when nothing is pending, before looking at the reason', async () => {

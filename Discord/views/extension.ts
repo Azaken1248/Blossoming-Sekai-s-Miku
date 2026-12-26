@@ -3,10 +3,12 @@ import type { ExtensionOutcome } from '../../Services/extensionService.ts';
 import { taskTitle } from '../../Utils/domain/assignments.ts';
 import { MAX_EXTENSIONS_PER_TASK, msToDays } from '../../Utils/domain/extensions.ts';
 import type { Task } from '../../Utils/domain/model.ts';
-import { dueAt } from './format.ts';
+import { dueAt, listWithin } from './format.ts';
 import type { Reply } from './permissions.ts';
 import type { Wording } from './refusals.ts';
 import { decisionRow } from './submission.ts';
+
+const TASK_LIST_LIMIT = 1700;
 
 export const PAUSED_REFUSAL =
     '⚠️ This task is paused while you are on hiatus, so it has no deadline to extend. Its full time restarts when you return~ ♪';
@@ -18,7 +20,10 @@ export const EXTENSION_REFUSALS: Wording = {
     NO_PENDING_TASKS: () => '⚠️ No pending assignments found.',
     REASON_REQUIRED: () => '⚠️ Please provide a reason for the extension request.',
     TASK_AMBIGUOUS: ({ tasks }) => {
-        const taskList = tasks.map((task) => `• **${taskTitle(task)}** (${task.roleName})`).join('\n');
+        const taskList = listWithin(
+            tasks.map((task) => `• **${taskTitle(task)}** (${task.roleName})`),
+            TASK_LIST_LIMIT,
+        );
         return `⚠️ Please specify which task:\n${taskList}\n\nUse: \`/extension task:<task_name> reason:<reason>\``;
     },
     TASK_NAME_UNKNOWN: ({ taskName }) => `⚠️ Task '${taskName}' not found.`,

@@ -42,7 +42,10 @@ export const hotReads = ({ tasks, members }, anchor) => ({
     'task by name': ({ discordId }) => tasks.findByIdentifier(discordId, 'skit'),
     'open tasks': ({ discordId }) => tasks.listOpen(discordId),
     'members by ids': ({ memberId }) => members.findByIds([memberId]),
-    'member history': ({ discordId }) => tasks.listHistory({ discordUserId: discordId }),
+    'member history': async ({ discordId }) => {
+        await tasks.countHistory({ discordUserId: discordId });
+        return tasks.pageHistory({ discordUserId: discordId }, 0, 5);
+    },
     'task groups': ({ discordId }) => activity.taskGroups(discordId),
     'member tasks page': ({ discordId }) => activity.pageMemberTasks(discordId, undefined, page('-assignedAt')),
     'member pending page': ({ discordId }) => activity.pageMemberTasks(discordId, 'PENDING', page('-assignedAt')),

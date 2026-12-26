@@ -9,6 +9,7 @@ import {
     EMBED_LIMITS,
     intoMessages,
     listFields,
+    listWithin,
     paged,
     spreadFields,
 } from '../../Discord/views/format.ts';
@@ -26,6 +27,12 @@ describe('text that must fit a Discord limit', () => {
             characters: 6000,
             embedsPerMessage: 10,
         });
+    });
+
+    test('a list too long for a message stops at a whole line and says how many are left', () => {
+        assert.equal(listWithin(['aa', 'bb'], 6), 'aa\nbb');
+        assert.equal(listWithin(['aa', 'bb', 'c'], 6), 'aa\nbb\n…and 1 more. See them all with `/tasks`');
+        assert.equal(listWithin(['aaaaaa', 'b'], 6), '…and 2 more. See them all with `/tasks`');
     });
 
     test('lines are packed into chunks, and a single line too long for a chunk is cut to fit', () => {

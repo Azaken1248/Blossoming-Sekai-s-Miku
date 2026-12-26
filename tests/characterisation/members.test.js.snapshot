@@ -1153,6 +1153,13 @@ exports[`/checkfree > splits a long list across several fields 1`] = `
             "components": [
               {
                 "type": 2,
+                "custom_id": "checkfree_first",
+                "label": "First",
+                "style": 1,
+                "disabled": true
+              },
+              {
+                "type": 2,
                 "custom_id": "checkfree_prev",
                 "label": "Previous",
                 "style": 1,
@@ -1162,6 +1169,12 @@ exports[`/checkfree > splits a long list across several fields 1`] = `
                 "type": 2,
                 "custom_id": "checkfree_next",
                 "label": "Next",
+                "style": 1
+              },
+              {
+                "type": 2,
+                "custom_id": "checkfree_last",
+                "label": "Last",
                 "style": 1
               }
             ]
@@ -7049,6 +7062,13 @@ exports[`/strike > pages a long list 20 at a time, only for the requester 1`] = 
             "components": [
               {
                 "type": 2,
+                "custom_id": "strikes_first",
+                "label": "First",
+                "style": 1,
+                "disabled": true
+              },
+              {
+                "type": 2,
                 "custom_id": "strikes_prev",
                 "label": "Previous",
                 "style": 1,
@@ -7058,6 +7078,12 @@ exports[`/strike > pages a long list 20 at a time, only for the requester 1`] = 
                 "type": 2,
                 "custom_id": "strikes_next",
                 "label": "Next",
+                "style": 1
+              },
+              {
+                "type": 2,
+                "custom_id": "strikes_last",
+                "label": "Last",
                 "style": 1
               }
             ]
@@ -7103,6 +7129,13 @@ exports[`/strike > pages a long list 20 at a time, only for the requester 1`] = 
             "components": [
               {
                 "type": 2,
+                "custom_id": "strikes_first",
+                "label": "First",
+                "style": 1,
+                "disabled": false
+              },
+              {
+                "type": 2,
                 "custom_id": "strikes_prev",
                 "label": "Previous",
                 "style": 1,
@@ -7112,6 +7145,13 @@ exports[`/strike > pages a long list 20 at a time, only for the requester 1`] = 
                 "type": 2,
                 "custom_id": "strikes_next",
                 "label": "Next",
+                "style": 1,
+                "disabled": true
+              },
+              {
+                "type": 2,
+                "custom_id": "strikes_last",
+                "label": "Last",
                 "style": 1,
                 "disabled": true
               }
@@ -7154,6 +7194,13 @@ exports[`/strike > pages a long list 20 at a time, only for the requester 1`] = 
             "components": [
               {
                 "type": 2,
+                "custom_id": "strikes_first",
+                "label": "First",
+                "style": 1,
+                "disabled": true
+              },
+              {
+                "type": 2,
                 "custom_id": "strikes_prev",
                 "label": "Previous",
                 "style": 1,
@@ -7163,6 +7210,13 @@ exports[`/strike > pages a long list 20 at a time, only for the requester 1`] = 
                 "type": 2,
                 "custom_id": "strikes_next",
                 "label": "Next",
+                "style": 1,
+                "disabled": false
+              },
+              {
+                "type": 2,
+                "custom_id": "strikes_last",
+                "label": "Last",
                 "style": 1,
                 "disabled": false
               }
@@ -7190,6 +7244,13 @@ exports[`/strike > pages a long list 20 at a time, only for the requester 1`] = 
             "components": [
               {
                 "type": 2,
+                "custom_id": "strikes_first",
+                "label": "First",
+                "style": 1,
+                "disabled": true
+              },
+              {
+                "type": 2,
                 "custom_id": "strikes_prev",
                 "label": "Previous",
                 "style": 1,
@@ -7199,6 +7260,13 @@ exports[`/strike > pages a long list 20 at a time, only for the requester 1`] = 
                 "type": 2,
                 "custom_id": "strikes_next",
                 "label": "Next",
+                "style": 1,
+                "disabled": true
+              },
+              {
+                "type": 2,
+                "custom_id": "strikes_last",
+                "label": "Last",
                 "style": 1,
                 "disabled": true
               }
@@ -7219,6 +7287,13 @@ exports[`/strike > pages a long list 20 at a time, only for the requester 1`] = 
             "components": [
               {
                 "type": 2,
+                "custom_id": "strikes_first",
+                "label": "First",
+                "style": 1,
+                "disabled": true
+              },
+              {
+                "type": 2,
                 "custom_id": "strikes_prev",
                 "label": "Previous",
                 "style": 1,
@@ -7228,6 +7303,13 @@ exports[`/strike > pages a long list 20 at a time, only for the requester 1`] = 
                 "type": 2,
                 "custom_id": "strikes_next",
                 "label": "Next",
+                "style": 1,
+                "disabled": true
+              },
+              {
+                "type": 2,
+                "custom_id": "strikes_last",
+                "label": "Last",
                 "style": 1,
                 "disabled": true
               }

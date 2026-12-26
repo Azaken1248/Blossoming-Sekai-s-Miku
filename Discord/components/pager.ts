@@ -30,6 +30,12 @@ const shown = (page: Page, prefix: string, empty: { readonly content: string }) 
               ],
           };
 
+const pageAfter = (button: string, { page, totalPages }: Page): number => {
+    if (button === 'first') return 0;
+    if (button === 'last') return totalPages - 1;
+    return button === 'next' ? page + 1 : page - 1;
+};
+
 export const attachPager = (
     reply: SentReply,
     ownerId: string,
@@ -45,8 +51,8 @@ export const attachPager = (
 
     collector.on('collect', async (click) => {
         await click.deferUpdate();
-        const step = click.customId === `${prefix}_next` ? 1 : -1;
-        current = await render(Math.max(0, Math.min(current.totalPages - 1, current.page + step)));
+        const wanted = pageAfter(click.customId.slice(prefix.length + 1), current);
+        current = await render(Math.max(0, Math.min(current.totalPages - 1, wanted)));
         await click.editReply(shown(current, prefix, empty));
     });
 

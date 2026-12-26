@@ -7,7 +7,10 @@ import type { Member, RoleRules, Task } from '../Utils/domain/model.ts';
 import { createOnce } from './taskSource.ts';
 
 interface Dependencies {
-    readonly tasks: Pick<TaskRepository, 'create' | 'findBySource' | 'findByIdentifier' | 'remove' | 'listHistory'>;
+    readonly tasks: Pick<
+        TaskRepository,
+        'create' | 'findBySource' | 'findByIdentifier' | 'remove' | 'countHistory' | 'pageHistory'
+    >;
     readonly members: Pick<MemberRepository, 'findByDiscordId'>;
     readonly requests: Pick<TaskRequestRepository, 'closeForTasks'>;
     readonly rules: () => RoleRules;
@@ -84,11 +87,11 @@ export const createAssignmentService = ({ tasks, members, requests, rules, audit
         }),
 
     historyPage: async (filters: HistoryFilters, requestedPage: number): Promise<HistoryPage> => {
-        const found = await tasks.listHistory(filters);
-        const totalPages = Math.ceil(found.length / HISTORY_PAGE_SIZE);
+        const total = await tasks.countHistory(filters);
+        const totalPages = Math.ceil(total / HISTORY_PAGE_SIZE);
         const page = Math.max(0, Math.min(requestedPage, totalPages - 1));
-        const start = page * HISTORY_PAGE_SIZE;
-        return { tasks: found.slice(start, start + HISTORY_PAGE_SIZE), page, totalPages, total: found.length };
+        const found = total === 0 ? [] : await tasks.pageHistory(filters, page * HISTORY_PAGE_SIZE, HISTORY_PAGE_SIZE);
+        return { tasks: found, page, totalPages, total };
     },
 });
 

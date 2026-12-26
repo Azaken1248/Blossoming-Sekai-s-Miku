@@ -323,18 +323,23 @@ describe('assignments', () => {
     });
 
     test('pages history five at a time and keeps the page in range', async () => {
-        const found = Array.from({ length: 11 }, (_, index) => task(index));
-        const run = service({ listHistory: found });
-        const ids = async (page) => {
+        const run = service({ countHistory: 11, pageHistory: [task('a')] });
+        const shown = async (page) => {
             const result = await run.historyPage({ status: 'late' }, page);
-            return [result.page, result.totalPages, result.total, result.tasks.map(({ id }) => id)];
+            return [result.page, result.totalPages, result.total, result.tasks.length];
         };
-        assert.deepEqual(await ids(0), [0, 3, 11, [0, 1, 2, 3, 4]]);
-        assert.deepEqual(await ids(2), [2, 3, 11, [10]]);
-        assert.deepEqual(await ids(9), [2, 3, 11, [10]]);
-        assert.deepEqual(await ids(-1), [0, 3, 11, [0, 1, 2, 3, 4]]);
-        assert.deepEqual(run.tasks[0], ['listHistory', { status: 'late' }]);
-        assert.deepEqual(await service({ listHistory: [] }).historyPage({}, 0), {
+        assert.deepEqual(await shown(0), [0, 3, 11, 1]);
+        assert.deepEqual(await shown(2), [2, 3, 11, 1]);
+        assert.deepEqual(await shown(9), [2, 3, 11, 1]);
+        assert.deepEqual(await shown(-1), [0, 3, 11, 1]);
+        assert.deepEqual(run.tasks.slice(0, 4), [
+            ['countHistory', { status: 'late' }],
+            ['pageHistory', { status: 'late' }, 0, 5],
+            ['countHistory', { status: 'late' }],
+            ['pageHistory', { status: 'late' }, 10, 5],
+        ]);
+        const empty = service({ countHistory: 0 });
+        assert.deepEqual(await empty.historyPage({}, 0), {
             tasks: [],
             page: 0,
             totalPages: 0,

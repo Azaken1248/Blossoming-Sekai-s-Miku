@@ -142,25 +142,22 @@ describe('reading tasks', () => {
         );
     });
 
-    test('history filters by member, text, status and role, newest first and limited', async () => {
+    test('history filters by member, text, status and role, newest first', async () => {
         const user = await member();
         await task(user, { taskName: 'a.b', assignedAt: at(-1 * DAY) });
         await task(user, { taskName: 'axb', assignedAt: at(-2 * DAY), status: 'LATE', roleName: 'Editor' });
         await task(await member('12'), { taskName: 'other', assignedAt: at(-3 * DAY) });
-        const names = async (filters) => (await tasks.listHistory(filters)).map(({ taskName }) => taskName);
-        assert.deepEqual(await names(), ['a.b', 'axb', 'other']);
+        const names = async (filters) => {
+            const found = (await tasks.pageHistory(filters, 0, 5)).map(({ taskName }) => taskName);
+            assert.equal(await tasks.countHistory(filters), found.length);
+            return found;
+        };
+        assert.deepEqual(await names({}), ['a.b', 'axb', 'other']);
         assert.deepEqual(await names({ discordUserId: '12' }), ['other']);
         assert.deepEqual(await names({ taskName: 'A.B' }), ['a.b']);
         assert.deepEqual(await names({ status: 'late' }), ['axb']);
         assert.deepEqual(await names({ roleName: 'edit' }), ['axb']);
-        assert.deepEqual(await names({ limit: 1 }), ['a.b']);
-        assert.deepEqual(await names({ taskName: 'SKIT', limit: null }), ['a.b', 'axb', 'other']);
-    });
-
-    test('history returns 50 tasks by default', async () => {
-        const user = await member();
-        for (let index = 0; index < 51; index += 1) await task(user);
-        assert.equal((await tasks.listHistory()).length, 50);
+        assert.deepEqual(await names({ taskName: 'SKIT' }), ['a.b', 'axb', 'other']);
     });
 
     const THRESHOLDS = {

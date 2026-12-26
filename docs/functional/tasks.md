@@ -32,7 +32,8 @@ deadline.
 
 ## Finishing
 
-- The member runs `/submit`. With one open task it is picked for them; with several they name it.
+- The member runs `/submit`. With one open task it is picked for them; with several they name it or pick
+  from a menu. A menu holds 25 tasks; up to five menus are shown, and any task beyond that is submitted by name.
 - The submission goes to the approval channel. An owner approves or denies it (see
   [Requests and approvals](./requests.md)).
 - Approval marks the task `COMPLETED` and takes one strike off the member, if they have any. The log channel and the
