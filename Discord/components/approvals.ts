@@ -10,8 +10,8 @@ import { type ApprovalAction, isApprovalAction } from '../../Utils/permissions.t
 import { type ApprovalAccess, approvalAccess, EPHEMERAL } from '../guard.ts';
 import { notify, notifyLog } from '../notifier.ts';
 import type { ButtonInteraction } from '../ports.ts';
+import { reportComponentFailure } from '../privateReplies.ts';
 import * as view from '../views/approvals.ts';
-import { COMPONENT_FAILED } from '../views/errors.ts';
 import { requestChannelOf } from '../views/hiatus.ts';
 import { HIATUS_DECISION_DENIAL, taskDecisionDenial } from '../views/permissions.ts';
 import { closeWith, decideTask, type Refusal } from './taskDecisions.ts';
@@ -120,11 +120,7 @@ const handle = async (interaction: ButtonInteraction): Promise<unknown> => {
     } catch (err) {
         logger.error({ event: 'button.failed', err });
         reportError(err, { event: 'button.failed' });
-        if (!interaction.replied && !interaction.deferred) {
-            void interaction.reply({ ...COMPONENT_FAILED, flags: EPHEMERAL });
-        } else if (interaction.deferred) {
-            void interaction.editReply(COMPONENT_FAILED);
-        }
+        await reportComponentFailure(interaction);
         return undefined;
     }
     return refusal ? interaction.editReply(refusal) : undefined;

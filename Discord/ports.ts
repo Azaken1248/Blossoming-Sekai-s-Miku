@@ -107,6 +107,7 @@ export interface CommandInteraction extends Asker, Replyable {
     readonly client: { readonly uptime: number; readonly user: { readonly id: string } };
     readonly options: CommandOptions;
     deferReply(): Promise<unknown>;
+    deleteReply(): Promise<unknown>;
     editReply(payload: Payload): Promise<SentReply>;
     followUp(payload: Payload): Promise<unknown>;
 }
@@ -116,6 +117,7 @@ export interface ComponentInteraction extends Asker, Replyable {
     readonly channelId: string;
     deferUpdate(): Promise<unknown>;
     editReply(payload: Payload): Promise<unknown>;
+    followUp(payload: Payload): Promise<unknown>;
 }
 
 export interface TaskPickInteraction extends ComponentInteraction {

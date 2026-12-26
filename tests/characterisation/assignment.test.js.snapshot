@@ -169,10 +169,16 @@ exports[`/assign > refuses a custom task for a role the target lacks 1`] = `
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "deleteReply",
+      "target": "100000000000000001",
+      "payload": null
+    },
+    {
+      "kind": "followUp",
       "target": "100000000000000001",
       "payload": {
-        "content": "❌ User doesn't have the 'composer' role."
+        "content": "❌ User doesn't have the 'composer' role.",
+        "flags": 64
       }
     }
   ],
@@ -275,10 +281,16 @@ exports[`/assign > refuses a custom task without duration_days 1`] = `
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "deleteReply",
+      "target": "100000000000000001",
+      "payload": null
+    },
+    {
+      "kind": "followUp",
       "target": "100000000000000001",
       "payload": {
-        "content": "❌ For custom tasks, you must specify duration_days (greater than 0)."
+        "content": "❌ For custom tasks, you must specify duration_days (greater than 0).",
+        "flags": 64
       }
     }
   ],
@@ -381,10 +393,16 @@ exports[`/assign > refuses a deboarded member 1`] = `
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "deleteReply",
+      "target": "100000000000000001",
+      "payload": null
+    },
+    {
+      "kind": "followUp",
       "target": "100000000000000001",
       "payload": {
-        "content": "❌ User has been deboarded. Use \`/onboard\` to bring them back first~"
+        "content": "❌ User has been deboarded. Use \`/onboard\` to bring them back first~",
+        "flags": 64
       }
     }
   ],
@@ -589,10 +607,16 @@ exports[`/assign > refuses a standard task for a role the target lacks 1`] = `
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "deleteReply",
+      "target": "100000000000000001",
+      "payload": null
+    },
+    {
+      "kind": "followUp",
       "target": "100000000000000001",
       "payload": {
-        "content": "❌ User doesn't have the 'SVA' role."
+        "content": "❌ User doesn't have the 'SVA' role.",
+        "flags": 64
       }
     }
   ],
@@ -695,10 +719,16 @@ exports[`/assign > refuses a target who is not in the server 1`] = `
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "deleteReply",
+      "target": "100000000000000001",
+      "payload": null
+    },
+    {
+      "kind": "followUp",
       "target": "100000000000000001",
       "payload": {
-        "content": "❌ User not found in server."
+        "content": "❌ User not found in server.",
+        "flags": 64
       }
     }
   ],
@@ -801,10 +831,16 @@ exports[`/assign > refuses a task type the role does not have 1`] = `
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "deleteReply",
+      "target": "100000000000000001",
+      "payload": null
+    },
+    {
+      "kind": "followUp",
       "target": "100000000000000001",
       "payload": {
-        "content": "❌ Task type 'full_cover' is not valid for role 'VA'.\\nValid tasks: skit, story, joke_cover\\nPick the role first, then the task list shows only that role's tasks~"
+        "content": "❌ Task type 'full_cover' is not valid for role 'VA'.\\nValid tasks: skit, story, joke_cover\\nPick the role first, then the task list shows only that role's tasks~",
+        "flags": 64
       }
     }
   ],
@@ -907,10 +943,16 @@ exports[`/assign > refuses duration_days on a standard task 1`] = `
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "deleteReply",
+      "target": "100000000000000001",
+      "payload": null
+    },
+    {
+      "kind": "followUp",
       "target": "100000000000000001",
       "payload": {
-        "content": "❌ duration_days and extension_days are only for Custom tasks. For standard tasks, duration is automatically set based on the task type."
+        "content": "❌ duration_days and extension_days are only for Custom tasks. For standard tasks, duration is automatically set based on the task type.",
+        "flags": 64
       }
     }
   ],
@@ -1013,10 +1055,16 @@ exports[`/assign > refuses someone who was never onboarded, and creates no recor
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "deleteReply",
+      "target": "100000000000000001",
+      "payload": null
+    },
+    {
+      "kind": "followUp",
       "target": "100000000000000001",
       "payload": {
-        "content": "❌ User isn't onboarded yet. Use \`/onboard\` first, then assign the task again~"
+        "content": "❌ User isn't onboarded yet. Use \`/onboard\` first, then assign the task again~",
+        "flags": 64
       }
     }
   ],
@@ -2608,10 +2656,16 @@ exports[`/removetask > refuses to remove a completed task 1`] = `
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "deleteReply",
+      "target": "100000000000000002",
+      "payload": null
+    },
+    {
+      "kind": "followUp",
       "target": "100000000000000002",
       "payload": {
-        "content": "❌ Cannot delete **Done one** - this task has been completed and is now part of the permanent record! Their work will be remembered~ 🌸"
+        "content": "❌ Cannot delete **Done one** - this task has been completed and is now part of the permanent record! Their work will be remembered~ 🌸",
+        "flags": 64
       }
     }
   ],
@@ -2871,10 +2925,16 @@ exports[`/removetask > reports a task that does not exist 1`] = `
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "deleteReply",
+      "target": "100000000000000002",
+      "payload": null
+    },
+    {
+      "kind": "followUp",
       "target": "100000000000000002",
       "payload": {
-        "content": "❌ Task not found for <@100000000000000003>. Use \`/tasks @user\` to see available tasks."
+        "content": "❌ Task not found for <@100000000000000003>. Use \`/tasks @user\` to see available tasks.",
+        "flags": 64
       }
     }
   ],
@@ -3148,10 +3208,16 @@ exports[`/tasks > reports a deboarded member 1`] = `
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "deleteReply",
+      "target": "100000000000000001",
+      "payload": null
+    },
+    {
+      "kind": "followUp",
       "target": "100000000000000001",
       "payload": {
-        "content": "This member has been deboarded and is no longer part of the active SEKAI. Their completed tasks are archived for remembrance~ ✨"
+        "content": "This member has been deboarded and is no longer part of the active SEKAI. Their completed tasks are archived for remembrance~ ✨",
+        "flags": 64
       }
     }
   ],
@@ -3254,10 +3320,16 @@ exports[`/tasks > reports a member with no record 1`] = `
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "deleteReply",
+      "target": "100000000000000005",
+      "payload": null
+    },
+    {
+      "kind": "followUp",
       "target": "100000000000000005",
       "payload": {
-        "content": "User not found."
+        "content": "User not found.",
+        "flags": 64
       }
     }
   ],

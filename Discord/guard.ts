@@ -12,9 +12,11 @@ import {
     type CommandPolicy,
 } from '../Utils/permissions.ts';
 import type { Asker, CommandInteraction, GuildPort, InteractionMember, MemberPort, Payload } from './ports.ts';
+import { answerPrivately, isPrivate } from './privateReplies.ts';
 import { commandDenial, coolingDown, crewOnly, notOnboarded, type Reply, SERVER_ONLY } from './views/permissions.ts';
+import { EPHEMERAL } from './views/private.ts';
 
-export const EPHEMERAL = 64;
+export { EPHEMERAL };
 
 export const cooldowns = createCooldowns(COOLDOWN_MS, () => Date.now());
 
@@ -79,7 +81,8 @@ const messagesOf = (answer: Answer): readonly Payload[] => (isList(answer) ? ans
 
 export const sendAnswer = async (interaction: CommandInteraction, answer: Answer): Promise<void> => {
     for (const [index, message] of messagesOf(answer).entries()) {
-        await (index === 0 ? interaction.editReply(message) : interaction.followUp(message));
+        if (isPrivate(message)) await answerPrivately(interaction, message);
+        else await (index === 0 ? interaction.editReply(message) : interaction.followUp(message));
     }
 };
 

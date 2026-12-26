@@ -21,6 +21,7 @@ test('connects the database before Discord, answers health, and shuts down in or
 
     const { discordAgent } = await import('../../Discord/connection.ts');
     assert.equal(world.client.options.rest.agent, discordAgent);
+    assert.deepEqual(world.client.options.allowedMentions, { parse: ['users'] });
 
     const events = bot.logs.events();
     assert.deepEqual(events.slice(0, 3), ['startup.begin', 'db.connected', 'health.listening']);

@@ -295,6 +295,10 @@ export class DiscordWorld extends EventEmitter {
                 this.record('followUp', user.id, payload);
                 return this.createMessage(channel?.id ?? 'reply', payload);
             },
+            deleteReply: async () => {
+                if (!interaction.deferred && !interaction.replied) throw new Error('InteractionNotReplied');
+                this.record('deleteReply', user.id, null);
+            },
             fetchReply: async () => replyMessage,
         };
         return interaction;

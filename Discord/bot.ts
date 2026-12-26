@@ -11,6 +11,7 @@ import { VERSION } from '../Runtime/version.ts';
 import { cacheOptions } from './cacheLimits.ts';
 import { discordAgent } from './connection.ts';
 import { syncMembers, watchMembers } from './memberSync.ts';
+import { MEMBER_MENTIONS } from './mentions.ts';
 import { registerCommands } from './registration.ts';
 import { type IncomingInteraction, routeInteraction } from './router.ts';
 import { IDLE_SCHEDULER, type Scheduler, type SchedulerClient, schedulerHealthy, startScheduler } from './scheduler.ts';
@@ -29,6 +30,7 @@ await connectDB();
 const client = new Client({
     intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMembers],
     partials: [Partials.GuildMember],
+    allowedMentions: MEMBER_MENTIONS,
     rest: { agent: discordAgent },
     ...cacheOptions(),
 });

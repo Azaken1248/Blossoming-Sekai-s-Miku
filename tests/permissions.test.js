@@ -97,11 +97,11 @@ test('words a missing onboarding differently only for a member asking for their 
     );
 });
 
-test('rethrows a refusal it has no wording for, unchanged', () => {
+test('answers a refusal privately, and rethrows one it has no wording for unchanged', () => {
     const error = new DomainError('NO_TASKS');
     assert.throws(
         () => refusalFor(error, {}),
         (thrown) => thrown === error,
     );
-    assert.deepEqual(refusalFor(error, { NO_TASKS: () => 'none' }), { content: 'none' });
+    assert.deepEqual(refusalFor(error, { NO_TASKS: () => 'none' }), { content: 'none', flags: 64 });
 });

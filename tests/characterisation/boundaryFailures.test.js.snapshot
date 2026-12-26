@@ -7,10 +7,16 @@ exports[`actions that lose a race > /deboard reports a member deboarded by someo
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "deleteReply",
+      "target": "100000000000000001",
+      "payload": null
+    },
+    {
+      "kind": "followUp",
       "target": "100000000000000001",
       "payload": {
-        "content": "<@100000000000000003> has already been deboarded."
+        "content": "<@100000000000000003> has already been deboarded.",
+        "flags": 64
       }
     }
   ],
@@ -113,10 +119,16 @@ exports[`actions that lose a race > /endhiatus reports a hiatus ended by someone
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "deleteReply",
+      "target": "100000000000000003",
+      "payload": null
+    },
+    {
+      "kind": "followUp",
       "target": "100000000000000003",
       "payload": {
-        "content": "⚠️ <@100000000000000003> is not currently on hiatus, so there are no paused deadlines to restore."
+        "content": "⚠️ <@100000000000000003> is not currently on hiatus, so there are no paused deadlines to restore.",
+        "flags": 64
       }
     }
   ],
@@ -243,10 +255,16 @@ exports[`actions that lose a race > /removetask keeps a task approved after it w
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "deleteReply",
+      "target": "100000000000000001",
+      "payload": null
+    },
+    {
+      "kind": "followUp",
       "target": "100000000000000001",
       "payload": {
-        "content": "❌ Cannot delete **Just done** - this task has been completed and is now part of the permanent record! Their work will be remembered~ 🌸"
+        "content": "❌ Cannot delete **Just done** - this task has been completed and is now part of the permanent record! Their work will be remembered~ 🌸",
+        "flags": 64
       }
     }
   ],
@@ -373,10 +391,16 @@ exports[`actions that lose a race > /removetask reports a task already removed b
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "deleteReply",
+      "target": "100000000000000001",
+      "payload": null
+    },
+    {
+      "kind": "followUp",
       "target": "100000000000000001",
       "payload": {
-        "content": "❌ Task not found for <@100000000000000003>. Use \`/tasks @user\` to see available tasks."
+        "content": "❌ Task not found for <@100000000000000003>. Use \`/tasks @user\` to see available tasks.",
+        "flags": 64
       }
     }
   ],
@@ -2834,10 +2858,16 @@ exports[`records that change mid-command > /endhiatus reports a record deleted a
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "deleteReply",
+      "target": "100000000000000003",
+      "payload": null
+    },
+    {
+      "kind": "followUp",
       "target": "100000000000000003",
       "payload": {
-        "content": "❌ User not found."
+        "content": "❌ User not found.",
+        "flags": 64
       }
     }
   ],
@@ -3055,10 +3085,16 @@ exports[`records that change mid-command > /strike add reports a record deleted 
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "deleteReply",
+      "target": "100000000000000002",
+      "payload": null
+    },
+    {
+      "kind": "followUp",
       "target": "100000000000000002",
       "payload": {
-        "content": "❌ <@100000000000000003> isn't onboarded yet, so their strikes can't change. An owner can add them with \`/onboard\`~"
+        "content": "❌ <@100000000000000003> isn't onboarded yet, so their strikes can't change. An owner can add them with \`/onboard\`~",
+        "flags": 64
       }
     }
   ],
@@ -3145,10 +3181,16 @@ exports[`records that change mid-command > /strike remove reports a record delet
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "deleteReply",
+      "target": "100000000000000002",
+      "payload": null
+    },
+    {
+      "kind": "followUp",
       "target": "100000000000000002",
       "payload": {
-        "content": "❌ <@100000000000000003> isn't onboarded yet, so their strikes can't change. An owner can add them with \`/onboard\`~"
+        "content": "❌ <@100000000000000003> isn't onboarded yet, so their strikes can't change. An owner can add them with \`/onboard\`~",
+        "flags": 64
       }
     }
   ],
@@ -3607,10 +3649,16 @@ exports[`unexpected failures > /checkfree reports a database failure 1`] = `
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "deleteReply",
+      "target": "100000000000000002",
+      "payload": null
+    },
+    {
+      "kind": "followUp",
       "target": "100000000000000002",
       "payload": {
-        "content": "O-Oh no! Something went wrong while checking for available users... 😢"
+        "content": "O-Oh no! Something went wrong while checking for available users... 😢",
+        "flags": 64
       }
     }
   ],
@@ -3718,10 +3766,16 @@ exports[`unexpected failures > a broken role rule during /assign reaches the gen
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "deleteReply",
+      "target": "100000000000000001",
+      "payload": null
+    },
+    {
+      "kind": "followUp",
       "target": "100000000000000001",
       "payload": {
-        "content": "❌ Something went wrong running that command."
+        "content": "❌ Something went wrong running that command.",
+        "flags": 64
       }
     }
   ],
@@ -3829,10 +3883,16 @@ exports[`unexpected failures > a broken role rule during /extension reaches the 
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "deleteReply",
+      "target": "100000000000000003",
+      "payload": null
+    },
+    {
+      "kind": "followUp",
       "target": "100000000000000003",
       "payload": {
-        "content": "❌ Something went wrong running that command."
+        "content": "❌ Something went wrong running that command.",
+        "flags": 64
       }
     }
   ],
@@ -3964,10 +4024,11 @@ exports[`unexpected failures > a broken role rule during extension approval reac
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "followUp",
       "target": "100000000000000002",
       "payload": {
-        "content": "❌ Error processing request."
+        "content": "❌ Error processing request.",
+        "flags": 64
       }
     }
   ],
@@ -4113,10 +4174,11 @@ exports[`unexpected failures > a bulk-assign picker that fails after deferring e
       }
     },
     {
-      "kind": "editReply",
+      "kind": "followUp",
       "target": "100000000000000001",
       "payload": {
-        "content": "❌ Error processing request."
+        "content": "❌ Error processing request.",
+        "flags": 64
       }
     }
   ],
@@ -4613,10 +4675,11 @@ exports[`unexpected failures > a database failure while approving a submission r
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "followUp",
       "target": "100000000000000001",
       "payload": {
-        "content": "❌ Error processing request."
+        "content": "❌ Error processing request.",
+        "flags": 64
       }
     }
   ],
@@ -4851,10 +4914,11 @@ exports[`unexpected failures > a hiatus approval that fails after deferring edit
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "followUp",
       "target": "100000000000000001",
       "payload": {
-        "content": "❌ Error processing request."
+        "content": "❌ Error processing request.",
+        "flags": 64
       }
     }
   ],
@@ -5012,10 +5076,11 @@ exports[`unexpected failures > a submit picker that fails after deferring edits 
       }
     },
     {
-      "kind": "editReply",
+      "kind": "followUp",
       "target": "100000000000000003",
       "payload": {
-        "content": "❌ Error processing request."
+        "content": "❌ Error processing request.",
+        "flags": 64
       }
     }
   ],
@@ -5292,10 +5357,11 @@ exports[`unexpected failures > an approval whose extension length is unusable re
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "followUp",
       "target": "100000000000000002",
       "payload": {
-        "content": "❌ Error processing request."
+        "content": "❌ Error processing request.",
+        "flags": 64
       }
     }
   ],

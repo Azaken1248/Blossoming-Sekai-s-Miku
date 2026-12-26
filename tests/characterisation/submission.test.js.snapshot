@@ -7,10 +7,16 @@ exports[`/extension > asks which task when several are pending 1`] = `
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "deleteReply",
+      "target": "100000000000000003",
+      "payload": null
+    },
+    {
+      "kind": "followUp",
       "target": "100000000000000003",
       "payload": {
-        "content": "⚠️ Please specify which task:\\n• **Morning skit** (VA)\\n• **story** (VA)\\n\\nUse: \`/extension task:<task_name> reason:<reason>\`"
+        "content": "⚠️ Please specify which task:\\n• **Morning skit** (VA)\\n• **story** (VA)\\n\\nUse: \`/extension task:<task_name> reason:<reason>\`",
+        "flags": 64
       }
     }
   ],
@@ -568,10 +574,16 @@ exports[`/extension > refuses a blank reason 1`] = `
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "deleteReply",
+      "target": "100000000000000003",
+      "payload": null
+    },
+    {
+      "kind": "followUp",
       "target": "100000000000000003",
       "payload": {
-        "content": "⚠️ Please provide a reason for the extension request."
+        "content": "⚠️ Please provide a reason for the extension request.",
+        "flags": 64
       }
     }
   ],
@@ -698,10 +710,16 @@ exports[`/extension > refuses a member who is not onboarded 1`] = `
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "deleteReply",
+      "target": "100000000000000005",
+      "payload": null
+    },
+    {
+      "kind": "followUp",
       "target": "100000000000000005",
       "payload": {
-        "content": "Looks like this user needs to be onboarded first! Ask an owner to help~ ♪"
+        "content": "Looks like this user needs to be onboarded first! Ask an owner to help~ ♪",
+        "flags": 64
       }
     }
   ],
@@ -804,10 +822,16 @@ exports[`/extension > refuses a task that has used both extensions 1`] = `
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "deleteReply",
+      "target": "100000000000000003",
+      "payload": null
+    },
+    {
+      "kind": "followUp",
       "target": "100000000000000003",
       "payload": {
-        "content": "⚠️ This task has already been extended the maximum number of times (2)."
+        "content": "⚠️ This task has already been extended the maximum number of times (2).",
+        "flags": 64
       }
     }
   ],
@@ -1036,10 +1060,16 @@ exports[`/extension > reports a member with no pending tasks, even when one is l
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "deleteReply",
+      "target": "100000000000000003",
+      "payload": null
+    },
+    {
+      "kind": "followUp",
       "target": "100000000000000003",
       "payload": {
-        "content": "⚠️ No pending assignments found."
+        "content": "⚠️ No pending assignments found.",
+        "flags": 64
       }
     }
   ],
@@ -1166,10 +1196,16 @@ exports[`/extension > reports a member with no tasks 1`] = `
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "deleteReply",
+      "target": "100000000000000003",
+      "payload": null
+    },
+    {
+      "kind": "followUp",
       "target": "100000000000000003",
       "payload": {
-        "content": "⚠️ No pending assignments found."
+        "content": "⚠️ No pending assignments found.",
+        "flags": 64
       }
     }
   ],
@@ -1272,10 +1308,16 @@ exports[`/extension > reports a task name that does not match 1`] = `
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "deleteReply",
+      "target": "100000000000000003",
+      "payload": null
+    },
+    {
+      "kind": "followUp",
       "target": "100000000000000003",
       "payload": {
-        "content": "⚠️ Task 'Nope' not found."
+        "content": "⚠️ Task 'Nope' not found.",
+        "flags": 64
       }
     }
   ],
@@ -1402,10 +1444,16 @@ exports[`/extension > reports a task whose role is missing from the config 1`] =
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "deleteReply",
+      "target": "100000000000000003",
+      "payload": null
+    },
+    {
+      "kind": "followUp",
       "target": "100000000000000003",
       "payload": {
-        "content": "⚠️ Configuration error: Role category 999999999999999999 is not present in config.RULES. Please contact an admin."
+        "content": "⚠️ Configuration error: Role category 999999999999999999 is not present in config.RULES. Please contact an admin.",
+        "flags": 64
       }
     }
   ],
@@ -2114,10 +2162,16 @@ exports[`/submit > refuses a deboarded member 1`] = `
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "deleteReply",
+      "target": "100000000000000003",
+      "payload": null
+    },
+    {
+      "kind": "followUp",
       "target": "100000000000000003",
       "payload": {
-        "content": "Looks like this user needs to be onboarded first! Ask an owner to help~ ♪"
+        "content": "Looks like this user needs to be onboarded first! Ask an owner to help~ ♪",
+        "flags": 64
       }
     }
   ],
@@ -2220,10 +2274,16 @@ exports[`/submit > refuses a member who is not onboarded 1`] = `
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "deleteReply",
+      "target": "100000000000000005",
+      "payload": null
+    },
+    {
+      "kind": "followUp",
       "target": "100000000000000005",
       "payload": {
-        "content": "Looks like this user needs to be onboarded first! Ask an owner to help~ ♪"
+        "content": "Looks like this user needs to be onboarded first! Ask an owner to help~ ♪",
+        "flags": 64
       }
     }
   ],
@@ -2428,10 +2488,16 @@ exports[`/submit > reports a member whose tasks are all finished 1`] = `
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "deleteReply",
+      "target": "100000000000000003",
+      "payload": null
+    },
+    {
+      "kind": "followUp",
       "target": "100000000000000003",
       "payload": {
-        "content": "⚠️ No pending assignments found for this user."
+        "content": "⚠️ No pending assignments found for this user.",
+        "flags": 64
       }
     }
   ],
@@ -2558,10 +2624,16 @@ exports[`/submit > reports a member with no tasks 1`] = `
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "deleteReply",
+      "target": "100000000000000003",
+      "payload": null
+    },
+    {
+      "kind": "followUp",
       "target": "100000000000000003",
       "payload": {
-        "content": "⚠️ No pending assignments found for this user."
+        "content": "⚠️ No pending assignments found for this user.",
+        "flags": 64
       }
     }
   ],
@@ -2664,10 +2736,16 @@ exports[`/submit > reports a task name that does not match 1`] = `
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "deleteReply",
+      "target": "100000000000000003",
+      "payload": null
+    },
+    {
+      "kind": "followUp",
       "target": "100000000000000003",
       "payload": {
-        "content": "⚠️ Task 'Evening skit' not found. Use \`/tasks\` to see available tasks."
+        "content": "⚠️ Task 'Evening skit' not found. Use \`/tasks\` to see available tasks.",
+        "flags": 64
       }
     }
   ],

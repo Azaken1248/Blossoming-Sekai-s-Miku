@@ -6,7 +6,7 @@ import {
     strikeService,
     visibilityService,
 } from '../../Services/index.ts';
-import { rosterRow, rosterView, type Viewer } from '../../Utils/domain/access.ts';
+import { rosterRow, rosterView, type Viewer, withReasonsFor } from '../../Utils/domain/access.ts';
 import type { QueryInput } from '../../Utils/domain/analyticsQuery.ts';
 import { HOUR } from '../../Utils/domain/durations.ts';
 import { getCardImage, getRedirectPage } from '../controllers/cardController.ts';
@@ -114,7 +114,8 @@ members.get(
     reads.profile('discordId'),
     endpoint({ params: memberParams }, async ({ params }, res) => {
         await existing(params.discordId);
-        sendData(res, await activityService.requests(params.discordId));
+        const requests = await activityService.requests(params.discordId);
+        sendData(res, withReasonsFor(requests, viewerOf(res), params.discordId));
     }),
 );
 
@@ -124,7 +125,8 @@ members.get(
     endpoint({ params: memberParams, query: historyQuery }, async ({ params, query }, res) => {
         await existing(params.discordId);
         const { type, ...page } = query;
-        sendPage(res, await activityService.historyPage(params.discordId, type, page), query.limit);
+        const { data, next } = await activityService.historyPage(params.discordId, type, page);
+        sendPage(res, { data: withReasonsFor(data, viewerOf(res), params.discordId), next }, query.limit);
     }),
 );
 

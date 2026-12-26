@@ -2,15 +2,17 @@ import { EmbedBuilder } from 'discord.js';
 import { taskTitle } from '../../Utils/domain/assignments.ts';
 import type { Member, Task } from '../../Utils/domain/model.ts';
 import { clip, dueFull, FIELD_LIMIT, paged } from './format.ts';
+import type { Reply } from './permissions.ts';
 import type { Wording } from './refusals.ts';
 
-export const tasksRefusals = (targetId: string): Wording => ({
+export const TASKS_REFUSALS: Wording = {
     MEMBER_NOT_FOUND: () => 'User not found.',
     MEMBER_DEBOARDED: () =>
         `This member has been deboarded and is no longer part of the active SEKAI. Their completed tasks are archived for remembrance~ ✨`,
-    NO_TASKS: () => `<@${targetId}> has no tasks.`,
-    NO_ACTIVE_TASKS: () => `<@${targetId}> has no active tasks.`,
-});
+};
+
+export const noTasks = (targetId: string): Reply => ({ content: `<@${targetId}> has no tasks.` });
+export const noActiveTasks = (targetId: string): Reply => ({ content: `<@${targetId}> has no active tasks.` });
 
 const taskField = (task: Task) => {
     const deadline = dueFull(task.deadline);

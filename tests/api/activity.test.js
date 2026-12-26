@@ -2,6 +2,7 @@ import { after, before, beforeEach, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import request from 'supertest';
 import { startDatabase } from '../support/database.js';
+import { issueKey } from '../support/keys.js';
 
 const VA = '1449411540351713503';
 const MEMBER = '100000000000000001';
@@ -17,6 +18,7 @@ let Assignment;
 let AuditEvent;
 let HiatusRequest;
 let TaskRequest;
+let reader;
 
 before(async () => {
     for (const name of DISCORD_VARIABLES) Reflect.deleteProperty(process.env, name);
@@ -33,11 +35,13 @@ beforeEach(async () => {
     await database.reset();
     await User.create({ discordId: MEMBER, username: 'va.one' });
     await User.create({ discordId: OTHER, username: 'editor.one' });
+    reader = await issueKey(['read'], 'reader');
 });
 
 after(() => database.stop());
 
 const get = (path) => request(app).get(path);
+const staffGet = (path) => get(path).set('x-api-key', reader.token);
 const ago = (ms) => new Date(Date.now() - ms);
 
 const task = async (fields = {}) => {
@@ -184,7 +188,7 @@ describe('a member requests', () => {
             requestedAt: new Date(),
             status: 'pending',
         });
-        const { data } = (await get(`/api/v1/users/${MEMBER}/requests`).expect(200)).body;
+        const { data } = (await staffGet(`/api/v1/users/${MEMBER}/requests`).expect(200)).body;
         assert.deepEqual(
             data.map(({ kind, state, reason, task: shown }) => [kind, state, reason, shown?.taskName ?? null]),
             [
@@ -240,7 +244,8 @@ describe('a member history', () => {
             taskId: 't1',
             taskTitle: 'Skit',
         });
-        const rest = (await get(`/api/v1/users/${MEMBER}/history?limit=2&cursor=${all.page.next}`).expect(200)).body;
+        const rest = (await staffGet(`/api/v1/users/${MEMBER}/history?limit=2&cursor=${all.page.next}`).expect(200))
+            .body;
         assert.deepEqual(
             rest.data.map(({ action, reason }) => [action, reason]),
             [['strike.added', 'Missed deadline']],

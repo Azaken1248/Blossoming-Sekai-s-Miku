@@ -165,7 +165,7 @@ Newest first, optionally of one status.
 
 `GET /api/v1/users/{discordId}/requests`
 
-The latest 50 submission, extension and hiatus requests, newest first, each `open`, `closed` (its task finished), `expired` (past the 14 days its buttons work), `approved` or `denied`.
+The latest 50 submission, extension and hiatus requests, newest first, each `open`, `closed` (its task finished), `expired` (past the 14 days its buttons work), `approved` or `denied`. `reason` is `null` for anyone but the member, staff and a key with the `read` scope.
 
 **Who may call it:** Open when `READ_ACCESS=public`. When gated, see [Access](./index.md#access).
 
@@ -191,7 +191,7 @@ The latest 50 submission, extension and hiatus requests, newest first, each `ope
 
 `GET /api/v1/users/{discordId}/history`
 
-Audit rows about the member, latest first; `type` is `all`, `strikes`, `hiatus`, `tasks` or `membership`. Who made each change is not shown.
+Audit rows about the member, latest first; `type` is `all`, `strikes`, `hiatus`, `tasks` or `membership`. Who made each change is not shown. `reason` is `null` for anyone but the member, staff and a key with the `read` scope.
 
 **Who may call it:** Open when `READ_ACCESS=public`. When gated, see [Access](./index.md#access).
 

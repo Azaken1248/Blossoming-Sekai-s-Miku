@@ -26,6 +26,8 @@ With `READ_ACCESS=public` (the default) every read is open, as before. With `REA
 | The member list (search)                                                                | no               | everyone; a private profile's row has only id, name, avatar and `profileVisibility` | all                               |
 | Overdue tasks, analytics, every read on the old paths                                   | no               | no                                                                                  | yes                               |
 
+The `reason` of a request or a history entry is for the member, staff and `read` keys. Everyone else gets `null`, on public profiles and with `READ_ACCESS=public` too.
+
 A refusal is 401 `LOGIN_REQUIRED` when no one is logged in, and 403 `PROFILE_PRIVATE`, `STAFF_ONLY` or `SCOPE_MISSING` otherwise. A private profile's card and share link show a plain "private profile" picture and page instead, so a link preview never shows the details. Members choose with `/visibility` or on the website; profiles start private. Cards of a profile seen only because of who is logged in are sent `Cache-Control: private, no-store`.
 
 ## Caching

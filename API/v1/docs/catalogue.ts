@@ -112,7 +112,7 @@ export const ROUTES: readonly RouteDoc[] = [
         group: 'Members',
         summary: 'List a member’s requests',
         description:
-            'The latest 50 submission, extension and hiatus requests, newest first, each `open`, `closed` (its task finished), `expired` (past the 14 days its buttons work), `approved` or `denied`.',
+            'The latest 50 submission, extension and hiatus requests, newest first, each `open`, `closed` (its task finished), `expired` (past the 14 days its buttons work), `approved` or `denied`. `reason` is `null` for anyone but the member, staff and a key with the `read` scope.',
         access: 'profile',
         answer: 'data',
         ...MEMBER,
@@ -123,7 +123,7 @@ export const ROUTES: readonly RouteDoc[] = [
         group: 'Members',
         summary: 'List a member’s history',
         description:
-            'Audit rows about the member, latest first; `type` is `all`, `strikes`, `hiatus`, `tasks` or `membership`. Who made each change is not shown.',
+            'Audit rows about the member, latest first; `type` is `all`, `strikes`, `hiatus`, `tasks` or `membership`. Who made each change is not shown. `reason` is `null` for anyone but the member, staff and a key with the `read` scope.',
         access: 'profile',
         answer: 'page',
         params: memberParams,

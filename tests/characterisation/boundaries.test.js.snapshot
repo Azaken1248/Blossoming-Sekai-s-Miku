@@ -3551,10 +3551,16 @@ exports[`limits and options > /extension reports a role with no window for the t
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "deleteReply",
+      "target": "100000000000000004",
+      "payload": null
+    },
+    {
+      "kind": "followUp",
       "target": "100000000000000004",
       "payload": {
-        "content": "⚠️ Configuration error: Role editor (1449416050457186425) defines no extension window for task type \\"color_mv\\". Please contact an admin."
+        "content": "⚠️ Configuration error: Role editor (1449416050457186425) defines no extension window for task type \\"color_mv\\". Please contact an admin.",
+        "flags": 64
       }
     }
   ],
@@ -3686,10 +3692,16 @@ exports[`limits and options > /extension without a reason option is refused as b
       "payload": null
     },
     {
-      "kind": "editReply",
+      "kind": "deleteReply",
+      "target": "100000000000000003",
+      "payload": null
+    },
+    {
+      "kind": "followUp",
       "target": "100000000000000003",
       "payload": {
-        "content": "⚠️ Please provide a reason for the extension request."
+        "content": "⚠️ Please provide a reason for the extension request.",
+        "flags": 64
       }
     }
   ],

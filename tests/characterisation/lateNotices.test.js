@@ -77,7 +77,7 @@ describe('/strike', () => {
         await strike(...args);
         const entries = state.world.take();
         return {
-            reply: entries.findLast(({ kind }) => kind === 'editReply').payload.content,
+            reply: entries.findLast(({ kind }) => ['editReply', 'followUp'].includes(kind)).payload.content,
             log: entries.filter(({ target }) => target === config.LOG_CHANNEL_ID).map(({ payload }) => payload),
         };
     };

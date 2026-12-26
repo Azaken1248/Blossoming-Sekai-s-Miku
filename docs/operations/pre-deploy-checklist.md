@@ -66,7 +66,7 @@ lists the member's pending tasks with their IDs. Then, for one of them:
 
 | #   | Do                                                   | Expect, after restarting the bot                                |
 | --- | ---------------------------------------------------- | --------------------------------------------------------------- |
-| 1   | `ops/miku/miku staging due --task <ID> --at first`   | The member gets the first reminder by DM                        |
+| 1   | `ops/miku/miku staging due --task <ID> --at first`   | The first reminder in `reminders`, mentioning the member        |
 | 2   | `ops/miku/miku staging due --task <ID> --at final`   | The final reminder                                              |
 | 3   | `ops/miku/miku staging due --task <ID> --at overdue` | The task is late, the member has one strike, `log` announces it |
 | 4   | Repeat 3 on two more tasks                           | At three strikes the member loses `VA` and gets a DM            |

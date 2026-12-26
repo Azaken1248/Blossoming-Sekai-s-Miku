@@ -5,7 +5,8 @@ deadline has passed as late. How it does this safely is on [Scheduler](../archit
 
 ## Reminders
 
-- Every task can get two reminders: a first one and a final one, as a direct message.
+- Every task can get two reminders: a first one and a final one, posted in the reminder channel with a
+  mention of the member.
 - When each is sent depends on how long the task was given, from the [role table](./role-table.md#reminder-times):
   a week-long task is first reminded 2 days before its deadline, a three-week task 5 days before, a longer one a week
   before. The final reminder is a day before for all of them.

@@ -2,6 +2,8 @@ import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import request from 'supertest';
 import { SHARED_CACHE } from '../../API/cachePolicy.ts';
+import AuditEvent from '../../DB/Schemas/auditEvent.ts';
+import HiatusRequest from '../../DB/Schemas/hiatusRequest.ts';
 import { issueKey } from '../support/keys.js';
 import {
     SITE,
@@ -30,6 +32,24 @@ const pending = async (discordId) => {
         deadline: new Date(Date.now() + 24 * 60 * 60 * 1000),
         durationMs: 14 * 24 * 60 * 60 * 1000,
     });
+};
+
+const withReasons = async (discordId) => {
+    await HiatusRequest.create({
+        discordId,
+        reason: 'Exams',
+        channelId: null,
+        requestedAt: new Date(),
+        status: 'pending',
+    });
+    const about = { actor: { kind: 'member', id: STAFF }, via: 'slash', target: { discordId }, context: {} };
+    await AuditEvent.create({ ...about, at: new Date('2026-01-01'), action: 'hiatus.started', reason: 'Exams' });
+    await AuditEvent.create({ ...about, at: new Date('2026-01-02'), action: 'strike.added', reason: 'Late twice' });
+};
+
+const reasonsSeen = async (caller, discordId) => {
+    const read = async (part) => (await caller.get(`/api/v1/users/${discordId}/${part}`).expect(200)).body.data;
+    return [await read('requests'), await read('history')].map((rows) => rows.map(({ reason }) => reason));
 };
 
 const listed = async (caller) => (await caller.get('/api/v1/users').expect(200)).body.data.map((u) => u.discordId);
@@ -119,6 +139,31 @@ describe('gated reads', () => {
             const other = await agent.get(`/api/v1/users/${OUTSIDER}/${part}`);
             assert.deepEqual([other.status, other.body.code], [403, 'PROFILE_PRIVATE'], part);
         }
+    });
+
+    test('show the reasons in requests and history only to the member, staff and read keys', async () => {
+        await withReasons(SHARER);
+        const visitor = request(app);
+        const { agent: other } = await logIn(MEMBER);
+        const { agent: own } = await logIn(SHARER);
+        const { agent: staff } = await logIn(STAFF);
+        const writer = await issueKey(['write'], 'writer');
+        const reader = await issueKey(['read'], 'reader');
+        const keyed = ({ token }) => ({ get: (path) => request(app).get(path).set('x-api-key', token) });
+        const hidden = [[null], [null, null]];
+        const shown = [['Exams'], ['Late twice', 'Exams']];
+        assert.deepEqual(await reasonsSeen(visitor, SHARER), hidden);
+        assert.deepEqual(await reasonsSeen(other, SHARER), hidden);
+        assert.deepEqual(await reasonsSeen(keyed(writer), SHARER), hidden);
+        assert.deepEqual(await reasonsSeen(own, SHARER), shown);
+        assert.deepEqual(await reasonsSeen(staff, SHARER), shown);
+        assert.deepEqual(await reasonsSeen(keyed(reader), SHARER), shown);
+    });
+
+    test('keep the reasons hidden from visitors while reads are public', async () => {
+        process.env.READ_ACCESS = 'public';
+        await withReasons(MEMBER);
+        assert.deepEqual(await reasonsSeen(request(app), MEMBER), [[null], [null, null]]);
     });
 
     test('ask a logged-out visitor to log in for a member who does not exist, as for a private one', async () => {
