@@ -62,8 +62,8 @@ Who may run each command, and whether they may act for someone else, is on [Role
 - **Cooldowns.** `/profile`, `/tasks`, `/history` and `/checkfree` can be used once every 10 seconds per member,
   `/card` once every 30. Managers and owners have no cooldown. A repeat inside the window gets a private "try again in
   N s".
-- **Pages.** `/strike list` and `/checkfree` show 20 members per page with Previous and Next buttons that work for 5
-  minutes for whoever ran the command. `/strike list` puts the most strikes first; `/checkfree` puts free members
+- **Pages.** `/strike list` and `/checkfree` show 20 members per page and `/history` 5 tasks, with First, Previous, Next and Last buttons
+  that work for 5 minutes for whoever ran the command. `/history` counts and pages through every matching task. `/strike list` puts the most strikes first; `/checkfree` puts free members
   before those on hiatus, each with their most recently completed task. `/tasks` is split at Discord's limits (1024
   characters per field, 25 fields and 6000 characters per message), with extra messages sent as follow-ups.
 - **Bulk assign.** A `/bulkassign` picker stays usable for 15 minutes, across restarts and deploys. Its session is

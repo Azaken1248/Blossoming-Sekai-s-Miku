@@ -90,8 +90,10 @@ describe('indexes', () => {
             await drain(tasks.dueReminders(REMINDER_THRESHOLDS, 1));
             await drain(tasks.overdue(1));
             await drain(tasks.lateNotices(1));
-            await tasks.listHistory({ discordUserId: '11' });
-            await tasks.listHistory({});
+            await tasks.countHistory({ discordUserId: '11' });
+            await tasks.pageHistory({ discordUserId: '11' }, 5, 5);
+            await tasks.countHistory({});
+            await tasks.pageHistory({}, 5, 5);
             await activity.taskGroups('11');
             await activity.pageMemberTasks('11', undefined, page('-assignedAt'));
             await activity.pageMemberTasks('11', 'PENDING', page('-assignedAt'));
@@ -154,7 +156,7 @@ describe('reads served in index order, with no in-memory sort', () => {
         await seed();
         const { pageMemberTasks } = await import('../../Utils/DBUtils/activityRecords.ts');
         const plans = await profiled(async () => {
-            await tasks.listHistory({ discordUserId: '11', limit: 5 });
+            await tasks.pageHistory({ discordUserId: '11' }, 0, 5);
             await pageMemberTasks('11', undefined, { sort: '-assignedAt', limit: 5, cursor: undefined });
         });
         const reads = assertServed(

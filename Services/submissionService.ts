@@ -1,5 +1,6 @@
 import type { OpenedRequest, TaskRequestRepository } from '../Utils/DBUtils/taskRequests.ts';
 import type { TaskRepository } from '../Utils/DBUtils/types.ts';
+import { isCalled } from '../Utils/domain/assignments.ts';
 import { DomainError } from '../Utils/domain/errors.ts';
 import { type NonEmpty, isNonEmpty } from '../Utils/domain/lists.ts';
 import type { Task } from '../Utils/domain/model.ts';
@@ -20,10 +21,6 @@ export interface SubmissionRequest {
 export type SubmissionOutcome =
     | ({ readonly kind: 'request'; readonly task: Task } & OpenedRequest)
     | { readonly kind: 'choose'; readonly tasks: readonly Task[] };
-
-const sameText = (left: string, right: string) => left.toLowerCase() === right.toLowerCase();
-
-const isCalled = (wanted: string) => (task: Task) => sameText(task.taskName, wanted) || sameText(task.taskType, wanted);
 
 export const createSubmissionService = ({ tasks, requests }: Dependencies) => {
     const choose = (open: NonEmpty<Task>, { taskId, taskName }: SubmissionRequest): Task | null => {

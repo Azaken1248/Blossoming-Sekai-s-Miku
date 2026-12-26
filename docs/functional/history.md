@@ -3,7 +3,8 @@
 ## In Discord
 
 - `/tasks` lists a member's tasks in detail.
-- `/history` pages through finished and open tasks, filtered by member, task name, status or role.
+- `/history` pages through every finished and open task, newest first. It can be searched by member, by part of a task's
+  name or type, by status and by role; the filters can be combined.
 - `/checkfree` lists members with no active task, free members before those on hiatus, each with their most recently
   completed task. Deboarded members are left out.
 

@@ -26,6 +26,13 @@ export const isOpen = (task: WithStatus): boolean => isPending(task) || isLate(t
 
 export const taskTitle = ({ taskName, taskType }: Pick<Task, 'taskName' | 'taskType'>): string => taskName || taskType;
 
+const sameText = (left: string, right: string): boolean => left.toLowerCase() === right.toLowerCase();
+
+export const isCalled =
+    (wanted: string) =>
+    ({ taskName, taskType }: Pick<Task, 'taskName' | 'taskType'>): boolean =>
+        sameText(taskName, wanted) || sameText(taskType, wanted);
+
 const durationOf = (rule: RoleRule, taskType: string): number | undefined =>
     Object.hasOwn(rule.tasks, taskType) ? rule.tasks[taskType] : undefined;
 

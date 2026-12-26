@@ -11,21 +11,45 @@ export const decisionRow = (action: string, id: string) =>
         new ButtonBuilder().setCustomId(`${action}_deny_${id}`).setLabel('Deny').setStyle(ButtonStyle.Danger),
     );
 
-export const taskPicker = (discordId: string, tasks: readonly Task[]) => {
+const MENU_OPTIONS = 25;
+const MENUS = 5;
+
+const taskMenu = (discordId: string, tasks: readonly Task[], start: number) => {
+    const listed = tasks.slice(start, start + MENU_OPTIONS);
+    const range = `Tasks ${String(start + 1)} to ${String(start + listed.length)}: select task(s) to submit...`;
     const select = new StringSelectMenuBuilder()
-        .setCustomId(`submit_select_${discordId}`)
-        .setPlaceholder('Select task(s) to submit...')
+        .setCustomId(`submit_select_${discordId}${start === 0 ? '' : `_${String(start)}`}`)
+        .setPlaceholder(tasks.length > MENU_OPTIONS ? range : 'Select task(s) to submit...')
         .setMinValues(1)
-        .setMaxValues(Math.min(tasks.length, 25))
+        .setMaxValues(listed.length)
         .addOptions(
-            tasks.map((task) => ({
+            listed.map((task) => ({
                 label: `${taskTitle(task).substring(0, 90)}${task.status === 'LATE' ? ' [LATE]' : ''}`,
                 description: `Role: ${task.roleName} | Due: ${task.deadline ? task.deadline.toLocaleDateString() : 'Paused'}`,
                 value: task.id,
             })),
         );
-    const row = new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(select);
-    return { content: `✨ Please select the task(s) you want to submit:`, components: [row] };
+    return new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(select);
+};
+
+const pickerText = (total: number, shown: number): string =>
+    [
+        '✨ Please select the task(s) you want to submit:',
+        ...(total > MENU_OPTIONS
+            ? ['Each menu sends its tasks as soon as you pick. Use `/submit` again for tasks in another menu.']
+            : []),
+        ...(total > shown
+            ? [`Showing ${String(shown)} of ${String(total)} tasks. For any other, use \`/submit task:<task_name>\`.`]
+            : []),
+    ].join('\n');
+
+export const taskPicker = (discordId: string, tasks: readonly Task[]) => {
+    const shown = tasks.slice(0, MENU_OPTIONS * MENUS);
+    const starts = Array.from({ length: Math.ceil(shown.length / MENU_OPTIONS) }, (_, index) => index * MENU_OPTIONS);
+    return {
+        content: pickerText(tasks.length, shown.length),
+        components: starts.map((start) => taskMenu(discordId, shown, start)),
+    };
 };
 
 export const SUBMIT_REFUSALS: Wording = {

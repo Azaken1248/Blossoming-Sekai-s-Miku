@@ -40,6 +40,18 @@ export const chunkLines = (lines: readonly string[], limit = FIELD_LIMIT): strin
     return chunks;
 };
 
+export const listWithin = (lines: readonly string[], limit: number): string => {
+    const shown: string[] = [];
+    let length = 0;
+    for (const line of lines) {
+        length += line.length + 1;
+        if (length > limit) break;
+        shown.push(line);
+    }
+    const hidden = lines.length - shown.length;
+    return [...shown, ...(hidden > 0 ? [`…and ${String(hidden)} more. See them all with \`/tasks\``] : [])].join('\n');
+};
+
 export interface Field {
     readonly name: string;
     readonly value: string;

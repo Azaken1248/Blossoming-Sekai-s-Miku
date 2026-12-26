@@ -30,7 +30,6 @@ export interface HistoryFilters {
     readonly taskName?: string | null;
     readonly status?: string | null;
     readonly roleName?: string | null;
-    readonly limit?: number | null;
 }
 
 export interface FreeMember {
@@ -90,7 +89,8 @@ export interface TaskRepository {
     dueReminders(thresholds: ReminderThresholds, pageSize?: number): AsyncIterable<readonly DueReminder[]>;
     overdue(pageSize?: number): AsyncIterable<readonly Task[]>;
     lateNotices(pageSize?: number): AsyncIterable<readonly LateNotice[]>;
-    listHistory(filters?: HistoryFilters): Promise<TaskWithMember[]>;
+    countHistory(filters: HistoryFilters): Promise<number>;
+    pageHistory(filters: HistoryFilters, skip: number, limit: number): Promise<TaskWithMember[]>;
     markReminderSent(id: string, reminderType: ReminderType): Promise<void>;
     markLateNoticePosted(id: string): Promise<void>;
     clearLateNotice(id: string): Promise<void>;
