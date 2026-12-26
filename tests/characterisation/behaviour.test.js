@@ -110,7 +110,7 @@ describe('role and task suggestions', () => {
         t.assert.snapshot(state.world.take());
     });
 
-    test('a role outside the crew, such as Bot Dev, is marked as theirs too', async (t) => {
+    test('Bot Dev is marked as theirs like any other role', async (t) => {
         const [botDev] = Object.entries(config.RULES).find(([, rule]) => rule.name === 'BOT DEV');
         const dev = state.world.createUser({ id: '100000000000000009', username: 'dev.one' });
         state.world.addMember(dev, { roles: [botDev, ROLE.VA] });

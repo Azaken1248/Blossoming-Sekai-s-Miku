@@ -18,7 +18,7 @@ Every server uses the same role table. A role is switched on for a server by giv
 | mixer         | Yes       | `short_cover` 3 weeks, `full_cover` 4 weeks                          | 2 weeks                                                           |
 | artist        | Yes       | `custom_task` 1 week                                                 | 2 weeks                                                           |
 | skit_writer   | Yes       | `custom_task` 1 week                                                 | 1 week                                                            |
-| BOT DEV       | No        | `bot_feature` 1 week, `bug_fix` 3 days                               | 3 days                                                            |
+| BOT DEV       | Yes       | `bot_feature` 1 week, `bug_fix` 3 days                               | 3 days                                                            |
 
 Every role can also be given a `custom` task, whose length and extension are set when it is assigned.
 

@@ -10,7 +10,7 @@
 | Manager    | Holder of a manager role (`MANAGER_ROLE_IDS`). Manages strikes, removes tasks and approves extensions and hiatus requests                        |
 | Admin      | A Discord id in `ADMIN_USER_IDS`. Passes every check; each time that is the only reason a check passed, an `admin.override` audit row is written |
 | Role       | A work role from the role table (VA, SVA, mixer, artist and so on). It sets which task types a member can get and how long they last             |
-| Crew role  | Every role except Bot Dev. Crew roles are removed from a member who reaches three strikes                                                        |
+| Crew role  | A work role. Every one a member holds is removed when they reach three strikes                                                                   |
 | Task       | One piece of work assigned to one member, with a type, a length and a deadline. Stored in `assignments`                                          |
 | Task type  | A kind of work a role does, such as `skit` or `full_cover`, with a fixed length, or `custom` with a length given at assignment                   |
 | Length     | `durationMs`: how long a task was given. Sets its reminder times and its restart after a hiatus                                                  |

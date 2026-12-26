@@ -35,9 +35,12 @@ describe('role table', () => {
                 'bot_dev',
             ],
         );
+    });
+
+    test('every work role is a crew role, so three strikes mean the same for everyone', () => {
         assert.deepEqual(
             ROLE_TABLE.filter((role) => !role.crew).map((role) => role.key),
-            ['bot_dev'],
+            [],
         );
     });
 
@@ -91,7 +94,7 @@ describe('role table', () => {
             skit_writer: { name: 'skit_writer', crew: true, tasks: { custom_task: WEEK }, extension: WEEK },
             bot_dev: {
                 name: 'BOT DEV',
-                crew: false,
+                crew: true,
                 tasks: { bot_feature: 7 * DAY, bug_fix: 3 * DAY },
                 extension: 3 * DAY,
             },
@@ -303,7 +306,7 @@ describe('views', () => {
     });
 
     test('crew roles, access and role names', () => {
-        assert.deepEqual(crewRoleIdsOf(settings), ['100000000000000401', '100000000000000402']);
+        assert.deepEqual(crewRoleIdsOf(settings), ['100000000000000401', '100000000000000402', '100000000000000403']);
         assert.deepEqual(accessOf(settings), {
             OWNER_ROLE_ID: '100000000000000201',
             MANAGER_ROLE_IDS: ['100000000000000202', '100000000000000203'],
