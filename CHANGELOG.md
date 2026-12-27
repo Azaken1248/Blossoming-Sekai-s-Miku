@@ -4,6 +4,17 @@ What changed in each version of Miku, the newest first. Versions follow [semanti
 number rises when members, API callers or the server must change what they do, the second for something new, the third for
 fixes. Changes that are not released yet are in [`changelog.d`](changelog.d).
 
+## 2.0.1 - 2026-12-27
+
+### Changed
+
+- Updated discord.js, Mongoose, Sentry and Node.js to their latest compatible releases.
+
+### Security
+
+- Updated undici, the library Miku uses to talk to Discord, to 6.29.2. It fixes four published vulnerabilities, including
+  one where a connection that closed partway through an answer could stop the bot.
+
 ## 2.0.0 - 2026-12-27
 
 The first numbered release. It covers a new API, login on the website, a rebuilt server setup, and one set of rules for
