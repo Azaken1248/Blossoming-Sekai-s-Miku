@@ -1,5 +1,5 @@
 import { DAY, WEEK } from '../Utils/domain/durations.ts';
-import type { ReminderThresholds, RoleRule } from '../Utils/domain/model.ts';
+import type { Limits, ReminderThresholds, RoleRule } from '../Utils/domain/model.ts';
 
 export interface RoleDefaults extends RoleRule {
     readonly key: string;
@@ -80,6 +80,8 @@ export const ROLE_TABLE: readonly RoleDefaults[] = [
         extension: 3 * DAY,
     },
 ];
+
+export const LIMITS: Limits = { strikes: 3, extensionsPerTask: 2, requestLifetimeMs: 14 * DAY };
 
 export const REMINDER_THRESHOLDS: ReminderThresholds = {
     SHORT_TASK: { duration: 7 * DAY, firstReminder: 2 * DAY, finalReminder: DAY },

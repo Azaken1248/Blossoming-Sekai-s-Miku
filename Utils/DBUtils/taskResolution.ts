@@ -28,6 +28,7 @@ export const createTaskResolution = ({
     members,
     transaction,
     clock,
+    limits,
 }: RepositoryDependencies): TaskResolution => ({
     complete: async (id) => {
         const stored = await tasks
@@ -63,7 +64,7 @@ export const createTaskResolution = ({
                 )
                 .lean<StoredTask>();
             if (!stored) return { outcome: 'skipped' };
-            const change = await addStrikeOnce(members, { _id: stored.userId });
+            const change = await addStrikeOnce(members, { _id: stored.userId }, limits().strikes);
             if (change) {
                 await tasks.updateOne({ _id: stored._id }, noticeOf(change), { session });
             }

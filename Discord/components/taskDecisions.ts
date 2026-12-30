@@ -1,3 +1,4 @@
+import { currentLimits } from '../../Config/guildSettings.ts';
 import { logger } from '../../Runtime/logger.ts';
 import type { AskedApproval } from '../../Services/approvalService.ts';
 import { approvalService, requestCardService } from '../../Services/index.ts';
@@ -23,11 +24,11 @@ export const closeWith = (interaction: ButtonInteraction, outcome: string) =>
 
 const approveSubmission = async (interaction: ButtonInteraction, asked: AskedApproval): Promise<void> => {
     const { task } = asked;
-    const { strikes, forgiven } = await approvalService.approveSubmission(asked, interaction.user.id);
+    const approved = await approvalService.approveSubmission(asked, interaction.user.id);
     await closeWith(interaction, view.SUBMISSION_APPROVED);
     await notify(interaction.guild, task.submissionChannelId, view.submissionApproved(task));
-    await notifyLog(interaction.guild, view.submissionApprovedLog(task, strikes, forgiven));
-    logger.info({ event: 'button.done', outcome: 'submission.approved', taskId: task.id, strikes });
+    await notifyLog(interaction.guild, view.submissionApprovedLog(task, approved, currentLimits().strikes));
+    logger.info({ event: 'button.done', outcome: 'submission.approved', taskId: task.id, strikes: approved.strikes });
 };
 
 const approveExtension = async (interaction: ButtonInteraction, asked: AskedApproval): Promise<void> => {

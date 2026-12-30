@@ -1,3 +1,5 @@
+import { isNearLimit } from './strikes.ts';
+
 export interface DescriptionFacts {
     readonly username: string;
     readonly strikes: number;
@@ -7,15 +9,17 @@ export interface DescriptionFacts {
 }
 
 const SUPERSTAR_TASKS = 15;
-const STRUGGLING_STRIKES = 2;
 
 const article = (roles: string) => (/^[aeiou]/i.test(roles) ? 'an' : 'a');
 
-export const describeMember = ({ username, strikes, isOnHiatus, tasksCompleted, topTaskRoles }: DescriptionFacts) => {
+export const describeMember = (
+    { username, strikes, isOnHiatus, tasksCompleted, topTaskRoles }: DescriptionFacts,
+    strikeLimit: number,
+) => {
     if (isOnHiatus) {
         return `✨ ${username} is taking a lil' rest! Miku's saving up the spotlight for their next grand entrance~ 💙`;
     }
-    if (strikes >= STRUGGLING_STRIKES) {
+    if (isNearLimit(strikes, strikeLimit)) {
         return `💫 ${username} has so much potential! Miku believes in you and your amazing comeback story~ ⭐`;
     }
     if (tasksCompleted >= SUPERSTAR_TASKS) {

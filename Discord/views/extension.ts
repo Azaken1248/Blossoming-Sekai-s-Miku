@@ -1,7 +1,7 @@
 import { EmbedBuilder } from 'discord.js';
 import type { ExtensionOutcome } from '../../Services/extensionService.ts';
 import { taskTitle } from '../../Utils/domain/assignments.ts';
-import { MAX_EXTENSIONS_PER_TASK, msToDays } from '../../Utils/domain/extensions.ts';
+import { msToDays } from '../../Utils/domain/extensions.ts';
 import type { Task } from '../../Utils/domain/model.ts';
 import { dueAt, listWithin } from './format.ts';
 import type { Reply } from './permissions.ts';
@@ -14,9 +14,8 @@ const TASK_LIST_LIMIT = 1700;
 export const PAUSED_REFUSAL =
     '⚠️ This task is paused while you are on hiatus, so it has no deadline to extend. Its full time restarts when you return~ ♪';
 
-export const EXTENSION_REFUSALS: Wording = {
-    ALREADY_EXTENDED: () =>
-        `⚠️ This task has already been extended the maximum number of times (${String(MAX_EXTENSIONS_PER_TASK)}).`,
+export const extensionRefusals = (perTask: number): Wording => ({
+    ALREADY_EXTENDED: () => `⚠️ This task has already been extended the maximum number of times (${String(perTask)}).`,
     CONFIG_MISSING_ROLE: (_details, { message }) => `⚠️ Configuration error: ${message}. Please contact an admin.`,
     NO_PENDING_TASKS: () => '⚠️ No pending assignments found.',
     REASON_REQUIRED: () => '⚠️ Please provide a reason for the extension request.',
@@ -29,7 +28,7 @@ export const EXTENSION_REFUSALS: Wording = {
     },
     TASK_NAME_UNKNOWN: ({ taskName }) => `⚠️ Task '${taskName}' not found.`,
     TASK_PAUSED: () => PAUSED_REFUSAL,
-};
+});
 
 export const extensionReview = (
     discordId: string,

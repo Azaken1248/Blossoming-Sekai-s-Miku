@@ -1,6 +1,6 @@
 import type { LateNotice, MemberRepository, TaskRepository } from '../Utils/DBUtils/types.ts';
 import { type AuditTrail, strikeChange, taskTarget } from '../Utils/domain/audit.ts';
-import type { Member, ReminderThresholds, ReminderType, Task } from '../Utils/domain/model.ts';
+import type { Limits, Member, ReminderThresholds, ReminderType, Task } from '../Utils/domain/model.ts';
 import { shouldDemote } from '../Utils/domain/strikes.ts';
 import { type ExcusalStores, excuseTasks } from './excuseTasks.ts';
 import type { KeepGoing } from './leaseService.ts';
@@ -19,7 +19,8 @@ interface Dependencies {
     >;
     readonly requests: ExcusalStores['requests'];
     readonly members: Pick<MemberRepository, 'findByIds' | 'findByDiscordId' | 'listDeboardedWithOpenTasks'>;
-    readonly thresholds: ReminderThresholds;
+    readonly thresholds: () => ReminderThresholds;
+    readonly limits: () => Limits;
     readonly audit: AuditTrail;
 }
 
@@ -87,7 +88,7 @@ const sendReminders =
     async ({ send, skip }: ReminderHandlers, keepGoing = KEEP_GOING): Promise<RunSummary> => {
         const summary = emptyCounts();
         const finished = await drain(
-            tasks.dueReminders(thresholds),
+            tasks.dueReminders(thresholds()),
             keepGoing,
             async ({ task, reminderType }, owners) => {
                 if (owners.get(task.memberId)?.isOnHiatus) {
@@ -136,14 +137,15 @@ const strikeOverdue =
     };
 
 const settleNotice = async (
-    { tasks }: Dependencies,
+    { tasks, limits }: Dependencies,
     { announce, removeRoles }: NoticeHandlers,
     notice: LateNotice,
     owner: Member | undefined,
 ): Promise<boolean> => {
     const { task, strikes, posted } = notice;
     if (!posted && !(await announce(notice))) return false;
-    if (shouldDemote(strikes) && shouldDemote(owner?.strikes ?? 0)) {
+    const { strikes: limit } = limits();
+    if (shouldDemote(strikes, limit) && shouldDemote(owner?.strikes ?? 0, limit)) {
         if (!posted) await tasks.markLateNoticePosted(task.id);
         if (!(await removeRoles(notice))) return false;
     }

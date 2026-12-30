@@ -1,4 +1,4 @@
-import { crewRoleIdsOf, guildSettings } from '../Config/guildSettings.ts';
+import { crewRoleIdsOf, currentLimits, guildSettings } from '../Config/guildSettings.ts';
 import { logger } from '../Runtime/logger.ts';
 import { auditService } from '../Services/index.ts';
 import { heldCrewRoles } from '../Utils/domain/roles.ts';
@@ -74,7 +74,8 @@ const UNKNOWN_MEMBER = 10_007;
 const hasLeft = (err: unknown): boolean => (err as { code?: unknown }).code === UNKNOWN_MEMBER;
 
 export const checkDemotion = async (guild: GuildPort, discordId: string, currentStrikes: number): Promise<Demotion> => {
-    if (!shouldDemote(currentStrikes)) return KEPT;
+    const { strikes: limit } = currentLimits();
+    if (!shouldDemote(currentStrikes, limit)) return KEPT;
 
     let member;
     try {
@@ -101,7 +102,7 @@ export const checkDemotion = async (guild: GuildPort, discordId: string, current
         target: { discordId },
         change: { removedRoles: crewRoles, strikes: currentStrikes },
     });
-    const delivered = await directMessage(member, demotionDm);
-    await notifyLog(guild, demotionLog(discordId));
+    const delivered = await directMessage(member, demotionDm(limit));
+    await notifyLog(guild, demotionLog(discordId, limit));
     return { dmFailed: !delivered, failed: false };
 };

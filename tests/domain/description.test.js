@@ -1,6 +1,8 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { describeMember } from '../../Utils/domain/description.ts';
+import { describeMember as describeWith } from '../../Utils/domain/description.ts';
+
+const describeMember = (facts) => describeWith(facts, 3);
 
 const facts = (changes = {}) => ({
     username: 'Len',
@@ -19,10 +21,11 @@ describe("Miku's description", () => {
         );
     });
 
-    test('cheers on a member with two or more strikes', () => {
+    test('cheers on a member one strike from the limit', () => {
         const cheer = '💫 Len has so much potential! Miku believes in you and your amazing comeback story~ ⭐';
         assert.equal(describeMember(facts({ strikes: 2, tasksCompleted: 20 })), cheer);
         assert.notEqual(describeMember(facts({ strikes: 1 })), cheer);
+        assert.equal(describeWith(facts({ strikes: 1 }), 2), cheer);
     });
 
     test('calls fifteen finished tasks a superstar', () => {

@@ -1,7 +1,7 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import { hostname } from 'node:os';
-import { guildSettings, rulesOf } from '../Config/guildSettings.ts';
-import { BULK_ASSIGN_SESSION_MINUTES, REMINDER_THRESHOLDS, SCHEDULER_LEASE_MINUTES } from '../Config/roleTable.ts';
+import { currentLimits, guildSettings, rulesOf } from '../Config/guildSettings.ts';
+import { BULK_ASSIGN_SESSION_MINUTES, SCHEDULER_LEASE_MINUTES } from '../Config/roleTable.ts';
 import * as activityRecords from '../Utils/DBUtils/activityRecords.ts';
 import * as analyticsRecords from '../Utils/DBUtils/analyticsRecords.ts';
 import * as apiRecords from '../Utils/DBUtils/apiRecords.ts';
@@ -45,7 +45,7 @@ const rules = () => rulesOf(guildSettings.current());
 const clock = { now: () => new Date() };
 const KEY_SECRET_BYTES = 32;
 
-export const activityService = createActivityService({ records: activityRecords, clock });
+export const activityService = createActivityService({ records: activityRecords, clock, limits: currentLimits });
 export const analyticsService = createAnalyticsService({ records: analyticsRecords });
 export const apiKeyService = createApiKeyService({
     keys: apiKeys,
@@ -62,7 +62,7 @@ export const bulkAssignSessionService = createBulkAssignSessionService({
     newId: () => globalThis.crypto.randomUUID(),
 });
 export const cardService = createCardService({ members, render: renderCard });
-export const extensionService = createExtensionService({ tasks, rules, requests: taskRequests });
+export const extensionService = createExtensionService({ tasks, rules, limits: currentLimits, requests: taskRequests });
 export const hiatusService = createHiatusService({ members, requests: hiatusRequests, audit });
 export const leaseService = createLeaseService({
     leases,
@@ -82,7 +82,8 @@ export const reminderService = createReminderService({
     tasks,
     requests: taskRequests,
     members,
-    thresholds: REMINDER_THRESHOLDS,
+    thresholds: () => guildSettings.current().reminders,
+    limits: currentLimits,
     audit,
 });
 export const requestCardService = createRequestCardService({ requests: taskRequests, clock });

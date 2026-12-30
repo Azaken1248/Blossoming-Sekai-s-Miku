@@ -4,11 +4,12 @@ import { isCalled, isPending } from '../Utils/domain/assignments.ts';
 import { DomainError } from '../Utils/domain/errors.ts';
 import { canExtend, resolveExtensionMs } from '../Utils/domain/extensions.ts';
 import { type NonEmpty, isNonEmpty } from '../Utils/domain/lists.ts';
-import type { RoleRules, Task } from '../Utils/domain/model.ts';
+import type { Limits, RoleRules, Task } from '../Utils/domain/model.ts';
 
 interface Dependencies {
     readonly tasks: Pick<TaskRepository, 'setSubmissionChannel' | 'listOpen'>;
     readonly rules: () => RoleRules;
+    readonly limits: () => Limits;
     readonly requests: Pick<TaskRequestRepository, 'open'>;
 }
 
@@ -35,7 +36,7 @@ const choose = (pending: NonEmpty<Task>, taskName: string | null | undefined): T
     return pending[0];
 };
 
-export const createExtensionService = ({ tasks, rules, requests }: Dependencies) => ({
+export const createExtensionService = ({ tasks, rules, limits, requests }: Dependencies) => ({
     request: async ({
         discordId,
         requestedBy,
@@ -48,7 +49,7 @@ export const createExtensionService = ({ tasks, rules, requests }: Dependencies)
         if (reason.trim() === '') throw new DomainError('REASON_REQUIRED');
         const task = choose(pending, taskName);
         if (!task.deadline) throw new DomainError('TASK_PAUSED');
-        if (!canExtend(task)) throw new DomainError('ALREADY_EXTENDED');
+        if (!canExtend(task, limits().extensionsPerTask)) throw new DomainError('ALREADY_EXTENDED');
         const extensionMs = resolveExtensionMs(task, { RULES: rules() });
         if (channelId) await tasks.setSubmissionChannel(task.id, channelId);
         const opened = await requests.open({

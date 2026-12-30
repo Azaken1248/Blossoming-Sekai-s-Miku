@@ -1,7 +1,9 @@
 import { taskTitle } from '../../Utils/domain/assignments.ts';
+import type { SubmissionApproved } from '../../Services/approvalService.ts';
 import type { TaskRequest } from '../../Services/requestCardService.ts';
 import type { Task } from '../../Utils/domain/model.ts';
 import type { TaskRequestKind } from '../../Utils/domain/requests.ts';
+import { msToDays } from '../../Utils/domain/extensions.ts';
 import { formatStrikes } from '../../Utils/domain/strikes.ts';
 
 interface Embeds {
@@ -16,9 +18,9 @@ export const ALREADY_RESOLVED = '⚠️ That task has already been resolved.';
 export const HIATUS_ALREADY_DECIDED = '⚠️ That hiatus request has already been decided.';
 export const HIATUS_REQUEST_GONE = '⚠️ That hiatus request no longer exists.';
 
-export const BUTTON_EXPIRED = {
-    content: '⌛ This request is more than 14 days old, so its buttons have expired. Please ask for a fresh request~ ♪',
-};
+export const buttonExpired = (lifetimeMs: number) => ({
+    content: `⌛ This request is more than ${String(msToDays(lifetimeMs))} days old, so its buttons have expired. Please ask for a fresh request~ ♪`,
+});
 
 export const TASK_REFUSALS: Partial<Record<string, string>> = {
     ALREADY_EXTENDED: '⚠️ That task has already used all of its extensions.',
@@ -53,8 +55,8 @@ export const memberDeboarded = (deciderId: string): string => `👋 Closed: <@${
 export const submissionApproved = (task: Task): string =>
     `✨ Congratulations <@${task.discordUserId}>! Your submission for **${taskTitle(task)}** has been approved! Amazing work~ ♪`;
 
-export const submissionApprovedLog = (task: Task, strikes: number | null, forgiven: boolean): string =>
-    `✅ **${taskTitle(task)}** completed by <@${task.discordUserId}>! Amazing work~ ${forgiven ? 'Strike removed. Current' : 'Strikes'}: ${formatStrikes(strikes)} ♪`;
+export const submissionApprovedLog = (task: Task, { strikes, forgiven }: SubmissionApproved, limit: number): string =>
+    `✅ **${taskTitle(task)}** completed by <@${task.discordUserId}>! Amazing work~ ${forgiven ? 'Strike removed. Current' : 'Strikes'}: ${formatStrikes(strikes, limit)} ♪`;
 
 export const extensionApproved = (task: Task, ts: string): string =>
     `✨ Good news <@${task.discordUserId}>! Your extension request for **${taskTitle(task)}** has been approved! New deadline: <t:${ts}:F> ♪`;

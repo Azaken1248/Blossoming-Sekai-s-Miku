@@ -2,6 +2,7 @@ import { after, before, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import mongoose from 'mongoose';
 import { startDatabase } from '../support/database.js';
+import { limits } from '../support/limits.js';
 
 export const NOW = new Date('2026-06-15T12:00:00.000Z');
 export const HOUR = 60 * 60 * 1000;
@@ -16,6 +17,7 @@ export let Assignment;
 export let tasks;
 export let members;
 export let aborted;
+export let lowered;
 
 export const useRepositories = () => {
     before(async () => {
@@ -30,9 +32,12 @@ export const useRepositories = () => {
             members: User,
             transaction: createTransactionRunner(mongoose.connection),
             clock: { now: () => NOW },
+            limits,
         };
         tasks = createTaskRepository(dependencies);
         members = createMemberRepository(dependencies);
+        const lower = { ...dependencies, limits: () => ({ ...limits(), strikes: 2, extensionsPerTask: 1 }) };
+        lowered = { tasks: createTaskRepository(lower), members: createMemberRepository(lower) };
         const abortAtEnd = (work) =>
             dependencies.transaction(async (session) => {
                 await work(session);

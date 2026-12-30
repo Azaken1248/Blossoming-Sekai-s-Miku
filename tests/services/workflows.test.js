@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createReminderService } from '../../Services/reminderService.ts';
 import { fakeAudit } from '../support/audit.js';
 import { fakes, task, member } from './fakes.js';
+import { limits } from '../support/limits.js';
 
 describe('reminders', () => {
     const THRESHOLDS = { SHORT_TASK: {} };
@@ -46,7 +47,8 @@ describe('reminders', () => {
                 tasks,
                 requests: requests.port,
                 members: members.port,
-                thresholds: THRESHOLDS,
+                thresholds: () => THRESHOLDS,
+                limits,
                 audit,
             }),
         };

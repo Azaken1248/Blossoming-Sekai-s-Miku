@@ -1,7 +1,5 @@
-import { REMINDER_THRESHOLDS, ROLE_TABLE, SCHEDULER_INTERVAL_MINUTES } from '../Config/roleTable.ts';
+import { LIMITS, REMINDER_THRESHOLDS, ROLE_TABLE, SCHEDULER_INTERVAL_MINUTES } from '../Config/roleTable.ts';
 import { DAY, WEEK } from '../Utils/domain/durations.ts';
-import { MAX_EXTENSIONS_PER_TASK } from '../Utils/domain/extensions.ts';
-import { MAX_STRIKES } from '../Utils/domain/strikes.ts';
 
 export const lengthOf = (ms) => {
     const [count, unit] = ms % WEEK === 0 ? [ms / WEEK, 'week'] : [ms / DAY, 'day'];
@@ -55,8 +53,8 @@ export const renderRoleTable = () =>
         '',
         '## Limits',
         '',
-        `- At most ${String(MAX_EXTENSIONS_PER_TASK)} extensions per task.`,
-        `- ${String(MAX_STRIKES)} strikes remove a member's crew roles.`,
+        `- At most ${String(LIMITS.extensionsPerTask)} extensions per task.`,
+        `- ${String(LIMITS.strikes)} strikes remove a member's crew roles.`,
         `- The scheduler runs every ${String(SCHEDULER_INTERVAL_MINUTES)} minutes.`,
         '',
         '## Reminder times',

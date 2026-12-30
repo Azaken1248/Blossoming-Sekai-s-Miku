@@ -1,10 +1,11 @@
+import { currentLimits } from '../../Config/guildSettings.ts';
 import { extensionService, submissionService } from '../../Services/index.ts';
 import { cleanText, TEXT_LIMITS } from '../../Utils/domain/text.ts';
 import { logger } from '../../Runtime/logger.ts';
 import { guarded } from '../guard.ts';
 import type { CommandInteraction } from '../ports.ts';
 import { sendCard } from '../requestCards.ts';
-import { EXTENSION_REFUSALS, extensionRequested, extensionReview, extensionWaiting } from '../views/extension.ts';
+import { extensionRefusals, extensionRequested, extensionReview, extensionWaiting } from '../views/extension.ts';
 import { APPROVAL_UNREACHABLE, isDomainError, refusalFor } from '../views/refusals.ts';
 import { SUBMIT_REFUSALS, submissionReview, submissionWaiting, submitted, taskPicker } from '../views/submission.ts';
 
@@ -51,7 +52,7 @@ const requestExtension = async (interaction: CommandInteraction, discordId: stri
         if (isDomainError(error, 'CONFIG_MISSING_ROLE')) {
             logger.error({ event: 'extension.config_error', err: error });
         }
-        return refusalFor(error, EXTENSION_REFUSALS);
+        return refusalFor(error, extensionRefusals(currentLimits().extensionsPerTask));
     }
     const asked = await sendCard(interaction.guild, outcome, extensionReview(discordId, outcome, reason));
     if (asked === 'unreachable') return APPROVAL_UNREACHABLE;

@@ -7,7 +7,7 @@ import type { MemberRepository } from './types.ts';
 
 type MemberLifecycle = Pick<MemberRepository, 'findOrCreate' | 'reactivate' | 'addStrike' | 'removeStrike'>;
 
-export const createMemberLifecycle = ({ members, clock }: RepositoryDependencies): MemberLifecycle => ({
+export const createMemberLifecycle = ({ members, clock, limits }: RepositoryDependencies): MemberLifecycle => ({
     findOrCreate: async (discordId, username) => {
         const existing = await members.findOne({ discordId }).lean<StoredMember>();
         if (existing) return { member: toMember(existing), created: false };
@@ -42,7 +42,7 @@ export const createMemberLifecycle = ({ members, clock }: RepositoryDependencies
         return stored ? toMember(stored) : null;
     },
 
-    addStrike: (discordId) => incrementStrikes(members, { discordId }),
+    addStrike: (discordId) => incrementStrikes(members, { discordId }, limits().strikes),
 
     removeStrike: (discordId) => decrementStrikes(members, { discordId }),
 });

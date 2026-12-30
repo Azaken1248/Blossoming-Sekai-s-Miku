@@ -1,7 +1,6 @@
 import { EmbedBuilder } from 'discord.js';
-import { MAX_EXTENSIONS_PER_TASK } from '../../Utils/domain/extensions.ts';
 
-export const help = () => {
+export const help = (extensionsPerTask: number) => {
     const embed = new EmbedBuilder()
         .setTitle("🎤 Miku's Command Guide ♪")
         .setColor(0x39c5bb)
@@ -36,7 +35,7 @@ export const help = () => {
 
     embed.addFields({
         name: '💡 Tips for Success~',
-        value: `• Always specify which task when submitting if you have multiple!\n• Each task can use up to ${String(MAX_EXTENSIONS_PER_TASK)} extensions\n• Tasks on hiatus have no deadline; their full time restarts when you return\n• Reminders are sent at configured intervals\n• \`/profile\`, \`/tasks\`, \`/history\`, \`/checkfree\` and \`/card\` have a short cooldown between uses\n• Completing tasks removes a strike - keep up the good work! ♪`,
+        value: `• Always specify which task when submitting if you have multiple!\n• Each task can use up to ${String(extensionsPerTask)} extensions\n• Tasks on hiatus have no deadline; their full time restarts when you return\n• Reminders are sent at configured intervals\n• \`/profile\`, \`/tasks\`, \`/history\`, \`/checkfree\` and \`/card\` have a short cooldown between uses\n• Completing tasks removes a strike - keep up the good work! ♪`,
         inline: false,
     });
 

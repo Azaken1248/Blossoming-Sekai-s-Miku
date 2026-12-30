@@ -4,7 +4,7 @@ import { isOpen } from '../Utils/domain/assignments.ts';
 import { pageFrom, type PageRequest, type Paged } from '../Utils/domain/cursor.ts';
 import { historyActions, type HistoryType } from '../Utils/domain/history.ts';
 import { memberStats, type MemberStats } from '../Utils/domain/memberStats.ts';
-import type { TaskStatus } from '../Utils/domain/model.ts';
+import type { Limits, TaskStatus } from '../Utils/domain/model.ts';
 import type { TaskGroup } from '../Utils/domain/taskGroups.ts';
 import { requestState, type RequestState } from '../Utils/domain/requests.ts';
 
@@ -31,6 +31,7 @@ export interface ActivityRecords {
 interface Dependencies {
     readonly records: ActivityRecords;
     readonly clock: { readonly now: () => Date };
+    readonly limits: () => Limits;
 }
 
 export interface PageInput {
@@ -58,7 +59,7 @@ const taskSummary = ({ _id, taskName, taskType, roleName, status }: ActivityTask
 
 const newestFirst = (left: RequestView, right: RequestView) => right.requestedAt.getTime() - left.requestedAt.getTime();
 
-export const createActivityService = ({ records, clock }: Dependencies) => ({
+export const createActivityService = ({ records, clock, limits }: Dependencies) => ({
     stats: async (discordId: string): Promise<MemberStats> =>
         memberStats(await records.taskGroups(discordId), clock.now()),
 
@@ -85,6 +86,7 @@ export const createActivityService = ({ records, clock }: Dependencies) => ({
         const ids = [...new Set(requests.flatMap(({ taskId }) => (taskId ? [taskId] : [])))];
         const tasks = new Map((await records.tasksByIds(ids)).map((task) => [task._id, task]));
         const now = clock.now();
+        const { requestLifetimeMs } = limits();
         return requests
             .map(({ id, kind, taskId, reason, requestedAt, status, decidedAt }) => {
                 const task = taskId ? (tasks.get(taskId) ?? null) : null;
@@ -92,7 +94,7 @@ export const createActivityService = ({ records, clock }: Dependencies) => ({
                 return {
                     id,
                     kind,
-                    state: requestState({ status, requestedAt, taskOpen }, now),
+                    state: requestState({ status, requestedAt, taskOpen }, now, requestLifetimeMs),
                     reason,
                     requestedAt,
                     decidedAt,

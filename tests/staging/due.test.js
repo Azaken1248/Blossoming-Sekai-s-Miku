@@ -4,6 +4,7 @@ import { MongoClient, ObjectId } from 'mongodb';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import { stagingDatabase } from '../../Staging/database.ts';
 import { deadlineFor, describeTask, moveDeadline, pendingTasks } from '../../Staging/due.ts';
+import { REMINDER_THRESHOLDS } from '../../Config/roleTable.ts';
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
@@ -41,11 +42,17 @@ test('the staging commands accept only sekai_staging on this machine', () => {
 describe('the moment a deadline is moved to', () => {
     test('sits between the two reminders, inside the final one, or just past the deadline', () => {
         const short = task();
-        assert.deepEqual(deadlineFor(short, 'first', NOW), new Date(NOW.getTime() + 36 * HOUR));
-        assert.deepEqual(deadlineFor(short, 'final', NOW), new Date(NOW.getTime() + 12 * HOUR));
-        assert.deepEqual(deadlineFor(short, 'overdue', NOW), new Date(NOW.getTime() - 60_000));
-        assert.deepEqual(deadlineFor(task({ durationMs: 14 * DAY }), 'first', NOW), new Date(NOW.getTime() + 3 * DAY));
-        assert.deepEqual(deadlineFor(task({ durationMs: 28 * DAY }), 'first', NOW), new Date(NOW.getTime() + 4 * DAY));
+        assert.deepEqual(deadlineFor(short, 'first', NOW, REMINDER_THRESHOLDS), new Date(NOW.getTime() + 36 * HOUR));
+        assert.deepEqual(deadlineFor(short, 'final', NOW, REMINDER_THRESHOLDS), new Date(NOW.getTime() + 12 * HOUR));
+        assert.deepEqual(deadlineFor(short, 'overdue', NOW, REMINDER_THRESHOLDS), new Date(NOW.getTime() - 60_000));
+        assert.deepEqual(
+            deadlineFor(task({ durationMs: 14 * DAY }), 'first', NOW, REMINDER_THRESHOLDS),
+            new Date(NOW.getTime() + 3 * DAY),
+        );
+        assert.deepEqual(
+            deadlineFor(task({ durationMs: 28 * DAY }), 'first', NOW, REMINDER_THRESHOLDS),
+            new Date(NOW.getTime() + 4 * DAY),
+        );
     });
 
     test('describes a task by id, role, type, name and deadline', () => {
@@ -74,25 +81,34 @@ describe('moving a deadline', () => {
     test('moves a pending task and lets both reminders fire again', async () => {
         const one = task();
         await tasks.insertOne(one);
-        const moved = await moveDeadline(tasks, String(one._id), 'final', NOW);
+        const moved = await moveDeadline(tasks, String(one._id), 'final', REMINDER_THRESHOLDS, NOW);
         assert.deepEqual(moved.deadline, new Date(NOW.getTime() + 12 * HOUR));
         const stored = await tasks.findOne({ _id: one._id });
         assert.deepEqual(
             [stored.deadline, stored.firstReminderSent, stored.finalReminderSent],
             [moved.deadline, false, false],
         );
-        assert.ok((await moveDeadline(tasks, String(one._id), 'overdue')).deadline < new Date());
+        assert.ok((await moveDeadline(tasks, String(one._id), 'overdue', REMINDER_THRESHOLDS)).deadline < new Date());
     });
 
     test('refuses an unknown moment or id, and a missing, finished or paused task', async () => {
         const done = task({ status: 'COMPLETED' });
         const paused = task({ deadline: null, pausedAt: NOW });
         await tasks.insertMany([done, paused]);
-        await assert.rejects(moveDeadline(tasks, String(done._id), 'soon'), /one of first, final, overdue/);
-        await assert.rejects(moveDeadline(tasks, 'nope', 'final'), /"nope" is not a task id/);
-        await assert.rejects(moveDeadline(tasks, String(new ObjectId()), 'final'), /no task/);
-        await assert.rejects(moveDeadline(tasks, String(done._id), 'final'), /is COMPLETED, not pending/);
-        await assert.rejects(moveDeadline(tasks, String(paused._id), 'final'), /paused for a hiatus/);
+        await assert.rejects(
+            moveDeadline(tasks, String(done._id), 'soon', REMINDER_THRESHOLDS),
+            /one of first, final, overdue/,
+        );
+        await assert.rejects(moveDeadline(tasks, 'nope', 'final', REMINDER_THRESHOLDS), /"nope" is not a task id/);
+        await assert.rejects(moveDeadline(tasks, String(new ObjectId()), 'final', REMINDER_THRESHOLDS), /no task/);
+        await assert.rejects(
+            moveDeadline(tasks, String(done._id), 'final', REMINDER_THRESHOLDS),
+            /is COMPLETED, not pending/,
+        );
+        await assert.rejects(
+            moveDeadline(tasks, String(paused._id), 'final', REMINDER_THRESHOLDS),
+            /paused for a hiatus/,
+        );
     });
 
     test("lists a member's pending tasks, oldest first", async () => {

@@ -75,6 +75,12 @@ export interface ReminderThresholds {
     readonly LONG_TASK: Omit<ReminderThreshold, 'duration'>;
 }
 
+export interface Limits {
+    readonly strikes: number;
+    readonly extensionsPerTask: number;
+    readonly requestLifetimeMs: number;
+}
+
 export const HIATUS_REQUEST_STATUSES = ['pending', 'approved', 'denied'] as const;
 
 export type HiatusRequestStatus = (typeof HIATUS_REQUEST_STATUSES)[number];

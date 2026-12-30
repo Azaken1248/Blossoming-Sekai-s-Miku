@@ -1,4 +1,3 @@
-import { MAX_STRIKES } from '../../Utils/domain/strikes.ts';
 import { PAGE_FONTS } from '../views/fonts.ts';
 import { escapeHtml } from '../../Cards/text.ts';
 import type { Page } from '../security.ts';
@@ -45,7 +44,7 @@ const cardImageTags = (baseUrl: string, user: ShareUser): string => {
     <meta name="twitter:image" content="${url}" />`;
 };
 
-export const redirectPage = (user: ShareUser, baseUrl: string, frontendUrl: string): Page => {
+export const redirectPage = (user: ShareUser, baseUrl: string, frontendUrl: string, strikeLimit: number): Page => {
     const embedColor = (user.strikes ?? 0) > 0 ? '#f38ba8' : '#94e2d5';
     const statusText = user.isOnHiatus ? '💤 On Hiatus' : '✨ Active Member';
     const rolesText = user.roles && user.roles.length ? user.roles.join(', ') : 'Crew Member';
@@ -68,7 +67,7 @@ export const redirectPage = (user: ShareUser, baseUrl: string, frontendUrl: stri
 
             <meta property="og:title" content="🌸 ${safeUsername}'s Sekai ID Card" />
             <meta property="og:type" content="profile" />
-            <meta property="og:description" content="Roles: ${safeRoles}&#10;Status: ${safeStatus}&#10;Tasks Completed: ${safeCompleted}&#10;Strikes: ${safeStrikes}/${String(MAX_STRIKES)}" />
+            <meta property="og:description" content="Roles: ${safeRoles}&#10;Status: ${safeStatus}&#10;Tasks Completed: ${safeCompleted}&#10;Strikes: ${safeStrikes}/${String(strikeLimit)}" />
             <meta name="theme-color" content="${embedColor}">
             ${cardImageTags(baseUrl, user)}
 

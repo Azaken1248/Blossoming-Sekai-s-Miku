@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { guildSettings } from '../Config/guildSettings.ts';
+import { currentLimits, guildSettings } from '../Config/guildSettings.ts';
 import { SCHEDULER_INTERVAL_MINUTES } from '../Config/roleTable.ts';
 import { withContext } from '../Runtime/context.ts';
 import { logger } from '../Runtime/logger.ts';
@@ -68,7 +68,7 @@ const removeRoles = async (
         const { failed } = await checkDemotion(guild, memberId, strikes);
         if (failed && !posted && !reported.has(memberId)) {
             reported.add(memberId);
-            await notifyLog(guild, rolesKeptRetrying(memberId));
+            await notifyLog(guild, rolesKeptRetrying(memberId, currentLimits().strikes));
         }
         return !failed;
     } catch (err) {
@@ -139,7 +139,12 @@ const runNotices = async (guild: GuildPort, tally: RunTally, keepGoing: KeepGoin
     const summary = await reminderService.announceLate(
         {
             announce: async ({ task, strikes, added }) => {
-                const sent = await post(guild, 'log', task, deadlineMissed(task, strikes, added));
+                const sent = await post(
+                    guild,
+                    'log',
+                    task,
+                    deadlineMissed(task, strikes, added, currentLimits().strikes),
+                );
                 if (sent) {
                     tally.notices.sent += 1;
                     logger.debug({ event: 'scheduler.notice_sent', taskId: task.id, memberId: task.discordUserId });

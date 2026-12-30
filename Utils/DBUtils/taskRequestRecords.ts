@@ -1,3 +1,4 @@
+import type { Limits } from '../domain/model.ts';
 import type { Model } from 'mongoose';
 import type { StoredTaskRequest } from '../../DB/Schemas/taskRequest.ts';
 import type { StoredRequestStatus, TaskRequestKind } from '../domain/requests.ts';
@@ -35,6 +36,7 @@ export interface NewTaskRequest {
 export interface TaskRequestDependencies {
     readonly requests: Model<StoredTaskRequest>;
     readonly clock: Clock;
+    readonly limits: () => Limits;
 }
 
 export const toRequest = (stored: StoredTaskRequest): TaskRequest => ({

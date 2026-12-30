@@ -1,8 +1,9 @@
+import { currentLimits } from '../../Config/guildSettings.ts';
 import { logger } from '../../Runtime/logger.ts';
 import { reportError } from '../../Runtime/report.ts';
 import { withContext } from '../../Runtime/context.ts';
 import { hiatusService } from '../../Services/index.ts';
-import { APPROVAL_LIFETIME_MS } from '../../Utils/domain/requests.ts';
+import { isExpired } from '../../Utils/domain/requests.ts';
 import { DomainError } from '../../Utils/domain/errors.ts';
 import { isObjectIdText } from '../../Utils/domain/ids.ts';
 import type { HiatusDecision } from '../../Utils/domain/model.ts';
@@ -15,8 +16,6 @@ import * as view from '../views/approvals.ts';
 import { requestChannelOf } from '../views/hiatus.ts';
 import { HIATUS_DECISION_DENIAL, taskDecisionDenial } from '../views/permissions.ts';
 import { closeWith, decideTask, type Refusal } from './taskDecisions.ts';
-
-export { APPROVAL_LIFETIME_MS };
 
 export const ownsButton = (customId: string): boolean => {
     const [action = ''] = customId.split('_');
@@ -83,9 +82,9 @@ const decideFooterHiatus = async (
 const denial = (action: ApprovalAction, type: string) =>
     action === 'hiatus' ? HIATUS_DECISION_DENIAL : taskDecisionDenial(action, type === 'deny' ? 'deny' : 'approve');
 
-const expire = async (interaction: ButtonInteraction): Promise<void> => {
+const expire = async (interaction: ButtonInteraction, lifetimeMs: number): Promise<void> => {
     logger.info({ event: 'button.expired', postedAt: new Date(interaction.message.createdTimestamp).toISOString() });
-    await interaction.reply({ ...view.BUTTON_EXPIRED, flags: EPHEMERAL });
+    await interaction.reply({ ...view.buttonExpired(lifetimeMs), flags: EPHEMERAL });
     await interaction.message.edit({ components: [] }).catch((err: unknown) => {
         logger.warn({ event: 'button.strip_failed', err });
     });
@@ -93,8 +92,9 @@ const expire = async (interaction: ButtonInteraction): Promise<void> => {
 
 const decide = async (interaction: ButtonInteraction, [action = '', type = '', id]: string[]): Promise<Refusal> => {
     if (!isApprovalAction(action)) return undefined;
-    if (Date.now() - interaction.message.createdTimestamp > APPROVAL_LIFETIME_MS) {
-        await expire(interaction);
+    const { requestLifetimeMs } = currentLimits();
+    if (isExpired(new Date(interaction.message.createdTimestamp), new Date(), requestLifetimeMs)) {
+        await expire(interaction, requestLifetimeMs);
         return undefined;
     }
     const access = await approvalAccess(interaction);

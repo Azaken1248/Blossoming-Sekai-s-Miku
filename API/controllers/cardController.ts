@@ -1,3 +1,4 @@
+import { currentLimits } from '../../Config/guildSettings.ts';
 import type { Request, Response } from 'express';
 import { logger } from '../../Runtime/logger.ts';
 import { reportError } from '../../Runtime/report.ts';
@@ -127,7 +128,7 @@ export const getRedirectPage = (req: Request, res: Response): void => {
                 return;
             }
             applyPolicy(res);
-            sendPage(res, redirectPage(user, baseUrlOf(req), frontendUrl()));
+            sendPage(res, redirectPage(user, baseUrlOf(req), frontendUrl(), currentLimits().strikes));
         },
         (error: unknown) => {
             logger.error({ event: 'api.failed', label: 'share page', err: error });

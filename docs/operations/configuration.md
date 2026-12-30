@@ -43,7 +43,7 @@ The ids that differ between Discord servers. `Config/guildSettings.ts` validates
 | `MANAGER_ROLE_IDS`, `ADMIN_USER_IDS`                                                                                                                                                        | Required; comma-separated, may be empty                                                               |
 | `ROLE_ID_VA`, `ROLE_ID_SVA`, `ROLE_ID_TRANSLYRICIST`, `ROLE_ID_LYRICIST`, `ROLE_ID_COMPOSER`, `ROLE_ID_EDITOR`, `ROLE_ID_MIXER`, `ROLE_ID_ARTIST`, `ROLE_ID_SKIT_WRITER`, `ROLE_ID_BOT_DEV` | At least one. A role with no id is off on that server. Every one is a crew role, removed at 3 strikes |
 
-Task types, deadlines, extensions, reminder thresholds and the scheduler interval are the same on every server and live in `Config/roleTable.ts`.
+Task types, deadlines, extensions, reminder thresholds, the strike and extension limits, how long a request stays open and the scheduler interval are the same on every server and live in `Config/roleTable.ts`. The limits and reminder thresholds are checked together with the ids. They cannot go above 3 strikes or 2 extensions, because the database refuses more.
 
 ## Changing a setting
 

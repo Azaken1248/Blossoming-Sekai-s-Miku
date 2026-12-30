@@ -1,4 +1,4 @@
-import { crewRoleIdsOf, guildSettings, roleNamesOf, rulesOf } from '../../Config/guildSettings.ts';
+import { crewRoleIdsOf, currentLimits, guildSettings, roleNamesOf, rulesOf } from '../../Config/guildSettings.ts';
 import { logger } from '../../Runtime/logger.ts';
 import { bindProfileService, cardService, memberService } from '../../Services/index.ts';
 import { describeMember } from '../../Utils/domain/description.ts';
@@ -30,7 +30,7 @@ const profile = async (target: AvatarUser, guild: GuildPort, mikuId: string) => 
         return refusalFor(error, PROFILE_REFUSALS);
     }
     if (summary.member.isDeboarded) return deboardedProfile(target, summary);
-    return memberProfile(target, summary, await crewRolesOf(guild, target.id));
+    return memberProfile(target, summary, await crewRolesOf(guild, target.id), currentLimits().strikes);
 };
 
 export const handleProfile = (interaction: CommandInteraction) =>
@@ -42,7 +42,7 @@ const factsIn = (guild: GuildPort) =>
     bindProfileService({
         guild: guildLookupOf(guild),
         roleName: (stored) => roleNamesOf(guildSettings.current()).get(stored),
-        describe: describeMember,
+        describe: (facts) => describeMember(facts, currentLimits().strikes),
     }).card;
 
 const card = async (target: AvatarUser, guild: GuildPort) => {

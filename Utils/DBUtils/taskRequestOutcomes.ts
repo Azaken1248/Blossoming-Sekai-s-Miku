@@ -5,7 +5,7 @@ import { type TaskRequest, type TaskRequestDependencies, toRequest } from './tas
 
 const DECIDED_AS = { approve: 'approved', deny: 'denied' } as const;
 
-export const createTaskRequestOutcomes = ({ requests, clock }: TaskRequestDependencies) => ({
+export const createTaskRequestOutcomes = ({ requests, clock }: Omit<TaskRequestDependencies, 'limits'>) => ({
     rememberCard: async (id: string, messageId: string): Promise<void> => {
         await requests.updateOne({ _id: id }, { $set: { messageId } });
     },

@@ -8,6 +8,7 @@ import { createSubmissionService } from '../../Services/submissionService.ts';
 import { DAY, WEEK } from '../../Utils/domain/durations.ts';
 import { at, clock, RULES, fakes, task, member, profile, refuses } from './fakes.js';
 import { fakeAudit } from '../support/audit.js';
+import { limits } from '../support/limits.js';
 
 const openTasks = (found) => (found?.assignments ?? []).filter(({ status }) => ['PENDING', 'LATE'].includes(status));
 
@@ -113,6 +114,7 @@ describe('extensions', () => {
             ...createExtensionService({
                 tasks: withOpen(tasks, found, asked),
                 rules: () => RULES,
+                limits,
                 requests: requests.port,
             }),
         };

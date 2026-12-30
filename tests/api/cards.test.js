@@ -136,14 +136,14 @@ const inlineStyles = (html) => [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)]
 describe('share pages', () => {
     test('every page lists exactly the styles it inlines, with no style attributes', () => {
         const member = { discordId: '1', username: 'va' };
-        for (const page of [redirectPage(member, 'a', 'w'), sharePage(member, 'a', 'w'), privatePage('1', 'w')]) {
+        for (const page of [redirectPage(member, 'a', 'w', 3), sharePage(member, 'a', 'w'), privatePage('1', 'w')]) {
             assert.deepEqual(inlineStyles(page.html), page.styles);
             assert.doesNotMatch(page.html, /style="|nonce/);
         }
     });
 
     test('the redirect page falls back for missing fields', () => {
-        const { html, styles } = redirectPage({ discordId: '1' }, 'https://api', 'https://web');
+        const { html, styles } = redirectPage({ discordId: '1' }, 'https://api', 'https://web', 3);
         assert.match(html, /Sekai User's Sekai Profile/);
         assert.match(html, /Roles: Crew Member/);
         assert.match(html, /Strikes: 0\/3/);
@@ -162,7 +162,9 @@ describe('share pages', () => {
             { discordId: '1', username: 'va', strikes: 1, roles: ['VA'], tasksCompleted: 2 },
             'a',
             'w',
+            5,
         );
+        assert.match(html, /Strikes: 1\/5/);
         assert.match(html, /#f38ba8/);
         assert.match(html, /Roles: VA/);
         assert.match(html, /Tasks Completed: 2/);
