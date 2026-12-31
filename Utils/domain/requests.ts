@@ -1,6 +1,5 @@
-import { DAY, MINUTE } from './durations.ts';
+import { MINUTE } from './durations.ts';
 
-export const APPROVAL_LIFETIME_MS = 14 * DAY;
 const CARD_POSTING_MS = MINUTE;
 
 export const TASK_REQUEST_KINDS = ['submission', 'extension'] as const;
@@ -23,8 +22,15 @@ export interface RequestFacts {
     readonly taskOpen: boolean;
 }
 
-export const requestState = ({ status, requestedAt, taskOpen }: RequestFacts, now: Date): RequestState => {
+export const isExpired = (requestedAt: Date, now: Date, lifetimeMs: number): boolean =>
+    now.getTime() - requestedAt.getTime() > lifetimeMs;
+
+export const requestState = (
+    { status, requestedAt, taskOpen }: RequestFacts,
+    now: Date,
+    lifetimeMs: number,
+): RequestState => {
     if (status !== 'pending') return status;
-    if (now.getTime() - requestedAt.getTime() > APPROVAL_LIFETIME_MS) return 'expired';
+    if (isExpired(requestedAt, now, lifetimeMs)) return 'expired';
     return taskOpen ? 'open' : 'closed';
 };

@@ -1,6 +1,7 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DAY, MISSING, NOW, at, useRepositories } from './repositorySupport.js';
+import { limits } from '../support/limits.js';
 
 useRepositories();
 
@@ -13,7 +14,7 @@ const store = async () => {
         later: (offset) => {
             now = at(offset);
         },
-        requests: createTaskRequestRepository({ requests: TaskRequest, clock: { now: () => now } }),
+        requests: createTaskRequestRepository({ requests: TaskRequest, clock: { now: () => now }, limits }),
     };
 };
 

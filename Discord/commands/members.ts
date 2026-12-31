@@ -1,3 +1,4 @@
+import { currentLimits } from '../../Config/guildSettings.ts';
 import { memberService, strikeService } from '../../Services/index.ts';
 import { cleanText, TEXT_LIMITS } from '../../Utils/domain/text.ts';
 import { attachPager, type Page } from '../components/pager.ts';
@@ -16,11 +17,12 @@ import * as strikes from '../views/strikes.ts';
 const onboard = async (interaction: CommandInteraction) => {
     const target = interaction.options.getUser('user', true);
     const { status, strikes: count } = await memberService.onboard(target.id, target.username);
-    if (status === 'existing') return membership.alreadyOnboarded(target.id, count);
+    const { strikes: limit } = currentLimits();
+    if (status === 'existing') return membership.alreadyOnboarded(target.id, count, limit);
     const restored = status === 'restored';
     const log = restored ? membership.restoredLog(target.id) : membership.welcomedLog(target.id);
     await logAction(interaction.guild, log, interaction.user);
-    return restored ? membership.restored(target.id, count) : membership.welcomed(target.id, count);
+    return restored ? membership.restored(target.id, count, limit) : membership.welcomed(target.id, count, limit);
 };
 
 export const handleOnboard = (interaction: CommandInteraction) =>
@@ -52,16 +54,17 @@ const addStrike = async (interaction: CommandInteraction) => {
     if (result.changed) {
         await logAction(interaction.guild, strikes.strikeAddedLog(target.id, reason), interaction.user);
     }
+    const { strikes: limit } = currentLimits();
     const demotion = await checkDemotion(interaction.guild, target.id, result.strikes);
-    if (demotion.failed) await notifyLog(interaction.guild, rolesKept(target.id));
-    return strikes.strikeAdded(target.id, reason, result, demotion);
+    if (demotion.failed) await notifyLog(interaction.guild, rolesKept(target.id, limit));
+    return strikes.strikeAdded(target.id, reason, result, demotion, limit);
 };
 
 const removeStrike = async (interaction: CommandInteraction) => {
     const target = interaction.options.getUser('user', true);
     const result = await strikeService.remove(target.id);
     if (result.changed) await logAction(interaction.guild, strikes.strikeRemovedLog(target.id), interaction.user);
-    return strikes.strikeRemoved(target.id, result);
+    return strikes.strikeRemoved(target.id, result, currentLimits().strikes);
 };
 
 const strikesPage = async (requested: number): Promise<Page> => {

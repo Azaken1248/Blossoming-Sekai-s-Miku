@@ -4,13 +4,14 @@ import type { StoredMember } from '../../DB/Schemas/user.ts';
 import type { Populated } from './mappers.ts';
 import type { RunTransaction } from './transaction.ts';
 import type { Clock } from './types.ts';
-import { TASK_STATUS } from '../domain/model.ts';
+import { type Limits, TASK_STATUS } from '../domain/model.ts';
 
 export interface RepositoryDependencies {
     readonly tasks: Model<StoredTask>;
     readonly members: Model<StoredMember>;
     readonly transaction: RunTransaction;
     readonly clock: Clock;
+    readonly limits: () => Limits;
 }
 
 export type TaskAndStoredMember = Populated<StoredTask, 'userId', StoredMember | null>;

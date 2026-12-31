@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import type { RoleRule, RoleRules } from '../Utils/domain/model.ts';
+import type { Limits, RoleRule, RoleRules } from '../Utils/domain/model.ts';
 import type { AccessConfig } from '../Utils/permissions.ts';
-import { ROLE_TABLE } from './roleTable.ts';
+import { LIMITS, REMINDER_THRESHOLDS, ROLE_TABLE } from './roleTable.ts';
 import { MUST_BE_SET, rawValue, snowflake, splitList } from './variables.ts';
 
 const duration = z.number().int().positive();
@@ -20,6 +20,27 @@ const roleSchema = z.object({
     extension_skit: duration.optional(),
     extension_story: duration.optional(),
     extension_mv: duration.optional(),
+});
+
+const MOST_STRIKES_STORED = 3;
+const MOST_EXTENSIONS_STORED = 2;
+
+const limitsSchema = z.object({
+    strikes: z.number().int().min(1).max(MOST_STRIKES_STORED),
+    extensionsPerTask: z.number().int().min(1).max(MOST_EXTENSIONS_STORED),
+    requestLifetimeMs: duration,
+});
+
+const reminderPair = { firstReminder: duration, finalReminder: duration };
+const finalIsLast = (pair: { readonly firstReminder: number; readonly finalReminder: number }) =>
+    pair.finalReminder < pair.firstReminder;
+const FINAL_IS_LAST = { error: 'needs its final reminder after the first' };
+const bandSchema = z.object({ duration, ...reminderPair }).refine(finalIsLast, FINAL_IS_LAST);
+
+const remindersSchema = z.object({
+    SHORT_TASK: bandSchema,
+    MEDIUM_TASK: bandSchema,
+    LONG_TASK: z.object(reminderPair).refine(finalIsLast, FINAL_IS_LAST),
 });
 
 const flagDuplicates = (roles: readonly RoleSetting[], field: 'id' | 'key' | 'name', context: z.RefinementCtx) => {
@@ -44,6 +65,8 @@ export const guildSettingsSchema = z
         managerRoleIds: z.array(snowflake, { error: MUST_BE_SET }),
         adminUserIds: z.array(snowflake, { error: MUST_BE_SET }),
         roles: z.array(roleSchema).min(1, { error: 'needs at least one role' }),
+        limits: limitsSchema,
+        reminders: remindersSchema,
     })
     .superRefine((settings, context) => {
         for (const field of ['id', 'key', 'name'] as const) flagDuplicates(settings.roles, field, context);
@@ -75,6 +98,8 @@ const fromEnv = (env: NodeJS.ProcessEnv) => ({
         const id = rawValue(env, roleVariable(role.key));
         return id === undefined ? [] : [{ ...role, id }];
     }),
+    limits: LIMITS,
+    reminders: REMINDER_THRESHOLDS,
 });
 
 const FIXED_NAMES: Readonly<Record<string, string>> = {
@@ -148,6 +173,8 @@ export const envGuildSettings = (env: NodeJS.ProcessEnv = process.env): GuildSet
 };
 
 export const guildSettings: GuildSettingsSource = envGuildSettings();
+
+export const currentLimits = (): Limits => guildSettings.current().limits;
 
 const derived = <T>(build: (settings: GuildSettings) => T) => {
     const cache = new WeakMap<GuildSettings, T>();

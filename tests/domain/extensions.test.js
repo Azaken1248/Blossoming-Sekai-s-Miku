@@ -2,9 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
     ConfigError,
-    MAX_EXTENSIONS_PER_TASK,
     canExtend,
     countExtensionsUsed,
+    isExtended,
+    withExtended,
     msToDays,
     resolveExtensionMs,
 } from '../../Utils/domain/extensions.ts';
@@ -19,12 +20,13 @@ const config = {
 };
 
 test('counts extensions from extensionCount alone', () => {
-    assert.equal(MAX_EXTENSIONS_PER_TASK, 2);
     assert.deepEqual(
         [{}, { extensionCount: 0 }, { extensionCount: 2 }, { extensionCount: 1 }].map(countExtensionsUsed),
         [0, 0, 2, 1],
     );
-    assert.deepEqual([{ extensionCount: 1 }, { extensionCount: 2 }].map(canExtend), [true, false]);
+    const allowed = (limit) => [{}, { extensionCount: 1 }, { extensionCount: 2 }].map((task) => canExtend(task, limit));
+    assert.deepEqual(allowed(2), [true, true, false]);
+    assert.deepEqual(allowed(1), [true, false, false]);
 });
 
 test('prefers the task custom extension, then the flat role extension', () => {
@@ -53,4 +55,10 @@ test('throws a ConfigError for an unknown role or a role with no window', () => 
 
 test('converts milliseconds to whole days, rounding down', () => {
     assert.deepEqual([0, DAY - 1, DAY, 3.5 * DAY].map(msToDays), [0, 0, 1, 3]);
+});
+
+test('is extended once a counted extension was used', () => {
+    assert.deepEqual([undefined, null, '1', 0, 1, 2].map(isExtended), [false, false, false, false, true, true]);
+    assert.deepEqual(withExtended({ id: 'a', extensionCount: 1 }), { id: 'a', extensionCount: 1, hasExtended: true });
+    assert.deepEqual(withExtended({ id: 'b' }), { id: 'b', hasExtended: false });
 });

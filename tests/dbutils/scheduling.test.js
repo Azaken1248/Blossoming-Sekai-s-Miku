@@ -17,6 +17,7 @@ import {
     User,
     Assignment,
 } from './repositorySupport.js';
+import { limits } from '../support/limits.js';
 
 useRepositories();
 
@@ -119,7 +120,8 @@ describe('scheduler lease', () => {
 
 describe('racing scheduler runs', () => {
     test('strike each overdue task once and leave one notice each', async () => {
-        const reminders = () => createReminderService({ tasks, members, thresholds: REMINDER_THRESHOLDS, audit });
+        const reminders = () =>
+            createReminderService({ tasks, members, thresholds: () => REMINDER_THRESHOLDS, limits, audit });
         const users = [];
         for (let index = 0; index < 8; index += 1) users.push(await member(String(20 + index), { strikes: 0 }));
         for (const user of users) await task(user, { deadline: at(-HOUR) });

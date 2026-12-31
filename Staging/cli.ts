@@ -62,14 +62,16 @@ const runSmoke: Command = async ({ db, env, out, discord }) => {
     return passed;
 };
 
-const due: Command = async ({ db, out }, args) => {
+const due: Command = async ({ db, out, env }, args) => {
     const { values } = parseArgs({
         args: [...args],
         options: { member: { type: 'string' }, task: { type: 'string' }, at: { type: 'string' } },
     });
     const tasks = db.collection('assignments') as unknown as Tasks;
     if (values.task !== undefined && values.at !== undefined) {
-        out.print(`Moved: ${describeTask(await moveDeadline(tasks, values.task, values.at))}`);
+        out.print(
+            `Moved: ${describeTask(await moveDeadline(tasks, values.task, values.at, envGuildSettings(env).current().reminders))}`,
+        );
         out.print('Restart the staging bot: its scheduler runs once at start.');
         return true;
     }

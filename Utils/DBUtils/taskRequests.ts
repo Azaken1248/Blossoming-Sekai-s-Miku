@@ -1,7 +1,7 @@
 import type { StoredTaskRequest } from '../../DB/Schemas/taskRequest.ts';
 import { isObjectIdText } from '../domain/ids.ts';
 import type { Task } from '../domain/model.ts';
-import { APPROVAL_LIFETIME_MS, type TaskRequestKind } from '../domain/requests.ts';
+import type { TaskRequestKind } from '../domain/requests.ts';
 import { createTaskRequestOutcomes } from './taskRequestOutcomes.ts';
 import {
     type NewTaskRequest,
@@ -44,7 +44,7 @@ const createReads = ({ requests }: Pick<TaskRequestDependencies, 'requests'>) =>
     },
 });
 
-export const createTaskRequestRepository = ({ requests, clock }: TaskRequestDependencies) => {
+export const createTaskRequestRepository = ({ requests, clock, limits }: TaskRequestDependencies) => {
     const pendingFor = (kind: TaskRequestKind, taskId: string) =>
         requests.findOne({ kind, taskId, status: 'pending' }).lean<StoredTaskRequest>();
 
@@ -59,7 +59,7 @@ export const createTaskRequestRepository = ({ requests, clock }: TaskRequestDepe
                     kind: request.kind,
                     taskId: request.taskId,
                     status: 'pending',
-                    requestedAt: { $lt: new Date(now.getTime() - APPROVAL_LIFETIME_MS) },
+                    requestedAt: { $lt: new Date(now.getTime() - limits().requestLifetimeMs) },
                 },
                 { $set: { status: 'expired' } },
             );

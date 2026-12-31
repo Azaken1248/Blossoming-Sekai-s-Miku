@@ -1,3 +1,5 @@
+import { LIMITS } from '../../../Config/roleTable.ts';
+import { msToDays } from '../../../Utils/domain/extensions.ts';
 import type { z } from 'zod';
 import {
     analyticsQuery,
@@ -111,8 +113,7 @@ export const ROUTES: readonly RouteDoc[] = [
         path: '/users/{discordId}/requests',
         group: 'Members',
         summary: 'List a member’s requests',
-        description:
-            'The latest 50 submission, extension and hiatus requests, newest first, each `open`, `closed` (its task finished), `expired` (past the 14 days its buttons work), `approved` or `denied`. `reason` is `null` for anyone but the member, staff and a key with the `read` scope.',
+        description: `The latest 50 submission, extension and hiatus requests, newest first, each \`open\`, \`closed\` (its task finished), \`expired\` (past the ${String(msToDays(LIMITS.requestLifetimeMs))} days its buttons work), \`approved\` or \`denied\`. \`reason\` is \`null\` for anyone but the member, staff and a key with the \`read\` scope.`,
         access: 'profile',
         answer: 'data',
         ...MEMBER,

@@ -1,6 +1,5 @@
 import type { QueryFilter, Model } from 'mongoose';
 import type { StoredMember } from '../../DB/Schemas/user.ts';
-import { MAX_STRIKES } from '../domain/strikes.ts';
 import type { StrikeMove } from './types.ts';
 
 type Filter = QueryFilter<StoredMember>;
@@ -18,13 +17,17 @@ const change = async (
     return member ? (member.strikes ?? 0) : null;
 };
 
-export const incrementStrikes = (members: Model<StoredMember>, filter: Filter) =>
-    change(members, filter, { strikes: { $lt: MAX_STRIKES } }, 1);
+export const incrementStrikes = (members: Model<StoredMember>, filter: Filter, limit: number) =>
+    change(members, filter, { strikes: { $lt: limit } }, 1);
 
-export const addStrikeOnce = async (members: Model<StoredMember>, filter: Filter): Promise<StrikeMove | null> => {
+export const addStrikeOnce = async (
+    members: Model<StoredMember>,
+    filter: Filter,
+    limit: number,
+): Promise<StrikeMove | null> => {
     const before = await members
         .findOneAndUpdate(
-            { ...filter, strikes: { $lt: MAX_STRIKES } },
+            { ...filter, strikes: { $lt: limit } },
             { $inc: { strikes: 1 } },
             { returnDocument: 'before' },
         )

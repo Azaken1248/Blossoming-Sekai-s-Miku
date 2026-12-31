@@ -2,7 +2,7 @@ import { EmbedBuilder } from 'discord.js';
 import { taskTitle } from '../../Utils/domain/assignments.ts';
 import type { Member, Task } from '../../Utils/domain/model.ts';
 import type { StatusCounts } from '../../Utils/domain/taskGroups.ts';
-import { MAX_STRIKES, formatStrikes } from '../../Utils/domain/strikes.ts';
+import { formatStrikes, isNearLimit, shouldDemote } from '../../Utils/domain/strikes.ts';
 import type { AvatarUser } from '../ports.ts';
 import { clip, dueAt, EMBED_LIMITS, localDate, unix } from './format.ts';
 
@@ -67,10 +67,10 @@ export const deboardedProfile = (user: AvatarUser, { member, counts, recentCompl
     return { embeds: [embed] };
 };
 
-const profileColor = ({ member, pending, counts }: ProfileView): number => {
+const profileColor = ({ member, pending, counts }: ProfileView, limit: number): number => {
     if (member.isOnHiatus) return 0xf9e2af;
-    if (member.strikes >= MAX_STRIKES) return 0xf38ba8;
-    if (member.strikes >= 2) return 0xfab387;
+    if (shouldDemote(member.strikes, limit)) return 0xf38ba8;
+    if (isNearLimit(member.strikes, limit)) return 0xfab387;
     if (pending.length === 0 && counts.completed > 0) return 0xa6e3a1;
     return 0x89b4fa;
 };
@@ -86,20 +86,20 @@ const activeList = (pending: readonly Task[]): string => {
     return lines + (pending.length > 5 ? `\n*...and ${String(pending.length - 5)} more*` : '');
 };
 
-const profileHeader = (user: AvatarUser, view: ProfileView) =>
+const profileHeader = (user: AvatarUser, view: ProfileView, limit: number) =>
     new EmbedBuilder()
         .setTitle(`🌟 ${String(view.member.username)}'s Profile ♪`)
         .setThumbnail(avatar(user))
-        .setColor(profileColor(view))
+        .setColor(profileColor(view, limit))
         .setFooter({ text: `🎵 Part of our SEKAI since ${localDate(view.member.joinedAt)}` })
         .setTimestamp()
         .addFields({ name: 'Status', value: view.member.isOnHiatus ? '🏖️ On Hiatus' : '✅ Active', inline: true })
-        .addFields({ name: 'Strikes', value: `⚡ **${formatStrikes(view.member.strikes)}**`, inline: true })
+        .addFields({ name: 'Strikes', value: `⚡ **${formatStrikes(view.member.strikes, limit)}**`, inline: true })
         .addFields({ name: 'Total Tasks', value: `📊 ${String(view.counts.total)}`, inline: true });
 
-export const memberProfile = (user: AvatarUser, view: ProfileView, crewRoles: readonly string[]) => {
+export const memberProfile = (user: AvatarUser, view: ProfileView, crewRoles: readonly string[], limit: number) => {
     const { pending, counts, recentCompleted } = view;
-    const embed = profileHeader(user, view);
+    const embed = profileHeader(user, view, limit);
     if (crewRoles.length > 0) {
         embed.addFields({
             name: '👥 Crew Roles',

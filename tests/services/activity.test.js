@@ -4,6 +4,7 @@ import { createActivityService, HISTORY_SORT, REQUESTS_SHOWN, TASK_SORT } from '
 import { decodeCursor } from '../../Utils/domain/cursor.ts';
 import { DAY, WEEK } from '../../Utils/domain/durations.ts';
 import { fakes, NOW, at } from './fakes.js';
+import { limits } from '../support/limits.js';
 
 const task = (id, fields = {}) => ({
     _id: id,
@@ -21,7 +22,10 @@ const task = (id, fields = {}) => ({
 
 const service = (answers) => {
     const records = fakes(answers);
-    return { calls: records.calls, ...createActivityService({ records: records.port, clock: { now: () => NOW } }) };
+    return {
+        calls: records.calls,
+        ...createActivityService({ records: records.port, clock: { now: () => NOW }, limits }),
+    };
 };
 
 describe('activity', () => {

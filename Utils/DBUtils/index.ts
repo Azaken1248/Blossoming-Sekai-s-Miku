@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { currentLimits } from '../../Config/guildSettings.ts';
 import ApiKey from '../../DB/Schemas/apiKey.ts';
 import Assignment from '../../DB/Schemas/assignment.ts';
 import AuditEvent from '../../DB/Schemas/auditEvent.ts';
@@ -25,6 +26,7 @@ const dependencies = {
     members: User,
     transaction: createTransactionRunner(mongoose.connection),
     clock: { now: () => new Date() },
+    limits: currentLimits,
 };
 
 export const tasks = createTaskRepository(dependencies);
@@ -38,7 +40,11 @@ export const audit = createAuditTrail({
 export const hiatusRequests = createHiatusRequestRepository({ requests: HiatusRequest, clock: dependencies.clock });
 export const apiKeys = createApiKeyRepository({ keys: ApiKey, clock: dependencies.clock });
 export const visibility = createVisibilityRecords({ members: User });
-export const taskRequests = createTaskRequestRepository({ requests: TaskRequest, clock: dependencies.clock });
+export const taskRequests = createTaskRequestRepository({
+    requests: TaskRequest,
+    clock: dependencies.clock,
+    limits: currentLimits,
+});
 export const leases = createLeaseRepository({ leases: Lease });
 export const memberDirectory = createMemberDirectory({ members: User });
 export const bulkAssignSessions = createBulkAssignSessionRepository({ sessions: BulkAssignSession });

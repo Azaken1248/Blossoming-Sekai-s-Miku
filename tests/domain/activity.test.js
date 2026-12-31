@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { HISTORY_ACTIONS, HISTORY_TYPES, historyActions } from '../../Utils/domain/history.ts';
 import { lastMonths, memberStats, STAT_MONTHS } from '../../Utils/domain/memberStats.ts';
 import {
-    APPROVAL_LIFETIME_MS,
     REQUEST_KINDS,
     isBeingPosted,
     requestState,
@@ -13,19 +12,19 @@ import {
 
 const NOW = new Date('2026-12-15T12:00:00.000Z');
 const DAY = 24 * 60 * 60 * 1000;
+const LIFETIME = 14 * DAY;
 const ago = (ms) => new Date(NOW.getTime() - ms);
 
 describe('requests', () => {
-    test('are submissions, extensions and hiatus, kept 14 days', () => {
+    test('are submissions, extensions and hiatus, and nothing else', () => {
         assert.deepEqual(TASK_REQUEST_KINDS, ['submission', 'extension']);
         assert.deepEqual(REQUEST_KINDS, ['submission', 'extension', 'hiatus']);
         assert.deepEqual(STORED_REQUEST_STATUSES, ['pending', 'approved', 'denied', 'expired', 'closed']);
-        assert.equal(APPROVAL_LIFETIME_MS, 14 * DAY);
     });
 
     test('a decided request says how it was decided', () => {
         for (const status of ['approved', 'denied', 'expired', 'closed']) {
-            assert.equal(requestState({ status, requestedAt: ago(30 * DAY), taskOpen: false }, NOW), status);
+            assert.equal(requestState({ status, requestedAt: ago(30 * DAY), taskOpen: false }, NOW, LIFETIME), status);
         }
     });
 
@@ -36,12 +35,12 @@ describe('requests', () => {
 
     test('a pending request is open, closed when its task finished, and expired once its buttons stop working', () => {
         const pending = (age, taskOpen = true) =>
-            requestState({ status: 'pending', requestedAt: ago(age), taskOpen }, NOW);
+            requestState({ status: 'pending', requestedAt: ago(age), taskOpen }, NOW, LIFETIME);
         assert.equal(pending(0), 'open');
-        assert.equal(pending(APPROVAL_LIFETIME_MS), 'open');
-        assert.equal(pending(APPROVAL_LIFETIME_MS + 1), 'expired');
+        assert.equal(pending(LIFETIME), 'open');
+        assert.equal(pending(LIFETIME + 1), 'expired');
         assert.equal(pending(DAY, false), 'closed');
-        assert.equal(pending(APPROVAL_LIFETIME_MS + 1, false), 'expired');
+        assert.equal(pending(LIFETIME + 1, false), 'expired');
     });
 });
 

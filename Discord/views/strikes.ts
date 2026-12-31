@@ -1,6 +1,6 @@
 import { EmbedBuilder } from 'discord.js';
 import type { StrikePage, StrikeResult } from '../../Services/strikeService.ts';
-import { MAX_STRIKES, formatStrikes } from '../../Utils/domain/strikes.ts';
+import { formatStrikes } from '../../Utils/domain/strikes.ts';
 import { listFields } from './format.ts';
 import { rolesKeptNote } from './notifier.ts';
 import type { Reply } from './permissions.ts';
@@ -25,10 +25,11 @@ export const strikeAdded = (
     reason: string | null,
     { strikes, changed }: StrikeResult,
     { dmFailed, failed }: RolesOutcome,
+    limit: number,
 ): Reply => {
     const outcome = changed
-        ? `⛔ Strike added to <@${targetId}>.\nReason: **${String(reason)}**\nTotal: **${formatStrikes(strikes)}**`
-        : `ℹ️ <@${targetId}> is already at the maximum of ${String(MAX_STRIKES)} strikes, so nothing was added.`;
+        ? `⛔ Strike added to <@${targetId}>.\nReason: **${String(reason)}**\nTotal: **${formatStrikes(strikes, limit)}**`
+        : `ℹ️ <@${targetId}> is already at the maximum of ${String(limit)} strikes, so nothing was added.`;
     const kept = failed ? `\n⚠️ ${rolesKeptNote}` : '';
     const undelivered = dmFailed ? `\n📭 I couldn't DM <@${targetId}> about losing their crew roles.` : '';
     const reply = { content: `${outcome}${kept}${undelivered}` };
@@ -38,9 +39,9 @@ export const strikeAdded = (
 export const strikeRemovedLog = (targetId: string): string =>
     `✨ Removed strike from <@${targetId}> - Great improvement!`;
 
-export const strikeRemoved = (targetId: string, { strikes, changed }: StrikeResult): Reply =>
+export const strikeRemoved = (targetId: string, { strikes, changed }: StrikeResult, limit: number): Reply =>
     changed
-        ? { content: `✅ Strike removed for <@${targetId}>.\nTotal: **${formatStrikes(strikes)}**` }
+        ? { content: `✅ Strike removed for <@${targetId}>.\nTotal: **${formatStrikes(strikes, limit)}**` }
         : privately({ content: `ℹ️ <@${targetId}> has no strikes, so there was nothing to remove.` });
 
 export const UNKNOWN_STRIKE_ACTION = privately({

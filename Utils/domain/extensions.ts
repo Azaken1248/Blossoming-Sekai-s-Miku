@@ -1,8 +1,6 @@
 import { DAY } from './durations.ts';
 import { DomainError } from './errors.ts';
 
-export const MAX_EXTENSIONS_PER_TASK = 2;
-
 export const isExtended = (extensionCount: unknown): boolean =>
     typeof extensionCount === 'number' && extensionCount > 0;
 
@@ -45,7 +43,7 @@ export class ConfigError extends DomainError<'CONFIG_MISSING_ROLE'> {
 
 export const countExtensionsUsed = ({ extensionCount }: ExtensionUse): number => extensionCount ?? 0;
 
-export const canExtend = (task: ExtensionUse): boolean => countExtensionsUsed(task) < MAX_EXTENSIONS_PER_TASK;
+export const canExtend = (task: ExtensionUse, limit: number): boolean => countExtensionsUsed(task) < limit;
 
 export const resolveExtensionMs = (task: ExtendableTask, config: ExtensionConfig): number | undefined => {
     if (task.customExtension) return task.customExtension;
