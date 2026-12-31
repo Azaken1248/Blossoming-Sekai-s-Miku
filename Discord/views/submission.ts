@@ -1,15 +1,22 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, StringSelectMenuBuilder } from 'discord.js';
+import { say } from '../../Config/lines.ts';
 import { taskTitle } from '../../Utils/domain/assignments.ts';
 import type { Task } from '../../Utils/domain/model.ts';
-import { dueAt } from './format.ts';
+import { dueAt, mention } from './format.ts';
 import type { Reply } from './permissions.ts';
 import { privately } from './private.ts';
 import type { Wording } from './refusals.ts';
 
 export const decisionRow = (action: string, id: string) =>
     new ActionRowBuilder<ButtonBuilder>().addComponents(
-        new ButtonBuilder().setCustomId(`${action}_approve_${id}`).setLabel('Approve').setStyle(ButtonStyle.Success),
-        new ButtonBuilder().setCustomId(`${action}_deny_${id}`).setLabel('Deny').setStyle(ButtonStyle.Danger),
+        new ButtonBuilder()
+            .setCustomId(`${action}_approve_${id}`)
+            .setLabel(say('approval.approve'))
+            .setStyle(ButtonStyle.Success),
+        new ButtonBuilder()
+            .setCustomId(`${action}_deny_${id}`)
+            .setLabel(say('approval.deny'))
+            .setStyle(ButtonStyle.Danger),
     );
 
 const MENU_OPTIONS = 25;
@@ -17,16 +24,19 @@ const MENUS = 5;
 
 const taskMenu = (discordId: string, tasks: readonly Task[], start: number) => {
     const listed = tasks.slice(start, start + MENU_OPTIONS);
-    const range = `Tasks ${String(start + 1)} to ${String(start + listed.length)}: select task(s) to submit...`;
+    const range = say('submission.menuRange', { first: start + 1, last: start + listed.length });
     const select = new StringSelectMenuBuilder()
         .setCustomId(`submit_select_${discordId}${start === 0 ? '' : `_${String(start)}`}`)
-        .setPlaceholder(tasks.length > MENU_OPTIONS ? range : 'Select task(s) to submit...')
+        .setPlaceholder(tasks.length > MENU_OPTIONS ? range : say('submission.menu'))
         .setMinValues(1)
         .setMaxValues(listed.length)
         .addOptions(
             listed.map((task) => ({
-                label: `${taskTitle(task).substring(0, 90)}${task.status === 'LATE' ? ' [LATE]' : ''}`,
-                description: `Role: ${task.roleName} | Due: ${task.deadline ? task.deadline.toLocaleDateString() : 'Paused'}`,
+                label: `${taskTitle(task).substring(0, 90)}${task.status === 'LATE' ? ` ${say('task.late')}` : ''}`,
+                description: say('submission.menuTask', {
+                    role: task.roleName,
+                    due: task.deadline ? task.deadline.toLocaleDateString() : say('submission.menuPaused'),
+                }),
                 value: task.id,
             })),
         );
@@ -35,13 +45,9 @@ const taskMenu = (discordId: string, tasks: readonly Task[], start: number) => {
 
 const pickerText = (total: number, shown: number): string =>
     [
-        '✨ Please select the task(s) you want to submit:',
-        ...(total > MENU_OPTIONS
-            ? ['Each menu sends its tasks as soon as you pick. Use `/submit` again for tasks in another menu.']
-            : []),
-        ...(total > shown
-            ? [`Showing ${String(shown)} of ${String(total)} tasks. For any other, use \`/submit task:<task_name>\`.`]
-            : []),
+        say('submission.pick'),
+        ...(total > MENU_OPTIONS ? [say('submission.pickManyMenus')] : []),
+        ...(total > shown ? [say('submission.pickCut', { shown, total })] : []),
     ].join('\n');
 
 export const taskPicker = (discordId: string, tasks: readonly Task[]) => {
@@ -54,24 +60,20 @@ export const taskPicker = (discordId: string, tasks: readonly Task[]) => {
 };
 
 export const SUBMIT_REFUSALS: Wording = {
-    NO_PENDING_TASKS: () => '⚠️ No pending assignments found for this user.',
-    TASK_GONE: () => '⚠️ Task not found. It might have been already submitted or removed.',
-    TASK_NAME_UNKNOWN: ({ taskName }) => `⚠️ Task '${taskName}' not found. Use \`/tasks\` to see available tasks.`,
+    NO_PENDING_TASKS: () => say('submission.noTasks'),
+    TASK_GONE: () => say('submission.taskGone'),
+    TASK_NAME_UNKNOWN: ({ taskName }) => say('submission.taskUnknown', { name: taskName }),
 };
 
 const reviewEmbed = (discordId: string, task: Task, isLate: boolean) =>
     new EmbedBuilder()
-        .setTitle(isLate ? '⚠️ Late Submission Ready for Review! ♪' : '✨ Submission Ready for Review! ♪')
+        .setTitle(say(isLate ? 'submission.cardTitleLate' : 'submission.cardTitle'))
         .setColor(isLate ? 0xfab387 : 0x39c5bb)
-        .setDescription(
-            isLate
-                ? `<@${discordId}> has finished their task, although it was submitted after the deadline. Let's take a look~ 🎉`
-                : `Yay! <@${discordId}> has finished their task and it's ready to shine! Let's take a look at this amazing work~ 🎉`,
-        )
+        .setDescription(say(isLate ? 'submission.cardTextLate' : 'submission.cardText', { member: mention(discordId) }))
         .addFields(
-            { name: 'Task', value: taskTitle(task), inline: true },
-            { name: 'Role', value: task.roleName, inline: true },
-            { name: 'Type', value: task.taskType, inline: true },
+            { name: say('field.task'), value: taskTitle(task), inline: true },
+            { name: say('field.role'), value: task.roleName, inline: true },
+            { name: say('field.type'), value: task.taskType, inline: true },
         )
         .setTimestamp();
 
@@ -79,33 +81,23 @@ export const submissionReview = (discordId: string, task: Task, requestId: strin
     const isLate = task.status === 'LATE';
     const embed = reviewEmbed(discordId, task, isLate);
     if (isLate) {
-        embed.addFields({ name: '⏰ Original Deadline', value: dueAt(task.deadline, 'R'), inline: true });
+        embed.addFields({ name: say('submission.cardDeadline'), value: dueAt(task.deadline, 'R'), inline: true });
     }
     if (task.description) {
-        embed.addFields({ name: 'Description', value: task.description, inline: false });
+        embed.addFields({ name: say('field.description'), value: task.description, inline: false });
     }
     return { embeds: [embed], components: [decisionRow('submit', requestId)] };
 };
 
-export const submitted = (task: Task): Reply => ({
-    content: `✅ Yay! Your submission for **${taskTitle(task)}** has been sent for review! Keep up the amazing work~ ♪`,
-});
+export const submitted = (task: Task): Reply => ({ content: say('submission.sent', { task: taskTitle(task) }) });
 
 export const submissionWaiting = (task: Task): Reply =>
-    privately({
-        content: `⏳ **${taskTitle(task)}** is already waiting for review, so I didn't send it again. Hang tight~ ♪`,
-    });
+    privately({ content: say('submission.waiting', { task: taskTitle(task) }) });
 
 const pickLines = (count: number, unreachable: number, waiting: number): string[] => [
-    ...(count > 0 || waiting === 0
-        ? [`✅ Successfully sent ${String(count)} task(s) for review! Keep up the amazing work~ ♪`]
-        : []),
-    ...(waiting > 0 ? [`⏳ ${String(waiting)} task(s) already waiting for review, so I didn't send them again~`] : []),
-    ...(unreachable > 0
-        ? [
-              `⚠️ ${String(unreachable)} could not reach the approval channel and were not sent. Please try those again in a little while.`,
-          ]
-        : []),
+    ...(count > 0 || waiting === 0 ? [say('submission.picksSent', { count })] : []),
+    ...(waiting > 0 ? [say('submission.picksWaiting', { count: waiting })] : []),
+    ...(unreachable > 0 ? [say('submission.picksUnreachable', { count: unreachable })] : []),
 ];
 
 export const picksSubmitted = (count: number, unreachable: number, waiting: number) => ({

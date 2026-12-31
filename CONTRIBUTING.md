@@ -17,7 +17,8 @@ crosses a line.
 | Data layer           | `Utils/DBUtils/`, `DB/`                 | Mongoose and the schemas; no discord.js or Express                                                 |
 | Settings and runtime | `Config/`, `Runtime/`                   | No app layer                                                                                       |
 
-- Wording members see lives in `Discord/views/`, never in command or component handlers.
+- Everything Miku says is in `Config/lines/`. `Discord/views/` puts the lines into messages with `say(key, values)`; run
+  `npm run docs:lines` after changing one.
 - Services refuse with a `DomainError` code ([0003](https://sekaiapi.azaken.com/api/v1/docs/adr/0003-domain-errors.html)); each adapter turns codes into
   words.
 - Services get the time from the injected `clock`, never `Date.now()` ([0006](https://sekaiapi.azaken.com/api/v1/docs/adr/0006-injected-time.html)).
@@ -32,7 +33,8 @@ crosses a line.
 3. Put the rule in a service (`Services/`), with unit tests and fakes.
 4. Write the handler in `Discord/commands/`: read the options, call the service inside `guarded(interaction, name, …)`,
    return a view.
-5. Write the replies in `Discord/views/`, and add the command to `Discord/views/help.ts`.
+5. Add the lines it needs to `Config/lines/` and build the replies in `Discord/views/`. Add the command to the `help.`
+   lines, then run `npm run docs:lines`.
 6. Register the handler in `COMMANDS` in `Discord/router.ts`. A test fails if a registered command has no policy or no
    handler.
 7. Add a note for it in `tools/permissionsDoc.js` and run `npm run docs:permissions`.
@@ -57,7 +59,7 @@ types are checked by the app, so no migration is needed.
 ## Changing the documentation
 
 The site in `docs/` is the project's documentation; the README only points to it. Pages under `docs/api/`,
-`docs/functional/role-table.md` and `PERMISSIONS.md` are generated, so change their source instead. Check a change
+`docs/functional/role-table.md`, `docs/functional/lines.md` and `PERMISSIONS.md` are generated, so change their source instead. Check a change
 with `npm run docs:build`, which fails on a broken link, or preview it with `npx vitepress dev docs`. Diagrams are SVG
 files in `docs/diagrams/` drawn with presentation attributes only (no `style`), so the site's security policy needs no
 change.

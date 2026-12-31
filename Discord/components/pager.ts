@@ -1,6 +1,6 @@
 import { logger } from '../../Runtime/logger.ts';
 import type { PageClick, SentReply } from '../ports.ts';
-import { NO_HISTORY, pagerRow } from '../views/history.ts';
+import { noHistory, pagerRow } from '../views/history.ts';
 
 const PAGER_LIFETIME_MS = 300000;
 
@@ -41,7 +41,7 @@ export const attachPager = (
     ownerId: string,
     firstPage: Page,
     render: (page: number) => Promise<Page>,
-    { prefix = 'history', empty = NO_HISTORY }: PagerOptions = {},
+    { prefix = 'history', empty = noHistory() }: PagerOptions = {},
 ): void => {
     const collector = reply.createMessageComponentCollector({
         time: PAGER_LIFETIME_MS,

@@ -1,3 +1,4 @@
+import { say } from '../../Config/lines.ts';
 import mongoose, { type Types } from 'mongoose';
 import { DEFAULT_VISIBILITY, VISIBILITIES, type Visibility } from '../../Utils/domain/access.ts';
 import { searchGramsOf } from '../../Utils/domain/search.ts';
@@ -31,7 +32,7 @@ export interface StoredMember {
     updatedAt?: Date | undefined;
 }
 
-export const DEFAULT_DEBOARDED_MESSAGE = '✨ ~Scouted in a different SEKAI~ ✨';
+export const DEFAULT_DEBOARDED_MESSAGE = say('member.farewell');
 
 const discordSnapshotSchema = new mongoose.Schema<DiscordSnapshot>(
     {

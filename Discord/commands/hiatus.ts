@@ -4,7 +4,7 @@ import { guarded } from '../guard.ts';
 import { logAction, notify, postForApproval } from '../notifier.ts';
 import type { CommandInteraction, UserPort } from '../ports.ts';
 import * as view from '../views/hiatus.ts';
-import { APPROVAL_UNREACHABLE, refusalFor } from '../views/refusals.ts';
+import { approvalUnreachable, refusalFor } from '../views/refusals.ts';
 
 const grant = async (interaction: CommandInteraction, target: UserPort, reason: string) => {
     const { pausedCount } = await hiatusService.start(target.id, reason);
@@ -20,15 +20,15 @@ const askForHiatus = async (interaction: CommandInteraction, reason: string) => 
         channelId: interaction.channelId,
     });
     if (await postForApproval(interaction.guild, view.hiatusReview(interaction.user, reason, request.id))) {
-        return view.REQUESTED;
+        return view.requested();
     }
     await hiatusService.withdraw(request.id);
-    return APPROVAL_UNREACHABLE;
+    return approvalUnreachable();
 };
 
 const hiatus = async (interaction: CommandInteraction, target: UserPort) => {
     const reason = cleanText(interaction.options.getString('reason'), TEXT_LIMITS.reason);
-    if (!reason) return view.REASON_MISSING;
+    if (!reason) return view.reasonMissing();
     return target.id === interaction.user.id ? askForHiatus(interaction, reason) : grant(interaction, target, reason);
 };
 

@@ -6,7 +6,7 @@ import { guarded } from '../guard.ts';
 import type { CommandInteraction } from '../ports.ts';
 import { sendCard } from '../requestCards.ts';
 import { extensionRefusals, extensionRequested, extensionReview, extensionWaiting } from '../views/extension.ts';
-import { APPROVAL_UNREACHABLE, isDomainError, refusalFor } from '../views/refusals.ts';
+import { approvalUnreachable, isDomainError, refusalFor } from '../views/refusals.ts';
 import { SUBMIT_REFUSALS, submissionReview, submissionWaiting, submitted, taskPicker } from '../views/submission.ts';
 
 const targetOf = (interaction: CommandInteraction) => interaction.options.getUser('user') || interaction.user;
@@ -27,7 +27,7 @@ const submit = async (interaction: CommandInteraction, discordId: string) => {
     if (outcome.kind === 'choose') return taskPicker(discordId, outcome.tasks);
     const { task, request } = outcome;
     const asked = await sendCard(interaction.guild, outcome, submissionReview(discordId, task, request.id));
-    if (asked === 'unreachable') return APPROVAL_UNREACHABLE;
+    if (asked === 'unreachable') return approvalUnreachable();
     return asked === 'waiting' ? submissionWaiting(task) : submitted(task);
 };
 
@@ -55,7 +55,7 @@ const requestExtension = async (interaction: CommandInteraction, discordId: stri
         return refusalFor(error, extensionRefusals(currentLimits().extensionsPerTask));
     }
     const asked = await sendCard(interaction.guild, outcome, extensionReview(discordId, outcome, reason));
-    if (asked === 'unreachable') return APPROVAL_UNREACHABLE;
+    if (asked === 'unreachable') return approvalUnreachable();
     return asked === 'waiting' ? extensionWaiting(outcome.task) : extensionRequested(outcome.task);
 };
 

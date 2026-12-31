@@ -1,6 +1,6 @@
 import { logger } from '../Runtime/logger.ts';
 import type { CommandInteraction, ComponentInteraction, Payload } from './ports.ts';
-import { COMMAND_FAILED, COMPONENT_FAILED } from './views/errors.ts';
+import { commandFailed, componentFailed } from './views/errors.ts';
 import { EPHEMERAL, privately } from './views/private.ts';
 
 export const isPrivate = (payload: Payload): payload is Record<string, unknown> =>
@@ -14,7 +14,7 @@ export const answerPrivately = async (interaction: CommandInteraction, payload: 
 };
 
 export const reportCommandFailure = async (interaction: CommandInteraction): Promise<void> => {
-    const failed = privately(COMMAND_FAILED);
+    const failed = privately(commandFailed());
     try {
         if (interaction.deferred || interaction.replied) await answerPrivately(interaction, failed);
         else await interaction.reply(failed);
@@ -24,7 +24,7 @@ export const reportCommandFailure = async (interaction: CommandInteraction): Pro
 };
 
 export const reportComponentFailure = async (interaction: ComponentInteraction): Promise<void> => {
-    const failed = privately(COMPONENT_FAILED);
+    const failed = privately(componentFailed());
     try {
         if (interaction.deferred || interaction.replied) await interaction.followUp(failed);
         else await interaction.reply(failed);

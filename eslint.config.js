@@ -121,8 +121,21 @@ export default tseslint.config(
                 'error',
                 ...['Literal[value=/[^!-~]/]', 'TemplateElement[value.raw=/[^!-~]/]'].map((text) => ({
                     selector: `${text}:not(CallExpression[callee.object.name='console'] *)`,
-                    message: 'Wording members see lives in Discord/views; only ids and log lines belong here.',
+                    message: 'Wording members see lives in Config/lines; only ids and log lines belong here.',
                 })),
+            ],
+        },
+    },
+    {
+        files: ['Discord/views/**', 'Discord/definitions.ts'],
+        ignores: ['Discord/views/format.ts'],
+        rules: {
+            'no-restricted-syntax': [
+                'error',
+                ...[
+                    'Literal[value=/[^ -~\\n]|[a-z] [a-z]/i]',
+                    'TemplateElement[value.raw=/[^ -~\\n]|[a-z] [a-z]/i]',
+                ].map((selector) => ({ selector, message: 'Wording members see lives in Config/lines; use say().' })),
             ],
         },
     },

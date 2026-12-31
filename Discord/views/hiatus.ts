@@ -1,33 +1,34 @@
 import { EmbedBuilder } from 'discord.js';
+import { say } from '../../Config/lines.ts';
 import type { UserPort } from '../ports.ts';
+import { mention } from './format.ts';
 import type { Reply } from './permissions.ts';
 import { privately } from './private.ts';
 import type { Wording } from './refusals.ts';
 import { decisionRow } from './submission.ts';
 
-export const REASON_MISSING = privately({ content: '⚠️ Please provide a reason for the hiatus request.' });
+export const reasonMissing = () => privately({ content: say('hiatus.reasonMissing') });
 
 export const grantedLog = (targetId: string, authorId: string, pausedCount: number): string =>
-    `🏖️ Hiatus granted directly to <@${targetId}> by <@${authorId}>. All ${String(pausedCount)} pending task(s) paused.`;
+    say('hiatus.grantedLog', { member: mention(targetId), author: mention(authorId), count: pausedCount });
 
-export const grantedNotice = (targetId: string): string =>
-    `🌸 <@${targetId}> You've been granted hiatus! All your tasks are paused. Take the time you need and come back when you're ready~ ♪`;
+export const grantedNotice = (targetId: string): string => say('hiatus.grantedNotice', { member: mention(targetId) });
 
 export const granted = (targetId: string, pausedCount: number): Reply => ({
-    content: `✅ Hiatus granted to <@${targetId}>! All ${String(pausedCount)} pending task(s) have been paused.`,
+    content: say('hiatus.granted', { member: mention(targetId), count: pausedCount }),
 });
 
 const FOOTER_CHANNEL = /Channel: (\d+)/;
 
 export const hiatusReview = (target: UserPort, reason: string, requestId: string) => {
     const embed = new EmbedBuilder()
-        .setTitle('🏖️ Hiatus Request ♪')
+        .setTitle(say('hiatus.cardTitle'))
         .setColor(0x39c5bb)
-        .setDescription(`<@${target.id}> needs to take a little break. Taking care of yourself is important! 💖`)
+        .setDescription(say('hiatus.cardText', { member: mention(target.id) }))
         .addFields(
-            { name: 'User', value: `<@${target.id}>`, inline: true },
-            { name: 'Username', value: target.tag, inline: true },
-            { name: 'Reason', value: reason, inline: false },
+            { name: say('field.user'), value: mention(target.id), inline: true },
+            { name: say('field.username'), value: target.tag, inline: true },
+            { name: say('field.reason'), value: reason, inline: false },
         )
         .setTimestamp();
     return { embeds: [embed], components: [decisionRow('hiatus', requestId)] };
@@ -36,24 +37,28 @@ export const hiatusReview = (target: UserPort, reason: string, requestId: string
 export const requestChannelOf = (footerText: string | undefined): string | undefined =>
     footerText?.match(FOOTER_CHANNEL)?.[1];
 
-export const REQUESTED = { content: `✅ Your hiatus request has been sent for review! I hope everything is okay~ ♪` };
+export const requested = () => ({ content: say('hiatus.sent') });
 
 export const endRefusals = (targetId: string): Wording => ({
-    MEMBER_NOT_FOUND: () => '❌ User not found.',
-    NOT_ON_HIATUS: () => `⚠️ <@${targetId}> is not currently on hiatus, so there are no paused deadlines to restore.`,
+    MEMBER_NOT_FOUND: () => say('hiatus.notFound'),
+    NOT_ON_HIATUS: () => say('hiatus.notOnHiatus', { member: mention(targetId) }),
 });
 
-export const endedLog = (targetId: string, restored: number, skipped: number): string =>
-    restored === 0 && skipped === 0
-        ? `🌸 Welcome back! Ended hiatus for <@${targetId}>`
-        : `🌸 Welcome back! Ended hiatus for <@${targetId}> - restored ${String(restored)} task(s)` +
-          (skipped ? `, ${String(skipped)} still paused with no stored length` : '');
+export const endedLog = (targetId: string, restored: number, skipped: number): string => {
+    const member = mention(targetId);
+    if (skipped > 0) return say('hiatus.endedSkippedLog', { member, count: restored, skipped });
+    return restored > 0
+        ? say('hiatus.endedRestoredLog', { member, count: restored })
+        : say('hiatus.endedLog', { member });
+};
 
 export const ended = (targetId: string, restored: number, skipped: readonly string[]): Reply => {
-    if (restored === 0 && skipped.length === 0) return { content: `✅ Hiatus ended for <@${targetId}>.` };
-    let content = `✅ Hiatus ended for <@${targetId}>.\n⏰ Restarted ${String(restored)} task(s) with their full time. Welcome back! ♪`;
-    if (skipped.length) {
-        content += `\n\n⚠️ These task(s) have no stored length and are still paused — please remove them and assign them again:\n${skipped.map((name) => `• **${name}**`).join('\n')}`;
+    let content = say('hiatus.ended', { member: mention(targetId) });
+    if (restored === 0 && skipped.length === 0) return { content };
+    content += `\n${say('hiatus.endedRestarted', { count: restored })}`;
+    if (skipped.length > 0) {
+        const items = skipped.map((task) => say('hiatus.endedSkippedItem', { task }));
+        content += `\n\n${[say('hiatus.endedSkipped'), ...items].join('\n')}`;
     }
     return { content };
 };

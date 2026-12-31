@@ -19,6 +19,7 @@ npm run coverage
 | --------------------------------------------------- | ------------------------------------------------------------ | -------------------------- |
 | `PERMISSIONS.md`                                    | The permission policies and command definitions              | `npm run docs:permissions` |
 | `docs/functional/role-table.md`                     | `Config/roleTable.ts`                                        | `npm run docs:roles`       |
+| `docs/functional/lines.md`                          | `Config/lines/`                                              | `npm run docs:lines`       |
 | `docs/api/` (`openapi.json` and one page per group) | The routes and request schemas in `API/v1/docs/catalogue.ts` | `npm run docs:api`         |
 
 A test fails if a route the API serves is missing from the catalogue, or the catalogue lists one it does not serve.

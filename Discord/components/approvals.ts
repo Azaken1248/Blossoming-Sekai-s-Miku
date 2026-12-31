@@ -14,7 +14,7 @@ import type { ButtonInteraction } from '../ports.ts';
 import { reportComponentFailure } from '../privateReplies.ts';
 import * as view from '../views/approvals.ts';
 import { requestChannelOf } from '../views/hiatus.ts';
-import { HIATUS_DECISION_DENIAL, taskDecisionDenial } from '../views/permissions.ts';
+import { hiatusDecisionDenial, taskDecisionDenial } from '../views/permissions.ts';
 import { closeWith, decideTask, type Refusal } from './taskDecisions.ts';
 
 export const ownsButton = (customId: string): boolean => {
@@ -32,12 +32,12 @@ const announceHiatus = async (
     pausedCount: number,
 ): Promise<void> => {
     if (decision === 'approve') {
-        await closeWith(interaction, view.HIATUS_APPROVED);
+        await closeWith(interaction, 'hiatus', 'approve');
         await notify(interaction.guild, channelId, view.hiatusApproved(userId));
         await notifyLog(interaction.guild, view.hiatusApprovedLog(userId, pausedCount));
         logger.info({ event: 'button.done', outcome: 'hiatus.approved', memberId: userId, pausedCount });
     } else {
-        await closeWith(interaction, view.HIATUS_DENIED);
+        await closeWith(interaction, 'hiatus', 'deny');
         await notify(interaction.guild, channelId, view.hiatusDenied(userId));
         logger.info({ event: 'button.done', outcome: 'hiatus.denied', memberId: userId });
     }
@@ -50,7 +50,7 @@ const decideStoredHiatus = async (
     access: ApprovalAccess,
 ): Promise<Refusal> => {
     const found = await hiatusService.findRequest(requestId);
-    if (!found) return view.closed(interaction.message, view.HIATUS_REQUEST_GONE);
+    if (!found) return view.closed(interaction.message, view.hiatusRequestGone());
     await access.vouch('hiatus', found.discordId);
     let decided;
     try {
@@ -58,7 +58,7 @@ const decideStoredHiatus = async (
     } catch (error) {
         if (!(error instanceof DomainError && error.code === 'HIATUS_REQUEST_DECIDED')) throw error;
         logger.info({ event: 'button.duplicate', requestId });
-        return view.closed(interaction.message, view.HIATUS_ALREADY_DECIDED);
+        return view.closed(interaction.message, view.hiatusAlreadyDecided());
     }
     await announceHiatus(interaction, decision, found.discordId, found.channelId, decided.pausedCount);
     return undefined;
@@ -80,7 +80,7 @@ const decideFooterHiatus = async (
 };
 
 const denial = (action: ApprovalAction, type: string) =>
-    action === 'hiatus' ? HIATUS_DECISION_DENIAL : taskDecisionDenial(action, type === 'deny' ? 'deny' : 'approve');
+    action === 'hiatus' ? hiatusDecisionDenial() : taskDecisionDenial(action, type === 'deny' ? 'deny' : 'approve');
 
 const expire = async (interaction: ButtonInteraction, lifetimeMs: number): Promise<void> => {
     logger.info({ event: 'button.expired', postedAt: new Date(interaction.message.createdTimestamp).toISOString() });
@@ -106,7 +106,7 @@ const decide = async (interaction: ButtonInteraction, [action = '', type = '', i
     await interaction.deferUpdate();
     if (!isDecision(type)) return undefined;
     if (action !== 'hiatus') return decideTask(interaction, action, type, id, access);
-    if (id === undefined) return view.closed(interaction.message, view.HIATUS_REQUEST_GONE);
+    if (id === undefined) return view.closed(interaction.message, view.hiatusRequestGone());
     return isObjectIdText(id)
         ? decideStoredHiatus(interaction, type, id, access)
         : decideFooterHiatus(interaction, type, id, access);

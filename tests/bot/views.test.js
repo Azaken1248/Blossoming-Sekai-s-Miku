@@ -13,6 +13,7 @@ import {
     paged,
     spreadFields,
 } from '../../Discord/views/format.ts';
+import { taskRefusal } from '../../Discord/views/approvals.ts';
 
 const frame = () => new EmbedBuilder().setTitle('T').setDescription('D').setFooter({ text: 'F' });
 
@@ -172,4 +173,9 @@ describe('command definitions compared with what Discord holds', () => {
             false,
         );
     });
+});
+
+test('a refusal with no words of its own on a request card is left to the general error', () => {
+    assert.equal(taskRefusal('TASK_RESOLVED'), '⚠️ That task has already been resolved.');
+    assert.equal(taskRefusal('STORE_BROKEN'), undefined);
 });

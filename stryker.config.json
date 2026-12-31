@@ -8,6 +8,7 @@
     "Config/**/*.ts",
     "!Config/loadEnv.ts",
     "!Config/start.ts",
+    "!Config/lines/*.ts",
     "Runtime/**/*.ts"
   ],
   "tap": {

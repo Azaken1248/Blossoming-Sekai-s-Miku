@@ -26,7 +26,7 @@ const freePages =
 const checkEveryone = async (interaction: CommandInteraction): Promise<Answer | undefined> => {
     const { active, onHiatus } = await memberService.freeMembers();
     const everyone = [...active, ...onHiatus];
-    if (everyone.length === 0) return view.EVERYONE_BUSY;
+    if (everyone.length === 0) return view.everyoneBusy();
     const render = freePages(everyone);
     const first = await render(0);
     if (first.totalPages === 1) return { embeds: first.embeds };
@@ -35,7 +35,7 @@ const checkEveryone = async (interaction: CommandInteraction): Promise<Answer | 
         components: [pagerRow({ previousDisabled: true }, view.FREE_PAGER)],
         fetchReply: true,
     });
-    attachPager(reply, interaction.user.id, first, render, { prefix: view.FREE_PAGER, empty: view.EVERYONE_BUSY });
+    attachPager(reply, interaction.user.id, first, render, { prefix: view.FREE_PAGER, empty: view.everyoneBusy() });
     return undefined;
 };
 
@@ -46,7 +46,7 @@ const checkFree = async (interaction: CommandInteraction, target: AvatarUser | n
         if (target && isDomainError(error, 'MEMBER_NOT_FOUND')) return view.notFound(target.id);
         if (target && isDomainError(error, 'MEMBER_DEBOARDED')) return view.deboarded(target.id);
         logger.error({ event: 'checkfree.failed', err: error });
-        return view.AVAILABILITY_FAILED;
+        return view.availabilityFailed();
     }
 };
 

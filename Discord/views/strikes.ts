@@ -1,19 +1,19 @@
 import { EmbedBuilder } from 'discord.js';
+import { say } from '../../Config/lines.ts';
 import type { StrikePage, StrikeResult } from '../../Services/strikeService.ts';
 import { formatStrikes } from '../../Utils/domain/strikes.ts';
-import { listFields } from './format.ts';
+import { listFields, mention } from './format.ts';
 import { rolesKeptNote } from './notifier.ts';
 import type { Reply } from './permissions.ts';
 import { privately } from './private.ts';
 import type { Wording } from './refusals.ts';
 
 export const strikeRefusals = (targetId: string): Wording => ({
-    MEMBER_NOT_FOUND: () =>
-        `❌ <@${targetId}> isn't onboarded yet, so their strikes can't change. An owner can add them with \`/onboard\`~`,
+    MEMBER_NOT_FOUND: () => say('strike.notOnboarded', { member: mention(targetId) }),
 });
 
 export const strikeAddedLog = (targetId: string, reason: string | null): string =>
-    `⚡ Added strike to <@${targetId}>. Reason: ${String(reason)}`;
+    say('strike.addedLog', { member: mention(targetId), reason: String(reason) });
 
 interface RolesOutcome {
     readonly dmFailed: boolean;
@@ -27,49 +27,43 @@ export const strikeAdded = (
     { dmFailed, failed }: RolesOutcome,
     limit: number,
 ): Reply => {
+    const member = mention(targetId);
     const outcome = changed
-        ? `⛔ Strike added to <@${targetId}>.\nReason: **${String(reason)}**\nTotal: **${formatStrikes(strikes, limit)}**`
-        : `ℹ️ <@${targetId}> is already at the maximum of ${String(limit)} strikes, so nothing was added.`;
-    const kept = failed ? `\n⚠️ ${rolesKeptNote}` : '';
-    const undelivered = dmFailed ? `\n📭 I couldn't DM <@${targetId}> about losing their crew roles.` : '';
+        ? say('strike.added', { member, reason: String(reason), strikes: formatStrikes(strikes, limit) })
+        : say('strike.atLimit', { member, limit });
+    const kept = failed ? `\n${say('strike.addedRolesKept', { advice: rolesKeptNote() })}` : '';
+    const undelivered = dmFailed ? `\n${say('strike.dmFailed', { member })}` : '';
     const reply = { content: `${outcome}${kept}${undelivered}` };
     return changed ? reply : privately(reply);
 };
 
-export const strikeRemovedLog = (targetId: string): string =>
-    `✨ Removed strike from <@${targetId}> - Great improvement!`;
+export const strikeRemovedLog = (targetId: string): string => say('strike.removedLog', { member: mention(targetId) });
 
-export const strikeRemoved = (targetId: string, { strikes, changed }: StrikeResult, limit: number): Reply =>
-    changed
-        ? { content: `✅ Strike removed for <@${targetId}>.\nTotal: **${formatStrikes(strikes, limit)}**` }
-        : privately({ content: `ℹ️ <@${targetId}> has no strikes, so there was nothing to remove.` });
-
-export const UNKNOWN_STRIKE_ACTION = privately({
-    content: '⚠️ Unknown strike action. Use `add`, `remove` or `list`.',
-});
-
-export const NO_STRIKES = {
-    content: '✨ Wonderful news! No one currently has any strikes. Everyone is doing amazing work! ♪',
+export const strikeRemoved = (targetId: string, { strikes, changed }: StrikeResult, limit: number): Reply => {
+    const member = mention(targetId);
+    return changed
+        ? { content: say('strike.removed', { member, strikes: formatStrikes(strikes, limit) }) }
+        : privately({ content: say('strike.none', { member }) });
 };
 
-const strikeFrame = () =>
-    new EmbedBuilder()
-        .setTitle('⚠️ active Strikes List')
-        .setColor(0xff6b6b)
-        .setDescription(`Here is the list of users with active strikes.\nLet's do our best to clear them!`)
-        .setFooter({ text: 'Keep doing your best everyone! ♪' })
-        .setTimestamp();
+export const unknownStrikeAction = () => privately({ content: say('strike.unknownAction') });
+
+export const noStrikes = () => ({ content: say('strike.listEmpty') });
 
 export const STRIKES_PAGER = 'strikes';
 
 export const strikePage = ({ members, page, totalPages, total }: StrikePage) =>
-    strikeFrame()
-        .setFooter({
-            text: `Page ${String(page + 1)}/${String(totalPages)} | ${String(total)} member(s) with strikes | Keep doing your best everyone! ♪`,
-        })
+    new EmbedBuilder()
+        .setTitle(say('strike.listTitle'))
+        .setColor(0xff6b6b)
+        .setDescription(say('strike.listText'))
+        .setFooter({ text: say('strike.listFooter', { page: page + 1, pages: totalPages, total }) })
+        .setTimestamp()
         .addFields(
             listFields(
-                'Members',
-                members.map((member) => `• <@${member.discordId}>: **${String(member.strikes)}** strike(s)`),
+                say('strike.listMembers'),
+                members.map(({ discordId, strikes }) =>
+                    say('strike.listMember', { member: mention(discordId), count: strikes }),
+                ),
             ),
         );

@@ -1,47 +1,48 @@
 import { EmbedBuilder } from 'discord.js';
+import { say } from '../../Config/lines.ts';
 
-export const CHECKING = 'Checking connection... ♪';
+export const checking = (): string => say('ping.checking');
 
 const speed = (latency: number): string => {
-    if (latency < 200) return '✨ Excellent!';
-    return latency < 400 ? '👍 Good!' : '⚠️ A bit slow...';
+    if (latency < 200) return say('ping.fast');
+    return say(latency < 400 ? 'ping.good' : 'ping.slow');
 };
 
 export const ping = (latency: number) => ({
     embeds: [
         new EmbedBuilder()
-            .setTitle('🎤 Connection Check!')
+            .setTitle(say('ping.title'))
             .setColor(0x39c5bb)
-            .setDescription(`Looks like I'm responding just fine! Everything's working smoothly~`)
+            .setDescription(say('ping.text'))
             .addFields(
-                { name: 'Response Time', value: `${String(latency)}ms`, inline: true },
-                { name: 'Status', value: speed(latency), inline: true },
+                { name: say('ping.time'), value: say('ping.timeValue', { ms: latency }), inline: true },
+                { name: say('field.status'), value: speed(latency), inline: true },
             )
-            .setFooter({ text: 'Ready to help anytime!' })
+            .setFooter({ text: say('ping.footer') })
             .setTimestamp(),
     ],
 });
 
 export const uptime = (uptimeMs: number) => {
     const totalSeconds = Math.floor(uptimeMs / 1000);
-    const days = String(Math.floor(totalSeconds / 86400));
-    const hours = String(Math.floor(totalSeconds / 3600) % 24);
-    const minutes = String(Math.floor(totalSeconds / 60) % 60);
+    const days = Math.floor(totalSeconds / 86400);
+    const hours = Math.floor(totalSeconds / 3600) % 24;
+    const minutes = Math.floor(totalSeconds / 60) % 60;
     return {
         embeds: [
             new EmbedBuilder()
-                .setTitle('🎵 How Long Have I Been Here?')
+                .setTitle(say('uptime.title'))
                 .setColor(0x39c5bb)
-                .setDescription(`I've been working hard for this SEKAI! Let's keep the momentum going~`)
+                .setDescription(say('uptime.text'))
                 .addFields(
                     {
-                        name: 'Time Online',
-                        value: `**${days}** days, **${hours}** hours, **${minutes}** minutes`,
+                        name: say('uptime.time'),
+                        value: say('uptime.timeValue', { days, hours, minutes }),
                         inline: false,
                     },
-                    { name: 'Status', value: '💚 Running strong!', inline: false },
+                    { name: say('field.status'), value: say('uptime.status'), inline: false },
                 )
-                .setFooter({ text: "Always here to support everyone's creative journey!" })
+                .setFooter({ text: say('uptime.footer') })
                 .setTimestamp(),
         ],
     };

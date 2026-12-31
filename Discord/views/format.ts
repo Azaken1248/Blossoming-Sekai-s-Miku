@@ -1,14 +1,17 @@
 import type { EmbedBuilder } from 'discord.js';
+import { say } from '../../Config/lines.ts';
 
 export const unix = (date: Date | null): number => Math.round(Number(date) / 1000);
 
-export const PAUSED_DEADLINE = 'Paused (On Hiatus), full time restarts on return';
+export const mention = (discordId: string): string => `<@${discordId}>`;
+
+export const pausedDeadline = (): string => say('task.paused');
 
 export const dueAt = (deadline: Date | null, style: 'F' | 'R'): string =>
-    deadline ? `<t:${String(unix(deadline))}:${style}>` : PAUSED_DEADLINE;
+    deadline ? `<t:${String(unix(deadline))}:${style}>` : pausedDeadline();
 
 export const dueFull = (deadline: Date | null): string =>
-    deadline ? `${dueAt(deadline, 'F')} (${dueAt(deadline, 'R')})` : PAUSED_DEADLINE;
+    deadline ? `${dueAt(deadline, 'F')} (${dueAt(deadline, 'R')})` : pausedDeadline();
 
 export const localDate = (date: Date | null): string => new Date(Number(date)).toLocaleDateString();
 
@@ -49,7 +52,7 @@ export const listWithin = (lines: readonly string[], limit: number): string => {
         shown.push(line);
     }
     const hidden = lines.length - shown.length;
-    return [...shown, ...(hidden > 0 ? [`…and ${String(hidden)} more. See them all with \`/tasks\``] : [])].join('\n');
+    return [...shown, ...(hidden > 0 ? [say('list.more', { count: hidden })] : [])].join('\n');
 };
 
 export interface Field {
@@ -59,7 +62,7 @@ export interface Field {
 }
 
 export const listFields = (name: string, lines: readonly string[]): Field[] =>
-    chunkLines(lines).map((value, index) => ({ name: index === 0 ? name : `${name} (Cont.)`, value }));
+    chunkLines(lines).map((value, index) => ({ name: index === 0 ? name : say('list.continued', { name }), value }));
 
 const embedLength = ({ data }: EmbedBuilder): number =>
     (data.title?.length ?? 0) +

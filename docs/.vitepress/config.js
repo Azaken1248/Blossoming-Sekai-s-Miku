@@ -36,6 +36,7 @@ export default defineConfig({
                 ['Hiatus', 'hiatus'],
                 ['Profiles and cards', 'profiles'],
                 ['History and analytics', 'history'],
+                ["Miku's lines", 'lines'],
             ]),
             section('Architecture', '/architecture', [
                 ['Overview', 'overview'],

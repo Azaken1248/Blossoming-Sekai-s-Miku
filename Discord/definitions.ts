@@ -1,39 +1,39 @@
 import { SlashCommandBuilder, type SlashCommandOptionsOnlyBuilder } from 'discord.js';
+import { say } from '../Config/lines.ts';
 import { TEXT_LIMITS } from '../Utils/domain/text.ts';
 import { MAX_SEARCH_LENGTH } from '../Utils/domain/search.ts';
-
-export const ROLE_HINTS = {
-    assign: "Role: the member's own roles come first; type to search the others",
-    bulkassign: 'Role: type to search every role',
-} as const;
-
-export const TASK_HINT = 'Task type for the chosen role (or Custom); type to search';
 
 const withTaskOptions = (command: SlashCommandBuilder | SlashCommandOptionsOnlyBuilder, roleHint: string) =>
     command
         .addStringOption((o) => o.setName('role').setDescription(roleHint).setRequired(true).setAutocomplete(true))
-        .addStringOption((o) => o.setName('task').setDescription(TASK_HINT).setRequired(true).setAutocomplete(true))
         .addStringOption((o) =>
-            o.setName('name').setDescription('Task name').setRequired(false).setMaxLength(TEXT_LIMITS.taskName),
+            o.setName('task').setDescription(say('option.assignTask')).setRequired(true).setAutocomplete(true),
+        )
+        .addStringOption((o) =>
+            o
+                .setName('name')
+                .setDescription(say('option.assignName'))
+                .setRequired(false)
+                .setMaxLength(TEXT_LIMITS.taskName),
         )
         .addStringOption((o) =>
             o
                 .setName('description')
-                .setDescription('Task description')
+                .setDescription(say('option.assignDescription'))
                 .setRequired(false)
                 .setMaxLength(TEXT_LIMITS.description),
         )
         .addIntegerOption((o) =>
             o
                 .setName('duration_days')
-                .setDescription('Duration in days (ONLY for Custom tasks)')
+                .setDescription(say('option.assignDurationDays'))
                 .setRequired(false)
                 .setMinValue(1),
         )
         .addIntegerOption((o) =>
             o
                 .setName('extension_days')
-                .setDescription('Extension days (ONLY for Custom tasks)')
+                .setDescription(say('option.assignExtensionDays'))
                 .setRequired(false)
                 .setMinValue(1),
         );
@@ -41,141 +41,154 @@ const withTaskOptions = (command: SlashCommandBuilder | SlashCommandOptionsOnlyB
 const assignCommand = withTaskOptions(
     new SlashCommandBuilder()
         .setName('assign')
-        .setDescription('Assign task')
-        .addUserOption((o) => o.setName('user').setDescription('User').setRequired(true)),
-    ROLE_HINTS.assign,
+        .setDescription(say('command.assign'))
+        .addUserOption((o) => o.setName('user').setDescription(say('option.user')).setRequired(true)),
+    say('option.assignRole'),
 );
 
 const bulkAssignCommand = withTaskOptions(
-    new SlashCommandBuilder().setName('bulkassign').setDescription('Assign task to multiple users'),
-    ROLE_HINTS.bulkassign,
+    new SlashCommandBuilder().setName('bulkassign').setDescription(say('command.bulkassign')),
+    say('option.bulkassignRole'),
 );
 
 const OTHER_COMMANDS = [
     new SlashCommandBuilder()
         .setName('submit')
-        .setDescription('Complete task')
-        .addUserOption((o) => o.setName('user').setDescription('User').setRequired(false))
-        .addStringOption((o) =>
-            o.setName('task').setDescription('Task name (use /tasks to see list)').setRequired(false),
-        ),
+        .setDescription(say('command.submit'))
+        .addUserOption((o) => o.setName('user').setDescription(say('option.user')).setRequired(false))
+        .addStringOption((o) => o.setName('task').setDescription(say('option.submitTask')).setRequired(false)),
     new SlashCommandBuilder()
         .setName('extension')
-        .setDescription('Request extension')
+        .setDescription(say('command.extension'))
         .addStringOption((o) =>
             o
                 .setName('reason')
-                .setDescription('Reason for extension')
+                .setDescription(say('option.extensionReason'))
                 .setRequired(true)
                 .setMaxLength(TEXT_LIMITS.reason),
         )
-        .addUserOption((o) => o.setName('user').setDescription('User').setRequired(false))
-        .addStringOption((o) => o.setName('task').setDescription('Task name').setRequired(false)),
+        .addUserOption((o) => o.setName('user').setDescription(say('option.user')).setRequired(false))
+        .addStringOption((o) => o.setName('task').setDescription(say('option.extensionTask')).setRequired(false)),
     new SlashCommandBuilder()
         .setName('profile')
-        .setDescription('View profile')
-        .addUserOption((o) => o.setName('user').setDescription('User').setRequired(false)),
+        .setDescription(say('command.profile'))
+        .addUserOption((o) => o.setName('user').setDescription(say('option.user')).setRequired(false)),
     new SlashCommandBuilder()
         .setName('card')
-        .setDescription('View ID card (like the website card)')
-        .addUserOption((o) =>
-            o.setName('user').setDescription('User (leave blank for your own card)').setRequired(false),
-        ),
+        .setDescription(say('command.card'))
+        .addUserOption((o) => o.setName('user').setDescription(say('option.cardUser')).setRequired(false)),
     new SlashCommandBuilder()
         .setName('visibility')
-        .setDescription('See or change who can view your profile on the website')
+        .setDescription(say('command.visibility'))
         .addStringOption((o) =>
             o
                 .setName('setting')
-                .setDescription('Leave blank to see your current setting')
-                .addChoices({ name: 'Public', value: 'public' }, { name: 'Private', value: 'private' })
+                .setDescription(say('option.visibilitySetting'))
+                .addChoices(
+                    { name: say('choice.public'), value: 'public' },
+                    { name: say('choice.private'), value: 'private' },
+                )
                 .setRequired(false),
         ),
     new SlashCommandBuilder()
         .setName('strike')
-        .setDescription('Manage strikes')
-        .addSubcommand((s) => s.setName('list').setDescription('List all users with strikes'))
+        .setDescription(say('command.strike'))
+        .addSubcommand((s) => s.setName('list').setDescription(say('command.strikeList')))
         .addSubcommand((s) =>
             s
                 .setName('add')
-                .setDescription('Add Strike')
-                .addUserOption((o) => o.setName('user').setDescription('User').setRequired(true))
+                .setDescription(say('command.strikeAdd'))
+                .addUserOption((o) => o.setName('user').setDescription(say('option.user')).setRequired(true))
                 .addStringOption((o) =>
-                    o.setName('reason').setDescription('Reason').setRequired(true).setMaxLength(TEXT_LIMITS.reason),
+                    o
+                        .setName('reason')
+                        .setDescription(say('option.strikeReason'))
+                        .setRequired(true)
+                        .setMaxLength(TEXT_LIMITS.reason),
                 ),
         )
         .addSubcommand((s) =>
             s
                 .setName('remove')
-                .setDescription('Remove Strike')
-                .addUserOption((o) => o.setName('user').setDescription('User').setRequired(true)),
+                .setDescription(say('command.strikeRemove'))
+                .addUserOption((o) => o.setName('user').setDescription(say('option.user')).setRequired(true)),
         ),
     new SlashCommandBuilder()
         .setName('onboard')
-        .setDescription('Onboard a new user')
-        .addUserOption((o) => o.setName('user').setDescription('User').setRequired(true)),
+        .setDescription(say('command.onboard'))
+        .addUserOption((o) => o.setName('user').setDescription(say('option.user')).setRequired(true)),
     new SlashCommandBuilder()
         .setName('deboard')
-        .setDescription('Safely deboard a user')
-        .addUserOption((o) => o.setName('user').setDescription('User').setRequired(true))
+        .setDescription(say('command.deboard'))
+        .addUserOption((o) => o.setName('user').setDescription(say('option.user')).setRequired(true))
         .addStringOption((o) =>
             o
                 .setName('message')
-                .setDescription('Custom deboard message (optional)')
+                .setDescription(say('option.deboardMessage'))
                 .setRequired(false)
                 .setMaxLength(TEXT_LIMITS.deboardMessage),
         ),
     new SlashCommandBuilder()
         .setName('removetask')
-        .setDescription('Remove a task from a user (managers and owners)')
-        .addUserOption((o) => o.setName('user').setDescription('User').setRequired(true))
-        .addStringOption((o) => o.setName('task').setDescription('Task name or type').setRequired(true)),
+        .setDescription(say('command.removetask'))
+        .addUserOption((o) => o.setName('user').setDescription(say('option.user')).setRequired(true))
+        .addStringOption((o) => o.setName('task').setDescription(say('option.removetaskTask')).setRequired(true)),
     new SlashCommandBuilder()
         .setName('hiatus')
-        .setDescription('Request or grant hiatus')
+        .setDescription(say('command.hiatus'))
         .addStringOption((o) =>
-            o.setName('reason').setDescription('Reason for hiatus').setRequired(true).setMaxLength(TEXT_LIMITS.reason),
+            o
+                .setName('reason')
+                .setDescription(say('option.hiatusReason'))
+                .setRequired(true)
+                .setMaxLength(TEXT_LIMITS.reason),
         )
-        .addUserOption((o) =>
-            o.setName('user').setDescription('User (owners only - grants directly)').setRequired(false),
-        ),
+        .addUserOption((o) => o.setName('user').setDescription(say('option.hiatusUser')).setRequired(false)),
     new SlashCommandBuilder()
         .setName('endhiatus')
-        .setDescription('End hiatus (leave blank to end your own)')
-        .addUserOption((o) => o.setName('user').setDescription('User (optional)').setRequired(false)),
+        .setDescription(say('command.endhiatus'))
+        .addUserOption((o) => o.setName('user').setDescription(say('option.endhiatusUser')).setRequired(false)),
     new SlashCommandBuilder()
         .setName('tasks')
-        .setDescription('View detailed tasks')
-        .addUserOption((o) => o.setName('user').setDescription('User').setRequired(false)),
+        .setDescription(say('command.tasks'))
+        .addUserOption((o) => o.setName('user').setDescription(say('option.user')).setRequired(false)),
     new SlashCommandBuilder()
         .setName('history')
-        .setDescription('View task history')
-        .addUserOption((o) => o.setName('user').setDescription('Filter by user').setRequired(false))
+        .setDescription(say('command.history'))
+        .addUserOption((o) => o.setName('user').setDescription(say('option.historyUser')).setRequired(false))
         .addStringOption((o) =>
-            o.setName('task').setDescription('Filter by task name').setRequired(false).setMaxLength(MAX_SEARCH_LENGTH),
+            o
+                .setName('task')
+                .setDescription(say('option.historyTask'))
+                .setRequired(false)
+                .setMaxLength(MAX_SEARCH_LENGTH),
         )
         .addStringOption((o) =>
             o
                 .setName('status')
-                .setDescription('Filter by status')
+                .setDescription(say('option.historyStatus'))
                 .addChoices(
-                    { name: 'Pending', value: 'PENDING' },
-                    { name: 'Completed', value: 'COMPLETED' },
-                    { name: 'Late', value: 'LATE' },
-                    { name: 'Excused', value: 'EXCUSED' },
+                    { name: say('choice.pending'), value: 'PENDING' },
+                    { name: say('choice.completed'), value: 'COMPLETED' },
+                    { name: say('choice.late'), value: 'LATE' },
+                    { name: say('choice.excused'), value: 'EXCUSED' },
                 )
                 .setRequired(false),
         )
         .addStringOption((o) =>
-            o.setName('role').setDescription('Filter by role name').setRequired(false).setMaxLength(MAX_SEARCH_LENGTH),
+            o
+                .setName('role')
+                .setDescription(say('option.historyRole'))
+                .setRequired(false)
+                .setMaxLength(MAX_SEARCH_LENGTH),
         ),
     new SlashCommandBuilder()
         .setName('checkfree')
-        .setDescription('Check who has no active tasks or check a specific user')
-        .addUserOption((o) => o.setName('user').setDescription('Check a specific user').setRequired(false)),
-    new SlashCommandBuilder().setName('help').setDescription('Show all available commands'),
-    new SlashCommandBuilder().setName('ping').setDescription('Check bot response time'),
-    new SlashCommandBuilder().setName('uptime').setDescription('Check how long the bot has been running'),
+        .setDescription(say('command.checkfree'))
+        .addUserOption((o) => o.setName('user').setDescription(say('option.checkfreeUser')).setRequired(false)),
+    new SlashCommandBuilder().setName('help').setDescription(say('command.help')),
+    new SlashCommandBuilder().setName('ping').setDescription(say('command.ping')),
+    new SlashCommandBuilder().setName('uptime').setDescription(say('command.uptime')),
 ];
 
 export const commandDefinitions = () => [assignCommand, bulkAssignCommand, ...OTHER_COMMANDS].map((c) => c.toJSON());

@@ -5,12 +5,7 @@ import { commandDefinitions } from '../Discord/definitions.ts';
 import { refusalFor } from '../Discord/views/refusals.ts';
 import { DomainError } from '../Utils/domain/errors.ts';
 import { COMMANDS } from '../Discord/router.ts';
-import {
-    HIATUS_DECISION_DENIAL,
-    commandDenial,
-    notOnboarded,
-    taskDecisionDenial,
-} from '../Discord/views/permissions.ts';
+import { hiatusDecisionDenial, commandDenial, notOnboarded, taskDecisionDenial } from '../Discord/views/permissions.ts';
 import {
     APPROVAL_POLICY,
     COMMAND_POLICY,
@@ -80,7 +75,7 @@ test('has wording for every refusal a policy can produce', () => {
     for (const action of Object.keys(APPROVAL_POLICY).filter((name) => name !== 'hiatus')) {
         for (const decision of ['approve', 'deny']) assert.ok(taskDecisionDenial(action, decision).content);
     }
-    assert.ok(HIATUS_DECISION_DENIAL.content);
+    assert.ok(hiatusDecisionDenial().content);
 });
 
 test('falls back to a generic denial for a command without its own wording', () => {
