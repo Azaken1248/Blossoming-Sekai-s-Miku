@@ -78,7 +78,7 @@ const strikesPage = async (requested: number): Promise<Page> => {
 
 const listStrikes = async (interaction: CommandInteraction): Promise<Answer | undefined> => {
     const first = await strikesPage(0);
-    if (first.totalPages === 0) return strikes.NO_STRIKES;
+    if (first.totalPages === 0) return strikes.noStrikes();
     if (first.totalPages === 1) return { embeds: first.embeds };
     const reply = await interaction.editReply({
         embeds: first.embeds,
@@ -87,7 +87,7 @@ const listStrikes = async (interaction: CommandInteraction): Promise<Answer | un
     });
     attachPager(reply, interaction.user.id, first, strikesPage, {
         prefix: strikes.STRIKES_PAGER,
-        empty: strikes.NO_STRIKES,
+        empty: strikes.noStrikes(),
     });
     return undefined;
 };
@@ -99,7 +99,7 @@ const STRIKE_ACTIONS: Partial<Record<string, (interaction: CommandInteraction) =
 
 const changeStrikes = async (interaction: CommandInteraction, subcommand: string) => {
     const change = Object.hasOwn(STRIKE_ACTIONS, subcommand) ? STRIKE_ACTIONS[subcommand] : undefined;
-    if (!change) return strikes.UNKNOWN_STRIKE_ACTION;
+    if (!change) return strikes.unknownStrikeAction();
     try {
         return await change(interaction);
     } catch (error) {

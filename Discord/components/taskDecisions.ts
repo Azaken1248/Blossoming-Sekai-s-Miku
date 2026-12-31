@@ -19,13 +19,13 @@ type TaskAction = Exclude<ApprovalAction, 'hiatus'>;
 
 const KIND_OF: Record<TaskAction, TaskRequestKind> = { submit: 'submission', extension: 'extension' };
 
-export const closeWith = (interaction: ButtonInteraction, outcome: string) =>
-    interaction.editReply(view.closed(interaction.message, view.decidedBy(outcome, interaction.user.id)));
+export const closeWith = (interaction: ButtonInteraction, kind: view.Decidable, decision: HiatusDecision) =>
+    interaction.editReply(view.closed(interaction.message, view.decided(kind, decision, interaction.user.id)));
 
 const approveSubmission = async (interaction: ButtonInteraction, asked: AskedApproval): Promise<void> => {
     const { task } = asked;
     const approved = await approvalService.approveSubmission(asked, interaction.user.id);
-    await closeWith(interaction, view.SUBMISSION_APPROVED);
+    await closeWith(interaction, 'submission', 'approve');
     await notify(interaction.guild, task.submissionChannelId, view.submissionApproved(task));
     await notifyLog(interaction.guild, view.submissionApprovedLog(task, approved, currentLimits().strikes));
     logger.info({ event: 'button.done', outcome: 'submission.approved', taskId: task.id, strikes: approved.strikes });
@@ -35,7 +35,7 @@ const approveExtension = async (interaction: ButtonInteraction, asked: AskedAppr
     const { task } = asked;
     const approved = await approvalService.approveExtension(asked, interaction.user.id);
     const ts = String(Math.round(approved.deadline.getTime() / 1000));
-    await closeWith(interaction, view.EXTENSION_APPROVED);
+    await closeWith(interaction, 'extension', 'approve');
     await notify(interaction.guild, task.submissionChannelId, view.extensionApproved(task, ts));
     await notifyLog(interaction.guild, view.extensionApprovedLog(task, ts));
     logger.info({
@@ -50,7 +50,7 @@ const approveExtension = async (interaction: ButtonInteraction, asked: AskedAppr
 const denyTask = async (interaction: ButtonInteraction, kind: TaskRequestKind, asked: AskedApproval): Promise<void> => {
     const { task } = asked;
     await approvalService.deny(kind, asked, interaction.user.id);
-    await closeWith(interaction, view.deniedOutcome(kind));
+    await closeWith(interaction, kind, 'deny');
     await notify(interaction.guild, task.submissionChannelId, view.taskDenied(kind, task));
     logger.info({ event: 'button.done', outcome: `${kind}.denied`, taskId: task.id });
 };
@@ -77,7 +77,7 @@ const refusalText = (error: unknown): string | undefined => {
     if (!(error instanceof DomainError)) return undefined;
     const { code } = error as DomainError;
     logger.info({ event: 'button.refused', code });
-    return view.TASK_REFUSALS[code];
+    return view.taskRefusal(code);
 };
 
 const refused = async (
@@ -107,7 +107,7 @@ export const decideTask = async (
     if (request && request.status !== 'pending') return alreadySettled(interaction, request);
     if (!task) {
         logger.info({ event: 'button.task_missing', id });
-        return closeUnanswered(interaction, request, view.TASK_NOT_FOUND);
+        return closeUnanswered(interaction, request, view.taskNotFound());
     }
     logger.debug({ event: 'button.task_found', taskId: task.id, memberId: task.discordUserId });
     await access.vouch(action, task.discordUserId);

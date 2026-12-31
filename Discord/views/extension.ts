@@ -1,9 +1,10 @@
 import { EmbedBuilder } from 'discord.js';
+import { say } from '../../Config/lines.ts';
 import type { ExtensionOutcome } from '../../Services/extensionService.ts';
 import { taskTitle } from '../../Utils/domain/assignments.ts';
 import { msToDays } from '../../Utils/domain/extensions.ts';
 import type { Task } from '../../Utils/domain/model.ts';
-import { dueAt, listWithin } from './format.ts';
+import { dueAt, listWithin, mention } from './format.ts';
 import type { Reply } from './permissions.ts';
 import { privately } from './private.ts';
 import type { Wording } from './refusals.ts';
@@ -11,23 +12,19 @@ import { decisionRow } from './submission.ts';
 
 const TASK_LIST_LIMIT = 1700;
 
-export const PAUSED_REFUSAL =
-    '⚠️ This task is paused while you are on hiatus, so it has no deadline to extend. Its full time restarts when you return~ ♪';
-
 export const extensionRefusals = (perTask: number): Wording => ({
-    ALREADY_EXTENDED: () => `⚠️ This task has already been extended the maximum number of times (${String(perTask)}).`,
-    CONFIG_MISSING_ROLE: (_details, { message }) => `⚠️ Configuration error: ${message}. Please contact an admin.`,
-    NO_PENDING_TASKS: () => '⚠️ No pending assignments found.',
-    REASON_REQUIRED: () => '⚠️ Please provide a reason for the extension request.',
+    ALREADY_EXTENDED: () => say('extension.used', { limit: perTask }),
+    CONFIG_MISSING_ROLE: (_details, { message }) => say('error.settings', { problem: message }),
+    NO_PENDING_TASKS: () => say('extension.noTasks'),
+    REASON_REQUIRED: () => say('extension.reasonMissing'),
     TASK_AMBIGUOUS: ({ tasks }) => {
-        const taskList = listWithin(
-            tasks.map((task) => `• **${taskTitle(task)}** (${task.roleName})`),
-            TASK_LIST_LIMIT,
+        const items = tasks.map((task) =>
+            say('extension.whichTaskItem', { task: taskTitle(task), role: task.roleName }),
         );
-        return `⚠️ Please specify which task:\n${taskList}\n\nUse: \`/extension task:<task_name> reason:<reason>\``;
+        return say('extension.whichTask', { tasks: listWithin(items, TASK_LIST_LIMIT) });
     },
-    TASK_NAME_UNKNOWN: ({ taskName }) => `⚠️ Task '${taskName}' not found.`,
-    TASK_PAUSED: () => PAUSED_REFUSAL,
+    TASK_NAME_UNKNOWN: ({ taskName }) => say('extension.taskUnknown', { name: taskName }),
+    TASK_PAUSED: () => say('extension.paused'),
 });
 
 export const extensionReview = (
@@ -36,27 +33,27 @@ export const extensionReview = (
     reason: string,
 ) => {
     const embed = new EmbedBuilder()
-        .setTitle('🌸 Extension Request ♪')
+        .setTitle(say('extension.cardTitle'))
         .setColor(0x39c5bb)
-        .setDescription(
-            `<@${discordId}> needs a bit more time to make something truly special! Everyone deserves the time to do their best~ ✨`,
-        )
+        .setDescription(say('extension.cardText', { member: mention(discordId) }))
         .addFields(
-            { name: 'Task', value: taskTitle(task), inline: true },
-            { name: 'Role', value: task.roleName, inline: true },
-            { name: 'Extension', value: `${String(msToDays(extensionMs))} days`, inline: true },
-            { name: 'Current Deadline', value: dueAt(task.deadline, 'F'), inline: false },
-            { name: 'Reason', value: reason, inline: false },
+            { name: say('field.task'), value: taskTitle(task), inline: true },
+            { name: say('field.role'), value: task.roleName, inline: true },
+            {
+                name: say('extension.cardLength'),
+                value: say('extension.cardDays', { days: msToDays(extensionMs) }),
+                inline: true,
+            },
+            { name: say('extension.cardDeadline'), value: dueAt(task.deadline, 'F'), inline: false },
+            { name: say('field.reason'), value: reason, inline: false },
         )
         .setTimestamp();
     return { embeds: [embed], components: [decisionRow('extension', request.id)] };
 };
 
 export const extensionRequested = (task: Task): Reply => ({
-    content: `✅ Extension request sent for **${taskTitle(task)}**! Don't worry, everyone needs extra time sometimes~ ♪`,
+    content: say('extension.sent', { task: taskTitle(task) }),
 });
 
 export const extensionWaiting = (task: Task): Reply =>
-    privately({
-        content: `⏳ An extension for **${taskTitle(task)}** is already waiting for an answer, so I kept your first request. Hang tight~ ♪`,
-    });
+    privately({ content: say('extension.waiting', { task: taskTitle(task) }) });

@@ -4,9 +4,9 @@ import { directMessage, logAction } from '../notifier.ts';
 import type { DirectUser, PeoplePickInteraction } from '../ports.ts';
 import {
     ASSIGN_REFUSALS,
-    BULK_EXPIRED,
-    BULK_NONE_PICKED,
-    BULK_NOT_YOURS,
+    bulkExpired,
+    bulkNonePicked,
+    bulkNotYours,
     type BulkFailure,
     bulkAssignedDm,
     bulkAssignedLog,
@@ -37,19 +37,19 @@ const assignEach = async (interaction: PeoplePickInteraction, request: AssignOpt
 };
 
 const pickRefusal = (interaction: PeoplePickInteraction, authorId: string) => {
-    if (interaction.user.id !== authorId) return BULK_NOT_YOURS;
-    return interaction.users.size === 0 ? BULK_NONE_PICKED : null;
+    if (interaction.user.id !== authorId) return bulkNotYours();
+    return interaction.users.size === 0 ? bulkNonePicked() : null;
 };
 
 export const handleBulkAssignPick = async (interaction: PeoplePickInteraction) => {
     await interaction.deferUpdate();
     const operationId = interaction.customId.replace(BULK_ASSIGN_PREFIX, '');
     const open = await bulkAssignSessionService.find(operationId);
-    if (!open) return interaction.editReply(BULK_EXPIRED);
+    if (!open) return interaction.editReply(bulkExpired());
     const refusal = pickRefusal(interaction, open.authorId);
     if (refusal) return interaction.editReply(refusal);
     const pending = await bulkAssignSessionService.take(operationId, open.authorId);
-    if (!pending) return interaction.editReply(BULK_EXPIRED);
+    if (!pending) return interaction.editReply(bulkExpired());
 
     const { assigned, failures, undelivered } = await assignEach(interaction, pending.request);
     if (assigned.length > 0) {

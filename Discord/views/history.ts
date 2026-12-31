@@ -1,6 +1,7 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder } from 'discord.js';
+import { say } from '../../Config/lines.ts';
 import { taskTitle } from '../../Utils/domain/assignments.ts';
-import type { Member, Task } from '../../Utils/domain/model.ts';
+import type { Member, Task, TaskStatus } from '../../Utils/domain/model.ts';
 import { clip, dueAt, FIELD_LIMIT } from './format.ts';
 
 export interface HistoryFilterView {
@@ -17,38 +18,45 @@ export interface HistoryPageView {
     readonly total: number;
 }
 
-export const NO_HISTORY = { content: 'No tasks found matching the criteria.', components: [] };
+export const noHistory = () => ({ content: say('history.empty'), components: [] });
 
-const STATUS_ICONS: Partial<Record<string, string>> = {
-    COMPLETED: '✅',
-    PENDING: '🗒️',
-    LATE: '❌',
-};
+const STATUS_ICONS = {
+    COMPLETED: 'history.iconCompleted',
+    PENDING: 'history.iconPending',
+    LATE: 'history.iconLate',
+    EXCUSED: 'history.iconOther',
+} as const satisfies Record<TaskStatus, string>;
 
 const filterLine = ({ targetUser, taskName, status, roleName }: HistoryFilterView): string =>
     [
-        targetUser ? `User: **${targetUser.username}**` : '',
-        taskName ? `Task: **${taskName}**` : '',
-        status ? `Status: **${status}**` : '',
-        roleName ? `Role: **${roleName}**` : '',
+        targetUser ? say('history.byUser', { value: targetUser.username }) : '',
+        taskName ? say('history.byTask', { value: taskName }) : '',
+        status ? say('history.byStatus', { value: status }) : '',
+        roleName ? say('history.byRole', { value: roleName }) : '',
     ]
         .filter(Boolean)
         .join(' | ');
 
 const historyField = (task: HistoryPageView['tasks'][number]) => {
-    const icon = STATUS_ICONS[task.status] ?? 'ℹ️';
-    const extended = task.hasExtended ? ' [Extended]' : '';
-    let value = `**User:** ${task.member?.username || 'Unknown'}\n**Role:** ${task.roleName}\n**Type:** ${task.taskType}\n**Status:** ${task.status}${extended}\n**Assigned:** ${new Date(task.assignedAt).toLocaleString()}\n**Deadline:** ${dueAt(task.deadline, 'F')}`;
-    if (task.description) value += `\n**Description:** ${task.description}`;
+    const icon = say(STATUS_ICONS[task.status]);
+    let value = say('history.details', {
+        username: task.member?.username || say('history.unknownUser'),
+        role: task.roleName,
+        type: task.taskType,
+        status: task.hasExtended ? `${task.status} ${say('task.extended')}` : task.status,
+        assigned: new Date(task.assignedAt).toLocaleString(),
+        deadline: dueAt(task.deadline, 'F'),
+    });
+    if (task.description) value += `\n${say('task.description', { description: task.description })}`;
     return { name: `${icon} ${taskTitle(task)}`, value: clip(value, FIELD_LIMIT), inline: false };
 };
 
 export const historyEmbed = (filters: HistoryFilterView, { tasks, page, totalPages, total }: HistoryPageView) => {
     const embed = new EmbedBuilder()
-        .setTitle('📚 Task History ♪')
+        .setTitle(say('history.title'))
         .setColor(0x39c5bb)
         .setFooter({
-            text: `🎵 Page ${String(page + 1)}/${String(totalPages)} | Total: ${String(total)} amazing task(s)!`,
+            text: say('history.footer', { page: page + 1, pages: totalPages, total }),
         })
         .setTimestamp();
     const description = filterLine(filters);
@@ -69,8 +77,8 @@ const pagerButton = (customId: string, label: string, disabled: boolean | undefi
 
 export const pagerRow = ({ previousDisabled, nextDisabled }: PagerState, prefix = 'history') =>
     new ActionRowBuilder<ButtonBuilder>().addComponents(
-        pagerButton(`${prefix}_first`, 'First', previousDisabled),
-        pagerButton(`${prefix}_prev`, 'Previous', previousDisabled),
-        pagerButton(`${prefix}_next`, 'Next', nextDisabled),
-        pagerButton(`${prefix}_last`, 'Last', nextDisabled),
+        pagerButton(`${prefix}_first`, say('list.first'), previousDisabled),
+        pagerButton(`${prefix}_prev`, say('list.previous'), previousDisabled),
+        pagerButton(`${prefix}_next`, say('list.next'), nextDisabled),
+        pagerButton(`${prefix}_last`, say('list.last'), nextDisabled),
     );

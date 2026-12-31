@@ -157,7 +157,7 @@ ADMIN_USER_IDS=123456789012345681
 
 ## Error Messages
 
-The wording members see when a policy refuses them lives in \`Discord/views/permissions.ts\`; \`Utils/permissions.ts\`
+The wording members see when a policy refuses them lives in \`Config/lines/refusals.ts\`; \`Utils/permissions.ts\`
 returns only whether an action is allowed.
 `;
 

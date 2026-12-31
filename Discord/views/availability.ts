@@ -1,8 +1,9 @@
 import { EmbedBuilder } from 'discord.js';
+import { say } from '../../Config/lines.ts';
 import { taskTitle } from '../../Utils/domain/assignments.ts';
 import type { Task } from '../../Utils/domain/model.ts';
 import type { AvatarUser } from '../ports.ts';
-import { listFields, PAUSED_DEADLINE } from './format.ts';
+import { listFields, mention, pausedDeadline } from './format.ts';
 import { privately } from './private.ts';
 
 export interface FreeMemberView {
@@ -18,56 +19,62 @@ export interface AvailabilityView extends FreeMemberView {
 
 const floorUnix = (date: Date | null): string => String(Math.floor(Number(date) / 1000));
 
-const statusLine = ({ isFree, isOnHiatus }: AvailabilityView): string =>
-    `${isFree ? '✨' : '🔥'} Current Status: ${isFree ? '**FREE**' : '**BUSY**'}${isOnHiatus ? ` (On Hiatus 🏝️)` : ''}`;
+const statusLine = ({ isFree, isOnHiatus }: AvailabilityView): string => {
+    const status = say(isFree ? 'free.statusFree' : 'free.statusBusy');
+    return isOnHiatus ? `${status} ${say('free.statusHiatus')}` : status;
+};
 
 const workField = ({ isOnHiatus, activeTask }: AvailabilityView) =>
     activeTask
         ? {
-              name: 'Current Task',
-              value: `**${taskTitle(activeTask)}**
-Role: ${activeTask.roleName}
-Deadline: ${activeTask.deadline ? `<t:${floorUnix(activeTask.deadline)}:R>` : PAUSED_DEADLINE}`,
+              name: say('free.currentTask'),
+              value: say('free.currentTaskValue', {
+                  task: taskTitle(activeTask),
+                  role: activeTask.roleName,
+                  deadline: activeTask.deadline ? `<t:${floorUnix(activeTask.deadline)}:R>` : pausedDeadline(),
+              }),
               inline: false,
           }
         : {
-              name: 'Ready for work?',
-              value: isOnHiatus ? 'Checking in on hiatus! Take your time~' : 'Ready to take on a new challenge! ♪',
+              name: say('free.ready'),
+              value: say(isOnHiatus ? 'free.readyHiatus' : 'free.readyValue'),
               inline: false,
           };
 
 const lastTaskField = ({ lastTask }: AvailabilityView) => {
-    if (!lastTask) return { name: 'History', value: 'No completed tasks yet. A fresh start!', inline: false };
-    const whenLine = lastTask.completedAt
-        ? `Completed: <t:${floorUnix(lastTask.completedAt)}:d>`
-        : `Was due: <t:${floorUnix(lastTask.deadline)}:d>`;
-    return { name: 'Last Completed Task', value: `**${taskTitle(lastTask)}**\n${whenLine}`, inline: false };
+    if (!lastTask) return { name: say('free.history'), value: say('free.historyNone'), inline: false };
+    const { completedAt, deadline } = lastTask;
+    const value = say(completedAt ? 'free.lastCompleted' : 'free.lastDue', {
+        task: taskTitle(lastTask),
+        date: `<t:${floorUnix(completedAt ?? deadline)}:d>`,
+    });
+    return { name: say('free.lastTask'), value, inline: false };
 };
 
 export const memberAvailability = (user: AvatarUser, status: AvailabilityView) => {
     const embed = new EmbedBuilder()
-        .setTitle(`🎵 Availability Check: ${user.username}`)
+        .setTitle(say('free.title', { username: user.username }))
         .setColor(status.isFree ? 0x39c5bb : 0xff5555)
         .setThumbnail(user.displayAvatarURL({ dynamic: true }))
         .setTimestamp()
         .setDescription(statusLine(status));
     embed.addFields(workField(status), lastTaskField(status));
-    embed.setFooter({ text: status.isFree ? "Let's assign something fun! 💫" : 'Gambare! You can do it! ♪' });
+    embed.setFooter({ text: say(status.isFree ? 'free.footerFree' : 'free.footerBusy') });
     return { embeds: [embed] };
 };
 
-export const EVERYONE_BUSY = {
-    content: 'Everyone seems to be busy with their tasks right now! Just like hard-working idols! ♪',
-};
+export const everyoneBusy = () => ({ content: say('free.nobody') });
 
 const freeLine = ({ discordId, lastTask }: FreeMemberView): string =>
-    `• <@${discordId}> - ${lastTask ? `Last: *${taskTitle(lastTask)}*` : 'No prior tasks'}`;
+    lastTask
+        ? say('free.listLast', { member: mention(discordId), task: taskTitle(lastTask) })
+        : say('free.listNoLast', { member: mention(discordId) });
 
 const freeFrame = () =>
     new EmbedBuilder()
-        .setTitle('🎵 Available Users')
+        .setTitle(say('free.listTitle'))
         .setColor(0x39c5bb)
-        .setDescription('Here are the users with no active tasks~ Time to make some music! 🎤')
+        .setDescription(say('free.listText'))
         .setTimestamp();
 
 export const FREE_PAGE_SIZE = 20;
@@ -85,24 +92,18 @@ export const freePage = ({ rows, page, totalPages, total }: FreePage) => {
     const onHiatus = rows.filter(({ isOnHiatus }) => isOnHiatus).map(freeLine);
     return freeFrame()
         .setFooter({
-            text: `Page ${String(page + 1)}/${String(totalPages)} | ${String(total)} free member(s) | Let's create something amazing together! 💫`,
+            text: say('free.listFooter', { page: page + 1, pages: totalPages, total }),
         })
         .addFields(
-            ...(active.length === 0 ? [] : listFields('✨ Ready for Assignment', active)),
-            ...(onHiatus.length === 0 ? [] : listFields('🏝️ On Hiatus (Free)', onHiatus)),
+            ...(active.length === 0 ? [] : listFields(say('free.listReady'), active)),
+            ...(onHiatus.length === 0 ? [] : listFields(say('free.listHiatus'), onHiatus)),
         );
 };
 
 export const notFound = (targetId: string) =>
-    privately({
-        content: `I couldn't find any profile for <@${targetId}>. Maybe they haven't joined the team yet?`,
-    });
+    privately({ content: say('free.notFound', { member: mention(targetId) }) });
 
 export const deboarded = (targetId: string) =>
-    privately({
-        content: `<@${targetId}> has been deboarded, so they can't get new tasks. \`/onboard\` brings them back~`,
-    });
+    privately({ content: say('free.deboarded', { member: mention(targetId) }) });
 
-export const AVAILABILITY_FAILED = privately({
-    content: 'O-Oh no! Something went wrong while checking for available users... 😢',
-});
+export const availabilityFailed = () => privately({ content: say('free.failed') });

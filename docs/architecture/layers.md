@@ -29,7 +29,8 @@ ESLint's layer rules fail the build when an import crosses a line.
   sent after it commits ([ADR 0005](../adr/0005-transactions-for-multi-record-writes.md)).
 - **Injected time.** Services read the time from the injected clock, never `Date.now()`
   ([ADR 0006](../adr/0006-injected-time.md)).
-- **Wording in views.** Everything members read lives in `Discord/views/`, never in handlers.
+- **Wording in one list.** [Everything Miku says](../functional/lines.md) is in `Config/lines/`, each line under a key.
+  `Discord/views/` puts lines into messages; handlers hold no text.
 - **Settings in one place.** Only `Config/` reads the environment, each value through a zod schema.
 
 ## Folder map
@@ -38,7 +39,7 @@ ESLint's layer rules fail the build when an import crosses a line.
 | ---------------------- | ------------------------------------------------------------------------------------- |
 | `Discord/commands/`    | Slash command handlers: read options, call a service, return a view                   |
 | `Discord/components/`  | Approve and deny buttons, pickers, pagers                                             |
-| `Discord/views/`       | Every reply, embed and message                                                        |
+| `Discord/views/`       | Builds every reply, embed and message from the lines                                  |
 | `Discord/scheduler.ts` | The hourly reminders and late notices                                                 |
 | `Discord/guard.ts`     | Applies the permission policies in one place                                          |
 | `API/v1/`              | Request schemas, problem answers, routes, the reference catalogue                     |
@@ -48,7 +49,7 @@ ESLint's layer rules fail the build when an import crosses a line.
 | `Utils/DBUtils/`       | Repositories: the only code that reads the schemas                                    |
 | `DB/Schemas/`          | Mongoose schemas                                                                      |
 | `DB/Migrations/`       | Numbered migrations; the only place indexes and collection rules are made             |
-| `Config/`              | Settings, server ids and the role table                                               |
+| `Config/`              | Settings, server ids, the role table and Miku's lines                                 |
 | `Staging/`             | The commands that fill and check staging; they refuse any other database              |
 | `Runtime/`             | Logger, log context, error reports, shutdown, crash handling, the bot's health server |
 | `Cards/`               | The ID card, drawn with sharp                                                         |

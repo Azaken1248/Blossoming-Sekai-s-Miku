@@ -1,2 +1,4 @@
-export const COMMAND_FAILED = { content: '❌ Something went wrong running that command.' };
-export const COMPONENT_FAILED = { content: '❌ Error processing request.' };
+import { say } from '../../Config/lines.ts';
+
+export const commandFailed = () => ({ content: say('error.command') });
+export const componentFailed = () => ({ content: say('error.button') });

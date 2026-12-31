@@ -13,7 +13,7 @@ import {
 } from '../Utils/permissions.ts';
 import type { Asker, CommandInteraction, GuildPort, InteractionMember, MemberPort, Payload } from './ports.ts';
 import { answerPrivately, isPrivate } from './privateReplies.ts';
-import { commandDenial, coolingDown, crewOnly, notOnboarded, type Reply, SERVER_ONLY } from './views/permissions.ts';
+import { commandDenial, coolingDown, crewOnly, notOnboarded, type Reply, serverOnly } from './views/permissions.ts';
 import { EPHEMERAL } from './views/private.ts';
 
 export { EPHEMERAL };
@@ -36,7 +36,7 @@ const recordOverride = (targetId: string, used: string): Promise<void> =>
 
 export const turnAway = async (asker: Asker, command: CommandName, targetId: string): Promise<Reply | null> => {
     const place: { readonly guild: GuildPort | null } = asker;
-    if (!place.guild) return SERVER_ONLY;
+    if (!place.guild) return serverOnly();
     const actor = await actorOf(asker);
     const granted = permissions();
     const policy: CommandPolicy = COMMAND_POLICY[command];

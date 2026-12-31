@@ -6,7 +6,7 @@ import { crewRoleNames } from '../../Utils/domain/roles.ts';
 import { guarded, roleIdsOf } from '../guard.ts';
 import { guildLookupOf } from '../guildLookup.ts';
 import type { AvatarUser, CommandInteraction, GuildPort } from '../ports.ts';
-import { CARD_FAILED, CARD_NOT_FOUND, deboardedCard, memberCard } from '../views/card.ts';
+import { cardFailed, cardNotFound, deboardedCard, memberCard } from '../views/card.ts';
 import { deboardedProfile, memberProfile, mikuProfile, PROFILE_REFUSALS } from '../views/profile.ts';
 import { isDomainError, refusalFor } from '../views/refusals.ts';
 import { activeTasks, noActiveTasks, noTasks, TASKS_REFUSALS } from '../views/tasks.ts';
@@ -50,9 +50,9 @@ const card = async (target: AvatarUser, guild: GuildPort) => {
         const found = await cardService.get(target.id, factsIn(guild));
         return found.kind === 'deboarded' ? deboardedCard(target, found.member) : memberCard(target, found.image);
     } catch (error) {
-        if (isDomainError(error, 'CARD_NOT_FOUND')) return CARD_NOT_FOUND;
+        if (isDomainError(error, 'CARD_NOT_FOUND')) return cardNotFound();
         logger.error({ event: 'card.failed', err: error });
-        return CARD_FAILED;
+        return cardFailed();
     }
 };
 

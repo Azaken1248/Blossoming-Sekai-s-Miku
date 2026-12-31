@@ -1,3 +1,4 @@
+import { say } from '../../Config/lines.ts';
 import { DomainError, type DomainErrorCode, type DomainErrorDetails } from '../../Utils/domain/errors.ts';
 import type { Reply } from './permissions.ts';
 import { privately } from './private.ts';
@@ -15,10 +16,7 @@ export const refusalFor = (error: unknown, wording: Wording): Reply => {
     return privately({ content: word(refused.details, refused) });
 };
 
-export const APPROVAL_UNREACHABLE: Reply = privately({
-    content:
-        "⚠️ I couldn't reach the approval channel, so your request was not sent. Please try again in a little while, or let a manager know~",
-});
+export const approvalUnreachable = (): Reply => privately({ content: say('approval.unreachable') });
 
 export const isDomainError = (error: unknown, code: DomainErrorCode): boolean =>
     error instanceof DomainError && error.code === code;

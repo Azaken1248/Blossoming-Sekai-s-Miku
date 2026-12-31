@@ -2,7 +2,7 @@ import { assignmentService } from '../../Services/index.ts';
 import { attachPager, type Page } from '../components/pager.ts';
 import { EPHEMERAL, turnAway } from '../guard.ts';
 import type { CommandInteraction } from '../ports.ts';
-import { historyEmbed, NO_HISTORY, pagerRow } from '../views/history.ts';
+import { historyEmbed, noHistory, pagerRow } from '../views/history.ts';
 
 const filtersOf = ({ options }: CommandInteraction) => {
     const user = options.getUser('user') || null;
@@ -29,7 +29,7 @@ export const handleHistory = async (interaction: CommandInteraction) => {
     await interaction.deferReply();
     const filters = filtersOf(interaction);
     const first = await historyPage(filters, 0);
-    if (first.totalPages === 0) return interaction.editReply(NO_HISTORY);
+    if (first.totalPages === 0) return interaction.editReply(noHistory());
     if (first.totalPages === 1) return interaction.editReply({ embeds: first.embeds });
 
     const reply = await interaction.editReply({
