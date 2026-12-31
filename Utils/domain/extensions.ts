@@ -1,5 +1,6 @@
 import { DAY } from './durations.ts';
 import { DomainError } from './errors.ts';
+import type { RoleRules } from './model.ts';
 
 export const isExtended = (extensionCount: unknown): boolean =>
     typeof extensionCount === 'number' && extensionCount > 0;
@@ -18,19 +19,7 @@ interface ExtensionUse {
 interface ExtendableTask {
     readonly customExtension?: number | null | undefined;
     readonly roleCategoryId: string;
-    readonly taskType?: string | null | undefined;
-}
-
-interface RoleRule {
-    readonly name?: string | undefined;
-    readonly extension?: number | undefined;
-    readonly extension_skit?: number | undefined;
-    readonly extension_story?: number | undefined;
-    readonly extension_mv?: number | undefined;
-}
-
-interface ExtensionConfig {
-    readonly RULES: Readonly<Record<string, RoleRule | undefined>>;
+    readonly taskType: string;
 }
 
 export class ConfigError extends DomainError<'CONFIG_MISSING_ROLE'> {
@@ -45,26 +34,17 @@ export const countExtensionsUsed = ({ extensionCount }: ExtensionUse): number =>
 
 export const canExtend = (task: ExtensionUse, limit: number): boolean => countExtensionsUsed(task) < limit;
 
-export const resolveExtensionMs = (task: ExtendableTask, config: ExtensionConfig): number | undefined => {
+export const resolveExtensionMs = (task: ExtendableTask, rules: RoleRules): number => {
     if (task.customExtension) return task.customExtension;
 
-    const rule = config.RULES[task.roleCategoryId];
+    const rule = rules[task.roleCategoryId];
     if (!rule) {
         throw new ConfigError(`Role category ${task.roleCategoryId} is not present in config.RULES`);
     }
 
-    if (rule.extension) return rule.extension;
-
-    const taskType = task.taskType ?? '';
-    if (taskType.includes('skit')) return rule.extension_skit;
-    if (taskType.includes('story')) return rule.extension_story;
-
-    if (!rule.extension_mv) {
-        throw new ConfigError(
-            `Role ${String(rule.name)} (${task.roleCategoryId}) defines no extension window for task type "${taskType}"`,
-        );
-    }
-    return rule.extension_mv;
+    const { extension, taskExtensions = {} } = rule;
+    const { taskType } = task;
+    return Object.hasOwn(taskExtensions, taskType) ? (taskExtensions[taskType] as number) : extension;
 };
 
 export const msToDays = (ms: number): number => Math.floor(ms / DAY);

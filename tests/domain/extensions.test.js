@@ -11,12 +11,9 @@ import {
 } from '../../Utils/domain/extensions.ts';
 
 const DAY = 24 * 60 * 60 * 1000;
-const config = {
-    RULES: {
-        flat: { name: 'Flat', extension: 3 * DAY },
-        split: { name: 'Split', extension_skit: 2 * DAY, extension_story: 4 * DAY, extension_mv: 7 * DAY },
-        bare: { name: 'Bare' },
-    },
+const rules = {
+    flat: { name: 'Flat', tasks: {}, extension: 3 * DAY },
+    split: { name: 'Split', tasks: {}, extension: 7 * DAY, taskExtensions: { skit: 2 * DAY, story: 4 * DAY } },
 };
 
 test('counts extensions from extensionCount alone', () => {
@@ -29,27 +26,30 @@ test('counts extensions from extensionCount alone', () => {
     assert.deepEqual(allowed(1), [true, false, false]);
 });
 
-test('prefers the task custom extension, then the flat role extension', () => {
-    assert.equal(resolveExtensionMs({ customExtension: DAY, roleCategoryId: 'flat' }, config), DAY);
-    assert.equal(resolveExtensionMs({ roleCategoryId: 'flat', taskType: 'skit' }, config), 3 * DAY);
+test('prefers the length set on the task, then the one for its type, then the role length', () => {
+    const resolve = (roleCategoryId, taskType, customExtension) =>
+        resolveExtensionMs({ roleCategoryId, taskType, customExtension }, rules);
+    assert.equal(resolve('split', 'skit', DAY), DAY);
+    assert.equal(resolve('split', 'skit', null), 2 * DAY);
+    assert.equal(resolve('split', 'story', 0), 4 * DAY);
+    assert.equal(resolve('split', 'color_mv'), 7 * DAY);
+    assert.equal(resolve('flat', 'skit'), 3 * DAY);
 });
 
-test('falls back to the window for the task type', () => {
-    const resolve = (taskType) => resolveExtensionMs({ roleCategoryId: 'split', taskType }, config);
-    assert.deepEqual(['short_skit', 'story', 'color_mv', undefined].map(resolve), [2 * DAY, 4 * DAY, 7 * DAY, 7 * DAY]);
+test('matches a task type exactly', () => {
+    for (const taskType of ['short_skit', 'custom', 'toString']) {
+        assert.equal(resolveExtensionMs({ roleCategoryId: 'split', taskType }, rules), 7 * DAY);
+    }
 });
 
-test('throws a ConfigError for an unknown role or a role with no window', () => {
-    assert.throws(() => resolveExtensionMs({ roleCategoryId: 'gone' }, config), {
-        name: 'ConfigError',
-        code: 'CONFIG_MISSING_ROLE',
-        message: 'Role category gone is not present in config.RULES',
-    });
+test('throws a ConfigError for an unknown role', () => {
     assert.throws(
-        () => resolveExtensionMs({ roleCategoryId: 'bare', taskType: null }, config),
+        () => resolveExtensionMs({ roleCategoryId: 'gone', taskType: 'skit' }, rules),
         (error) =>
             error instanceof ConfigError &&
-            error.message === 'Role Bare (bare) defines no extension window for task type ""',
+            error.name === 'ConfigError' &&
+            error.code === 'CONFIG_MISSING_ROLE' &&
+            error.message === 'Role category gone is not present in config.RULES',
     );
 });
 

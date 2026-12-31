@@ -168,9 +168,9 @@ describe('extensions', () => {
         await refuses(ask(profile(task('a', { deadline: null, extensionCount: 2 }))), 'TASK_PAUSED');
     });
 
-    test('answers without a length when the role has no window for a skit, as it always has', async () => {
-        const outcome = await ask(profile(task('a', { roleCategoryId: 'bare' })));
-        assert.equal(outcome.extensionMs, undefined);
+    test('answers with the length of the task type when the role has one for it', async () => {
+        const outcome = await ask(profile(task('a', { roleCategoryId: 'editor' })));
+        assert.equal(outcome.extensionMs, DAY);
     });
 
     test('reports an unknown role and stores nothing', async () => {

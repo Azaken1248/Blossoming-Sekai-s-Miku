@@ -1,5 +1,4 @@
 import { describe, mock, test } from 'node:test';
-import { config } from '../support/guild.js';
 import {
     DAY,
     NOW,
@@ -13,7 +12,7 @@ import {
     useCharacterisation,
     BULK_ID,
 } from './harness.js';
-import { HOUR, withConfig, boundaryActions } from './boundaryHelpers.js';
+import { HOUR, boundaryActions } from './boundaryHelpers.js';
 
 const state = useCharacterisation('boundaries');
 const { command, click, startUp } = boundaryActions(state);
@@ -170,21 +169,6 @@ describe('limits and options', () => {
 
     test('/extension quotes the editor MV window for an MV task', async (t) => {
         const { editor } = state.cast;
-        await seedTask(state, editor, { roleCategoryId: ROLE.EDITOR, taskType: 'color_mv' });
-        await run(state, command('extension', editor, { reason: 'Render queue' }));
-        t.assert.snapshot(await recording(state));
-    });
-
-    test('/extension reports a role with no window for the task type', async (t) => {
-        const { editor } = state.cast;
-        const rule = config.RULES[ROLE.EDITOR];
-        withConfig(t, () => {
-            const saved = rule.extension_mv;
-            delete rule.extension_mv;
-            return () => {
-                rule.extension_mv = saved;
-            };
-        });
         await seedTask(state, editor, { roleCategoryId: ROLE.EDITOR, taskType: 'color_mv' });
         await run(state, command('extension', editor, { reason: 'Render queue' }));
         t.assert.snapshot(await recording(state));

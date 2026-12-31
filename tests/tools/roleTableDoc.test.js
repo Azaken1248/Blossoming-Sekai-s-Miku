@@ -26,13 +26,12 @@ test('lengths read in whole weeks when they can, otherwise days', () => {
     assert.equal(lengthOf(3 * DAY), '3 days');
 });
 
-test('a role with one extension shows it; one with several names each kind it has', () => {
+test('a role shows its extension length, then the task types that differ', () => {
     assert.equal(extensionOf({ extension: 2 * WEEK }), '2 weeks');
     assert.equal(
-        extensionOf({ extension_skit: WEEK, extension_story: 2 * DAY, extension_mv: 2 * WEEK }),
-        '1 week for skits, 2 days for stories, 2 weeks for everything else',
+        extensionOf({ extension: 2 * WEEK, taskExtensions: { skit: WEEK, story: 2 * DAY } }),
+        '2 weeks (`skit` 1 week, `story` 2 days)',
     );
-    assert.equal(extensionOf({ extension_mv: WEEK }), '1 week for everything else');
 });
 
 test('rows list each role with its crew flag and task lengths', () => {

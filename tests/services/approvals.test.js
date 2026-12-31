@@ -1,7 +1,7 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createApprovalService } from '../../Services/approvalService.ts';
-import { WEEK } from '../../Utils/domain/durations.ts';
+import { DAY, WEEK } from '../../Utils/domain/durations.ts';
 import { DomainError } from '../../Utils/domain/errors.ts';
 import { ConfigError } from '../../Utils/domain/extensions.ts';
 import { fakeAudit } from '../support/audit.js';
@@ -123,15 +123,17 @@ describe('approvals', () => {
         ]);
     });
 
-    test('hands a role with no window to the store as not a number, which the store rejects', async () => {
+    test('records nothing when the store refuses the length', async () => {
         const run = service({ extend: () => Promise.reject(new Error('INVALID_EXTENSION')) });
         await assert.rejects(
-            run.approveExtension(asked(task('a', { roleCategoryId: 'bare' })), '9'),
+            run.approveExtension(asked(task('a', { roleCategoryId: 'editor' })), '9'),
             /INVALID_EXTENSION/,
         );
         assert.deepEqual(run.entries, []);
-        assert.equal(run.calls.length, 1);
-        assert.ok(Number.isNaN(run.calls[0][2]));
+        assert.deepEqual(
+            run.calls.map(([name, id, length]) => [name, id, length]),
+            [['extend', 'a', DAY]],
+        );
     });
 
     test('lets a missing role rule through as a configuration error', async () => {

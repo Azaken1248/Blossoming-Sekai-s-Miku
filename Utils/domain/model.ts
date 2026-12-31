@@ -48,10 +48,8 @@ export interface Member {
 export interface RoleRule {
     readonly name: string;
     readonly tasks: Readonly<Record<string, number>>;
-    readonly extension?: number | undefined;
-    readonly extension_skit?: number | undefined;
-    readonly extension_story?: number | undefined;
-    readonly extension_mv?: number | undefined;
+    readonly extension: number;
+    readonly taskExtensions?: Readonly<Record<string, number>> | undefined;
 }
 
 export type RoleRules = Readonly<Record<string, RoleRule>>;

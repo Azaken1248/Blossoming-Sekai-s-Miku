@@ -71,7 +71,7 @@ export const createApprovalService = ({ tasks, members, rules, audit, requests }
             audit.within(async (note) => {
                 const { task } = asked;
                 await settle(asked, 'approve', decidedBy);
-                const extensionMs = resolveExtensionMs(task, { RULES: rules() }) ?? Number.NaN;
+                const extensionMs = resolveExtensionMs(task, rules());
                 const updated = await tasks.extend(task.id, extensionMs, task);
                 note({
                     action: 'extension.approved',

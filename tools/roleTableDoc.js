@@ -6,25 +6,19 @@ export const lengthOf = (ms) => {
     return `${String(count)} ${unit}${count === 1 ? '' : 's'}`;
 };
 
-export const extensionOf = (role) =>
-    role.extension
-        ? lengthOf(role.extension)
-        : [
-              ['skits', role.extension_skit],
-              ['stories', role.extension_story],
-              ['everything else', role.extension_mv],
-          ]
-              .filter(([, ms]) => ms)
-              .map(([kind, ms]) => `${lengthOf(ms)} for ${kind}`)
-              .join(', ');
+const lengthsOf = (lengths) =>
+    Object.entries(lengths)
+        .map(([type, ms]) => `\`${type}\` ${lengthOf(ms)}`)
+        .join(', ');
+
+export const extensionOf = ({ extension, taskExtensions }) =>
+    taskExtensions ? `${lengthOf(extension)} (${lengthsOf(taskExtensions)})` : lengthOf(extension);
 
 export const roleRows = (table = ROLE_TABLE) =>
     table.map((role) => ({
         role: role.name,
         crew: role.crew ? 'Yes' : 'No',
-        tasks: Object.entries(role.tasks)
-            .map(([type, ms]) => `\`${type}\` ${lengthOf(ms)}`)
-            .join(', '),
+        tasks: lengthsOf(role.tasks),
         extension: extensionOf(role),
     }));
 

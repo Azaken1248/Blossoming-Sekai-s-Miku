@@ -7,18 +7,18 @@ Every server uses the same role table. A role is switched on for a server by giv
 
 ## Roles and task types
 
-| Role          | Crew role | Task types and lengths                                               | Extension                                                         |
-| ------------- | --------- | -------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| VA            | Yes       | `skit` 2 weeks, `story` 3 weeks, `joke_cover` 3 weeks                | 1 week                                                            |
-| SVA           | Yes       | `short_cover` 3 weeks, `full_cover` 4 weeks, `joke_cover` 3 weeks    | 2 weeks                                                           |
-| translyricist | Yes       | `short_cover` 2 weeks, `full_cover` 3 weeks                          | 2 weeks                                                           |
-| lyricist      | Yes       | `short_song` 4 weeks, `long_song` 5 weeks                            | 2 weeks                                                           |
-| composer      | Yes       | `short_song` 5 weeks, `long_song` 7 weeks                            | 3 weeks                                                           |
-| editor        | Yes       | `skit` 2 weeks, `story` 3 weeks, `color_mv` 3 weeks, `2d_mv` 5 weeks | 1 week for skits, 1 week for stories, 2 weeks for everything else |
-| mixer         | Yes       | `short_cover` 3 weeks, `full_cover` 4 weeks                          | 2 weeks                                                           |
-| artist        | Yes       | `custom_task` 1 week                                                 | 2 weeks                                                           |
-| skit_writer   | Yes       | `custom_task` 1 week                                                 | 1 week                                                            |
-| BOT DEV       | Yes       | `bot_feature` 1 week, `bug_fix` 3 days                               | 3 days                                                            |
+| Role          | Crew role | Task types and lengths                                               | Extension                               |
+| ------------- | --------- | -------------------------------------------------------------------- | --------------------------------------- |
+| VA            | Yes       | `skit` 2 weeks, `story` 3 weeks, `joke_cover` 3 weeks                | 1 week                                  |
+| SVA           | Yes       | `short_cover` 3 weeks, `full_cover` 4 weeks, `joke_cover` 3 weeks    | 2 weeks                                 |
+| translyricist | Yes       | `short_cover` 2 weeks, `full_cover` 3 weeks                          | 2 weeks                                 |
+| lyricist      | Yes       | `short_song` 4 weeks, `long_song` 5 weeks                            | 2 weeks                                 |
+| composer      | Yes       | `short_song` 5 weeks, `long_song` 7 weeks                            | 3 weeks                                 |
+| editor        | Yes       | `skit` 2 weeks, `story` 3 weeks, `color_mv` 3 weeks, `2d_mv` 5 weeks | 2 weeks (`skit` 1 week, `story` 1 week) |
+| mixer         | Yes       | `short_cover` 3 weeks, `full_cover` 4 weeks                          | 2 weeks                                 |
+| artist        | Yes       | `custom_task` 1 week                                                 | 2 weeks                                 |
+| skit_writer   | Yes       | `custom_task` 1 week                                                 | 1 week                                  |
+| BOT DEV       | Yes       | `bot_feature` 1 week, `bug_fix` 3 days                               | 3 days                                  |
 
 Every role can also be given a `custom` task, whose length and extension are set when it is assigned.
 

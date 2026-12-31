@@ -44,7 +44,7 @@ export const extensionReview = (
         .addFields(
             { name: 'Task', value: taskTitle(task), inline: true },
             { name: 'Role', value: task.roleName, inline: true },
-            { name: 'Extension', value: `${String(msToDays(Number(extensionMs)))} days`, inline: true },
+            { name: 'Extension', value: `${String(msToDays(extensionMs))} days`, inline: true },
             { name: 'Current Deadline', value: dueAt(task.deadline, 'F'), inline: false },
             { name: 'Reason', value: reason, inline: false },
         )
