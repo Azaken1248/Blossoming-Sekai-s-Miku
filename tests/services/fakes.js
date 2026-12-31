@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
-import { WEEK } from '../../Utils/domain/durations.ts';
+import { DAY, WEEK } from '../../Utils/domain/durations.ts';
 
 export const NOW = new Date('2026-06-15T12:00:00.000Z');
 export const at = (offset) => new Date(NOW.getTime() + offset);
 export const clock = { now: () => NOW };
 export const RULES = {
     va: { name: 'VA', tasks: { skit: 2 * WEEK }, extension: WEEK },
-    bare: { name: 'Bare', tasks: {} },
+    editor: { name: 'editor', tasks: { skit: 2 * WEEK }, extension: 2 * WEEK, taskExtensions: { skit: DAY } },
 };
 
 export const fakes = (answers = {}) => {

@@ -8,19 +8,29 @@ const duration = z.number().int().positive();
 
 export type RoleSetting = z.output<typeof roleSchema>;
 
-const roleSchema = z.object({
-    key: z.string().regex(/^[a-z][a-z0-9_]*$/),
-    id: snowflake,
-    name: z.string().trim().min(1),
-    crew: z.boolean(),
-    tasks: z
-        .record(z.string().regex(/^[a-z0-9_]+$/), duration)
-        .refine((tasks) => Object.keys(tasks).length > 0, { error: 'needs at least one task' }),
-    extension: duration.optional(),
-    extension_skit: duration.optional(),
-    extension_story: duration.optional(),
-    extension_mv: duration.optional(),
-});
+const lengths = z.record(z.string().regex(/^[a-z0-9_]+$/), duration);
+
+const roleSchema = z
+    .object({
+        key: z.string().regex(/^[a-z][a-z0-9_]*$/),
+        id: snowflake,
+        name: z.string().trim().min(1),
+        crew: z.boolean(),
+        tasks: lengths.refine((tasks) => Object.keys(tasks).length > 0, { error: 'needs at least one task' }),
+        extension: duration,
+        taskExtensions: lengths.optional(),
+    })
+    .superRefine(({ tasks, taskExtensions = {} }, context) => {
+        for (const taskType of Object.keys(taskExtensions)) {
+            if (!Object.hasOwn(tasks, taskType)) {
+                context.addIssue({
+                    code: 'custom',
+                    path: ['taskExtensions', taskType],
+                    message: 'is not a task type of this role',
+                });
+            }
+        }
+    });
 
 const MOST_STRIKES_STORED = 3;
 const MOST_EXTENSIONS_STORED = 2;

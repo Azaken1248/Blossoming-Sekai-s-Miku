@@ -80,9 +80,8 @@ describe('role table', () => {
                 name: 'editor',
                 crew: true,
                 tasks: { skit: 2 * WEEK, story: 3 * WEEK, color_mv: 3 * WEEK, '2d_mv': 5 * WEEK },
-                extension_mv: 2 * WEEK,
-                extension_skit: WEEK,
-                extension_story: WEEK,
+                extension: 2 * WEEK,
+                taskExtensions: { skit: WEEK, story: WEEK },
             },
             mixer: {
                 name: 'mixer',
@@ -233,6 +232,24 @@ describe('guildSettingsSchema', () => {
         );
     });
 
+    test('refuses a role with no extension length, and lengths for tasks it does not have', () => {
+        const [{ extension: _extension, ...va }] = settings.roles;
+        const problemsWith = (changes) =>
+            guildSettingsSchema
+                .safeParse({ ...settings, roles: [{ ...va, ...changes }] })
+                .error?.issues.map((issue) => [issue.path.join('.'), issue.message]);
+        assert.deepEqual(problemsWith({}), [
+            ['roles.0.extension', 'Invalid input: expected number, received undefined'],
+        ]);
+        assert.equal(problemsWith({ extension: WEEK, taskExtensions: { skit: DAY } }), undefined);
+        assert.deepEqual(problemsWith({ extension: WEEK, taskExtensions: { skit: 0 } }), [
+            ['roles.0.taskExtensions.skit', 'Too small: expected number to be >0'],
+        ]);
+        assert.deepEqual(problemsWith({ extension: WEEK, taskExtensions: { skit: DAY, color_mv: DAY } }), [
+            ['roles.0.taskExtensions.color_mv', 'is not a task type of this role'],
+        ]);
+    });
+
     test('reports repeated keys and names against the first role that used them', () => {
         const [va, editor] = settings.roles;
         const parsed = guildSettingsSchema.safeParse({
@@ -296,13 +313,7 @@ describe('views', () => {
             tasks: { bot_feature: 7 * DAY, bug_fix: 3 * DAY },
             extension: 3 * DAY,
         });
-        assert.deepEqual(Object.keys(rules['100000000000000402']), [
-            'name',
-            'tasks',
-            'extension_skit',
-            'extension_story',
-            'extension_mv',
-        ]);
+        assert.deepEqual(Object.keys(rules['100000000000000402']), ['name', 'tasks', 'extension', 'taskExtensions']);
     });
 
     test('crew roles, access and role names', () => {

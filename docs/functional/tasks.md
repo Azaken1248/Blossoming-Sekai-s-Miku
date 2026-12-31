@@ -44,7 +44,8 @@ deadline.
 ## Extending
 
 - The member runs `/extension` with a reason. Managers and owners approve or deny it.
-- Approval moves the deadline by the role's extension length (or the custom task's own) and counts one extension.
+- Approval moves the deadline by the role's extension length and counts one extension. Some task types have their own
+  length in the [role table](./role-table.md), and a custom task can too.
 - At most two extensions per task. A paused task cannot be extended: it has no deadline to move.
 - Programs can extend directly with `POST /api/v1/assignments/{taskId}/extend`.
 

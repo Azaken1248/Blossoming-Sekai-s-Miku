@@ -23,7 +23,7 @@ export interface ExtensionRequest {
 
 export interface ExtensionOutcome extends OpenedRequest {
     readonly task: Task;
-    readonly extensionMs: number | undefined;
+    readonly extensionMs: number;
 }
 
 const choose = (pending: NonEmpty<Task>, taskName: string | null | undefined): Task => {
@@ -50,7 +50,7 @@ export const createExtensionService = ({ tasks, rules, limits, requests }: Depen
         const task = choose(pending, taskName);
         if (!task.deadline) throw new DomainError('TASK_PAUSED');
         if (!canExtend(task, limits().extensionsPerTask)) throw new DomainError('ALREADY_EXTENDED');
-        const extensionMs = resolveExtensionMs(task, { RULES: rules() });
+        const extensionMs = resolveExtensionMs(task, rules());
         if (channelId) await tasks.setSubmissionChannel(task.id, channelId);
         const opened = await requests.open({
             kind: 'extension',

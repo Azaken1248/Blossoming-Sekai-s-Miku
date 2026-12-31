@@ -47,9 +47,8 @@ export const ROLE_TABLE: readonly RoleDefaults[] = [
         name: 'editor',
         crew: true,
         tasks: { skit: 2 * WEEK, story: 3 * WEEK, color_mv: 3 * WEEK, '2d_mv': 5 * WEEK },
-        extension_mv: 2 * WEEK,
-        extension_skit: WEEK,
-        extension_story: WEEK,
+        extension: 2 * WEEK,
+        taskExtensions: { skit: WEEK, story: WEEK },
     },
     {
         key: 'mixer',

@@ -186,10 +186,10 @@ describe('unexpected failures', () => {
     test('an approval whose extension length is unusable reports an error', async (t) => {
         const rule = config.RULES[ROLE.EDITOR];
         withConfig(t, () => {
-            const saved = rule.extension_skit;
-            rule.extension_skit = 0;
+            const saved = rule.taskExtensions;
+            rule.taskExtensions = { skit: 0 };
             return () => {
-                rule.extension_skit = saved;
+                rule.taskExtensions = saved;
             };
         });
         const task = await seedTask(state, state.cast.editor, { roleCategoryId: ROLE.EDITOR, taskType: 'skit' });
