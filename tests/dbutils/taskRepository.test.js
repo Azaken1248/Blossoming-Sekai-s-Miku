@@ -120,12 +120,13 @@ describe('reading tasks', () => {
 
     test('pages pending tasks past their deadline by deadline, ties in id order', async () => {
         const user = await member();
-        const last = await task(user, { deadline: at(-1) });
-        await task(user, { deadline: NOW });
+        const last = await task(user, { deadline: at(-1), finalReminderSent: true });
+        await task(user, { deadline: NOW, finalReminderSent: true });
         await task(user, { deadline: at(-DAY), status: 'LATE' });
-        const orphan = await task(user, { deadline: at(-DAY), userId: MISSING });
-        const tied = await task(user, { deadline: at(-DAY) });
-        const earliest = await task(user, { deadline: at(-2 * DAY) });
+        const orphan = await task(user, { deadline: at(-DAY), userId: MISSING, finalReminderSent: true });
+        const tied = await task(user, { deadline: at(-DAY), finalReminderSent: true });
+        const earliest = await task(user, { deadline: at(-2 * DAY), finalReminderSent: true });
+        await task(user, { deadline: at(-3 * DAY) });
         const pages = await collect(tasks.overdue(2));
         assert.deepEqual(
             pages.map((page) => page.map(({ id }) => id)),
@@ -178,7 +179,9 @@ describe('reading tasks', () => {
         ['long, beyond the window', 30 * DAY, 7 * DAY + 1, {}, null],
         ['short, before final', 7 * DAY, 12 * HOUR + 1, { firstReminderSent: true }, null],
         ['both sent', 7 * DAY, HOUR, { firstReminderSent: true, finalReminderSent: true }, null],
-        ['due this instant', 7 * DAY, 0, {}, null],
+        ['due this instant', 7 * DAY, 0, {}, 'final'],
+        ['overdue and never reminded', 7 * DAY, -DAY, {}, 'final'],
+        ['overdue and reminded', 7 * DAY, -DAY, { finalReminderSent: true }, null],
         ['not pending', 7 * DAY, HOUR, { status: 'LATE' }, null],
     ]) {
         test(`due reminders: ${label}`, async () => {
@@ -242,18 +245,8 @@ describe('reading tasks', () => {
 });
 
 describe('single-task writes', () => {
-    test('marks reminders and the submission channel', async () => {
+    test('marks the submission channel', async () => {
         const id = await task(await member());
-        await tasks.markReminderSent(id, 'first');
-        assert.deepEqual([(await stored(id)).firstReminderSent, (await stored(id)).finalReminderSent], [true, false]);
-        await tasks.markReminderSent(id, 'final');
-        assert.equal((await stored(id)).finalReminderSent, true);
-        const skipped = await task(await storedMember());
-        await tasks.markReminderSent(skipped, 'final');
-        assert.deepEqual(
-            [(await stored(skipped)).firstReminderSent, (await stored(skipped)).finalReminderSent],
-            [true, true],
-        );
         await tasks.setSubmissionChannel(id, '700');
         assert.equal((await stored(id)).submissionChannelId, '700');
     });

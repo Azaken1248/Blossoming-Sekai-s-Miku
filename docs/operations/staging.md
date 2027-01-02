@@ -78,12 +78,12 @@ the image already on the host.
 
 ## Commands
 
-| Command                                               | Does                                                                           |
-| ----------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `ops/miku/miku smoke`                                 | Every check above                                                              |
-| `ops/miku/miku staging reset`                         | Empties the database, keeping API keys and migrations, and adds sample members |
-| `ops/miku/miku staging due --member <ID>`             | Lists a member's pending tasks                                                 |
-| `ops/miku/miku staging due --task <ID> --at <moment>` | Moves a deadline to the `first` or `final` reminder, or to `overdue`           |
+| Command                                               | Does                                                                                                                   |
+| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `ops/miku/miku smoke`                                 | Every check above                                                                                                      |
+| `ops/miku/miku staging reset`                         | Empties the database, keeping API keys and migrations, and adds sample members                                         |
+| `ops/miku/miku staging due --member <ID>`             | Lists a member's pending tasks                                                                                         |
+| `ops/miku/miku staging due --task <ID> --at <moment>` | Moves a deadline to the `first` or `final` reminder, to `overdue` after its final reminder, or to `missed` without one |
 
 They refuse any database that is not `sekai_staging` on this machine.
 

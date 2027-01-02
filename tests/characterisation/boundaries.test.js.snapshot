@@ -4400,9 +4400,27 @@ exports[`limits and options > /profile treats a legacy record with no assignment
 }
 `;
 
-exports[`limits and options > the scheduler sends no reminder for a task due this instant 1`] = `
+exports[`limits and options > the scheduler gives a day to a task due this instant that was never reminded 1`] = `
 {
-  "discord": [],
+  "discord": [
+    {
+      "kind": "channelSend",
+      "target": "1450543772009107596",
+      "payload": {
+        "content": "🚨 **FINAL REMINDER**\\n<@100000000000000003> Your task **Due now** (VA) is due in **1 day(s)**!\\nYou can do this! The deadline is almost here, so let's give it our all~ ♪\\n📅 Deadline: <t:1781611200:F> (<t:1781611200:R>)\\n🕐 Sorry, this reminder is late, and that's on me! You have **24 hours** from now, with no strike~"
+      }
+    },
+    {
+      "kind": "channelSend",
+      "target": "1449396640044810531",
+      "payload": {
+        "content": "🕐 **Late reminders**\\nI was offline or could not post, so these final reminders went out late. Each task now has 24 hours from the reminder, with no strike:\\n• <@100000000000000003> **Due now** (VA): <t:1781611200:F>\\n",
+        "allowedMentions": {
+          "parse": []
+        }
+      }
+    }
+  ],
   "errors": [],
   "timers": [
     {
@@ -4418,13 +4436,13 @@ exports[`limits and options > the scheduler sends no reminder for a task due thi
         "completedAt": null,
         "createdAt": "2026-06-15T12:00:00.000Z",
         "customExtension": null,
-        "deadline": "2026-06-15T12:00:00.000Z",
+        "deadline": "2026-06-16T12:00:00.000Z",
         "description": "",
         "discordUserId": "100000000000000003",
         "durationMs": 1123200000,
         "extensionCount": 0,
-        "finalReminderSent": false,
-        "firstReminderSent": false,
+        "finalReminderSent": true,
+        "firstReminderSent": true,
         "pausedAt": null,
         "roleCategoryId": "1449411540351713503",
         "roleName": "VA",
@@ -4518,7 +4536,33 @@ exports[`limits and options > the scheduler sends no reminder for a task due thi
         "username": "quiet.one"
       }
     ]
-  }
+  },
+  "audit": [
+    {
+      "at": "2026-06-15T12:00:00.000Z",
+      "action": "task.postponed",
+      "actor": {
+        "kind": "system",
+        "name": "scheduler"
+      },
+      "via": "scheduler",
+      "target": {
+        "discordId": "100000000000000003",
+        "taskId": "<id 1>",
+        "taskTitle": "Due now"
+      },
+      "reason": "The final reminder went out late",
+      "change": {
+        "deadline": {
+          "from": "2026-06-15T12:00:00.000Z",
+          "to": "2026-06-16T12:00:00.000Z"
+        }
+      },
+      "context": {
+        "runId": "<uuid>"
+      }
+    }
+  ]
 }
 `;
 
@@ -7021,7 +7065,17 @@ exports[`tasks without a name > the scheduler names unnamed tasks by type in rem
       "kind": "channelSend",
       "target": "1450543772009107596",
       "payload": {
-        "content": "🚨 **FINAL REMINDER**\\n<@100000000000000003> Your task **skit** (VA) is due in **1 day(s)**!\\nYou can do this! The deadline is almost here, so let's give it our all~ ♪\\n📅 Deadline: <t:1781560800:F> (<t:1781560800:R>)"
+        "content": "🚨 **FINAL REMINDER**\\n<@100000000000000003> Your task **skit** (VA) is due in **1 day(s)**!\\nYou can do this! The deadline is almost here, so let's give it our all~ ♪\\n📅 Deadline: <t:1781611200:F> (<t:1781611200:R>)\\n🕐 Sorry, this reminder is late, and that's on me! You have **24 hours** from now, with no strike~"
+      }
+    },
+    {
+      "kind": "channelSend",
+      "target": "1449396640044810531",
+      "payload": {
+        "content": "🕐 **Late reminders**\\nI was offline or could not post, so these final reminders went out late. Each task now has 24 hours from the reminder, with no strike:\\n• <@100000000000000003> **skit** (VA): <t:1781611200:F>\\n",
+        "allowedMentions": {
+          "parse": []
+        }
       }
     },
     {
@@ -7047,7 +7101,7 @@ exports[`tasks without a name > the scheduler names unnamed tasks by type in rem
         "completedAt": null,
         "createdAt": "2026-06-15T12:00:00.000Z",
         "customExtension": null,
-        "deadline": "2026-06-15T22:00:00.000Z",
+        "deadline": "2026-06-16T12:00:00.000Z",
         "description": "",
         "discordUserId": "100000000000000003",
         "durationMs": 554400000,
@@ -7075,7 +7129,7 @@ exports[`tasks without a name > the scheduler names unnamed tasks by type in rem
         "discordUserId": "100000000000000004",
         "durationMs": 255600000,
         "extensionCount": 0,
-        "finalReminderSent": false,
+        "finalReminderSent": true,
         "firstReminderSent": false,
         "pausedAt": null,
         "roleCategoryId": "1449411540351713503",
@@ -7172,6 +7226,30 @@ exports[`tasks without a name > the scheduler names unnamed tasks by type in rem
     ]
   },
   "audit": [
+    {
+      "at": "2026-06-15T12:00:00.000Z",
+      "action": "task.postponed",
+      "actor": {
+        "kind": "system",
+        "name": "scheduler"
+      },
+      "via": "scheduler",
+      "target": {
+        "discordId": "100000000000000003",
+        "taskId": "<id 1>",
+        "taskTitle": "skit"
+      },
+      "reason": "The final reminder went out late",
+      "change": {
+        "deadline": {
+          "from": "2026-06-15T22:00:00.000Z",
+          "to": "2026-06-16T12:00:00.000Z"
+        }
+      },
+      "context": {
+        "runId": "<uuid>"
+      }
+    },
     {
       "at": "2026-06-15T12:00:00.000Z",
       "action": "strike.added",

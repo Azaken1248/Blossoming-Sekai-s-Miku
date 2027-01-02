@@ -104,7 +104,7 @@ describe('records that change mid-command', () => {
 
     test('the scheduler skips the strike when the member record vanishes after marking late', async (t) => {
         const { va } = state.cast;
-        await seedTask(state, va, { taskName: 'Vanishing', deadline: new Date(NOW - HOUR) });
+        await seedTask(state, va, { taskName: 'Vanishing', finalReminderSent: true, deadline: new Date(NOW - HOUR) });
         beforeQuery(t, state.User, 'findOneAndUpdate', 1, () => state.User.deleteOne({ discordId: va.id }));
         await startUp();
         t.assert.snapshot(await recording(state));
@@ -123,7 +123,11 @@ describe('actions that lose a race', () => {
         state.Assignment.collection.updateOne({ _id: task._id }, { $set: { status: 'COMPLETED' } });
 
     test('the scheduler leaves a task alone that was approved after it was listed', async (t) => {
-        const task = await seedTask(state, state.cast.va, { taskName: 'Just done', deadline: new Date(NOW - HOUR) });
+        const task = await seedTask(state, state.cast.va, {
+            taskName: 'Just done',
+            finalReminderSent: true,
+            deadline: new Date(NOW - HOUR),
+        });
         beforeQuery(t, state.Assignment, 'findOneAndUpdate', 1, () => complete(task));
         await startUp();
         t.assert.snapshot(await recording(state));

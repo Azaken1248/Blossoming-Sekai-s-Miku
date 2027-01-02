@@ -43,7 +43,7 @@ describe('the moment a deadline is moved to', () => {
     test('sits between the two reminders, inside the final one, or just past the deadline', () => {
         const short = task();
         assert.deepEqual(deadlineFor(short, 'first', NOW, REMINDER_THRESHOLDS), new Date(NOW.getTime() + 36 * HOUR));
-        assert.deepEqual(deadlineFor(short, 'final', NOW, REMINDER_THRESHOLDS), new Date(NOW.getTime() + 12 * HOUR));
+        assert.deepEqual(deadlineFor(short, 'final', NOW, REMINDER_THRESHOLDS), new Date(NOW.getTime() + 18 * HOUR));
         assert.deepEqual(deadlineFor(short, 'overdue', NOW, REMINDER_THRESHOLDS), new Date(NOW.getTime() - 60_000));
         assert.deepEqual(
             deadlineFor(task({ durationMs: 14 * DAY }), 'first', NOW, REMINDER_THRESHOLDS),
@@ -82,13 +82,25 @@ describe('moving a deadline', () => {
         const one = task();
         await tasks.insertOne(one);
         const moved = await moveDeadline(tasks, String(one._id), 'final', REMINDER_THRESHOLDS, NOW);
-        assert.deepEqual(moved.deadline, new Date(NOW.getTime() + 12 * HOUR));
+        assert.deepEqual(moved.deadline, new Date(NOW.getTime() + 18 * HOUR));
         const stored = await tasks.findOne({ _id: one._id });
         assert.deepEqual(
             [stored.deadline, stored.firstReminderSent, stored.finalReminderSent],
             [moved.deadline, false, false],
         );
-        assert.ok((await moveDeadline(tasks, String(one._id), 'overdue', REMINDER_THRESHOLDS)).deadline < new Date());
+    });
+
+    test('past the deadline, says whether the final reminder went out', async () => {
+        const one = task();
+        await tasks.insertOne(one);
+        for (const [moment, reminded] of [
+            ['missed', false],
+            ['overdue', true],
+        ]) {
+            assert.ok((await moveDeadline(tasks, String(one._id), moment, REMINDER_THRESHOLDS)).deadline < new Date());
+            const stored = await tasks.findOne({ _id: one._id });
+            assert.deepEqual([stored.firstReminderSent, stored.finalReminderSent], [reminded, reminded]);
+        }
     });
 
     test('refuses an unknown moment or id, and a missing, finished or paused task', async () => {
@@ -97,7 +109,7 @@ describe('moving a deadline', () => {
         await tasks.insertMany([done, paused]);
         await assert.rejects(
             moveDeadline(tasks, String(done._id), 'soon', REMINDER_THRESHOLDS),
-            /one of first, final, overdue/,
+            /one of first, final, overdue, missed/,
         );
         await assert.rejects(moveDeadline(tasks, 'nope', 'final', REMINDER_THRESHOLDS), /"nope" is not a task id/);
         await assert.rejects(moveDeadline(tasks, String(new ObjectId()), 'final', REMINDER_THRESHOLDS), /no task/);

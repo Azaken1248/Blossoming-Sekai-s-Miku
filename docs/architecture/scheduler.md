@@ -4,8 +4,11 @@ The bot runs the scheduler once at start and then every 60 minutes. Each run fir
 tasks of deboarded members and the requests nobody answered for 14 days, then does three scans, in order:
 
 1. **Reminders.** Pending tasks with a deadline inside the reminder window get their first or final reminder (see
-   [Reminders](../functional/reminders.md)).
-2. **Overdue.** Pending tasks past their deadline become `LATE` and give their member one strike. The status change,
+   [Reminders](../functional/reminders.md)). For each
+   member found, all their tasks near a deadline are read and grouped, so tasks on different pages still share a message.
+   A deadline that moves because the reminder was late is stored, with its audit row, only if nobody changed it in the
+   meantime.
+2. **Overdue.** Pending tasks past their deadline whose final reminder was sent become `LATE` and give their member one strike. The status change,
    the strike and the audit row are one transaction.
 3. **Notices.** Late tasks whose announcement has not gone out yet are announced in the log channel, and a member who
    reached three strikes loses their crew roles. An announcement that was posted is marked, so only the role removal is
@@ -28,7 +31,7 @@ tasks of deboarded members and the requests nobody answered for 14 days, then do
 ## Signals
 
 - Each run logs `scheduler.run` with how many tasks it closed for deboarded members, how many unanswered requests it
-  closed, how many reminders, strikes and notices it sent or failed, how many role removals failed, and how long it took.
+  closed, how many reminders, moved deadlines, strikes and notices it sent or failed, how many role removals failed, and how long it took.
   Every line from one run carries the same `runId`.
 - A failed run logs `scheduler.failed` and is reported to GlitchTip.
 - The bot's readiness check fails when the scheduler has not finished a run in two hours

@@ -195,6 +195,61 @@ You can do this! The deadline is almost here, so let's give it our all~ ♪
 📅 Deadline: {deadline} ({remaining})
 ```
 
+**`reminder.firstMany`** (crew): First reminder for several tasks due around the same time
+
+```text
+⏰ **Friendly Reminder**
+{member} You have **{count} tasks** due around the same time!
+{tasks}
+Keep up the great work! ♪
+```
+
+**`reminder.finalMany`** (crew): Final reminder for several tasks due around the same time
+
+```text
+🚨 **FINAL REMINDER**
+{member} You have **{count} tasks** due very soon!
+{tasks}
+You can do this! The deadlines are almost here, so let's give it our all~ ♪
+```
+
+**`reminder.item`** (technical): Each task in those reminders
+
+```text
+• **{task}** ({role}): {deadline} ({remaining})
+```
+
+**`reminder.itemPostponed`** (technical): Each task in those reminders whose deadline moved
+
+```text
+• **{task}** ({role}): {deadline} ({remaining}) 🕐
+```
+
+**`reminder.postponed`** (crew): Under a final reminder that Miku sent late
+
+```text
+🕐 Sorry, this reminder is late, and that's on me! You have **{hours} hours** from now, with no strike~
+```
+
+**`reminder.postponedMany`** (crew): Under a final reminder for several tasks, sent late for some
+
+```text
+🕐 Sorry, this reminder is late, and that's on me! Tasks with a 🕐 have **{hours} hours** from now, with no strike~
+```
+
+**`reminder.postponedLog`** (technical): Log channel, final reminders that Miku sent late
+
+```text
+🕐 **Late reminders**
+I was offline or could not post, so these final reminders went out late. Each task now has {hours} hours from the reminder, with no strike:
+```
+
+**`reminder.postponedItem`** (technical): Each task in that log message
+
+```text
+• {member} **{task}** ({role}): {deadline}
+```
+
 **`reminder.missed`** (crew): Deadline missed, strike added
 
 ```text

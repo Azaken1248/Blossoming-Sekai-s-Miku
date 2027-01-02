@@ -66,7 +66,7 @@ try {
                     durationMs: 14 * DAY,
                     extensionCount: 0,
                     firstReminderSent: false,
-                    finalReminderSent: false,
+                    finalReminderSent: overdue,
                 };
             }),
             { ordered: false },

@@ -40,6 +40,9 @@ const limitsSchema = z.object({
     extensionsPerTask: z.number().int().min(1).max(MOST_EXTENSIONS_STORED),
     requestLifetimeMs: duration,
     timeAfterReviewMs: duration,
+    similarDeadlineMs: duration,
+    lateReminderMs: duration,
+    timeAfterLateReminderMs: duration,
 });
 
 const reminderPair = { firstReminder: duration, finalReminder: duration };

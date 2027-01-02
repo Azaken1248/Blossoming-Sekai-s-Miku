@@ -81,6 +81,32 @@ export const TASK_LINES = {
         'Final reminder before a deadline',
         "🚨 **FINAL REMINDER**\n{member} Your task **{task}** ({role}) is due in **{days} day(s)**!\nYou can do this! The deadline is almost here, so let's give it our all~ ♪\n📅 Deadline: {deadline} ({remaining})",
     ),
+    'reminder.firstMany': customer(
+        'First reminder for several tasks due around the same time',
+        '⏰ **Friendly Reminder**\n{member} You have **{count} tasks** due around the same time!\n{tasks}\nKeep up the great work! ♪',
+    ),
+    'reminder.finalMany': customer(
+        'Final reminder for several tasks due around the same time',
+        "🚨 **FINAL REMINDER**\n{member} You have **{count} tasks** due very soon!\n{tasks}\nYou can do this! The deadlines are almost here, so let's give it our all~ ♪",
+    ),
+    'reminder.item': dev('Each task in those reminders', '• **{task}** ({role}): {deadline} ({remaining})'),
+    'reminder.itemPostponed': dev(
+        'Each task in those reminders whose deadline moved',
+        '• **{task}** ({role}): {deadline} ({remaining}) 🕐',
+    ),
+    'reminder.postponed': customer(
+        'Under a final reminder that Miku sent late',
+        "🕐 Sorry, this reminder is late, and that's on me! You have **{hours} hours** from now, with no strike~",
+    ),
+    'reminder.postponedMany': customer(
+        'Under a final reminder for several tasks, sent late for some',
+        "🕐 Sorry, this reminder is late, and that's on me! Tasks with a 🕐 have **{hours} hours** from now, with no strike~",
+    ),
+    'reminder.postponedLog': dev(
+        'Log channel, final reminders that Miku sent late',
+        '🕐 **Late reminders**\nI was offline or could not post, so these final reminders went out late. Each task now has {hours} hours from the reminder, with no strike:',
+    ),
+    'reminder.postponedItem': dev('Each task in that log message', '• {member} **{task}** ({role}): {deadline}'),
     'reminder.missed': customer(
         'Deadline missed, strike added',
         "💔 **Oh no... Deadline Missed**\n{member} The deadline for **{task}** has passed...\nStrike added. Total: {strikes}\nLet's work together to stay on track next time, okay? ♪",

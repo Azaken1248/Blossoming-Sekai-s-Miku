@@ -88,6 +88,7 @@ describe('indexes', () => {
             await tasks.listOpen('11');
             await members.findByIds([user._id.toString()]);
             await drain(tasks.dueReminders(REMINDER_THRESHOLDS, 1));
+            await tasks.remindable(['11'], at(DAY));
             await drain(tasks.overdue(1));
             await drain(tasks.lateNotices(1));
             await tasks.countHistory({ discordUserId: '11' });

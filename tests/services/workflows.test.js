@@ -2,13 +2,19 @@ import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createReminderService } from '../../Services/reminderService.ts';
 import { fakeAudit } from '../support/audit.js';
-import { at, fakes, task, member } from './fakes.js';
+import { at, clock, fakes, task, member } from './fakes.js';
+import { REMINDER_THRESHOLDS } from '../../Config/roleTable.ts';
+import { DAY, HOUR } from '../../Utils/domain/durations.ts';
 import { limits } from '../support/limits.js';
 
 describe('reminders', () => {
-    const THRESHOLDS = { SHORT_TASK: {} };
+    const dated = (id, left, extra = {}) =>
+        task(id, { memberId: 'm1', assignedAt: at(-10 * DAY), durationMs: 14 * DAY, deadline: at(left), ...extra });
     const owned = (id, memberId, extra = {}) => task(id, { memberId, ...extra });
-    const service = ({ pages = {}, results = {}, open = {}, waiting = [] } = {}, found = [member()]) => {
+    const service = (
+        { pages = {}, results = {}, open = {}, waiting = [], remindable = [], postponed = () => true } = {},
+        found = [member()],
+    ) => {
         const calls = [];
         const scan = (name) =>
             async function* (...args) {
@@ -21,8 +27,14 @@ describe('reminders', () => {
                 calls.push([name, ...args]);
                 return answer?.(...args);
             };
+        const due = new Map(remindable.map((found) => [found.id, found]));
         const tasks = {
-            dueReminders: scan('dueReminders'),
+            dueReminders: async function* (...args) {
+                calls.push(['dueReminders', ...args]);
+                for (const page of pages.dueReminders ?? []) yield page.map((id) => ({ task: due.get(id) }));
+            },
+            remindable: record('remindable', (ids) => remindable.filter((one) => ids.includes(one.discordUserId))),
+            postpone: record('postpone', postponed),
             overdue: scan('overdue'),
             lateNotices: scan('lateNotices'),
             excuseOpen: record('excuseOpen', (id) => open[id]),
@@ -50,9 +62,10 @@ describe('reminders', () => {
                 tasks,
                 requests: requests.port,
                 members: members.port,
-                thresholds: () => THRESHOLDS,
+                thresholds: () => REMINDER_THRESHOLDS,
                 limits,
                 audit,
+                clock,
             }),
         };
     };
@@ -60,9 +73,10 @@ describe('reminders', () => {
         const events = [];
         return {
             events,
-            send: async (sent, type) => {
-                events.push(['send', sent.id, type]);
-                return delivered(sent.id);
+            send: async ({ reminderType, reminders }) => {
+                const ids = reminders.map(({ task: sent }) => sent.id).join('+');
+                events.push(['send', ids, reminderType]);
+                return delivered(ids);
             },
             announce: async ({ task: sent, strikes }) => {
                 events.push(['announce', sent.id, strikes]);
@@ -128,54 +142,82 @@ describe('reminders', () => {
         });
     });
 
-    test('sends due reminders page by page, marking only those delivered and skipping members on hiatus', async () => {
+    test('reads each member once, sends their groups, and saves only what was delivered', async () => {
+        const open = [
+            dated('held', HOUR, { finalReminderSent: false }),
+            dated('later', 20 * DAY),
+            dated('a', 20 * HOUR),
+            dated('b', 30 * HOUR),
+            dated('far', 3 * DAY),
+            dated('quiet', HOUR, { discordUserId: '2', memberId: 'm2' }),
+            dated('lost', HOUR, { discordUserId: '3', memberId: 'gone' }),
+        ];
         const run = service(
             {
                 pages: {
                     dueReminders: [
-                        [
-                            { task: owned('held', 'm1'), reminderType: 'final' },
-                            { task: owned('a', 'm1'), reminderType: 'first' },
-                            { task: owned('b', 'm2'), reminderType: 'final' },
-                            { task: owned('c', 'm1'), reminderType: 'final' },
-                        ],
-                        [{ task: owned('d', 'gone'), reminderType: 'first' }],
+                        ['held', 'quiet', 'a'],
+                        ['far', 'lost'],
                     ],
                 },
-                waiting: [{ taskId: 'held', requestedAt: at(0) }],
+                remindable: open,
+                waiting: [
+                    { taskId: 'held', requestedAt: at(0) },
+                    { taskId: 'later', requestedAt: at(0) },
+                ],
             },
             [member(), member({ id: 'm2', isOnHiatus: true })],
         );
-        const handlers = recorder((id) => id !== 'c');
+        const handlers = recorder((id) => id !== 'far');
         const lease = counting([]);
         assert.deepEqual(await run.sendReminders(handlers, lease.keepGoing), {
-            done: 2,
+            done: 3,
             skipped: 2,
             failed: 1,
             finished: true,
         });
         assert.deepEqual(handlers.events, [
             ['skip', 'held', 'review'],
-            ['send', 'a', 'first'],
-            ['skip', 'b', 'hiatus'],
-            ['send', 'c', 'final'],
-            ['send', 'd', 'first'],
+            ['send', 'a+b', 'final'],
+            ['send', 'far', 'first'],
+            ['skip', 'quiet', 'hiatus'],
+            ['send', 'lost', 'final'],
         ]);
+        const until = at(7 * DAY + 12 * HOUR);
         assert.deepEqual(run.calls, [
-            ['dueReminders', THRESHOLDS],
-            ['markReminderSent', 'a', 'first'],
-            ['markReminderSent', 'd', 'first'],
-        ]);
-        assert.deepEqual(run.lookups, [
-            ['findByIds', ['m1', 'm2']],
-            ['findByIds', ['gone']],
+            ['dueReminders', REMINDER_THRESHOLDS],
+            ['remindable', ['1', '2'], until],
+            ['markReminderSent', 'a', 'final', at(20 * HOUR)],
+            ['markReminderSent', 'b', 'final', at(30 * HOUR)],
+            ['remindable', ['3'], until],
+            ['postpone', 'lost', { from: at(HOUR), to: at(DAY) }],
         ]);
         assert.equal(lease.checks(), 2);
     });
 
+    test('records a deadline it moved, unless somebody changed it in the meantime', async () => {
+        const open = [dated('a', -DAY), dated('b', -HOUR)];
+        const run = service({
+            pages: { dueReminders: [['a']] },
+            remindable: open,
+            postponed: (id) => id === 'a',
+        });
+        assert.equal((await run.sendReminders(recorder())).done, 2);
+        assert.deepEqual(run.entries, [
+            {
+                action: 'task.postponed',
+                target: { discordId: '1', taskId: 'a', taskTitle: 'skit' },
+                reason: 'The final reminder went out late',
+                change: { deadline: { from: at(-DAY), to: at(DAY) } },
+            },
+        ]);
+    });
+
     test('stops after the page on which the lease was lost', async () => {
-        const page = (id) => [{ task: owned(id, 'm1'), reminderType: 'first' }];
-        const run = service({ pages: { dueReminders: [page('a'), page('b')] } });
+        const run = service({
+            pages: { dueReminders: [['a'], ['b']] },
+            remindable: [dated('a', 20 * HOUR), dated('b', 20 * HOUR, { discordUserId: '2' })],
+        });
         const handlers = recorder();
         const lease = counting([false]);
         assert.deepEqual(await run.sendReminders(handlers, lease.keepGoing), {
@@ -184,11 +226,11 @@ describe('reminders', () => {
             failed: 0,
             finished: false,
         });
-        assert.deepEqual(handlers.events, [['send', 'a', 'first']]);
+        assert.deepEqual(handlers.events, [['send', 'a', 'final']]);
     });
 
     test('runs to the end when no lease check is given', async () => {
-        const run = service({ pages: { dueReminders: [[{ task: owned('a', 'm1'), reminderType: 'first' }]] } });
+        const run = service({ pages: { dueReminders: [['a']] }, remindable: [dated('a', HOUR)] });
         assert.equal((await run.sendReminders(recorder())).finished, true);
         assert.equal((await run.strikeOverdue(recorder())).finished, true);
         assert.equal((await run.announceLate(recorder())).finished, true);

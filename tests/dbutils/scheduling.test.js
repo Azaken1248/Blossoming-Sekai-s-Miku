@@ -128,10 +128,11 @@ describe('racing scheduler runs', () => {
                 thresholds: () => REMINDER_THRESHOLDS,
                 limits,
                 audit,
+                clock: { now: () => NOW },
             });
         const users = [];
         for (let index = 0; index < 8; index += 1) users.push(await member(String(20 + index), { strikes: 0 }));
-        for (const user of users) await task(user, { deadline: at(-HOUR) });
+        for (const user of users) await task(user, { deadline: at(-HOUR), finalReminderSent: true });
         const struck = [];
         const handlers = { struck: (late, strikes) => struck.push([late.id, strikes]), skip: () => {} };
         await Promise.all([reminders().strikeOverdue(handlers), reminders().strikeOverdue(handlers)]);
@@ -192,7 +193,7 @@ describe('scheduler reads', () => {
         await Assignment.insertMany(bulk({ status: 'PENDING', deadline: at(30 * DAY) }), { lean: true });
         await Assignment.insertMany(bulk({ status: 'LATE', deadline: at(-30 * DAY) }), { lean: true });
         await task(user, { assignedAt: at(-5 * DAY), deadline: at(HOUR) });
-        await task(user, { deadline: at(-HOUR) });
+        await task(user, { deadline: at(-HOUR), finalReminderSent: true });
         await task(user, { deadline: at(-HOUR), status: 'LATE', lateNotice: true, lateStrikes: 1 });
         const reads = await profiled(async () => {
             assert.equal(await drain(tasks.dueReminders(REMINDER_THRESHOLDS, 1)), 1);
@@ -212,6 +213,7 @@ describe('due reminder pages', () => {
     test('pages due reminders and leaves out pages with nothing due', async () => {
         const user = await member();
         const due = (fields) => task(user, { assignedAt: at(-5 * DAY), deadline: at(HOUR), ...fields });
+        const missed = await due({ deadline: at(-DAY) });
         const first = await due({});
         const second = await due({});
         await due({ finalReminderSent: true, firstReminderSent: true });
@@ -223,12 +225,60 @@ describe('due reminder pages', () => {
             pages.map((page) => page.map(({ task: dueTask, reminderType }) => [dueTask.id, reminderType])),
             [
                 [
+                    [missed, 'final'],
                     [first, 'final'],
-                    [second, 'final'],
                 ],
-                [[third, 'final']],
+                [
+                    [second, 'final'],
+                    [third, 'final'],
+                ],
             ],
         );
+    });
+});
+
+describe('reminding a member', () => {
+    test('reads only their pending tasks that still need a final reminder, soonest first', async () => {
+        const mine = await member('11');
+        const other = await member('12');
+        const later = await task(mine, { deadline: at(DAY) });
+        const sooner = await task(mine, { deadline: at(-HOUR) });
+        const theirs = await task(other, { deadline: at(0) });
+        await task(mine, { deadline: at(DAY + 1) });
+        await task(mine, { deadline: null, pausedAt: NOW });
+        await task(mine, { deadline: at(HOUR), finalReminderSent: true });
+        await task(mine, { deadline: at(HOUR), status: 'LATE' });
+        const ids = async (...discordIds) => (await tasks.remindable(discordIds, at(DAY))).map(({ id }) => id);
+        assert.deepEqual(await ids('11'), [sooner, later]);
+        assert.deepEqual(await ids('11', '12'), [sooner, theirs, later]);
+        assertPlain((await tasks.remindable(['11'], at(DAY)))[0]);
+    });
+
+    test('marks a reminder as sent only for the deadline it was about', async () => {
+        const id = await task(await member(), { deadline: at(DAY) });
+        await tasks.markReminderSent(id, 'final', at(HOUR));
+        assert.equal((await stored(id)).finalReminderSent, false);
+        await tasks.markReminderSent(id, 'first', at(DAY));
+        assert.deepEqual([(await stored(id)).firstReminderSent, (await stored(id)).finalReminderSent], [true, false]);
+        await tasks.markReminderSent(id, 'final', at(DAY));
+        assert.equal((await stored(id)).finalReminderSent, true);
+        const skipped = await task(await member('12'), { deadline: at(DAY) });
+        await tasks.markReminderSent(skipped, 'final', at(DAY));
+        assert.deepEqual(
+            [(await stored(skipped)).firstReminderSent, (await stored(skipped)).finalReminderSent],
+            [true, true],
+        );
+    });
+
+    test('moves a deadline only while it is still the one that was read', async () => {
+        const id = await task(await member(), { deadline: at(-HOUR) });
+        assert.equal(await tasks.postpone(id, { from: at(0), to: at(DAY) }), false);
+        assert.deepEqual((await stored(id)).deadline, at(-HOUR));
+        assert.equal(await tasks.postpone(id, { from: at(-HOUR), to: at(DAY) }), true);
+        const moved = await stored(id);
+        assert.deepEqual([moved.deadline, moved.firstReminderSent, moved.finalReminderSent], [at(DAY), true, true]);
+        await Assignment.updateOne({ _id: id }, { status: 'LATE' });
+        assert.equal(await tasks.postpone(id, { from: at(DAY), to: at(2 * DAY) }), false);
     });
 });
 

@@ -1,7 +1,14 @@
 import type { TaskRequest, TaskRequestRepository } from '../Utils/DBUtils/taskRequests.ts';
-import type { LateNotice, MemberRepository, TaskRepository } from '../Utils/DBUtils/types.ts';
+import type { Clock, LateNotice, MemberRepository, TaskRepository } from '../Utils/DBUtils/types.ts';
 import { type AuditTrail, strikeChange, taskTarget } from '../Utils/domain/audit.ts';
-import type { Limits, Member, ReminderThresholds, ReminderType, Task } from '../Utils/domain/model.ts';
+import type { DueReminder, Limits, Member, ReminderThresholds, ReminderType, Task } from '../Utils/domain/model.ts';
+import {
+    type DatedTask,
+    type PlannedReminder,
+    planReminders,
+    type ReminderGroup,
+} from '../Utils/domain/reminderGroups.ts';
+import { dueReminder, reminderWindow } from '../Utils/domain/reminders.ts';
 import { onHold } from '../Utils/domain/reviews.ts';
 import { shouldDemote } from '../Utils/domain/strikes.ts';
 import { type ExcusalStores, excuseTasks } from './excuseTasks.ts';
@@ -12,7 +19,9 @@ interface Dependencies {
         TaskRepository,
         | 'excuseOpen'
         | 'dueReminders'
+        | 'remindable'
         | 'markReminderSent'
+        | 'postpone'
         | 'overdue'
         | 'markLateAndStrike'
         | 'lateNotices'
@@ -24,6 +33,7 @@ interface Dependencies {
     readonly thresholds: () => ReminderThresholds;
     readonly limits: () => Limits;
     readonly audit: AuditTrail;
+    readonly clock: Clock;
 }
 
 export type ReminderSkip = 'hiatus' | 'review';
@@ -31,7 +41,7 @@ export type ReminderSkip = 'hiatus' | 'review';
 export type OverdueSkip = ReminderSkip | 'orphaned' | 'changed' | 'noMemberRecord';
 
 export interface ReminderHandlers {
-    readonly send: (task: Task, reminderType: ReminderType) => Promise<boolean>;
+    readonly send: (group: ReminderGroup) => Promise<boolean>;
     readonly skip: (task: Task, reason: ReminderSkip) => void;
 }
 
@@ -40,7 +50,7 @@ export interface OverdueHandlers {
     readonly skip: (task: Task, reason: OverdueSkip) => void;
 }
 
-export type { LateNotice };
+export type { LateNotice, ReminderGroup };
 
 export interface NoticeHandlers {
     readonly announce: (notice: LateNotice) => Promise<boolean>;
@@ -104,25 +114,83 @@ const pausedBy = (task: Task, { owners, waiting }: Facts): ReminderSkip | null =
     return onHold(task, waiting) ? 'review' : null;
 };
 
+const saveReminder = async (
+    { tasks, audit }: Dependencies,
+    reminderType: ReminderType,
+    { task, postponedFrom }: PlannedReminder,
+): Promise<void> => {
+    if (!postponedFrom) {
+        await tasks.markReminderSent(task.id, reminderType, task.deadline);
+        return;
+    }
+    const deadline = { from: postponedFrom, to: task.deadline };
+    await audit.within(async (note) => {
+        if (await tasks.postpone(task.id, deadline)) {
+            note({
+                action: 'task.postponed',
+                target: taskTarget(task),
+                reason: 'The final reminder went out late',
+                change: { deadline },
+            });
+        }
+    });
+};
+
+interface ReminderFacts extends Facts {
+    readonly now: Date;
+    readonly tasks: readonly DatedTask[];
+}
+
+const remindMember = async (
+    dependencies: Dependencies,
+    { send, skip }: ReminderHandlers,
+    discordId: string,
+    facts: ReminderFacts,
+    summary: Counts,
+): Promise<void> => {
+    const { now } = facts;
+    const rules = { thresholds: dependencies.thresholds(), limits: dependencies.limits(), now };
+    const ready: DatedTask[] = [];
+    for (const task of facts.tasks.filter(({ discordUserId }) => discordUserId === discordId)) {
+        const paused = pausedBy(task, facts);
+        if (!paused) ready.push(task);
+        else if (dueReminder(task, rules.thresholds, now)) {
+            skip(task, paused);
+            summary.skipped++;
+        }
+    }
+    for (const group of planReminders(ready, rules)) {
+        if (await send(group)) {
+            for (const reminder of group.reminders) await saveReminder(dependencies, group.reminderType, reminder);
+            summary.done += group.reminders.length;
+        } else summary.failed += group.reminders.length;
+    }
+};
+
 const sendReminders =
     (dependencies: Dependencies, ownersOf: Owners) =>
-    async ({ send, skip }: ReminderHandlers, keepGoing = KEEP_GOING): Promise<RunSummary> => {
-        const { tasks, thresholds } = dependencies;
+    async (handlers: ReminderHandlers, keepGoing = KEEP_GOING): Promise<RunSummary> => {
+        const { tasks, thresholds, limits, clock } = dependencies;
         const factsOf = factsWith(dependencies, ownersOf);
         const summary = emptyCounts();
+        const handled = new Set<string>();
         const finished = await drain(
             tasks.dueReminders(thresholds()),
             keepGoing,
-            (page) => factsOf(page.map(({ task }) => task)),
-            async ({ task, reminderType }, facts) => {
-                const paused = pausedBy(task, facts);
-                if (paused) {
-                    skip(task, paused);
-                    summary.skipped++;
-                } else if (await send(task, reminderType)) {
-                    await tasks.markReminderSent(task.id, reminderType);
-                    summary.done++;
-                } else summary.failed++;
+            async (page: readonly DueReminder[]): Promise<ReminderFacts> => {
+                const now = clock.now();
+                const until = new Date(now.getTime() + reminderWindow(thresholds()) + limits().similarDeadlineMs);
+                const members = new Set(page.map(({ task }) => task.discordUserId));
+                const found = await tasks.remindable(
+                    [...members].filter((id) => !handled.has(id)),
+                    until,
+                );
+                return { now, tasks: found, ...(await factsOf(found)) };
+            },
+            async ({ task: { discordUserId } }, facts) => {
+                if (handled.has(discordUserId)) return;
+                handled.add(discordUserId);
+                await remindMember(dependencies, handlers, discordUserId, facts, summary);
             },
         );
         return { ...summary, finished };

@@ -5,7 +5,7 @@ import { MINUTE } from '../Utils/domain/durations.ts';
 import type { ReminderThresholds, Task } from '../Utils/domain/model.ts';
 import { thresholdFor } from '../Utils/domain/reminders.ts';
 
-export const MOMENTS = ['first', 'final', 'overdue'] as const;
+export const MOMENTS = ['first', 'final', 'overdue', 'missed'] as const;
 export type Moment = (typeof MOMENTS)[number];
 
 export type Tasks = Collection<StoredTask>;
@@ -18,9 +18,9 @@ export const deadlineFor = (
     now: Date,
     thresholds: ReminderThresholds,
 ): Date => {
-    if (moment === 'overdue') return new Date(now.getTime() - MINUTE);
+    if (moment === 'overdue' || moment === 'missed') return new Date(now.getTime() - MINUTE);
     const { firstReminder, finalReminder } = thresholdFor(task as unknown as Task, task.deadline, thresholds);
-    const remaining = moment === 'first' ? (firstReminder + finalReminder) / 2 : finalReminder / 2;
+    const remaining = moment === 'first' ? (firstReminder + finalReminder) / 2 : finalReminder * 0.75;
     return new Date(now.getTime() + remaining);
 };
 
@@ -48,9 +48,10 @@ export const moveDeadline = async (
     if (task.status !== 'PENDING') throw new RangeError(`task ${id} is ${String(task.status)}, not pending`);
     if (!task.deadline) throw new RangeError(`task ${id} is paused for a hiatus; end the hiatus first`);
     const deadline = deadlineFor({ ...task, deadline: task.deadline }, moment, now, thresholds);
+    const reminded = moment === 'overdue';
     await tasks.updateOne(
         { _id, status: 'PENDING' },
-        { $set: { deadline, firstReminderSent: false, finalReminderSent: false } },
+        { $set: { deadline, firstReminderSent: reminded, finalReminderSent: reminded } },
     );
     return { ...task, deadline };
 };

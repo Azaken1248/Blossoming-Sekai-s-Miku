@@ -32,7 +32,12 @@ const refuseRoles = (user) => {
 };
 
 const missed = (user, taskName) =>
-    seedTask(state, user, { taskName, roleCategoryId: ROLE.EDITOR, deadline: new Date(NOW - HOUR) });
+    seedTask(state, user, {
+        taskName,
+        roleCategoryId: ROLE.EDITOR,
+        deadline: new Date(NOW - HOUR),
+        finalReminderSent: true,
+    });
 const rolesOf = (user) => state.world.guild.members.cache.get(user.id).roles.cache.size;
 
 describe('late notices', () => {

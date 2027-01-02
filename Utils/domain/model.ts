@@ -78,6 +78,9 @@ export interface Limits {
     readonly extensionsPerTask: number;
     readonly requestLifetimeMs: number;
     readonly timeAfterReviewMs: number;
+    readonly similarDeadlineMs: number;
+    readonly lateReminderMs: number;
+    readonly timeAfterLateReminderMs: number;
 }
 
 export const HIATUS_REQUEST_STATUSES = ['pending', 'approved', 'denied'] as const;

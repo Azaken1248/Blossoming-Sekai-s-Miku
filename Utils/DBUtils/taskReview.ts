@@ -17,19 +17,18 @@ export const createTaskReview = ({
                 .session(session)
                 .lean<StoredTask & { readonly deadline: Date }>();
             if (!current) return null;
+            const answeredAt = clock.now();
+            const { timeAfterReviewMs, timeAfterLateReminderMs } = limits();
             const after = deadlineAfterReview({
                 deadline: current.deadline,
                 topUpUsed: current.reviewTopUpUsed === true,
                 requestedAt,
-                answeredAt: clock.now(),
-                leastMs: limits().timeAfterReviewMs,
+                answeredAt,
+                leastMs: timeAfterReviewMs,
             });
             if (after.deadline.getTime() === current.deadline.getTime()) return null;
-            await tasks.updateOne(
-                { _id: id },
-                { ...after, firstReminderSent: true, finalReminderSent: false },
-                { session },
-            );
+            const finalReminderSent = after.deadline.getTime() - answeredAt.getTime() <= timeAfterLateReminderMs;
+            await tasks.updateOne({ _id: id }, { ...after, firstReminderSent: true, finalReminderSent }, { session });
             return { from: current.deadline, to: after.deadline };
         }),
 });

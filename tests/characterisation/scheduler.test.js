@@ -117,10 +117,11 @@ describe('scheduler pass', () => {
 
     test('marks overdue tasks late, adds strikes and demotes at three', async (t) => {
         const { va, editor, quiet } = state.cast;
-        await seedTask(state, va, { taskName: 'Missed skit', deadline: new Date(NOW - HOUR) });
+        await seedTask(state, va, { taskName: 'Missed skit', finalReminderSent: true, deadline: new Date(NOW - HOUR) });
         await setUser(state, editor, { strikes: 2 });
         await seedTask(state, editor, {
             taskName: 'Missed MV',
+            finalReminderSent: true,
             roleCategoryId: ROLE.EDITOR,
             taskType: 'color_mv',
             deadline: new Date(NOW - DAY),
@@ -128,6 +129,7 @@ describe('scheduler pass', () => {
         await setUser(state, quiet, { isOnHiatus: true });
         await seedTask(state, quiet, {
             taskName: 'Hiatus overdue',
+            finalReminderSent: true,
             roleCategoryId: ROLE.SVA,
             taskType: 'short_cover',
             deadline: new Date(NOW - DAY),
@@ -139,7 +141,7 @@ describe('scheduler pass', () => {
 
     test('skips an overdue task whose member record is gone', async (t) => {
         const { va } = state.cast;
-        await seedTask(state, va, { taskName: 'Orphan', deadline: new Date(NOW - HOUR) });
+        await seedTask(state, va, { taskName: 'Orphan', finalReminderSent: true, deadline: new Date(NOW - HOUR) });
         await state.User.deleteOne({ discordId: va.id });
         await startUp();
         t.assert.snapshot(await recording(state));
@@ -154,7 +156,7 @@ describe('scheduler pass', () => {
             assignedAt: new Date(NOW - 6 * DAY),
             deadline: new Date(NOW + 10 * HOUR),
         });
-        await seedTask(state, va, { taskName: 'Overdue', deadline: new Date(NOW - HOUR) });
+        await seedTask(state, va, { taskName: 'Overdue', finalReminderSent: true, deadline: new Date(NOW - HOUR) });
         await startUp();
         t.assert.snapshot(await recording(state));
     });
@@ -178,7 +180,11 @@ describe('scheduler pass', () => {
         await startUp();
         const [interval] = state.timers.filter(({ kind }) => kind === 'setInterval');
         state.world.take();
-        await seedTask(state, state.cast.va, { taskName: 'Overdue later', deadline: new Date(NOW - HOUR) });
+        await seedTask(state, state.cast.va, {
+            taskName: 'Overdue later',
+            finalReminderSent: true,
+            deadline: new Date(NOW - HOUR),
+        });
         interval.callback();
         for (let attempt = 0; attempt < 500; attempt += 1) {
             const task = await state.Assignment.findOne({ taskName: 'Overdue later' });

@@ -147,7 +147,7 @@ exports[`scheduler pass > carries on when the reminder and log channels are miss
         "discordUserId": "100000000000000003",
         "durationMs": 255600000,
         "extensionCount": 0,
-        "finalReminderSent": false,
+        "finalReminderSent": true,
         "firstReminderSent": false,
         "lateNotice": true,
         "lateStrikeAdded": true,
@@ -357,7 +357,7 @@ exports[`scheduler pass > marks overdue tasks late, adds strikes and demotes at 
         "discordUserId": "100000000000000003",
         "durationMs": 255600000,
         "extensionCount": 0,
-        "finalReminderSent": false,
+        "finalReminderSent": true,
         "firstReminderSent": false,
         "pausedAt": null,
         "roleCategoryId": "1449411540351713503",
@@ -380,7 +380,7 @@ exports[`scheduler pass > marks overdue tasks late, adds strikes and demotes at 
         "discordUserId": "100000000000000004",
         "durationMs": 172800000,
         "extensionCount": 0,
-        "finalReminderSent": false,
+        "finalReminderSent": true,
         "firstReminderSent": false,
         "pausedAt": null,
         "roleCategoryId": "1449416050457186425",
@@ -403,7 +403,7 @@ exports[`scheduler pass > marks overdue tasks late, adds strikes and demotes at 
         "discordUserId": "100000000000000006",
         "durationMs": 172800000,
         "extensionCount": 0,
-        "finalReminderSent": false,
+        "finalReminderSent": true,
         "firstReminderSent": false,
         "pausedAt": null,
         "roleCategoryId": "1449413545224704071",
@@ -581,14 +581,7 @@ exports[`scheduler pass > sends first and final reminders by task length, and sk
       "kind": "channelSend",
       "target": "1450543772009107596",
       "payload": {
-        "content": "🚨 **FINAL REMINDER**\\n<@100000000000000003> Your task **Short final** (VA) is due in **1 day(s)**!\\nYou can do this! The deadline is almost here, so let's give it our all~ ♪\\n📅 Deadline: <t:1781560800:F> (<t:1781560800:R>)"
-      }
-    },
-    {
-      "kind": "channelSend",
-      "target": "1450543772009107596",
-      "payload": {
-        "content": "⏰ **Friendly Reminder**\\n<@100000000000000003> Your task **Short first** (VA) is due in **2 day(s)**!\\nKeep up the great work! ♪\\n📅 Deadline: <t:1781654400:F> (<t:1781654400:R>)"
+        "content": "🚨 **FINAL REMINDER**\\n<@100000000000000003> You have **2 tasks** due very soon!\\n• **Short final** (VA): <t:1781611200:F> (<t:1781611200:R>) 🕐\\n• **Short first** (VA): <t:1781654400:F> (<t:1781654400:R>)\\nYou can do this! The deadlines are almost here, so let's give it our all~ ♪\\n🕐 Sorry, this reminder is late, and that's on me! Tasks with a 🕐 have **24 hours** from now, with no strike~"
       }
     },
     {
@@ -603,6 +596,16 @@ exports[`scheduler pass > sends first and final reminders by task length, and sk
       "target": "1450543772009107596",
       "payload": {
         "content": "⏰ **Friendly Reminder**\\n<@100000000000000004> Your task **Long first** (editor) is due in **6 day(s)**!\\nKeep up the great work! ♪\\n📅 Deadline: <t:1782043200:F> (<t:1782043200:R>)"
+      }
+    },
+    {
+      "kind": "channelSend",
+      "target": "1449396640044810531",
+      "payload": {
+        "content": "🕐 **Late reminders**\\nI was offline or could not post, so these final reminders went out late. Each task now has 24 hours from the reminder, with no strike:\\n• <@100000000000000003> **Short final** (VA): <t:1781611200:F>\\n",
+        "allowedMentions": {
+          "parse": []
+        }
       }
     }
   ],
@@ -621,7 +624,7 @@ exports[`scheduler pass > sends first and final reminders by task length, and sk
         "completedAt": null,
         "createdAt": "2026-06-15T12:00:00.000Z",
         "customExtension": null,
-        "deadline": "2026-06-15T22:00:00.000Z",
+        "deadline": "2026-06-16T12:00:00.000Z",
         "description": "",
         "discordUserId": "100000000000000003",
         "durationMs": 554400000,
@@ -649,7 +652,7 @@ exports[`scheduler pass > sends first and final reminders by task length, and sk
         "discordUserId": "100000000000000003",
         "durationMs": 561600000,
         "extensionCount": 0,
-        "finalReminderSent": false,
+        "finalReminderSent": true,
         "firstReminderSent": true,
         "pausedAt": null,
         "roleCategoryId": "1449411540351713503",
@@ -859,7 +862,33 @@ exports[`scheduler pass > sends first and final reminders by task length, and sk
         "username": "quiet.one"
       }
     ]
-  }
+  },
+  "audit": [
+    {
+      "at": "2026-06-15T12:00:00.000Z",
+      "action": "task.postponed",
+      "actor": {
+        "kind": "system",
+        "name": "scheduler"
+      },
+      "via": "scheduler",
+      "target": {
+        "discordId": "100000000000000003",
+        "taskId": "<id 1>",
+        "taskTitle": "Short final"
+      },
+      "reason": "The final reminder went out late",
+      "change": {
+        "deadline": {
+          "from": "2026-06-15T22:00:00.000Z",
+          "to": "2026-06-16T12:00:00.000Z"
+        }
+      },
+      "context": {
+        "runId": "<uuid>"
+      }
+    }
+  ]
 }
 `;
 
@@ -886,7 +915,7 @@ exports[`scheduler pass > skips an overdue task whose member record is gone 1`] 
         "discordUserId": "100000000000000003",
         "durationMs": 255600000,
         "extensionCount": 0,
-        "finalReminderSent": false,
+        "finalReminderSent": true,
         "firstReminderSent": false,
         "pausedAt": null,
         "roleCategoryId": "1449411540351713503",
@@ -1122,7 +1151,7 @@ exports[`scheduler pass > the hourly run does the same work as the startup run 1
         "discordUserId": "100000000000000003",
         "durationMs": 255600000,
         "extensionCount": 0,
-        "finalReminderSent": false,
+        "finalReminderSent": true,
         "firstReminderSent": false,
         "pausedAt": null,
         "roleCategoryId": "1449411540351713503",

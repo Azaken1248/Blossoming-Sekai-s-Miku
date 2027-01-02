@@ -1,22 +1,18 @@
 import type { Model, QueryFilter } from 'mongoose';
 import type { StoredTask } from '../../DB/Schemas/assignment.ts';
-import { type ReminderType, TASK_STATUS } from '../domain/model.ts';
-import { dueReminder, reminderWindow } from '../domain/reminders.ts';
+import { TASK_STATUS } from '../domain/model.ts';
 import type { RepositoryDependencies } from './dependencies.ts';
 import { toTask } from './mappers.ts';
 import type { TaskRepository } from './types.ts';
 
-type TaskSchedule = Pick<
-    TaskRepository,
-    'dueReminders' | 'overdue' | 'lateNotices' | 'markReminderSent' | 'markLateNoticePosted' | 'clearLateNotice'
->;
+type TaskSchedule = Pick<TaskRepository, 'overdue' | 'lateNotices' | 'markLateNoticePosted' | 'clearLateNotice'>;
 
 export const SCAN_PAGE = 50;
 
 const resumeAfter = (last: StoredTask | undefined): QueryFilter<StoredTask> =>
     last ? { deadline: { $gte: last.deadline }, $nor: [{ deadline: last.deadline, _id: { $lte: last._id } }] } : {};
 
-async function* pagesByDeadline(tasks: Model<StoredTask>, filter: QueryFilter<StoredTask>, size: number) {
+export async function* pagesByDeadline(tasks: Model<StoredTask>, filter: QueryFilter<StoredTask>, size: number) {
     let last: StoredTask | undefined;
     let page: StoredTask[];
     do {
@@ -44,29 +40,9 @@ async function* pagesById(tasks: Model<StoredTask>, filter: QueryFilter<StoredTa
     } while (page.length === size);
 }
 
-const REMINDER_FIELDS: Record<ReminderType, Partial<StoredTask>> = {
-    first: { firstReminderSent: true },
-    final: { firstReminderSent: true, finalReminderSent: true },
-};
-
 export const createTaskSchedule = ({ tasks, clock }: RepositoryDependencies): TaskSchedule => ({
-    async *dueReminders(thresholds, size = SCAN_PAGE) {
-        const now = clock.now();
-        const filter = {
-            status: TASK_STATUS.Pending,
-            deadline: { $gt: now, $lte: new Date(now.getTime() + reminderWindow(thresholds)) },
-            finalReminderSent: { $ne: true },
-        };
-        for await (const page of pagesByDeadline(tasks, filter, size)) {
-            const due = page
-                .map((task) => dueReminder(toTask(task), thresholds, now))
-                .filter((reminder) => reminder !== null);
-            if (due.length > 0) yield due;
-        }
-    },
-
     async *overdue(size = SCAN_PAGE) {
-        const filter = { status: TASK_STATUS.Pending, deadline: { $lt: clock.now() } };
+        const filter = { status: TASK_STATUS.Pending, deadline: { $lt: clock.now() }, finalReminderSent: true };
         for await (const page of pagesByDeadline(tasks, filter, size)) yield page.map(toTask);
     },
 
@@ -79,10 +55,6 @@ export const createTaskSchedule = ({ tasks, clock }: RepositoryDependencies): Ta
                 posted: task.lateNoticePosted === true,
             }));
         }
-    },
-
-    markReminderSent: async (id, reminderType) => {
-        await tasks.updateOne({ _id: id }, REMINDER_FIELDS[reminderType]);
     },
 
     markLateNoticePosted: async (id) => {

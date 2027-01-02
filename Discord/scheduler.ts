@@ -6,16 +6,16 @@ import { logger } from '../Runtime/logger.ts';
 import { reportError } from '../Runtime/report.ts';
 import { leaseService, reminderService, reviewService } from '../Services/index.ts';
 import type { KeepGoing } from '../Services/leaseService.ts';
-import type { LateNotice, OverdueSkip, ReminderSkip } from '../Services/reminderService.ts';
+import type { LateNotice, OverdueSkip, ReminderGroup, ReminderSkip } from '../Services/reminderService.ts';
 import type { Unanswered } from '../Services/reviewService.ts';
-import { DAY, MINUTE } from '../Utils/domain/durations.ts';
+import { MINUTE } from '../Utils/domain/durations.ts';
 import type { Task } from '../Utils/domain/model.ts';
 import { checkDemotion, notifyLog, resolveChannel } from './notifier.ts';
 import type { GuildPort, Payload } from './ports.ts';
 import { closeCards } from './requestCards.ts';
 import { unansweredCard, unansweredLog, unansweredNotice } from './views/approvals.ts';
 import { rolesKeptRetrying } from './views/notifier.ts';
-import { deadlineMissed, reminder } from './views/scheduler.ts';
+import { deadlineMissed, postponedLog, reminder } from './views/scheduler.ts';
 
 export interface SchedulerClient {
     readonly guilds: { readonly cache: { get(id: string): GuildPort | undefined } };
@@ -28,7 +28,7 @@ export const SCHEDULER_LEASE = 'scheduler';
 export interface RunTally {
     excused: number;
     unanswered: { closed: number; failed: number };
-    reminders: { sent: number; skipped: Record<ReminderSkip, number>; failed: number };
+    reminders: { sent: number; postponed: number; skipped: Record<ReminderSkip, number>; failed: number };
     overdue: Record<OverdueSkip, number> & { struck: number };
     notices: { sent: number; failed: number };
     roleRemovals: { failed: number };
@@ -38,7 +38,7 @@ export interface RunTally {
 const emptyTally = (): RunTally => ({
     excused: 0,
     unanswered: { closed: 0, failed: 0 },
-    reminders: { sent: 0, skipped: { hiatus: 0, review: 0 }, failed: 0 },
+    reminders: { sent: 0, postponed: 0, skipped: { hiatus: 0, review: 0 }, failed: 0 },
     overdue: { struck: 0, hiatus: 0, review: 0, orphaned: 0, changed: 0, noMemberRecord: 0 },
     notices: { sent: 0, failed: 0 },
     roleRemovals: { failed: 0 },
@@ -101,31 +101,58 @@ const tellUnanswered = async (guild: GuildPort, { request, task }: Unanswered, t
 const runUnanswered = (guild: GuildPort, tally: RunTally, keepGoing: KeepGoing): Promise<boolean> =>
     reviewService.closeUnanswered((closed) => tellUnanswered(guild, closed, tally), keepGoing);
 
+const sendReminder = async (guild: GuildPort, group: ReminderGroup, tally: RunTally): Promise<boolean> => {
+    const { reminderType, reminders } = group;
+    const [{ task: first }] = reminders as readonly [ReminderGroup['reminders'][number]];
+    const text = reminder(group, currentLimits().timeAfterLateReminderMs, Date.now());
+    if (!(await post(guild, 'reminder', first, text))) {
+        tally.reminders.failed += reminders.length;
+        return false;
+    }
+    tally.reminders.sent += reminders.length;
+    for (const { task } of reminders) {
+        logger.debug({
+            event: 'scheduler.reminder_sent',
+            taskId: task.id,
+            memberId: task.discordUserId,
+            reminderType,
+        });
+    }
+    return true;
+};
+
+const logPostponed = async (guild: GuildPort, postponed: readonly Task[]): Promise<void> => {
+    const [first] = postponed;
+    if (!first) return;
+    for (const payload of postponedLog(postponed, currentLimits().timeAfterLateReminderMs)) {
+        await post(guild, 'log', first, payload);
+    }
+};
+
 const runReminders = async (guild: GuildPort, tally: RunTally, keepGoing: KeepGoing): Promise<boolean> => {
-    const summary = await reminderService.sendReminders(
-        {
-            send: async (task, reminderType) => {
-                const daysLeft = Math.ceil((Number(task.deadline) - Date.now()) / DAY);
-                const sent = await post(guild, 'reminder', task, reminder(task, reminderType, daysLeft));
-                if (sent) {
-                    tally.reminders.sent += 1;
-                    logger.debug({
-                        event: 'scheduler.reminder_sent',
-                        taskId: task.id,
-                        memberId: task.discordUserId,
-                        reminderType,
-                    });
-                } else tally.reminders.failed += 1;
-                return sent;
+    const postponed: Task[] = [];
+    try {
+        const { finished } = await reminderService.sendReminders(
+            {
+                send: async (group) => {
+                    const sent = await sendReminder(guild, group, tally);
+                    if (sent) {
+                        postponed.push(...group.reminders.filter((one) => one.postponedFrom).map(({ task }) => task));
+                    }
+                    return sent;
+                },
+                skip: (task, reason) => {
+                    tally.reminders.skipped[reason] += 1;
+                    logger.debug({ event: 'scheduler.reminder_skipped', taskId: task.id, reason });
+                },
             },
-            skip: (task, reason) => {
-                tally.reminders.skipped[reason] += 1;
-                logger.debug({ event: 'scheduler.reminder_skipped', taskId: task.id, reason });
-            },
-        },
-        keepGoing,
-    );
-    return summary.finished;
+            keepGoing,
+        );
+        return finished;
+    } finally {
+        tally.reminders.postponed = postponed.length;
+        await logPostponed(guild, postponed);
+    }
 };
 
 const SKIP_LEVEL: Readonly<Record<OverdueSkip, 'debug' | 'warn'>> = {

@@ -145,7 +145,7 @@ describe('tasks without a name', () => {
     test('the scheduler names unnamed tasks by type in reminders and overdue notices', async (t) => {
         const { va, editor } = state.cast;
         await seedTask(state, va, { assignedAt: new Date(NOW - 6 * DAY), deadline: new Date(NOW + 10 * HOUR) });
-        await seedTask(state, editor, { deadline: new Date(NOW - HOUR) });
+        await seedTask(state, editor, { deadline: new Date(NOW - HOUR), finalReminderSent: true });
         await startUp();
         t.assert.snapshot(await recording(state));
     });
@@ -261,7 +261,7 @@ describe('limits and options', () => {
         t.assert.snapshot(await recording(state));
     });
 
-    test('the scheduler sends no reminder for a task due this instant', async (t) => {
+    test('the scheduler gives a day to a task due this instant that was never reminded', async (t) => {
         await seedTask(state, state.cast.va, {
             taskName: 'Due now',
             assignedAt: new Date(NOW - 13 * DAY),

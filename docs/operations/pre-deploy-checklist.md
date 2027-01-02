@@ -64,13 +64,15 @@ ops/miku/miku staging due --member <member ID>
 
 lists the member's pending tasks with their IDs. Then, for one of them:
 
-| #   | Do                                                   | Expect, after restarting the bot                                |
-| --- | ---------------------------------------------------- | --------------------------------------------------------------- |
-| 1   | `ops/miku/miku staging due --task <ID> --at first`   | The first reminder in `reminders`, mentioning the member        |
-| 2   | `ops/miku/miku staging due --task <ID> --at final`   | The final reminder                                              |
-| 3   | `ops/miku/miku staging due --task <ID> --at overdue` | The task is late, the member has one strike, `log` announces it |
-| 4   | Repeat 3 on two more tasks                           | At three strikes the member loses `VA` and gets a DM            |
-| 5   | Owner `/strike remove user:member`                   | One strike fewer; roles are not given back                      |
+| #   | Do                                                                | Expect, after restarting the bot                                                        |
+| --- | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| 1   | `ops/miku/miku staging due --task <ID> --at first`                | The first reminder in `reminders`, mentioning the member                                |
+| 2   | `ops/miku/miku staging due --task <ID> --at final`                | The final reminder                                                                      |
+| 3   | `ops/miku/miku staging due --task <ID> --at overdue`              | The task is late, the member has one strike, `log` announces it                         |
+| 4   | Repeat 3 on two more tasks                                        | At three strikes the member loses `VA` and gets a DM                                    |
+| 5   | `ops/miku/miku staging due --task <ID> --at missed`               | A final reminder that says it is late, due in 24 hours, no strike; `log` lists the task |
+| 6   | Move two tasks of one member with `--at final`, then restart once | One message lists both tasks                                                            |
+| 7   | Owner `/strike remove user:member`                                | One strike fewer; roles are not given back                                              |
 
 The scheduler runs once when the bot starts, then hourly, so run `ops/miku/miku restart` after each move.
 

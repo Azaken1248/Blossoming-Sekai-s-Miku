@@ -93,6 +93,7 @@ export const reminderService = createReminderService({
     thresholds: () => guildSettings.current().reminders,
     limits: currentLimits,
     audit,
+    clock,
 });
 export const requestCardService = createRequestCardService({ requests: taskRequests, clock });
 export const reviewService = createReviewService({ tasks, requests: taskRequests, audit });

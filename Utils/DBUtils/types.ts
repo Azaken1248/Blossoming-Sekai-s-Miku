@@ -92,11 +92,13 @@ export interface TaskRepository {
     findByIdentifier(discordUserId: string, identifier: string): Promise<Task | null>;
     listOpen(discordUserId: string): Promise<Task[]>;
     dueReminders(thresholds: ReminderThresholds, pageSize?: number): AsyncIterable<readonly DueReminder[]>;
+    remindable(discordUserIds: readonly string[], until: Date): Promise<ScheduledTask[]>;
     overdue(pageSize?: number): AsyncIterable<readonly Task[]>;
     lateNotices(pageSize?: number): AsyncIterable<readonly LateNotice[]>;
     countHistory(filters: HistoryFilters): Promise<number>;
     pageHistory(filters: HistoryFilters, skip: number, limit: number): Promise<TaskWithMember[]>;
-    markReminderSent(id: string, reminderType: ReminderType): Promise<void>;
+    markReminderSent(id: string, reminderType: ReminderType, deadline: Date): Promise<void>;
+    postpone(id: string, move: DeadlineMove): Promise<boolean>;
     markLateNoticePosted(id: string): Promise<void>;
     clearLateNotice(id: string): Promise<void>;
     setSubmissionChannel(id: string, channelId: string): Promise<void>;

@@ -20,7 +20,7 @@ exists without its row or the other way round. Rows are kept forever and never e
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | Strikes    | `strike.added`, `strike.removed`, `strike.forgiven`                                                                             |
 | Membership | `member.onboarded`, `member.reactivated`, `member.deboarded`, `member.demoted`                                                  |
-| Tasks      | `task.assigned`, `task.removed`, `task.completed`, `task.extended`, `task.excused`                                              |
+| Tasks      | `task.assigned`, `task.removed`, `task.completed`, `task.extended`, `task.postponed`, `task.excused`                            |
 | Requests   | `submission.approved`, `submission.denied`, `submission.expired`, `extension.approved`, `extension.denied`, `extension.expired` |
 | Hiatus     | `hiatus.started`, `hiatus.denied`, `hiatus.ended`                                                                               |
 | Access     | `admin.override`, `apikey.created`, `apikey.revoked`                                                                            |

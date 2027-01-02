@@ -28,7 +28,7 @@ export const FIELD_LIMIT = EMBED_LIMITS.fieldValue;
 export const clip = (text: string, limit: number): string =>
     text.length <= limit ? text : `${text.slice(0, limit - 1)}…`;
 
-export const chunkLines = (lines: readonly string[], limit = FIELD_LIMIT): string[] => {
+export const chunkLines = (lines: readonly string[], limit: number = FIELD_LIMIT): string[] => {
     const chunks: string[] = [];
     let current = '';
     for (const line of lines) {

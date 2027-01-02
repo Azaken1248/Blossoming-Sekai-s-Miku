@@ -66,7 +66,7 @@ describe('a task waiting for an answer', () => {
     }
 
     test('still goes late when it was sent after the deadline', async () => {
-        const { task } = await asked('submit', { requested: -HOUR, due: -2 * HOUR });
+        const { task } = await asked('submit', { requested: -HOUR, due: -2 * HOUR, finalReminderSent: true });
         await hourlyRun();
         assert.equal((await taskNow(task)).status, 'LATE');
     });
@@ -111,7 +111,8 @@ describe('an answer after the deadline', () => {
             due: HOUR - 2 * DAY,
         });
         await press('submit_deny', request);
-        assert.deepEqual((await taskNow(task)).deadline, ahead(HOUR));
+        const now = await taskNow(task);
+        assert.deepEqual([now.deadline, now.finalReminderSent], [ahead(HOUR), true]);
     });
 
     test('a no with plenty of time left changes nothing', async () => {

@@ -31,6 +31,7 @@ const task = (id, fields = {}) => ({
 
 const notice = (id, strikes, posted = false) => ({ task: task(id), strikes, added: true, posted });
 
+const group = (reminderType, id) => ({ reminderType, reminders: [{ task: task(id), postponedFrom: null }] });
 const GUILD = '800000000000000001';
 const service = {};
 const resetService = () => {
@@ -43,7 +44,7 @@ const resetService = () => {
         return true;
     };
     service.sendReminders = async ({ send, skip }) => {
-        await send(task('1'), 'first');
+        await send(group('first', '1'));
         skip(task('2'), 'hiatus');
         skip(task('2'), 'review');
         return { done: 1, skipped: 2, failed: 0, finished: true };
@@ -153,7 +154,7 @@ describe('runScheduler', () => {
         assert.deepEqual(tally, {
             excused: 1,
             unanswered: { closed: 1, failed: 0 },
-            reminders: { sent: 1, skipped: { hiatus: 1, review: 1 }, failed: 0 },
+            reminders: { sent: 1, postponed: 0, skipped: { hiatus: 1, review: 1 }, failed: 0 },
             overdue: { struck: 1, hiatus: 1, review: 1, orphaned: 1, changed: 1, noMemberRecord: 1 },
             notices: { sent: 1, failed: 0 },
             roleRemovals: { failed: 0 },
@@ -213,7 +214,7 @@ describe('runScheduler', () => {
             [tally.unanswered, tally.reminders, tally.notices],
             [
                 { closed: 0, failed: 1 },
-                { sent: 0, skipped: { hiatus: 1, review: 1 }, failed: 1 },
+                { sent: 0, postponed: 0, skipped: { hiatus: 1, review: 1 }, failed: 1 },
                 { sent: 0, failed: 1 },
             ],
         );
@@ -306,11 +307,9 @@ describe('runScheduler', () => {
             called.push('reminders');
             return { done: 0, skipped: 0, failed: 0, finished: false };
         };
+        const none = { done: 0, skipped: 0, failed: 0, finished: true };
         for (const name of ['strikeOverdue', 'announceLate']) {
-            service[name] = async () => {
-                called.push(name);
-                return { done: 0, skipped: 0, failed: 0, finished: true };
-            };
+            service[name] = async () => called.push(name) && none;
         }
         const tally = await scheduler.runScheduler(clientWith(), GUILD);
         assert.deepEqual([called, tally.finished], [['reminders'], false]);

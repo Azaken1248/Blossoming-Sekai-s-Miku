@@ -25,6 +25,9 @@ describe('limits', () => {
             extensionsPerTask: 2,
             requestLifetimeMs: 14 * DAY,
             timeAfterReviewMs: 2 * DAY,
+            similarDeadlineMs: DAY / 2,
+            lateReminderMs: DAY / 2,
+            timeAfterLateReminderMs: DAY,
         });
         assert.deepEqual(settings.limits, LIMITS);
         assert.deepEqual(settings.reminders, REMINDER_THRESHOLDS);
@@ -38,8 +41,9 @@ describe('limits', () => {
         for (const extensionsPerTask of [0, 3, 1.5]) {
             assert.deepEqual(limitsWith({ extensionsPerTask }), ['limits.extensionsPerTask']);
         }
-        assert.deepEqual(limitsWith({ requestLifetimeMs: 0 }), ['limits.requestLifetimeMs']);
-        assert.deepEqual(limitsWith({ timeAfterReviewMs: 0 }), ['limits.timeAfterReviewMs']);
+        for (const name of Object.keys(LIMITS).filter((key) => key.endsWith('Ms'))) {
+            assert.deepEqual(limitsWith({ [name]: 0 }), [`limits.${name}`]);
+        }
     });
 
     test('refuse a final reminder that does not come after the first', () => {
