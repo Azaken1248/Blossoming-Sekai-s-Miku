@@ -61,8 +61,7 @@ export const handleCard = (interaction: CommandInteraction) =>
 
 const tasks = async (target: AvatarUser) => {
     try {
-        const { member, tasks: open } = await memberService.activeTasks(target.id);
-        return activeTasks(member, open);
+        return activeTasks(await memberService.activeTasks(target.id));
     } catch (error) {
         if (isDomainError(error, 'NO_TASKS')) return noTasks(target.id);
         if (isDomainError(error, 'NO_ACTIVE_TASKS')) return noActiveTasks(target.id);

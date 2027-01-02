@@ -29,6 +29,7 @@ export const REQUEST_LINES = {
     'approval.extensionDenied': dev('Card after the answer', '❌ Extension denied by {decider}'),
     'approval.hiatusApproved': dev('Card after the answer', '✅ Hiatus approved by {decider}'),
     'approval.hiatusDenied': dev('Card after the answer', '❌ Hiatus denied by {decider}'),
+    'approval.unanswered': dev('Card of a request nobody answered', '⌛ Closed: nobody answered within {days} days.'),
     'approval.taskRemoved': dev('Card of a task that is removed', '🗑️ Closed: {decider} removed the task.'),
     'approval.memberDeboarded': dev('Card of a member who is deboarded', '👋 Closed: {decider} deboarded the member.'),
     'approval.unreachable': dev(
@@ -43,6 +44,14 @@ export const REQUEST_LINES = {
     'submission.denied': customer(
         'To the member, submission denied',
         '{member} Your submission for **{task}** was not approved. Please check with staff for feedback! 💖',
+    ),
+    'submission.unanswered': customer(
+        'Reminder channel, submission nobody answered',
+        "⌛ {member} Nobody got to your submission for **{task}** in {days} days. I'm so sorry for the wait! Please send it again with `/submit`~ ♪",
+    ),
+    'submission.unansweredLog': dev(
+        'Log channel, submission nobody answered',
+        '⌛ The submission for **{task}** by {member} was closed: nobody answered within {days} days.',
     ),
     'submission.approvedLog': dev(
         'Log channel, submission approved',
@@ -119,6 +128,22 @@ export const REQUEST_LINES = {
     'extension.denied': customer(
         'To the member, extension denied',
         '{member} Your extension request for **{task}** was not approved. Please check with staff for feedback! 💖',
+    ),
+    'extension.unanswered': customer(
+        'Reminder channel, extension request nobody answered',
+        "⌛ {member} Nobody got to your extension request for **{task}** in {days} days. I'm so sorry for the wait! Please ask again with `/extension`~ ♪",
+    ),
+    'extension.unansweredLog': dev(
+        'Log channel, extension request nobody answered',
+        '⌛ The extension request for **{task}** by {member} was closed: nobody answered within {days} days.',
+    ),
+    'extension.deadlinePassed': customer(
+        'Reply to /extension after the deadline',
+        "⚠️ The deadline for **{task}** has passed, so it can't be extended anymore. You can still send it with `/submit`, and finishing late still counts~ ♪",
+    ),
+    'review.newDeadline': customer(
+        'Under an answer that moved the deadline',
+        '📅 You have until {deadline} ({remaining})~',
     ),
     'extension.approvedLog': dev(
         'Log channel, extension approved',

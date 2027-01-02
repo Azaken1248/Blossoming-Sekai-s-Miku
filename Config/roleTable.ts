@@ -80,7 +80,12 @@ export const ROLE_TABLE: readonly RoleDefaults[] = [
     },
 ];
 
-export const LIMITS: Limits = { strikes: 3, extensionsPerTask: 2, requestLifetimeMs: 14 * DAY };
+export const LIMITS: Limits = {
+    strikes: 3,
+    extensionsPerTask: 2,
+    requestLifetimeMs: 14 * DAY,
+    timeAfterReviewMs: 2 * DAY,
+};
 
 export const REMINDER_THRESHOLDS: ReminderThresholds = {
     SHORT_TASK: { duration: 7 * DAY, firstReminder: 2 * DAY, finalReminder: DAY },

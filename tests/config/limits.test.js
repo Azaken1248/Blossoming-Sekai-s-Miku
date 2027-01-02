@@ -20,7 +20,12 @@ const limitsWith = (changes) => problemsWith({ limits: { ...LIMITS, ...changes }
 
 describe('limits', () => {
     test('are part of the settings, with the values members know', () => {
-        assert.deepEqual(LIMITS, { strikes: 3, extensionsPerTask: 2, requestLifetimeMs: 14 * DAY });
+        assert.deepEqual(LIMITS, {
+            strikes: 3,
+            extensionsPerTask: 2,
+            requestLifetimeMs: 14 * DAY,
+            timeAfterReviewMs: 2 * DAY,
+        });
         assert.deepEqual(settings.limits, LIMITS);
         assert.deepEqual(settings.reminders, REMINDER_THRESHOLDS);
         assert.equal(currentLimits(), settings.limits);
@@ -34,6 +39,7 @@ describe('limits', () => {
             assert.deepEqual(limitsWith({ extensionsPerTask }), ['limits.extensionsPerTask']);
         }
         assert.deepEqual(limitsWith({ requestLifetimeMs: 0 }), ['limits.requestLifetimeMs']);
+        assert.deepEqual(limitsWith({ timeAfterReviewMs: 0 }), ['limits.timeAfterReviewMs']);
     });
 
     test('refuse a final reminder that does not come after the first', () => {

@@ -14,6 +14,14 @@ export const createTaskRequestOutcomes = ({ requests, clock }: Omit<TaskRequestD
         await requests.updateOne({ _id: id, status: 'pending' }, { $set: { status: 'closed' } });
     },
 
+    expire: async (id: string): Promise<boolean> => {
+        const { modifiedCount } = await requests.updateOne(
+            { _id: id, status: 'pending' },
+            { $set: { status: 'expired' } },
+        );
+        return modifiedCount === 1;
+    },
+
     closeForTasks: async (taskIds: readonly string[]): Promise<TaskRequest[]> => {
         const waiting = { kind: { $in: TASK_REQUEST_KINDS }, taskId: { $in: taskIds }, status: 'pending' } as const;
         const stored = await requests.find(waiting).sort({ _id: 1 }).lean<StoredTaskRequest[]>();

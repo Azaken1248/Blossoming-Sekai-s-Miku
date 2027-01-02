@@ -36,6 +36,7 @@ import { createMemberDirectoryService } from './memberDirectoryService.ts';
 import { createMemberService } from './memberService.ts';
 import { createReminderService } from './reminderService.ts';
 import { createRequestCardService } from './requestCardService.ts';
+import { createReviewService } from './reviewService.ts';
 import { createStrikeService } from './strikeService.ts';
 import { createSubmissionService } from './submissionService.ts';
 import { createVisibilityService } from './visibilityService.ts';
@@ -62,7 +63,14 @@ export const bulkAssignSessionService = createBulkAssignSessionService({
     newId: () => globalThis.crypto.randomUUID(),
 });
 export const cardService = createCardService({ members, render: renderCard });
-export const extensionService = createExtensionService({ tasks, rules, limits: currentLimits, requests: taskRequests });
+export const extensionService = createExtensionService({
+    tasks,
+    rules,
+    limits: currentLimits,
+    requests: taskRequests,
+    audit,
+    clock,
+});
 export const hiatusService = createHiatusService({ members, requests: hiatusRequests, audit });
 export const leaseService = createLeaseService({
     leases,
@@ -87,8 +95,9 @@ export const reminderService = createReminderService({
     audit,
 });
 export const requestCardService = createRequestCardService({ requests: taskRequests, clock });
+export const reviewService = createReviewService({ tasks, requests: taskRequests, audit });
 export const strikeService = createStrikeService({ members, audit });
-export const submissionService = createSubmissionService({ tasks, requests: taskRequests });
+export const submissionService = createSubmissionService({ tasks, requests: taskRequests, audit });
 export const visibilityService = createVisibilityService({ records: visibility });
 
 type ProfilePorts = Omit<Parameters<typeof createProfileService>[0], 'records'>;

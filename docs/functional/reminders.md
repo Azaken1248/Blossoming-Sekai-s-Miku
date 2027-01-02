@@ -15,12 +15,15 @@ deadline has passed as late. How it does this safely is on [Scheduler](../archit
 - A deboarded member gets no reminders, strikes or notices: their open tasks are closed
   (see [Tasks](./tasks.md#when-a-member-is-deboarded)).
 - A paused task gets no reminders. When a hiatus ends, the reminders are set again from the new deadline.
-- Extending a task does not resend a reminder already sent.
+- An extension sets both reminders again from the new deadline.
+- A task waiting for an answer gets none
+  (see [Requests](./requests.md#waiting-never-costs-time)).
 
 ## Missed deadlines
 
 - A pending task whose deadline has passed becomes `LATE`, and its member gets one strike for it. A task gives at most
-  one strike however long it stays late.
+  one strike however long it stays late. A task that was submitted, or whose extension was asked for, in time is
+  skipped until the answer.
 - The log channel announces the missed deadline. If the strike was the third, the member's crew roles are removed in
   the same step (see [Strikes](./strikes.md)).
 - The announcement is posted once. If Discord refuses it, or the role removal, only the part that failed is tried again

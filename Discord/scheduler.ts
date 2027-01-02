@@ -4,13 +4,16 @@ import { SCHEDULER_INTERVAL_MINUTES } from '../Config/roleTable.ts';
 import { withContext } from '../Runtime/context.ts';
 import { logger } from '../Runtime/logger.ts';
 import { reportError } from '../Runtime/report.ts';
-import { leaseService, reminderService } from '../Services/index.ts';
+import { leaseService, reminderService, reviewService } from '../Services/index.ts';
 import type { KeepGoing } from '../Services/leaseService.ts';
-import type { LateNotice, OverdueSkip } from '../Services/reminderService.ts';
+import type { LateNotice, OverdueSkip, ReminderSkip } from '../Services/reminderService.ts';
+import type { Unanswered } from '../Services/reviewService.ts';
 import { DAY, MINUTE } from '../Utils/domain/durations.ts';
 import type { Task } from '../Utils/domain/model.ts';
 import { checkDemotion, notifyLog, resolveChannel } from './notifier.ts';
 import type { GuildPort, Payload } from './ports.ts';
+import { closeCards } from './requestCards.ts';
+import { unansweredCard, unansweredLog, unansweredNotice } from './views/approvals.ts';
 import { rolesKeptRetrying } from './views/notifier.ts';
 import { deadlineMissed, reminder } from './views/scheduler.ts';
 
@@ -24,7 +27,8 @@ export const SCHEDULER_LEASE = 'scheduler';
 
 export interface RunTally {
     excused: number;
-    reminders: { sent: number; skipped: number; failed: number };
+    unanswered: { closed: number; failed: number };
+    reminders: { sent: number; skipped: Record<ReminderSkip, number>; failed: number };
     overdue: Record<OverdueSkip, number> & { struck: number };
     notices: { sent: number; failed: number };
     roleRemovals: { failed: number };
@@ -33,8 +37,9 @@ export interface RunTally {
 
 const emptyTally = (): RunTally => ({
     excused: 0,
-    reminders: { sent: 0, skipped: 0, failed: 0 },
-    overdue: { struck: 0, hiatus: 0, orphaned: 0, changed: 0, noMemberRecord: 0 },
+    unanswered: { closed: 0, failed: 0 },
+    reminders: { sent: 0, skipped: { hiatus: 0, review: 0 }, failed: 0 },
+    overdue: { struck: 0, hiatus: 0, review: 0, orphaned: 0, changed: 0, noMemberRecord: 0 },
     notices: { sent: 0, failed: 0 },
     roleRemovals: { failed: 0 },
     finished: false,
@@ -83,6 +88,19 @@ const runExcused = (tally: RunTally, keepGoing: KeepGoing): Promise<boolean> =>
         logger.debug({ event: 'scheduler.task_excused', taskId: task.id, memberId: task.discordUserId });
     }, keepGoing);
 
+const tellUnanswered = async (guild: GuildPort, { request, task }: Unanswered, tally: RunTally): Promise<void> => {
+    const { requestLifetimeMs } = currentLimits();
+    await closeCards(guild, [request], unansweredCard(requestLifetimeMs));
+    const told = await post(guild, 'reminder', task, unansweredNotice(request.kind, task, requestLifetimeMs));
+    await post(guild, 'log', task, unansweredLog(request.kind, task, requestLifetimeMs));
+    if (told) tally.unanswered.closed += 1;
+    else tally.unanswered.failed += 1;
+    logger.debug({ event: 'scheduler.request_unanswered', taskId: task.id, requestId: request.id });
+};
+
+const runUnanswered = (guild: GuildPort, tally: RunTally, keepGoing: KeepGoing): Promise<boolean> =>
+    reviewService.closeUnanswered((closed) => tellUnanswered(guild, closed, tally), keepGoing);
+
 const runReminders = async (guild: GuildPort, tally: RunTally, keepGoing: KeepGoing): Promise<boolean> => {
     const summary = await reminderService.sendReminders(
         {
@@ -100,9 +118,9 @@ const runReminders = async (guild: GuildPort, tally: RunTally, keepGoing: KeepGo
                 } else tally.reminders.failed += 1;
                 return sent;
             },
-            skip: (task) => {
-                tally.reminders.skipped += 1;
-                logger.debug({ event: 'scheduler.reminder_skipped', taskId: task.id, reason: 'hiatus' });
+            skip: (task, reason) => {
+                tally.reminders.skipped[reason] += 1;
+                logger.debug({ event: 'scheduler.reminder_skipped', taskId: task.id, reason });
             },
         },
         keepGoing,
@@ -112,6 +130,7 @@ const runReminders = async (guild: GuildPort, tally: RunTally, keepGoing: KeepGo
 
 const SKIP_LEVEL: Readonly<Record<OverdueSkip, 'debug' | 'warn'>> = {
     hiatus: 'debug',
+    review: 'debug',
     orphaned: 'warn',
     changed: 'debug',
     noMemberRecord: 'warn',
@@ -166,6 +185,7 @@ const runAll = async (guild: GuildPort, keepGoing: KeepGoing): Promise<RunTally>
     const tally = emptyTally();
     tally.finished =
         (await runExcused(tally, keepGoing)) &&
+        (await runUnanswered(guild, tally, keepGoing)) &&
         (await runReminders(guild, tally, keepGoing)) &&
         (await runOverdue(tally, keepGoing)) &&
         (await runNotices(guild, tally, keepGoing));

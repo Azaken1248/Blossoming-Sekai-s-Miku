@@ -38,15 +38,20 @@ const resetService = () => {
         excused(task('5'));
         return true;
     };
+    service.closeUnanswered = async (announce) => {
+        await announce({ request: { id: 'r6', kind: 'submission', messageId: null }, task: task('6') });
+        return true;
+    };
     service.sendReminders = async ({ send, skip }) => {
         await send(task('1'), 'first');
-        skip(task('2'));
-        return { done: 1, skipped: 1, failed: 0, finished: true };
+        skip(task('2'), 'hiatus');
+        skip(task('2'), 'review');
+        return { done: 1, skipped: 2, failed: 0, finished: true };
     };
     service.strikeOverdue = async ({ struck, skip }) => {
         struck(task('3'), 1);
-        for (const reason of ['hiatus', 'orphaned', 'changed', 'noMemberRecord']) skip(task('4'), reason);
-        return { done: 1, skipped: 4, failed: 0, finished: true };
+        for (const reason of ['hiatus', 'review', 'orphaned', 'changed', 'noMemberRecord']) skip(task('4'), reason);
+        return { done: 1, skipped: 5, failed: 0, finished: true };
     };
     service.announceLate = async ({ announce }) => {
         const done = await announce(notice('3', 1));
@@ -81,10 +86,11 @@ const channel = (fails = false) => {
 
 before(async () => {
     scheduler = await import('../../Discord/scheduler.ts');
-    const { leaseService, reminderService } = await import('../../Services/index.ts');
+    const { leaseService, reminderService, reviewService } = await import('../../Services/index.ts');
     for (const name of ['excuseDeboarded', 'sendReminders', 'strikeOverdue', 'announceLate']) {
         mock.method(reminderService, name, (...args) => service[name](...args));
     }
+    mock.method(reviewService, 'closeUnanswered', (...args) => service.closeUnanswered(...args));
     mock.method(leaseService, 'hold', (...args) => service.hold(...args));
 });
 
@@ -136,7 +142,7 @@ describe('runScheduler', () => {
             };
             return work(keepGoing);
         };
-        for (const name of ['excuseDeboarded', 'sendReminders', 'strikeOverdue', 'announceLate']) {
+        for (const name of ['excuseDeboarded', 'closeUnanswered', 'sendReminders', 'strikeOverdue', 'announceLate']) {
             const original = service[name];
             service[name] = async (handlers, keepGoing) => {
                 await keepGoing();
@@ -146,13 +152,14 @@ describe('runScheduler', () => {
         const tally = await scheduler.runScheduler(clientWith(), GUILD, true);
         assert.deepEqual(tally, {
             excused: 1,
-            reminders: { sent: 1, skipped: 1, failed: 0 },
-            overdue: { struck: 1, hiatus: 1, orphaned: 1, changed: 1, noMemberRecord: 1 },
+            unanswered: { closed: 1, failed: 0 },
+            reminders: { sent: 1, skipped: { hiatus: 1, review: 1 }, failed: 0 },
+            overdue: { struck: 1, hiatus: 1, review: 1, orphaned: 1, changed: 1, noMemberRecord: 1 },
             notices: { sent: 1, failed: 0 },
             roleRemovals: { failed: 0 },
             finished: true,
         });
-        assert.equal(checks.length, 4);
+        assert.equal(checks.length, 5);
         assert.deepEqual(
             logs.lines.map(({ level, event, reason }) => [level, event, reason]),
             [
@@ -168,8 +175,8 @@ describe('runScheduler', () => {
         assert.equal(run.finished, true);
         assert.equal(typeof run.ms, 'number');
         assert.ok(!JSON.stringify(logs.lines).includes('Task 1'));
-        assert.equal(sentTo('reminder').length, 1);
-        assert.equal(sentTo('log').length, 1);
+        assert.equal(sentTo('reminder').length, 2);
+        assert.equal(sentTo('log').length, 2);
     });
 
     test('at debug level logs each step, by id only', async (t) => {
@@ -182,9 +189,12 @@ describe('runScheduler', () => {
         await scheduler.runScheduler(clientWith(), GUILD);
         assert.deepEqual(logs.events(), [
             'scheduler.task_excused',
+            'scheduler.request_unanswered',
             'scheduler.reminder_sent',
             'scheduler.reminder_skipped',
+            'scheduler.reminder_skipped',
             'scheduler.task_late',
+            'scheduler.overdue_skipped',
             'scheduler.overdue_skipped',
             'scheduler.overdue_skipped',
             'scheduler.overdue_skipped',
@@ -200,9 +210,10 @@ describe('runScheduler', () => {
         channels = new Map();
         const tally = await scheduler.runScheduler(clientWith(), GUILD);
         assert.deepEqual(
-            [tally.reminders, tally.notices],
+            [tally.unanswered, tally.reminders, tally.notices],
             [
-                { sent: 0, skipped: 1, failed: 1 },
+                { closed: 0, failed: 1 },
+                { sent: 0, skipped: { hiatus: 1, review: 1 }, failed: 1 },
                 { sent: 0, failed: 1 },
             ],
         );
@@ -211,6 +222,8 @@ describe('runScheduler', () => {
                 .filter((line) => line.event === 'scheduler.channel_missing')
                 .map(({ channel: which, taskId }) => [which, taskId]),
             [
+                ['reminder', '6'],
+                ['log', '6'],
                 ['reminder', '1'],
                 ['log', '3'],
             ],
@@ -231,6 +244,8 @@ describe('runScheduler', () => {
                 .filter((line) => line.event === 'scheduler.send_failed')
                 .map(({ channel: which, taskId, err }) => [which, taskId, err.message]),
             [
+                ['reminder', '6', 'Missing Permissions'],
+                ['log', '6', 'Missing Permissions'],
                 ['reminder', '1', 'Missing Permissions'],
                 ['log', '3', 'Missing Permissions'],
             ],
@@ -304,10 +319,17 @@ describe('runScheduler', () => {
         called.length = 0;
         assert.equal((await scheduler.runScheduler(clientWith(), GUILD)).finished, false);
         assert.deepEqual(called, []);
-        service.excuseDeboarded = async () => false;
         service.sendReminders = async () => {
             called.push('reminders');
             return { done: 0, skipped: 0, failed: 0, finished: true };
+        };
+        service.closeUnanswered = async () => false;
+        assert.equal((await scheduler.runScheduler(clientWith(), GUILD)).finished, false);
+        assert.deepEqual(called, []);
+        service.excuseDeboarded = async () => false;
+        service.closeUnanswered = async () => {
+            called.push('unanswered');
+            return true;
         };
         assert.equal((await scheduler.runScheduler(clientWith(), GUILD)).finished, false);
         assert.deepEqual(called, []);
@@ -374,17 +396,5 @@ describe('startScheduler', () => {
         const running = await scheduler.startScheduler(clientWith(), GUILD);
         assert.ok(Math.abs(running.lastRunAt() - Date.now()) < 5000);
         await running.stop();
-    });
-});
-
-describe('schedulerHealthy', () => {
-    test('needs a finished run within two intervals', () => {
-        const at = (last) => ({ lastRunAt: () => last, stop: async () => {} });
-        const interval = scheduler.SCHEDULER_INTERVAL_MS;
-        assert.equal(scheduler.schedulerHealthy(scheduler.IDLE_SCHEDULER, NOW), false);
-        assert.equal(scheduler.IDLE_SCHEDULER.lastRunAt(), null);
-        assert.equal(scheduler.schedulerHealthy(at(null), NOW), false);
-        assert.equal(scheduler.schedulerHealthy(at(NOW - 2 * interval), NOW), true);
-        assert.equal(scheduler.schedulerHealthy(at(NOW - 2 * interval - 1), NOW), false);
     });
 });

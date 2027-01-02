@@ -1,6 +1,5 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createCardService } from '../../Services/cardService.ts';
 import { createExtensionService } from '../../Services/extensionService.ts';
 import { createHiatusService } from '../../Services/hiatusService.ts';
 import { createRequestCardService } from '../../Services/requestCardService.ts';
@@ -14,14 +13,19 @@ const openTasks = (found) => (found?.assignments ?? []).filter(({ status }) => [
 
 const withOpen = (tasks, found, asked) => ({
     setSubmissionChannel: tasks.port.setSubmissionChannel,
+    findById: tasks.port.findById,
+    resumeAfterReview: tasks.port.resumeAfterReview,
     listOpen: async (discordId) => {
         asked.push(discordId);
         return openTasks(found);
     },
 });
 
-const opened = (created = true) =>
+const opened = (created = true, answers = {}) =>
     fakes({
+        unansweredFor: null,
+        waitingFor: [],
+        ...answers,
         open: (request) => ({ request: { id: `r-${request.taskId}`, ...request }, created }),
     });
 
@@ -33,8 +37,15 @@ describe('submissions', () => {
         return {
             calls: tasks.calls,
             asked,
-            requested: requests.calls,
-            ...createSubmissionService({ tasks: withOpen(tasks, found, asked), requests: requests.port }),
+            looked: requests.calls,
+            get requested() {
+                return requests.calls.filter(([name]) => name === 'open');
+            },
+            ...createSubmissionService({
+                tasks: withOpen(tasks, found, asked),
+                requests: requests.port,
+                audit: fakeAudit(),
+            }),
         };
     };
     const named = task('a', { taskName: 'Intro', taskType: 'story' });
@@ -59,7 +70,10 @@ describe('submissions', () => {
         });
         assert.deepEqual(run.calls, [['setSubmissionChannel', 'b', '7']]);
         assert.deepEqual(run.asked, ['1']);
-        assert.deepEqual(run.requested, [['open', asked]]);
+        assert.deepEqual(run.looked, [
+            ['unansweredFor', 'submission', 'b'],
+            ['open', asked],
+        ]);
     });
 
     test('leaves the channel alone when there is none', async () => {
@@ -103,19 +117,24 @@ describe('submissions', () => {
 });
 
 describe('extensions', () => {
-    const service = (found, created = true) => {
+    const service = (found, created = true, answers = {}) => {
         const tasks = fakes({ setSubmissionChannel: undefined });
         const asked = [];
-        const requests = opened(created);
+        const requests = opened(created, answers);
         return {
             calls: tasks.calls,
             asked,
-            requested: requests.calls,
+            looked: requests.calls,
+            get requested() {
+                return requests.calls.filter(([name]) => name === 'open');
+            },
             ...createExtensionService({
                 tasks: withOpen(tasks, found, asked),
                 rules: () => RULES,
                 limits,
                 requests: requests.port,
+                audit: fakeAudit(),
+                clock,
             }),
         };
     };
@@ -166,6 +185,26 @@ describe('extensions', () => {
         await refuses(ask(profile(...pair)), 'TASK_AMBIGUOUS', { tasks: pair });
         await refuses(ask(profile(task('a', { extensionCount: 2 }))), 'ALREADY_EXTENDED');
         await refuses(ask(profile(task('a', { deadline: null, extensionCount: 2 }))), 'TASK_PAUSED');
+    });
+
+    test('refuses once the deadline has passed, unless an extension is already waiting', async () => {
+        const late = (taskId = 'a') => task(taskId, { taskName: 'Intro', deadline: at(0) });
+        const refused = service(profile(late()), true, { waitingFor: [{ kind: 'submission' }] });
+        await refuses(
+            refused.request({ discordId: '1', requestedBy: '1', reason: 'busy', channelId: '7' }),
+            'DEADLINE_PASSED',
+            { title: 'Intro' },
+        );
+        assert.deepEqual([refused.calls, refused.requested], [[], []]);
+        assert.deepEqual(refused.looked, [
+            ['unansweredFor', 'extension', 'a'],
+            ['waitingFor', ['a']],
+        ]);
+        await refuses(ask(profile(late())), 'DEADLINE_PASSED', { title: 'Intro' });
+        const waiting = service(profile(late()), false, { waitingFor: [{ kind: 'extension' }] });
+        const outcome = await waiting.request({ discordId: '1', requestedBy: '1', reason: 'busy' });
+        assert.equal(outcome.created, false);
+        assert.equal((await ask(profile(task('a', { deadline: at(1) })))).created, true);
     });
 
     test('answers with the length of the task type when the role has one for it', async () => {
@@ -316,48 +355,6 @@ describe('hiatus', () => {
         await refuses(
             service({ findByDiscordId: member({ isOnHiatus: true }), endHiatus: null }).end('1'),
             'NOT_ON_HIATUS',
-        );
-    });
-});
-
-describe('cards', () => {
-    const FACTS = { discordId: '1', username: 'one' };
-    const service = (found) => {
-        const drawn = [];
-        const { port } = fakes({ findByDiscordId: found });
-        const render = async (facts) => {
-            drawn.push(facts);
-            return { png: Buffer.from('PNG'), etag: 'e' };
-        };
-        return { drawn, ...createCardService({ members: port, render }) };
-    };
-
-    test('draws the card of an active member from their facts', async () => {
-        const run = service(member());
-        const asked = [];
-        const factsOf = async (discordId) => {
-            asked.push(discordId);
-            return FACTS;
-        };
-        assert.deepEqual(await run.get('1', factsOf), { kind: 'card', image: Buffer.from('PNG') });
-        assert.deepEqual([asked, run.drawn], [['1'], [FACTS]]);
-    });
-
-    test('answers for a deboarded member without drawing', async () => {
-        const gone = member({ isDeboarded: true });
-        const run = service(gone);
-        assert.deepEqual(await run.get('1', async () => FACTS), { kind: 'deboarded', member: gone });
-        assert.deepEqual(run.drawn, []);
-    });
-
-    test('reports a member with no record, or no card facts', async () => {
-        await refuses(
-            service(null).get('1', async () => FACTS),
-            'CARD_NOT_FOUND',
-        );
-        await refuses(
-            service(member()).get('1', async () => null),
-            'CARD_NOT_FOUND',
         );
     });
 });

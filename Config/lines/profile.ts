@@ -19,6 +19,7 @@ export const PROFILE_LINES = {
     'profile.activeTasks': dev('Field on /profile', '📝 Active Tasks'),
     'profile.activeTask': dev('Each open task on /profile', '• **{task}** ({role}) - {deadline}'),
     'profile.extended': dev('After an extended task on /profile', '[Ext]'),
+    'profile.waiting': dev('After a task on /profile that waits for an answer', '⏳ Waiting for review since {since}'),
     'profile.moreTasks': dev('Open tasks that are not shown', '*...and {count} more*'),
     'profile.completed': dev('Field on /profile', '✅ Recently Completed'),
     'profile.completedTask': dev('Each completed task on /profile', '• {task} ({role})'),

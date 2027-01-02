@@ -8,7 +8,7 @@ import type { HiatusDecision, RoleRules, Task } from '../Utils/domain/model.ts';
 import type { TaskRequestKind } from '../Utils/domain/requests.ts';
 
 interface Dependencies {
-    readonly tasks: Pick<TaskRepository, 'findById' | 'completeAndForgive' | 'extend'>;
+    readonly tasks: Pick<TaskRepository, 'findById' | 'completeAndForgive' | 'extend' | 'resumeAfterReview'>;
     readonly members: Pick<MemberRepository, 'findByDiscordId'>;
     readonly rules: () => RoleRules;
     readonly audit: AuditTrail;
@@ -23,6 +23,10 @@ export interface ExtensionApproved {
 export interface SubmissionApproved {
     readonly strikes: number | null;
     readonly forgiven: boolean;
+}
+
+export interface Denied {
+    readonly newDeadline: Date | null;
 }
 
 export interface AskedApproval {
@@ -44,8 +48,26 @@ const findApproval =
         return { task, request: await requests.latestFor(kind, task) };
     };
 
+type Settle = (asked: AskedApproval, decision: HiatusDecision, decidedBy: string) => Promise<void>;
+
+const denyWith =
+    ({ tasks, audit }: Pick<Dependencies, 'tasks' | 'audit'>, settle: Settle) =>
+    (kind: TaskRequestKind, asked: AskedApproval, decidedBy: string): Promise<Denied> =>
+        audit.within(async (note) => {
+            await settle(asked, 'deny', decidedBy);
+            if (!isOpen(asked.task)) throw new DomainError('TASK_RESOLVED');
+            const { task, request } = asked;
+            const moved = request ? await tasks.resumeAfterReview(task.id, request.requestedAt) : null;
+            note({
+                action: kind === 'submission' ? 'submission.denied' : 'extension.denied',
+                target: taskTarget(task),
+                ...(moved ? { change: { deadline: moved } } : {}),
+            });
+            return { newDeadline: moved?.to ?? null };
+        });
+
 export const createApprovalService = ({ tasks, members, rules, audit, requests }: Dependencies) => {
-    const settle = async ({ request }: AskedApproval, decision: HiatusDecision, decidedBy: string): Promise<void> => {
+    const settle: Settle = async ({ request }, decision, decidedBy) => {
         if (request && !(await requests.decide(request.id, decision, decidedBy))) {
             throw new DomainError('REQUEST_DECIDED');
         }
@@ -81,15 +103,7 @@ export const createApprovalService = ({ tasks, members, rules, audit, requests }
                 return { extensionMs, deadline: updated.deadline };
             }),
 
-        deny: (kind: TaskRequestKind, asked: AskedApproval, decidedBy: string): Promise<void> =>
-            audit.within(async (note) => {
-                await settle(asked, 'deny', decidedBy);
-                if (!isOpen(asked.task)) throw new DomainError('TASK_RESOLVED');
-                note({
-                    action: kind === 'submission' ? 'submission.denied' : 'extension.denied',
-                    target: taskTarget(asked.task),
-                });
-            }),
+        deny: denyWith({ tasks, audit }, settle),
     };
 };
 

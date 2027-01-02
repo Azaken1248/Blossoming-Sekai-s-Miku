@@ -19,6 +19,7 @@ export interface StoredTask {
     submissionChannelId?: string | null | undefined;
     firstReminderSent?: boolean | undefined;
     finalReminderSent?: boolean | undefined;
+    reviewTopUpUsed?: boolean | undefined;
     status?: 'PENDING' | 'COMPLETED' | 'LATE' | 'EXCUSED' | undefined;
     completedAt?: Date | null | undefined;
     lateNotice?: boolean | undefined;
@@ -104,6 +105,7 @@ const assignmentSchema = new mongoose.Schema<StoredTask>(
             type: Date,
             default: null,
         },
+        reviewTopUpUsed: Boolean,
         lateNotice: Boolean,
         lateStrikes: Number,
         lateStrikeAdded: Boolean,

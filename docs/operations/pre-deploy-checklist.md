@@ -76,12 +76,14 @@ The scheduler runs once when the bot starts, then hourly, so run `ops/miku/miku 
 
 ### Requests
 
-| #   | Do                                                | Expect                                        |
-| --- | ------------------------------------------------- | --------------------------------------------- |
-| 1   | Member `/extension`, owner presses Deny           | The deadline is unchanged; the member is told |
-| 2   | Press Approve on the same request                 | It is already decided                         |
-| 3   | Member `/hiatus`, owner Denies                    | No hiatus; tasks keep their deadlines         |
-| 4   | Owner `/submit task:… user:member` for the member | Same as the member asking                     |
+| #   | Do                                                                                  | Expect                                         |
+| --- | ----------------------------------------------------------------------------------- | ---------------------------------------------- |
+| 1   | Member `/extension`, owner presses Deny                                             | The deadline is unchanged; the member is told  |
+| 2   | Press Approve on the same request                                                   | It is already decided                          |
+| 3   | Member `/hiatus`, owner Denies                                                      | No hiatus; tasks keep their deadlines          |
+| 4   | Owner `/submit task:… user:member` for the member                                   | Same as the member asking                      |
+| 5   | Member `/submit`, then move that task with `staging due … --at overdue` and restart | No strike; `/tasks` shows since when it waits  |
+| 6   | Owner presses Deny on it                                                            | The member is told a new deadline 2 days ahead |
 
 ### Assigning
 

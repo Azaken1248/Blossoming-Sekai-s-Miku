@@ -1,7 +1,7 @@
 # Scheduler
 
 The bot runs the scheduler once at start and then every 60 minutes. Each run first closes the open
-tasks of deboarded members, then does three scans, in order:
+tasks of deboarded members and the requests nobody answered for 14 days, then does three scans, in order:
 
 1. **Reminders.** Pending tasks with a deadline inside the reminder window get their first or final reminder (see
    [Reminders](../functional/reminders.md)).
@@ -17,6 +17,8 @@ tasks of deboarded members, then does three scans, in order:
   second bot copy finds the lease held, logs `scheduler.standby` and does nothing.
 - **No overlap.** If a run is still going when the next is due, the next is skipped and `scheduler.overlap_skipped` is
   logged.
+- **Requests on hold.** Both the reminder and the overdue scan leave out tasks with a request made in time. The
+  requests of a page are read after the page, so one sent just before a deadline is seen.
 - **Small reads.** Each scan reads only tasks near or past their deadline, 50 at a time, through indexes. Paused tasks
   have no deadline and are never read.
 - **Retries by design.** A reminder flag is set only after Discord accepts the message, and a late notice is cleared
@@ -25,8 +27,8 @@ tasks of deboarded members, then does three scans, in order:
 
 ## Signals
 
-- Each run logs `scheduler.run` with how many tasks it closed for deboarded members, how many reminders, strikes and
-  notices it sent or failed, how many role removals failed, and how long it took.
+- Each run logs `scheduler.run` with how many tasks it closed for deboarded members, how many unanswered requests it
+  closed, how many reminders, strikes and notices it sent or failed, how many role removals failed, and how long it took.
   Every line from one run carries the same `runId`.
 - A failed run logs `scheduler.failed` and is reported to GlitchTip.
 - The bot's readiness check fails when the scheduler has not finished a run in two hours
