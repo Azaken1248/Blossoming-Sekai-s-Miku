@@ -72,6 +72,11 @@ export interface HiatusEnd {
     readonly skipped: readonly Task[];
 }
 
+export interface DeadlineMove {
+    readonly from: Date;
+    readonly to: Date;
+}
+
 export type SeenTask = Pick<Task, 'deadline' | 'extensionCount'>;
 
 export type ScheduledTask = Task & { readonly deadline: Date };
@@ -98,6 +103,7 @@ export interface TaskRepository {
     complete(id: string): Promise<Task | null>;
     completeAndForgive(id: string): Promise<CompletedTask | null>;
     extend(id: string, extensionMs: number, seen?: SeenTask): Promise<ScheduledTask>;
+    resumeAfterReview(id: string, requestedAt: Date): Promise<DeadlineMove | null>;
     excuseOpen(discordUserId: string): Promise<Task[]>;
     markLateAndStrike(id: string): Promise<MarkLateResult>;
     remove(id: string): Promise<RemoveResult>;

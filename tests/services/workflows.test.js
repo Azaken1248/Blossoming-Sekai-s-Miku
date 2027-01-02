@@ -2,13 +2,13 @@ import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createReminderService } from '../../Services/reminderService.ts';
 import { fakeAudit } from '../support/audit.js';
-import { fakes, task, member } from './fakes.js';
+import { at, fakes, task, member } from './fakes.js';
 import { limits } from '../support/limits.js';
 
 describe('reminders', () => {
     const THRESHOLDS = { SHORT_TASK: {} };
     const owned = (id, memberId, extra = {}) => task(id, { memberId, ...extra });
-    const service = ({ pages = {}, results = {}, open = {} } = {}, found = [member()]) => {
+    const service = ({ pages = {}, results = {}, open = {}, waiting = [] } = {}, found = [member()]) => {
         const calls = [];
         const scan = (name) =>
             async function* (...args) {
@@ -36,7 +36,10 @@ describe('reminders', () => {
             findByDiscordId: (id) => found.find(({ discordId }) => discordId === id) ?? null,
             listDeboardedWithOpenTasks: () => Object.keys(open),
         });
-        const requests = fakes({ closeForTasks: [] });
+        const requests = fakes({
+            closeForTasks: [],
+            waitingFor: (ids) => waiting.filter(({ taskId }) => ids.includes(taskId)),
+        });
         const audit = fakeAudit();
         return {
             calls,
@@ -131,6 +134,7 @@ describe('reminders', () => {
                 pages: {
                     dueReminders: [
                         [
+                            { task: owned('held', 'm1'), reminderType: 'final' },
                             { task: owned('a', 'm1'), reminderType: 'first' },
                             { task: owned('b', 'm2'), reminderType: 'final' },
                             { task: owned('c', 'm1'), reminderType: 'final' },
@@ -138,6 +142,7 @@ describe('reminders', () => {
                         [{ task: owned('d', 'gone'), reminderType: 'first' }],
                     ],
                 },
+                waiting: [{ taskId: 'held', requestedAt: at(0) }],
             },
             [member(), member({ id: 'm2', isOnHiatus: true })],
         );
@@ -145,13 +150,14 @@ describe('reminders', () => {
         const lease = counting([]);
         assert.deepEqual(await run.sendReminders(handlers, lease.keepGoing), {
             done: 2,
-            skipped: 1,
+            skipped: 2,
             failed: 1,
             finished: true,
         });
         assert.deepEqual(handlers.events, [
+            ['skip', 'held', 'review'],
             ['send', 'a', 'first'],
-            ['skip', 'b', undefined],
+            ['skip', 'b', 'hiatus'],
             ['send', 'c', 'final'],
             ['send', 'd', 'first'],
         ]);
@@ -191,19 +197,27 @@ describe('reminders', () => {
     test('strikes overdue tasks and says why the others were skipped', async () => {
         const overdue = [
             owned('hiatus', 'm2'),
+            owned('held', 'm1'),
+            owned('asked late', 'm1'),
             owned('orphan', 'gone'),
             owned('changed', 'm1'),
             owned('missing', 'm1'),
             owned('late', 'm1'),
             owned('capped', 'm1'),
         ];
+        const { deadline } = overdue[0];
+        const waiting = [
+            { taskId: 'held', requestedAt: new Date(deadline.getTime() - 1) },
+            { taskId: 'asked late', requestedAt: deadline },
+        ];
         const results = {
+            'asked late': { outcome: 'skipped' },
             changed: { outcome: 'skipped' },
             missing: { outcome: 'late', change: null },
             late: { outcome: 'late', change: { from: 1, to: 2 } },
             capped: { outcome: 'late', change: { from: 3, to: 3 } },
         };
-        const run = service({ pages: { overdue: [overdue] }, results }, [
+        const run = service({ pages: { overdue: [overdue] }, results, waiting }, [
             member(),
             member({ id: 'm2', isOnHiatus: true }),
         ]);
@@ -211,12 +225,14 @@ describe('reminders', () => {
         const lease = counting([false]);
         assert.deepEqual(await run.strikeOverdue(handlers, lease.keepGoing), {
             done: 2,
-            skipped: 4,
+            skipped: 6,
             failed: 0,
             finished: false,
         });
         assert.deepEqual(handlers.events, [
             ['skip', 'hiatus', 'hiatus'],
+            ['skip', 'held', 'review'],
+            ['skip', 'asked late', 'changed'],
             ['skip', 'orphan', 'orphaned'],
             ['skip', 'changed', 'changed'],
             ['skip', 'missing', 'noMemberRecord'],
@@ -225,9 +241,9 @@ describe('reminders', () => {
         ]);
         assert.deepEqual(
             run.calls.filter(([name]) => name === 'markLateAndStrike').map(([, id]) => id),
-            ['changed', 'missing', 'late', 'capped'],
+            ['asked late', 'changed', 'missing', 'late', 'capped'],
         );
-        assert.deepEqual(run.lookups, [['findByIds', ['m2', 'gone', 'm1']]]);
+        assert.deepEqual(run.lookups, [['findByIds', ['m2', 'm1', 'gone']]]);
         assert.deepEqual(run.entries, [
             {
                 action: 'strike.added',

@@ -121,7 +121,14 @@ describe('scheduler lease', () => {
 describe('racing scheduler runs', () => {
     test('strike each overdue task once and leave one notice each', async () => {
         const reminders = () =>
-            createReminderService({ tasks, members, thresholds: () => REMINDER_THRESHOLDS, limits, audit });
+            createReminderService({
+                tasks,
+                requests: { waitingFor: async () => [] },
+                members,
+                thresholds: () => REMINDER_THRESHOLDS,
+                limits,
+                audit,
+            });
         const users = [];
         for (let index = 0; index < 8; index += 1) users.push(await member(String(20 + index), { strikes: 0 }));
         for (const user of users) await task(user, { deadline: at(-HOUR) });

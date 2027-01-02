@@ -1,5 +1,6 @@
 import { EmbedBuilder } from 'discord.js';
 import { say } from '../../Config/lines.ts';
+import type { WaitingSince } from '../../Services/memberService.ts';
 import { taskTitle } from '../../Utils/domain/assignments.ts';
 import type { Member, Task } from '../../Utils/domain/model.ts';
 import type { StatusCounts } from '../../Utils/domain/taskGroups.ts';
@@ -12,6 +13,7 @@ export interface ProfileView {
     readonly counts: StatusCounts;
     readonly pending: readonly Task[];
     readonly recentCompleted: readonly Task[];
+    readonly waiting: WaitingSince;
 }
 
 const avatar = (user: AvatarUser) => user.displayAvatarURL({ dynamic: true, size: 256 });
@@ -79,17 +81,17 @@ const profileColor = ({ member, pending, counts }: ProfileView, limit: number): 
     return 0x89b4fa;
 };
 
-const activeList = (pending: readonly Task[]): string => {
+const activeTask = (task: Task, since: Date | undefined): string =>
+    [
+        say('profile.activeTask', { task: taskTitle(task), role: task.roleName, deadline: dueAt(task.deadline, 'R') }),
+        ...(task.hasExtended ? [say('profile.extended')] : []),
+        ...(since ? [say('profile.waiting', { since: dueAt(since, 'F') })] : []),
+    ].join(' ');
+
+const activeList = (pending: readonly Task[], waiting: WaitingSince): string => {
     const lines = pending
         .slice(0, 5)
-        .map((task) => {
-            const line = say('profile.activeTask', {
-                task: taskTitle(task),
-                role: task.roleName,
-                deadline: dueAt(task.deadline, 'R'),
-            });
-            return task.hasExtended ? `${line} ${say('profile.extended')}` : line;
-        })
+        .map((task) => activeTask(task, waiting.get(task.id)))
         .join('\n');
     return lines + (pending.length > 5 ? `\n${say('profile.moreTasks', { count: pending.length - 5 })}` : '');
 };
@@ -136,7 +138,8 @@ export const memberProfile = (user: AvatarUser, view: ProfileView, crewRoles: re
         }),
         inline: false,
     });
-    if (pending.length > 0) embed.addFields({ name: say('profile.activeTasks'), value: activeList(pending) });
+    if (pending.length > 0)
+        embed.addFields({ name: say('profile.activeTasks'), value: activeList(pending, view.waiting) });
     if (recentCompleted.length > 0) {
         embed.addFields({
             name: say('profile.completed'),

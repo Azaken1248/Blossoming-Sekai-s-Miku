@@ -49,9 +49,9 @@ const approveExtension = async (interaction: ButtonInteraction, asked: AskedAppr
 
 const denyTask = async (interaction: ButtonInteraction, kind: TaskRequestKind, asked: AskedApproval): Promise<void> => {
     const { task } = asked;
-    await approvalService.deny(kind, asked, interaction.user.id);
+    const { newDeadline } = await approvalService.deny(kind, asked, interaction.user.id);
     await closeWith(interaction, kind, 'deny');
-    await notify(interaction.guild, task.submissionChannelId, view.taskDenied(kind, task));
+    await notify(interaction.guild, task.submissionChannelId, view.taskDenied(kind, task, newDeadline));
     logger.info({ event: 'button.done', outcome: `${kind}.denied`, taskId: task.id });
 };
 

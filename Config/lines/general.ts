@@ -24,6 +24,7 @@ export const GENERAL_LINES = {
     'list.last': dev('Button under a list', 'Last'),
 
     'task.paused': dev('In place of the deadline of a paused task', 'Paused (On Hiatus), full time restarts on return'),
+    'task.waiting': dev('Under a task in /tasks that waits for an answer', '⏳ Waiting for review since {since}'),
     'task.extended': dev('After an extended task', '[Extended]'),
     'task.late': dev('After a late task in a menu', '[LATE]'),
     'task.description': dev('Description of a task in a list', '**Description:** {description}'),

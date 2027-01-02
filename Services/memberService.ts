@@ -1,3 +1,4 @@
+import type { TaskRequestRepository } from '../Utils/DBUtils/taskRequests.ts';
 import type { MemberRepository } from '../Utils/DBUtils/types.ts';
 import type { AuditTrail } from '../Utils/domain/audit.ts';
 import type { ExcusalStores } from './excuseTasks.ts';
@@ -5,7 +6,7 @@ import { createMemberReadService } from './memberReadService.ts';
 import { createMembershipService } from './membershipService.ts';
 
 export type { OnboardResult } from './membershipService.ts';
-export type { FreeMembers, ProfileSummary } from './memberReadService.ts';
+export type { ActiveTasks, FreeMembers, ProfileSummary, WaitingSince } from './memberReadService.ts';
 
 type Members = Pick<
     MemberRepository,
@@ -21,6 +22,7 @@ type Members = Pick<
 
 interface Dependencies extends ExcusalStores {
     readonly members: Members;
+    readonly requests: ExcusalStores['requests'] & Pick<TaskRequestRepository, 'waitingFor'>;
     readonly defaultFarewell: string;
     readonly audit: AuditTrail;
 }

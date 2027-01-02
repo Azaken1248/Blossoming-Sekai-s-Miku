@@ -3,6 +3,7 @@ import { createTaskExcusal } from './taskExcusal.ts';
 import { createTaskExtension } from './taskExtension.ts';
 import { createTaskQueries } from './taskQueries.ts';
 import { createTaskResolution } from './taskResolution.ts';
+import { createTaskReview } from './taskReview.ts';
 import { createTaskSchedule } from './taskSchedule.ts';
 import { createTaskWrites } from './taskWrites.ts';
 import type { TaskRepository } from './types.ts';
@@ -15,5 +16,6 @@ export const createTaskRepository = (dependencies: RepositoryDependencies): Task
     ...createTaskResolution(dependencies),
     ...createTaskSchedule(dependencies),
     ...createTaskExtension(dependencies),
+    ...createTaskReview(dependencies),
     ...createTaskExcusal(dependencies),
 });

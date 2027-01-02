@@ -6,7 +6,7 @@ import type { HiatusDecision, Task } from '../../Utils/domain/model.ts';
 import type { TaskRequestKind } from '../../Utils/domain/requests.ts';
 import { msToDays } from '../../Utils/domain/extensions.ts';
 import { formatStrikes } from '../../Utils/domain/strikes.ts';
-import { mention } from './format.ts';
+import { dueAt, mention } from './format.ts';
 
 interface Embeds {
     readonly embeds: readonly unknown[];
@@ -71,8 +71,30 @@ export const extensionApproved = (task: Task, ts: string): string =>
 export const extensionApprovedLog = (task: Task, ts: string): string =>
     say('extension.approvedLog', { ...about(task), deadline: `<t:${ts}:F>` });
 
-export const taskDenied = (kind: TaskRequestKind, task: Task): string =>
-    say(kind === 'submission' ? 'submission.denied' : 'extension.denied', about(task));
+const withDeadline = (text: string, deadline: Date | null): string =>
+    deadline
+        ? `${text}\n${say('review.newDeadline', { deadline: dueAt(deadline, 'F'), remaining: dueAt(deadline, 'R') })}`
+        : text;
+
+export const taskDenied = (kind: TaskRequestKind, task: Task, newDeadline: Date | null): string =>
+    withDeadline(say(kind === 'submission' ? 'submission.denied' : 'extension.denied', about(task)), newDeadline);
+
+const UNANSWERED = {
+    submission: { member: 'submission.unanswered', log: 'submission.unansweredLog' },
+    extension: { member: 'extension.unanswered', log: 'extension.unansweredLog' },
+} as const;
+
+export const unansweredNotice = (kind: TaskRequestKind, task: Task, lifetimeMs: number): string =>
+    withDeadline(
+        say(UNANSWERED[kind].member, { ...about(task), days: msToDays(lifetimeMs) }),
+        task.status === 'PENDING' ? task.deadline : null,
+    );
+
+export const unansweredLog = (kind: TaskRequestKind, task: Task, lifetimeMs: number): string =>
+    say(UNANSWERED[kind].log, { ...about(task), days: msToDays(lifetimeMs) });
+
+export const unansweredCard = (lifetimeMs: number): string =>
+    say('approval.unanswered', { days: msToDays(lifetimeMs) });
 
 export const hiatusApproved = (userId: string): string => say('hiatus.approved', { member: mention(userId) });
 

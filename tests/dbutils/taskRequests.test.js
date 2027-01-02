@@ -178,3 +178,42 @@ describe('task requests', () => {
         );
     });
 });
+
+describe('requests nobody answered', () => {
+    test('are found once they are more than 14 days old, and expire once', async () => {
+        const { requests, later, TaskRequest } = await store();
+        const { request } = await requests.open(asked());
+        await requests.open(asked({ kind: 'extension', taskId: 'other' }));
+        later(14 * DAY);
+        assert.deepEqual(await requests.listUnanswered(), []);
+        assert.equal(await requests.unansweredFor('submission', MISSING), null);
+        later(14 * DAY + 1);
+        assert.deepEqual(
+            (await requests.listUnanswered()).map(({ kind }) => kind),
+            ['submission', 'extension'],
+        );
+        assert.deepEqual(await requests.unansweredFor('submission', MISSING), request);
+        assert.equal(await requests.unansweredFor('extension', MISSING), null);
+        assert.equal(await requests.expire(request.id), true);
+        assert.equal(await requests.expire(request.id), false);
+        assert.deepEqual(
+            (await TaskRequest.find().sort('_id').lean()).map(({ status }) => status),
+            ['expired', 'pending'],
+        );
+        assert.deepEqual((await requests.listUnanswered()).length, 1);
+    });
+
+    test('waiting requests are found by task, whatever their kind', async () => {
+        const { requests } = await store();
+        const first = await requests.open(asked({ taskId: 'a' }));
+        await requests.open(asked({ kind: 'extension', taskId: 'a' }));
+        await requests.open(asked({ taskId: 'b' }));
+        await requests.open(asked({ taskId: 'c' }));
+        await requests.decide(first.request.id, 'deny', '5');
+        assert.deepEqual(
+            (await requests.waitingFor(['a', 'b'])).map(({ kind, taskId }) => `${taskId} ${kind}`).sort(),
+            ['a extension', 'b submission'],
+        );
+        assert.deepEqual(await requests.waitingFor([]), []);
+    });
+});

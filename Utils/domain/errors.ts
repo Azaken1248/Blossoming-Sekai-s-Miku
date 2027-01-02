@@ -8,6 +8,7 @@ export interface DomainErrorDetails {
     CUSTOM_DURATION_REQUIRED: undefined;
     CUSTOM_FIELDS_NOT_ALLOWED: undefined;
     IDEMPOTENCY_KEY_REUSED: undefined;
+    DEADLINE_PASSED: { readonly title: string };
     HIATUS_REQUEST_DECIDED: undefined;
     HIATUS_REQUEST_NOT_FOUND: undefined;
     MEMBER_ALREADY_DEBOARDED: undefined;

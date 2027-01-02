@@ -105,7 +105,7 @@ describe('strikes', () => {
 
 describe('members', () => {
     const service = (answers) => {
-        const { port, calls } = fakes(answers);
+        const { port, calls } = fakes({ waitingFor: [], ...answers });
         const audit = fakeAudit();
         return {
             calls,
@@ -198,12 +198,20 @@ describe('members', () => {
         const late = task('b', { status: 'LATE' });
         const done = task('c', { status: 'COMPLETED' });
         const counts = { total: 9, pending: 1, completed: 5, late: 1, excused: 2 };
-        const summary = await service({ findProfile: counted(counts, [pending, late], [done]) }).profile('1');
+        const asked = [
+            { taskId: 'a', requestedAt: new Date(3) },
+            { taskId: 'a', requestedAt: new Date(2) },
+            { taskId: 'a', requestedAt: new Date(4) },
+        ];
+        const run = service({ findProfile: counted(counts, [pending, late], [done]), waitingFor: asked });
+        const summary = await run.profile('1');
+        assert.deepEqual(run.calls.at(-1), ['waitingFor', ['a']]);
         assert.deepEqual(summary, {
             member: member(),
             counts: { ...NO_TASKS, ...counts },
             pending: [pending],
             recentCompleted: [done],
+            waiting: new Map([['a', new Date(2)]]),
         });
         await refuses(service({ findProfile: null }).profile('1'), 'MEMBER_NOT_FOUND');
     });
@@ -211,7 +219,8 @@ describe('members', () => {
     test('lists active tasks, or says why there are none', async () => {
         const open = [task('a'), task('b', { status: 'LATE' })];
         const found = service({ findProfile: counted({ total: 3 }, open, [task('c')]) });
-        assert.deepEqual(await found.activeTasks('1'), { member: member(), tasks: open });
+        assert.deepEqual(await found.activeTasks('1'), { member: member(), tasks: open, waiting: new Map() });
+        assert.deepEqual(found.calls.at(-1), ['waitingFor', ['a', 'b']]);
         await refuses(service({ findProfile: null }).activeTasks('1'), 'MEMBER_NOT_FOUND');
         const gone = counted({ total: 1 }, [task('a')], [], { isDeboarded: true });
         await refuses(service({ findProfile: gone }).activeTasks('1'), 'MEMBER_DEBOARDED');

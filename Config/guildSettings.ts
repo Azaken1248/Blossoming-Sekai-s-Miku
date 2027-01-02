@@ -39,6 +39,7 @@ const limitsSchema = z.object({
     strikes: z.number().int().min(1).max(MOST_STRIKES_STORED),
     extensionsPerTask: z.number().int().min(1).max(MOST_EXTENSIONS_STORED),
     requestLifetimeMs: duration,
+    timeAfterReviewMs: duration,
 });
 
 const reminderPair = { firstReminder: duration, finalReminder: duration };

@@ -450,6 +450,12 @@ Deny
 ❌ Hiatus denied by {decider}
 ```
 
+**`approval.unanswered`** (technical): Card of a request nobody answered
+
+```text
+⌛ Closed: nobody answered within {days} days.
+```
+
 **`approval.taskRemoved`** (technical): Card of a task that is removed
 
 ```text
@@ -478,6 +484,18 @@ Deny
 
 ```text
 {member} Your submission for **{task}** was not approved. Please check with staff for feedback! 💖
+```
+
+**`submission.unanswered`** (crew): Reminder channel, submission nobody answered
+
+```text
+⌛ {member} Nobody got to your submission for **{task}** in {days} days. I'm so sorry for the wait! Please send it again with `/submit`~ ♪
+```
+
+**`submission.unansweredLog`** (technical): Log channel, submission nobody answered
+
+```text
+⌛ The submission for **{task}** by {member} was closed: nobody answered within {days} days.
 ```
 
 **`submission.approvedLog`** (technical): Log channel, submission approved
@@ -622,6 +640,30 @@ Yay! {member} has finished their task and it's ready to shine! Let's take a look
 
 ```text
 {member} Your extension request for **{task}** was not approved. Please check with staff for feedback! 💖
+```
+
+**`extension.unanswered`** (crew): Reminder channel, extension request nobody answered
+
+```text
+⌛ {member} Nobody got to your extension request for **{task}** in {days} days. I'm so sorry for the wait! Please ask again with `/extension`~ ♪
+```
+
+**`extension.unansweredLog`** (technical): Log channel, extension request nobody answered
+
+```text
+⌛ The extension request for **{task}** by {member} was closed: nobody answered within {days} days.
+```
+
+**`extension.deadlinePassed`** (crew): Reply to /extension after the deadline
+
+```text
+⚠️ The deadline for **{task}** has passed, so it can't be extended anymore. You can still send it with `/submit`, and finishing late still counts~ ♪
+```
+
+**`review.newDeadline`** (crew): Under an answer that moved the deadline
+
+```text
+📅 You have until {deadline} ({remaining})~
 ```
 
 **`extension.approvedLog`** (technical): Log channel, extension approved
@@ -1157,6 +1199,12 @@ Task Statistics
 
 ```text
 [Ext]
+```
+
+**`profile.waiting`** (technical): After a task on /profile that waits for an answer
+
+```text
+⏳ Waiting for review since {since}
 ```
 
 **`profile.moreTasks`** (technical): Open tasks that are not shown
@@ -2149,6 +2197,12 @@ Last
 
 ```text
 Paused (On Hiatus), full time restarts on return
+```
+
+**`task.waiting`** (technical): Under a task in /tasks that waits for an answer
+
+```text
+⏳ Waiting for review since {since}
 ```
 
 **`task.extended`** (technical): After an extended task

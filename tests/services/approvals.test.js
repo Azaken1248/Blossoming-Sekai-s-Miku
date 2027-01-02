@@ -28,7 +28,7 @@ describe('approvals', () => {
     };
     const target = { discordId: '1', taskId: 'a', taskTitle: 'skit' };
 
-    const asked = (found = task('a')) => ({ task: found, request: { id: 'r1', taskId: 'a' } });
+    const asked = (found = task('a')) => ({ task: found, request: { id: 'r1', taskId: 'a', requestedAt: at(0) } });
 
     test('finds a request by its id, with its task', async () => {
         const stored = { id: 'r1', taskId: 'a' };
@@ -93,9 +93,13 @@ describe('approvals', () => {
     });
 
     test('records denied submissions and extensions', async () => {
-        const run = service({});
-        await run.deny('submission', asked(), '9');
+        const run = service({ resumeAfterReview: null });
+        assert.deepEqual(await run.deny('submission', asked(), '9'), { newDeadline: null });
         await run.deny('extension', asked(task('a', { status: 'LATE' })), '8');
+        assert.deepEqual(run.calls, [
+            ['resumeAfterReview', 'a', at(0)],
+            ['resumeAfterReview', 'a', at(0)],
+        ]);
         assert.deepEqual(run.decided, [
             ['decide', 'r1', 'deny', '9'],
             ['decide', 'r1', 'deny', '8'],
@@ -104,6 +108,18 @@ describe('approvals', () => {
             { action: 'submission.denied', target },
             { action: 'extension.denied', target },
         ]);
+    });
+
+    test('a denial that gives time back says so and records it', async () => {
+        const move = { from: at(0), to: at(2 * DAY) };
+        const run = service({ resumeAfterReview: move });
+        assert.deepEqual(await run.deny('submission', asked(), '9'), { newDeadline: at(2 * DAY) });
+        assert.deepEqual(run.entries, [{ action: 'submission.denied', target, change: { deadline: move } }]);
+        const neverStored = service({});
+        assert.deepEqual(await neverStored.deny('extension', { task: task('a'), request: null }, '9'), {
+            newDeadline: null,
+        });
+        assert.deepEqual(neverStored.entries, [{ action: 'extension.denied', target }]);
     });
 
     test('refuses a submission that was already resolved', async () => {

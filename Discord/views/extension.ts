@@ -15,6 +15,7 @@ const TASK_LIST_LIMIT = 1700;
 export const extensionRefusals = (perTask: number): Wording => ({
     ALREADY_EXTENDED: () => say('extension.used', { limit: perTask }),
     CONFIG_MISSING_ROLE: (_details, { message }) => say('error.settings', { problem: message }),
+    DEADLINE_PASSED: ({ title }) => say('extension.deadlinePassed', { task: title }),
     NO_PENDING_TASKS: () => say('extension.noTasks'),
     REASON_REQUIRED: () => say('extension.reasonMissing'),
     TASK_AMBIGUOUS: ({ tasks }) => {

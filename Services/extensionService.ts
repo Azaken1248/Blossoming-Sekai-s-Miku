@@ -1,16 +1,21 @@
 import type { OpenedRequest, TaskRequestRepository } from '../Utils/DBUtils/taskRequests.ts';
-import type { TaskRepository } from '../Utils/DBUtils/types.ts';
-import { isCalled, isPending } from '../Utils/domain/assignments.ts';
+import type { Clock, TaskRepository } from '../Utils/DBUtils/types.ts';
+import { isCalled, isPending, taskTitle } from '../Utils/domain/assignments.ts';
+import type { AuditTrail } from '../Utils/domain/audit.ts';
 import { DomainError } from '../Utils/domain/errors.ts';
 import { canExtend, resolveExtensionMs } from '../Utils/domain/extensions.ts';
 import { type NonEmpty, isNonEmpty } from '../Utils/domain/lists.ts';
 import type { Limits, RoleRules, Task } from '../Utils/domain/model.ts';
+import { askedInTime } from '../Utils/domain/reviews.ts';
+import { type ReviewStores, settleBeforeAsking } from './unansweredRequests.ts';
 
 interface Dependencies {
-    readonly tasks: Pick<TaskRepository, 'setSubmissionChannel' | 'listOpen'>;
+    readonly tasks: ReviewStores['tasks'] & Pick<TaskRepository, 'setSubmissionChannel' | 'listOpen'>;
     readonly rules: () => RoleRules;
     readonly limits: () => Limits;
-    readonly requests: Pick<TaskRequestRepository, 'open'>;
+    readonly requests: ReviewStores['requests'] & Pick<TaskRequestRepository, 'open' | 'waitingFor'>;
+    readonly audit: AuditTrail;
+    readonly clock: Clock;
 }
 
 export interface ExtensionRequest {
@@ -36,7 +41,15 @@ const choose = (pending: NonEmpty<Task>, taskName: string | null | undefined): T
     return pending[0];
 };
 
-export const createExtensionService = ({ tasks, rules, limits, requests }: Dependencies) => ({
+const requireTimeLeft = async ({ requests, clock }: Pick<Dependencies, 'requests' | 'clock'>, task: Task) => {
+    if (askedInTime(clock.now(), task.deadline)) return;
+    const waiting = await requests.waitingFor([task.id]);
+    if (!waiting.some(({ kind }) => kind === 'extension')) {
+        throw new DomainError('DEADLINE_PASSED', { title: taskTitle(task) });
+    }
+};
+
+export const createExtensionService = ({ tasks, rules, limits, requests, audit, clock }: Dependencies) => ({
     request: async ({
         discordId,
         requestedBy,
@@ -47,9 +60,11 @@ export const createExtensionService = ({ tasks, rules, limits, requests }: Depen
         const pending = (await tasks.listOpen(discordId)).filter(isPending);
         if (!isNonEmpty(pending)) throw new DomainError('NO_PENDING_TASKS');
         if (reason.trim() === '') throw new DomainError('REASON_REQUIRED');
-        const task = choose(pending, taskName);
-        if (!task.deadline) throw new DomainError('TASK_PAUSED');
-        if (!canExtend(task, limits().extensionsPerTask)) throw new DomainError('ALREADY_EXTENDED');
+        const chosen = choose(pending, taskName);
+        if (!chosen.deadline) throw new DomainError('TASK_PAUSED');
+        if (!canExtend(chosen, limits().extensionsPerTask)) throw new DomainError('ALREADY_EXTENDED');
+        const task = await settleBeforeAsking({ tasks, requests, audit }, 'extension', chosen);
+        await requireTimeLeft({ requests, clock }, task);
         const extensionMs = resolveExtensionMs(task, rules());
         if (channelId) await tasks.setSubmissionChannel(task.id, channelId);
         const opened = await requests.open({

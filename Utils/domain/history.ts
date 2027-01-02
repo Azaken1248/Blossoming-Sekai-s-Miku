@@ -11,8 +11,10 @@ export const HISTORY_ACTIONS = {
         'task.extended',
         'submission.approved',
         'submission.denied',
+        'submission.expired',
         'extension.approved',
         'extension.denied',
+        'extension.expired',
     ],
     membership: ['member.onboarded', 'member.reactivated', 'member.deboarded', 'member.demoted'],
 } as const satisfies Record<string, readonly AuditAction[]>;
